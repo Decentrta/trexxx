@@ -73,6 +73,7 @@
         const rattle = Math.max(0, Math.sin(tt * 34)) > 0.996 ? noise() * 0.3 : 0;
         return limit((thrum + rattle) * Math.sin(Math.PI * Math.min(1, p * 1.05)) * 0.55);
       });
+      else if (kind === 'buzz') add(ct, 1.2, (tt, p) => limit((Math.sin(TAU * 118 * tt) * 0.5 + Math.sin(TAU * 123 * tt) * 0.5 + noise() * 0.12) * Math.sin(Math.PI * Math.min(1, p * 1.08)) * 0.5));
       else if (kind === 'bang') add(ct, 0.8, tt => limit((Math.sin(TAU * 110 * tt) * 0.8 + noise() * 0.5) * Math.exp(-tt * 10)));
       else if (kind === 'bang3') {
         for (let k = 0; k < 3; k++) add(ct + k * 0.9, 0.6, tt => limit((Math.sin(TAU * (110 - k * 14) * tt) * 0.85 + noise() * 0.5) * Math.exp(-tt * 9)));

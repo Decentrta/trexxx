@@ -45,7 +45,7 @@
   const DOORX0 = 40, DOORW = 400; // doorway on the left
   const MIRROR_W = 430, MIRROR_H = 430;
 
-  const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle'];
+  const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle', 'noNo'];
   const P = {
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     down: { lean: 1.32, headTilt: 0.3, headTurn: 0, crouch: 0, Ls: 12, Le: 10, Rs: -10, Re: 6, Lh: 6, Lk: 3, Rh: -6, Rk: -2, phase: 0, cycle: 0 },
@@ -63,6 +63,10 @@
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
     wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     pointL: { lean: 0.1, headTilt: 0.04, headTurn: -0.4, crouch: 0, Ls: -84, Le: -8, Rs: 8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    grayWait: { lean: 0.14, headTilt: 0.5, headTurn: 0, crouch: 0.12, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
+    grayRaise: { lean: 0.1, headTilt: -0.04, headTurn: 0, crouch: 0.1, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
+    grab: { lean: 0.24, headTilt: 0.12, headTurn: 0.3, crouch: 0.1, Ls: -14, Le: 10, Rs: 104, Re: -12, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
+    nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
   };
   function poseAt(kfs, t) {
     if (!kfs || !kfs.length) return { ...P.idle };
@@ -86,16 +90,20 @@
     const s = h / 300;
     const pose = st.pose || P.idle;
     const speed = Math.abs(st.speed || 0);
-    const ph = pose.cycle ? (st.dist || 0) * (pose.cycle > 8 ? 0.02 : 0.023) + (seed || 0) : 0;
+    const ph = pose.cycle ? (st.dist || 0) * (pose.cycle > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
     if (pose.cycle) {
       const isRun = pose.cycle > 8;
-      const swing = isRun ? 42 : 26;
-      Ls += Math.sin(ph) * swing; Le += Math.max(0, -Math.sin(ph)) * 40;
-      Rs += Math.sin(ph + Math.PI) * swing; Re += Math.max(0, -Math.sin(ph + Math.PI)) * 40;
-      Lh += Math.sin(ph + Math.PI) * (isRun ? 46 : 26); Lk += Math.max(0, Math.sin(ph + Math.PI)) * (isRun ? 60 : 24);
-      Rh += Math.sin(ph) * (isRun ? 46 : 26); Rk += Math.max(0, Math.sin(ph)) * (isRun ? 60 : 24);
+      const hip = isRun ? 30 : 24;
+      const kneeF = isRun ? 55 : 30;
+      const arm = isRun ? 24 : 12;
+      const sL = Math.sin(ph), cL = Math.cos(ph);
+      Lh += sL * hip; Lk += -8 - Math.max(0, cL) * kneeF;
+      Rh += -sL * hip; Rk += -8 - Math.max(0, -cL) * kneeF;
+      Ls += -sL * arm; Le += 10 + Math.max(0, -sL) * 16;
+      Rs += sL * arm; Re += 10 + Math.max(0, sL) * 16;
     }
+    if (pose.noNo) { var headOsc = Math.sin(t * 9.5) * 0.55; } else { var headOsc = 0; }
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
     const lw = 14 * s;
@@ -123,7 +131,7 @@
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     ctx.save();
-    ctx.translate(pose.headTurn * 10 * s, headY);
+    ctx.translate(pose.headTurn * 10 * s + headOsc * 14 * s, headY);
     ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
     ctx.fillStyle = pal.line;
     ctx.beginPath(); ctx.arc(0, 0, 32 * s, 0, TAU); ctx.fill();
@@ -143,6 +151,8 @@
 
   const PAL = {
     you: { line: '#f2f2f0', face: 'white' },
+    kid: { line: '#e8e2d4', face: 'white' },
+    woman: { line: '#f2f2f0', face: 'white' },
     next: { line: '#f2f2f0', face: 'white' },
     shadow: { line: '#05070b', face: 'none', eyes: '#f4f6ff', shadow: '#000010', blur: 26 },
     mirror: { line: '#9aa4b2', face: 'white' },
@@ -155,7 +165,8 @@
     const toS = wx => (wx - cam.cx) * cam.z + W / 2;
     const toY = wy => (wy - 560) * cam.z + H / 2 + 40;
     const carW = R.carW, carL = CARCX - carW / 2, carR = CARCX + carW / 2;
-    const doorX0 = carL + 30, doorX1 = carL + 30 + DOORW;
+    const sc = carW / 1250;
+    const doorX0 = carL + 30 * sc, doorX1 = doorX0 + DOORW * sc;
     const floorY = toY(FLOOR), ceilY = toY(CEIL);
 
     // shaft darkness
@@ -203,6 +214,29 @@
         ctx.fillStyle = g; ctx.fillRect(hx0, hy0, hx1 - hx0, hy1 - hy0);
         ctx.fillStyle = 'rgba(0,0,0,0.14)';
         for (let i = 0; i < 3; i++) ctx.fillRect(hx0 + (hx1 - hx0) * (0.18 + i * 0.3), hy0, 26 * cam.z, hy1 - hy0);
+      } else if (R.homeHall > 0.5) {
+        const g = ctx.createLinearGradient(hx0, hy0, hx1, hy1);
+        g.addColorStop(0, '#4a3d2a'); g.addColorStop(1, '#221b12');
+        ctx.fillStyle = g; ctx.fillRect(hx0, hy0, hx1 - hx0, hy1 - hy0);
+        ctx.fillStyle = 'rgba(255,214,150,0.9)';
+        ctx.beginPath(); ctx.arc((hx0 + hx1) / 2, hy0 + 26 * cam.z, 18 * cam.z, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,214,150,0.12)';
+        ctx.beginPath(); ctx.moveTo(hx0, hy0); ctx.lineTo(hx1, hy0); ctx.lineTo((hx0 + hx1) / 2 + 120 * cam.z, hy1); ctx.lineTo((hx0 + hx1) / 2 - 120 * cam.z, hy1); ctx.fill();
+        const dwx = hx0 + (hx1 - hx0) * 0.58, dwy = hy0 + (hy1 - hy0) * 0.16, dww = 100 * cam.z, dwh = (hy1 - hy0) * 0.8;
+        ctx.fillStyle = '#3a2e1f';
+        ctx.fillRect(dwx, dwy, dww, dwh);
+        ctx.strokeStyle = '#241c11'; ctx.lineWidth = 4 * cam.z; ctx.strokeRect(dwx, dwy, dww, dwh);
+        ctx.fillStyle = '#c9a15a';
+        ctx.beginPath(); ctx.arc(dwx + dww * 0.86, dwy + dwh * 0.52, 5 * cam.z, 0, TAU); ctx.fill();
+        const drX = dwx + dww * 0.2, drY = dwy + dwh * 0.3, drW = 54 * cam.z, drH = 42 * cam.z;
+        ctx.save(); ctx.translate(drX + drW / 2, drY + drH / 2); ctx.rotate(-0.03);
+        ctx.fillStyle = '#f3ecd8'; ctx.fillRect(-drW / 2, -drH / 2, drW, drH);
+        ctx.fillStyle = '#d8cfae'; ctx.fillRect(-drW * 0.12, -drH / 2 - 6 * cam.z, drW * 0.24, 7 * cam.z);
+        ctx.strokeStyle = '#b8433a'; ctx.lineWidth = 2.4 * cam.z;
+        ctx.beginPath(); ctx.arc(-drW * 0.2, -drH * 0.05, 6 * cam.z, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = '#4a6d8c'; ctx.beginPath(); ctx.arc(drW * 0.14, -drH * 0.05, 6 * cam.z, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = '#3f7a44'; ctx.beginPath(); ctx.moveTo(-drW * 0.28, drH * 0.28); ctx.lineTo(drW * 0.3, drH * 0.28); ctx.stroke();
+        ctx.restore();
       } else if (R.hallLit > 0.5) {
         const g = ctx.createLinearGradient(hx0, hy0, hx1, hy1);
         g.addColorStop(0, '#3a3428'); g.addColorStop(1, '#191712');
@@ -254,23 +288,27 @@
         ctx.restore();
       }
       // floor display above doors
-      const fx = toS(doorX0 + DOORW / 2), fy = toY(170);
+      const fx = toS((doorX0 + doorX1) / 2), fy = toY(170);
       ctx.fillStyle = '#07090d';
       ctx.beginPath(); ctx.roundRect(fx - 105 * cam.z, fy - 42 * cam.z, 210 * cam.z, 74 * cam.z, 10); ctx.fill();
       ctx.strokeStyle = '#2a313c'; ctx.lineWidth = 3 * cam.z; ctx.stroke();
       const fl = R.floorNum != null ? R.floorNum : 13;
-      ctx.fillStyle = '#ff2e2e';
-      ctx.shadowColor = '#ff2e2e'; ctx.shadowBlur = 24 * R.flick;
+      const warm = fl === 1;
+      ctx.fillStyle = warm ? '#3ddc84' : '#ff2e2e';
+      ctx.shadowColor = warm ? '#3ddc84' : '#ff2e2e'; ctx.shadowBlur = 24 * R.flick;
       ctx.font = `bold ${Math.round(56 * cam.z + 6)}px Arial`; ctx.textAlign = 'center';
       const flick = R.displayGlitch > 0.01 && (t * 30 | 0) % 3 === 0 ? '13' : String(fl);
       ctx.fillText(flick, fx, fy + 20 * cam.z);
       ctx.shadowBlur = 0;
     }
 
-    // mirror (right wall)
-    const mCx = carR - 280, mTop = toY(250), mBot = toY(250 + MIRROR_H * (FLOOR - 560 > 0 ? 1 : 1));
-    const mX0 = toS(mCx - MIRROR_W / 2), mX1 = toS(mCx + MIRROR_W / 2);
-    const mY0 = toY(240), mY1 = toY(240 + MIRROR_H);
+    // mirror (right wall, scales with the shrinking car)
+    const panelCx = carR - 90 * sc;
+    const mirR = panelCx - 60 * sc - 14 * cam.z;
+    const mirW = clamp(mirR - (doorX1 + 30 * cam.z), 130 * cam.z, MIRROR_W * sc);
+    const mirCx = (doorX1 + 30 * cam.z + mirR) / 2;
+    const mX0 = toS(mirCx - mirW / 2), mX1 = toS(mirCx + mirW / 2);
+    const mY1 = toY(680), mY0 = mY1 - mirW * cam.z;
     ctx.fillStyle = '#0c0f14';
     ctx.fillRect(mX0 - 10, mY0 - 10, mX1 - mX0 + 20, mY1 - mY0 + 20);
     ctx.save();
@@ -282,12 +320,22 @@
     ctx.beginPath(); ctx.moveTo(mX0, mY1); ctx.lineTo(mX0 + (mX1 - mX0) * 0.3, mY0); ctx.lineTo(mX0 + (mX1 - mX0) * 0.5, mY0); ctx.lineTo(mX0 + (mX1 - mX0) * 0.2, mY1); ctx.fill();
     // reflection
     const ref = R.mirror;
-    if (ref && ref.alpha > 0.01) {
+    if (ref && ref.multi) {
+      const mh = 300 * (mY1 - mY0) / 460;
+      ref.multi.forEach((m, i) => {
+        ctx.save();
+        ctx.globalAlpha = m.a != null ? m.a : 0.85;
+        ctx.translate(mX0 + (mX1 - mX0) * (0.28 + i * 0.22), 0);
+        ctx.scale(-1, 1);
+        drawStick(ctx, { x: 0, y: mY1 + 6 * cam.z, h: mh * (m.hMul || 1), pose: m.pose, visible: 1 }, m.pal, t, 5.5 + i * 2.1);
+        ctx.restore();
+      });
+    } else if (ref && ref.alpha > 0.01) {
       ctx.save();
       ctx.globalAlpha = ref.alpha;
       ctx.translate(mX0 + (mX1 - mX0) * 0.52, 0);
       ctx.scale(-1, 1);
-      drawStick(ctx, { x: 0, y: mY1 + 6 * cam.z, h: 300 * (mY1 - mY0) / 460, pose: ref.pose, visible: 1 }, ref.pal, t - (ref.lag || 0), 5.5);
+      drawStick(ctx, { x: 0, y: mY1 + 6 * cam.z, h: 300 * (mY1 - mY0) / 460 * (ref.hMul || 1), pose: ref.pose, visible: 1 }, ref.pal, t - (ref.lag || 0), 5.5);
       ctx.restore();
     }
     // crack
@@ -309,8 +357,8 @@
     ctx.strokeRect(mX0, mY0, mX1 - mX0, mY1 - mY0);
 
     // button panel (right wall, near front)
-    const pX = toS(carR - 90), pTop = toY(300), pBot = toY(730);
-    const pW = 120 * cam.z;
+    const pX = toS(panelCx), pTop = toY(300), pBot = toY(730);
+    const pW = 120 * sc * cam.z;
     ctx.fillStyle = '#0a0d12';
     ctx.beginPath(); ctx.roundRect(pX - pW / 2, pTop, pW, pBot - pTop, 10); ctx.fill();
     ctx.strokeStyle = '#39414e'; ctx.lineWidth = 3 * cam.z; ctx.stroke();
@@ -326,7 +374,7 @@
       ctx.strokeStyle = '#232a34'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(pX - pW / 2 + 8, pTop + 52 * cam.z); ctx.lineTo(pX + pW / 2 - 8, pTop + 52 * cam.z); ctx.stroke();
     }
-    // buttons: 13 down to 1, two columns
+    // buttons: 13 down to 1, two columns, all numbered; ALARM at the bottom
     const btns = [];
     for (let f = 13; f >= 1; f--) {
       const idx = 13 - f;
@@ -344,16 +392,30 @@
         ctx.strokeStyle = '#571114'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
         ctx.strokeStyle = '#7c1a1e'; ctx.lineWidth = 1.6 * cam.z;
         ctx.beginPath(); ctx.moveTo(b.x - r * 0.7, b.y - r * 0.7); ctx.lineTo(b.x + r * 0.7, b.y + r * 0.7); ctx.stroke();
+        ctx.fillStyle = '#7c2024'; ctx.font = `bold ${Math.round(12 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
+        ctx.fillText('13', b.x, b.y + 4.5 * cam.z);
       } else {
-        ctx.fillStyle = isLit ? '#ffb199' : '#1c222b';
-        if (isLit) { ctx.shadowColor = '#ff6a4a'; ctx.shadowBlur = 18; }
+        ctx.fillStyle = isLit ? '#3ddc84' : '#1c222b';
+        if (isLit) { ctx.shadowColor = '#3ddc84'; ctx.shadowBlur = 20; }
         ctx.fill(); ctx.shadowBlur = 0;
-        ctx.strokeStyle = isLit ? '#ffd3c4' : '#39414e'; ctx.lineWidth = 2.2 * cam.z; ctx.stroke();
-        if (isLit) {
-          ctx.fillStyle = '#fff1ea'; ctx.font = `bold ${Math.round(14 * cam.z + 3)}px Arial`; ctx.textAlign = 'center';
-          ctx.fillText(String(b.f), b.x, b.y + 5 * cam.z);
-        }
+        ctx.strokeStyle = isLit ? '#8ff5bc' : '#39414e'; ctx.lineWidth = 2.2 * cam.z; ctx.stroke();
+        ctx.fillStyle = isLit ? '#062b18' : '#7d8794';
+        ctx.font = `bold ${Math.round(12 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
+        ctx.fillText(String(b.f), b.x, b.y + 4.5 * cam.z);
       }
+    }
+    // alarm button at the bottom of the panel
+    {
+      const ax0 = pX - pW * 0.32, ay0 = pTop + 386 * cam.z, aw = pW * 0.64, ah = 30 * cam.z;
+      const alarmLit = R.pressedBtn === 'alarm';
+      ctx.beginPath(); ctx.roundRect(ax0, ay0, aw, ah, 6 * cam.z);
+      ctx.fillStyle = '#1a0708';
+      if (alarmLit) { ctx.shadowColor = '#ff2e2e'; ctx.shadowBlur = 22; }
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = alarmLit ? '#ff5a4a' : '#a03030'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
+      ctx.fillStyle = alarmLit ? '#ffb0a0' : '#a03030';
+      ctx.font = `bold ${Math.round(11 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
+      ctx.fillText('ALARM', pX, ay0 + ah * 0.68);
     }
 
     // ceiling light
@@ -376,12 +438,11 @@
       ctx.fill();
     }
 
-    // characters
-    const order = ['hall', 'shadow', 'you', 'next'];
-    for (const name of order) {
+    // characters (story definition order = draw order)
+    for (const name of Object.keys(S._chars)) {
       const c = S._chars[name];
       if (!c) continue;
-      let pal = PAL[name] || PAL.you;
+      let pal = PAL[name] || PAL.gray;
       if (c.dark > 0.01) {
         pal = {
           line: blendHex(pal.line, '#05070b', c.dark), face: c.dark > 0.6 ? 'none' : pal.face,
@@ -390,10 +451,54 @@
       }
       const st = {
         x: toS(c.x), y: toY(c.y || FLOOR), h: (c.h || 300) * cam.z,
-        visible: c.visible, pose: c.pose, dist: c.x - c.x0, speed: (c.speed || 0) * cam.z,
+        visible: c.visible, pose: c.pose, dist: c.dist || 0, speed: (c.speed || 0) * cam.z,
       };
-      drawStick(ctx, st, pal, t, name.length * 7.3);
-      if (name === 'you') R.youInfo = st;
+      const drawn = drawStick(ctx, st, pal, t, name.length * 7.3);
+      if (name === 'you') { R.youInfo = st; R.youHands = drawn; }
+      if (name === 'kid') R.kidInfo = drawn;
+    }
+    // crayon drawing prop
+    if (R.prop && R.prop.state !== 'none') {
+      const pp = R.prop;
+      let px, py, prot;
+      if (pp.state === 'held' && R.youHands) { px = R.youHands.handR[0] + 4 * cam.z; py = R.youHands.handR[1] - 10 * cam.z; prot = 0.3; }
+      else if (pp.state === 'hers' && R.kidInfo) { px = R.kidInfo.handR[0]; py = R.kidInfo.handR[1]; prot = 0.15; }
+      else { px = toS(pp.x); py = toY(pp.y); prot = pp.rot; }
+      const dw = 62 * cam.z, dh = 48 * cam.z;
+      ctx.save();
+      ctx.globalAlpha = clamp(pp.alpha != null ? pp.alpha : 1, 0, 1);
+      ctx.translate(px, py);
+      if (pp.state === 'float') ctx.translate(0, Math.sin(t * 1.6) * 6 * cam.z);
+      ctx.rotate(prot);
+      if (pp.crumpled) {
+        ctx.fillStyle = '#ded4bc';
+        ctx.beginPath();
+        const rr2 = mulberry32(41);
+        for (let k = 0; k < 12; k++) {
+          const aa = k / 12 * TAU, rr3 = 0.62 + rr2() * 0.38;
+          const vx = Math.cos(aa) * dw / 2 * rr3, vy = Math.sin(aa) * dh / 2 * rr3;
+          if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = '#f3ecd8';
+        ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+      }
+      const fs = dh * 0.5;
+      for (let k = 0; k < 4; k++) {
+        const fxx = -dw * 0.3 + k * dw * 0.2 + (k === 3 ? dw * 0.06 : 0);
+        const isDark = pp.darkFig && k === 3;
+        ctx.strokeStyle = isDark ? '#0a0c10' : (k === 0 ? '#b8433a' : '#4a6d8c');
+        ctx.lineWidth = 2 * cam.z;
+        ctx.beginPath();
+        ctx.arc(fxx, -fs * 0.3, fs * 0.16, 0, TAU);
+        ctx.moveTo(fxx, -fs * 0.14); ctx.lineTo(fxx, fs * 0.3);
+        ctx.moveTo(fxx - fs * 0.13, fs * 0.05); ctx.lineTo(fxx + fs * 0.13, fs * 0.05);
+        ctx.moveTo(fxx, fs * 0.3); ctx.lineTo(fxx - fs * 0.11, fs * 0.52);
+        ctx.moveTo(fxx, fs * 0.3); ctx.lineTo(fxx + fs * 0.11, fs * 0.52);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     return { toS, toY, doorX0, doorX1, carL, carR };
   }
@@ -432,12 +537,29 @@
     }
     R.strobe = strobe;
     // state kfs
-    R.floorNum = kfVal(S.floor, t, 13);
+    R.floorNum = stepVal(S.floor, t, 13);
     R.carW = kfVal(S.carW, t, 1250);
-    R.countdown = S.countdown && t >= S.countdown[0][0] ? kfValLin(S.countdown, t, null) : null;
+    const cdEnd = S.countdownEnd != null ? S.countdownEnd : Infinity;
+    R.countdown = S.countdown && t >= S.countdown[0][0] && t < cdEnd ? kfValLin(S.countdown, t, null) : null;
     R.descend = kfVal(S.desc, t, 0);
     R.hallLit = stepVal(S.hallLit, t, 0);
+    R.homeHall = stepVal(S.homeHall, t, 0);
     R.lobby = stepVal(S.lobby, t, 0);
+    R.prop = null;
+    if (S.prop) {
+      const pstate = stepVal(S.prop, t, 'none');
+      if (pstate !== 'none') {
+        R.prop = {
+          state: pstate,
+          crumpled: S.crumpleAt != null && t >= S.crumpleAt,
+          darkFig: S.darkFigAt != null && t >= S.darkFigAt,
+          x: kfValLin(S.propX, t, 880),
+          y: kfValLin(S.propY, t, 845),
+          rot: kfValLin(S.propRot, t, 0),
+          alpha: S.propAlpha ? kfVal(S.propAlpha, t, 1) : 1,
+        };
+      }
+    }
     // mirror state
     const mode = stepVal(S.mirror, t, 'normal');
     const lag = kfValLin(S.mirrorLag, t, 0);
@@ -447,6 +569,12 @@
     else if (mode === 'lag') ref = { pose: poseAt(youCh.kfs, t - lag), pal: PAL.mirror, alpha: 0.8, lag: 0 };
     else if (mode === 'stop') ref = { pose: P.stare, pal: PAL.mirror, alpha: 0.85 };
     else if (mode === 'shadow') ref = { pose: poseAt(S.chars.shadow.kfs, t), pal: PAL.shadow, alpha: 1 };
+    else if (mode === 'kid') ref = { pose: poseAt(S.chars.kid.kfs, t), pal: PAL.kid, alpha: 0.9, hMul: 0.62 };
+    else if (mode === 'waiters') ref = { multi: [
+      { pose: poseAt(S.chars.shadow.kfs, t), pal: PAL.shadow, a: 0.95 },
+      { pose: S.chars.grayYou ? poseAt(S.chars.grayYou.kfs, t) : P.grayWait, pal: PAL.gray, a: 0.9 },
+      { pose: S.chars.grayKid ? poseAt(S.chars.grayKid.kfs, t) : P.grayWait, pal: PAL.gray, a: 0.9, hMul: 0.62 },
+    ] };
     else if (mode === 'gone') ref = null;
     R.mirror = ref ? { ...ref, lag: 0 } : { pose: P.idle, pal: PAL.mirror, alpha: 0 };
 
@@ -457,7 +585,7 @@
 
     // characters
     const chars = {};
-    for (const name of ['you', 'shadow', 'hall', 'next']) {
+    for (const name of Object.keys(S.chars)) {
       const c = S.chars[name];
       if (!c) continue;
       const pose = poseAt(c.kfs, t);
@@ -469,8 +597,14 @@
         const xa = kfValLin(c.xk, t - 0.15, c.x), xb = kfValLin(c.xk, t + 0.15, c.x);
         speed = (xb - xa) / 0.3;
       }
-      const x0 = c.xk && c.xk.length ? c.xk[0][1] : c.x;
-      chars[name] = { x, x0, speed, y: c.y, h: c.h, visible, alpha, pose };
+      let dist = 0;
+      if (c.xk && c.xk.length > 1) {
+        for (let i = 1; i < c.xk.length && c.xk[i - 1][0] < t; i++) {
+          const a = c.xk[i - 1], b = c.xk[i];
+          dist += Math.abs(b[1] - a[1]) * clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+        }
+      }
+      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha, pose };
     }
     if (S.youDarkAt && t >= S.youDarkAt) {
       chars.you.dark = clamp((t - S.youDarkAt) / 9, 0, 1);
