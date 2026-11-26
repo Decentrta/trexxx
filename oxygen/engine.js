@@ -63,6 +63,7 @@
     wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     clutch: { lean: 0.1, headTilt: 0.12, headTurn: -0.2, crouch: 0.12, Ls: 55, Le: -95, Rs: 60, Re: -95, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
     ears: { lean: -0.05, headTilt: 0.1, headTurn: 0, crouch: 0.08, Ls: 100, Le: -35, Rs: -100, Re: 35, Lh: -8, Lk: 10, Rh: 8, Rk: -10, phase: 0, cycle: 0 },
+    reachUp: { lean: -0.04, headTilt: -0.34, headTurn: 0, crouch: 0, Ls: 170, Le: -4, Rs: -170, Re: 4, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     slump: { lean: 0.5, headTilt: 0.55, headTurn: 0, crouch: 0.58, Ls: 30, Le: 60, Rs: -30, Re: 50, Lh: -40, Lk: 92, Rh: 26, Rk: -70, phase: 0, cycle: 0 },
     nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
   };
@@ -371,6 +372,33 @@
       ctx.beginPath(); ctx.arc(0, -nh / 2 + 6 * cam.z, 4.4 * cam.z, 0, TAU); ctx.fill();
       ctx.restore();
     }
+    // radio log pinned by the console (the message that gives the rescue away)
+    {
+      const rx = toS(1620), ry = toY(470);
+      if (R.logLight > 0.02) {
+        const g1 = ctx.createRadialGradient(rx, ry, 10 * cam.z, rx, ry, 180 * cam.z);
+        g1.addColorStop(0, 'rgba(255,236,190,' + (0.34 * R.logLight * R.power) + ')');
+        g1.addColorStop(1, 'rgba(255,236,190,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(rx - 190 * cam.z, ry - 190 * cam.z, 380 * cam.z, 380 * cam.z);
+      }
+      ctx.save();
+      ctx.translate(rx, ry); ctx.rotate(-0.03);
+      const rw = 118 * cam.z, rh = 96 * cam.z;
+      ctx.fillStyle = '#d8d2be';
+      ctx.fillRect(-rw / 2, -rh / 2, rw, rh);
+      ctx.strokeStyle = '#8f8672'; ctx.lineWidth = 2; ctx.strokeRect(-rw / 2, -rh / 2, rw, rh);
+      ctx.fillStyle = '#39424e';
+      ctx.font = `bold ${Math.max(4, Math.round(8 * cam.z))}px Arial`; ctx.textAlign = 'center';
+      ctx.fillText('RADIO LOG - DAY 1', 0, -rh * 0.26);
+      ctx.font = `${Math.max(3.5, Math.round(7 * cam.z))}px Arial`;
+      ctx.fillText('SURFACE COMMAND', 0, -rh * 0.06);
+      ctx.fillText('RESCUE DIVERS WILL', 0, rh * 0.12);
+      ctx.fillText('REACH YOU. HOLD OUT.', 0, rh * 0.3);
+      ctx.fillStyle = '#8a2a2a';
+      ctx.beginPath(); ctx.arc(0, -rh / 2 + 5 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
     // wall-mounted countdown timer (reads the same clock as the HUD)
     {
       const tx = toS(1120), ty = toY(280);
@@ -598,10 +626,10 @@
       // viewport window (outside: the drowned rescue team)
       {
         const vx0 = toS(1730), vx1 = toS(1905), vy0 = toY(560), vy1 = toY(380);
-        ctx.fillStyle = '#02060c';
+        ctx.fillStyle = '#081c2e';
         ctx.fillRect(vx0, vy1, vx1 - vx0, vy0 - vy1);
         const vg2 = ctx.createLinearGradient(0, vy1, 0, vy0);
-        vg2.addColorStop(0, '#061524'); vg2.addColorStop(1, '#020509');
+        vg2.addColorStop(0, '#123351'); vg2.addColorStop(1, '#071a2c');
         ctx.fillStyle = vg2;
         ctx.fillRect(vx0, vy1, vx1 - vx0, vy0 - vy1);
         ctx.save();
@@ -615,25 +643,42 @@
         if (R.windowDivers > 0.01) {
           ctx.save();
           ctx.globalAlpha = R.windowDivers;
+          const lamps = Math.round(R.diverLamps);
           const dv = [
-            { fx: 0.24, fy: 0.55, rot: 0.35, bob: 0.9 },
-            { fx: 0.55, fy: 0.42, rot: -0.1, bob: 1.7 },
-            { fx: 0.82, fy: 0.62, rot: 0.6, bob: 0.4 },
+            { fx: 0.22, fy: 0.5, rot: 0.3, bob: 0.9, lamp: 1 },
+            { fx: 0.52, fy: 0.38, rot: -0.08, bob: 1.7, lamp: 2 },
+            { fx: 0.8, fy: 0.58, rot: 0.55, bob: 0.4, lamp: 3 },
           ];
           for (const d of dv) {
-            const dx = vx0 + (vx1 - vx0) * d.fx, dy = vy1 + (vy0 - vy1) * d.fy + Math.sin(t * 0.9 + d.bob) * 5 * cam.z;
+            const dx = vx0 + (vx1 - vx0) * d.fx, dy = vy1 + (vy0 - vy1) * d.fy + Math.sin(t * 0.5 + d.bob) * 2.5 * cam.z;
+            const k = 1.35 * cam.z;
             ctx.save();
             ctx.translate(dx, dy); ctx.rotate(d.rot);
+            ctx.strokeStyle = 'rgba(140,170,190,0.5)'; ctx.lineWidth = 1.8 * k;
+            ctx.beginPath(); ctx.moveTo(0, -22 * k); ctx.quadraticCurveTo(20 * k, -80 * k, 46 * k, -170 * k); ctx.stroke();
             ctx.strokeStyle = '#0a141f'; ctx.fillStyle = '#0a141f'; ctx.lineCap = 'round';
-            ctx.lineWidth = 7 * cam.z;
-            ctx.beginPath(); ctx.arc(0, -26 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(0, -14 * cam.z); ctx.lineTo(0, 18 * cam.z); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-3 * cam.z, -8 * cam.z); ctx.lineTo(-20 * cam.z, 4 * cam.z); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(3 * cam.z, -8 * cam.z); ctx.lineTo(22 * cam.z, -2 * cam.z); ctx.stroke();
+            ctx.lineWidth = 11 * k;
+            ctx.beginPath(); ctx.arc(0, -30 * k, 16 * k, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, -16 * k); ctx.lineTo(0, 22 * k); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-4 * k, -8 * k); ctx.lineTo(-30 * k, 10 * k); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(4 * k, -6 * k); ctx.lineTo(30 * k, -5 * k); ctx.stroke();
             ctx.fillStyle = '#0d1826';
-            ctx.fillRect(-8 * cam.z, 12 * cam.z, 16 * cam.z, 30 * cam.z);
+            ctx.fillRect(-15 * k, 2 * k, 30 * k, 40 * k);
+            ctx.beginPath(); ctx.moveTo(-3 * k, 22 * k); ctx.lineTo(-11 * k, 54 * k); ctx.lineTo(-2 * k, 48 * k); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(3 * k, 22 * k); ctx.lineTo(11 * k, 54 * k); ctx.lineTo(2 * k, 48 * k); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#131f2e';
-            ctx.beginPath(); ctx.arc(0, -26 * cam.z, 6.4 * cam.z, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, -30 * k, 8.5 * k, 0, TAU); ctx.fill();
+            if (lamps >= d.lamp) {
+              ctx.fillStyle = 'rgba(191,232,255,0.16)';
+              ctx.beginPath();
+              ctx.moveTo(5 * k, -31 * k);
+              ctx.lineTo(46 * k, -6 * k); ctx.lineTo(52 * k, 26 * k);
+              ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#bfe8ff';
+              ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = 20 * k;
+              ctx.beginPath(); ctx.arc(5 * k, -31 * k, 3.6 * k, 0, TAU); ctx.fill();
+              ctx.shadowBlur = 0;
+            }
             ctx.restore();
           }
           ctx.restore();
@@ -973,6 +1018,8 @@
     R.note = kfVal(S.note, t, 1);
     R.porthShadow = kfVal(S.porthShadow, t, 0);
     R.windowDivers = kfVal(S.windowDivers, t, 0);
+    R.diverLamps = kfValLin(S.diverLamps, t, 3);
+    R.logLight = kfVal(S.logLight, t, 0);
     R.exterior = kfVal(S.exterior, t, 0);
     R.wheelRot = kfValLin(S.wheelRot, t, 0);
     R.welded = kfVal(S.welded, t, 0);

@@ -232,14 +232,16 @@ const S = {
   duration: 360,
   o2: [[0, 30], [48, 29.97], [120, 22], [180, 15], [240, 8], [260, 6], [312, 0], [400, 0]],
   depth: [[0, 3400], [360, 3465]],
-  water: [[0, 1150], [180, 1000], [200, 950], [240, 910], [241, 780], [244, 650], [248, 550], [256, 460], [280, 360], [300, 260], [306, 205], [400, 205]],
+  water: [[0, 1150], [180, 1000], [200, 950], [240, 910], [241, 780], [244, 650], [248, 550], [256, 460], [280, 360], [300, 260], [306, 205], [314, 172], [320, 150], [400, 150]],
   leaks: [[0, 0.4], [60, 0.6], [120, 0.8], [180, 1], [240, 1], [400, 1]],
   leverRot: [[0, 0], [240, 0], [241.5, 1], [400, 1]],
-  power: [[0, 1], [312, 1], [314, 0], [400, 0]],
+  power: [[0, 1], [314, 1], [316, 0], [400, 0]],
   sonarOn: [[0, 0], [125, 1], [400, 1]],
   sonarCreature: [[0, 0], [125, 1], [400, 1]],
   porthShadow: [[0, 0], [92, 0], [95, 1], [112, 1], [115, 0], [400, 0]],
   windowDivers: [[0, 0], [288, 0], [290, 1], [400, 1]],
+  diverLamps: [[0, 3], [293, 3], [295, 2], [297, 1], [299, 0], [400, 0]],
+  logLight: [[0, 0], [299.5, 0], [300.5, 1], [306.5, 1], [307.5, 0], [400, 0]],
   exterior: [[0, 0], [338, 0], [339, 1], [352, 1], [353, 0], [400, 0]],
   prop: [[0, 'none'], [274, 'rec'], [278, 'recHeld'], [296, 'rec'], [400, 'rec']],
   propX: [[274, 1755], [296, 1755], [400, 1755]],
@@ -263,7 +265,8 @@ const S = {
     { t0: 258, t1: 266, cx: 1600, z: 0.95 },
     { t0: 266, t1: 286, cx: 1780, z: 1.1 },
     { t0: 286, t1: 300, cx: 1810, z: 1.2 },
-    { t0: 300, t1: 326, cx: 1300, z: 0.85 },
+    { t0: 300, t1: 308, cx: 1480, z: 1.05 },
+    { t0: 308, t1: 326, cx: 1330, z: 0.9 },
     { t0: 326, t1: 360, cx: 1300, z: 0.85 },
   ],
   chars: {
@@ -274,12 +277,12 @@ const S = {
     },
     you: {
       x: 1200, h: 310, build: { w: 1.25 }, acc: ['suit'],
-      xk: [[0, 1200], [8, 1200], [13, 980], [26, 980], [30, 1150], [36, 1150], [44, 1150], [48, 1150], [52, 1150], [60, 1150], [88, 1150], [92, 1290], [102, 1290], [112, 1240], [118, 1240], [122, 1240], [127, 1690], [158, 1690], [163, 1690], [166, 1650], [180, 1650], [182, 1650], [194, 1650], [200, 1650], [216, 1650], [226, 1560], [236, 1560], [240, 1560], [248, 1560], [258, 1560], [264, 1690], [274, 1690], [286, 1690], [289, 1810], [300, 1810], [306, 1750], [314, 1750], [400, 1750]],
+      xk: [[0, 1200], [8, 1200], [13, 980], [26, 980], [30, 1150], [36, 1150], [44, 1150], [48, 1150], [52, 1150], [60, 1150], [88, 1150], [92, 1290], [102, 1290], [112, 1240], [118, 1240], [122, 1240], [127, 1690], [158, 1690], [163, 1690], [166, 1650], [180, 1650], [182, 1650], [194, 1650], [200, 1650], [216, 1650], [226, 1560], [236, 1560], [240, 1560], [248, 1560], [258, 1560], [264, 1690], [274, 1690], [286, 1690], [289, 1810], [297, 1810], [299, 1700], [400, 1700]],
       kfs: [
         [0, 'down'], [4, 'kneel'], [7, 'idle'],
         [9, 'walk'], [13, 'walk'], [14, 'idle'], [15, 'stare'], [24, 'stare'], [25, 'idle'],
         [29, 'walk'], [31, 'walk'], [33, 'idle'], [36, 'wrist'], [39, 'wrist'], [41, 'idle'],
-        [47, 'stare'], [48, 'frozen'], [52, 'frozen'], [53, 'back'], [56, 'back'], [58, 'idle'],
+        [42, 'stare'], [47, 'stare'], [48, 'frozen'], [52, 'frozen'], [53, 'back'], [56, 'back'], [58, 'idle'],
         [62, 'stare'], [84, 'stare'], [86, 'idle'],
         [88, 'idle'], [89, 'walk'], [92, 'walk'], [93, 'stare'], [100, 'stare'], [101, 'frozen'], [110, 'frozen'], [111, 'back'], [113, 'back'], [116, 'idle'],
         [120, 'stare'], [122, 'run'], [126, 'run'], [127, 'idle'],
@@ -291,7 +294,9 @@ const S = {
         [258, 'idle'], [259, 'walk'], [263, 'walk'], [264, 'idle'],
         [266, 'shock'], [268, 'back'], [272, 'back'], [273, 'idle'],
         [274, 'reach'], [276, 'reach'], [278, 'press'], [281, 'stare'], [285, 'stare'], [286, 'idle'],
-        [287, 'walk'], [289, 'walk'], [290, 'stare'], [295, 'stare'], [296, 'kneel'], [304, 'kneel'], [306, 'clutch'], [313, 'clutch'], [314, 'down'],
+        [287, 'walk'], [289, 'walk'], [290, 'stare'], [296, 'stare'], [297, 'walk'], [299, 'walk'],
+        [300, 'stare'], [306, 'stare'], [308, 'reachUp'], [313, 'reachUp'],
+        [315, 'back'], [317, 'kneel'], [319, 'down'],
       ],
       vis: [[0, 1], [400, 1]],
     },
@@ -316,6 +321,8 @@ const S = {
     { t: 18, txt: '"THE SUB IS SINKING.', d: 2.6 },
     { t: 21, txt: 'IF I DON\u2019T COME BACK, FOLLOW THE RULES."', d: 3.2 },
     { t: 26, txt: 'HE IS THE ONLY ONE AWAKE.', d: 2.6 },
+    { t: 42, txt: 'A RADIO LOG ON THE BULKHEAD.', d: 2.2 },
+    { t: 45, txt: 'DAY 1: DIVERS WILL REACH YOU.', d: 2.8 },
     { t: 54, txt: 'IT CAME FROM OUTSIDE.', d: 2.4 },
     { t: 98, txt: 'SOMETHING PASSED THE PORTHOLE.', d: 2.8 },
     { t: 138, txt: 'THE SONAR SHOWS A MONSTER.', d: 2.6 },
@@ -327,10 +334,14 @@ const S = {
     { t: 268, txt: 'THE CAPTAIN.', d: 2 },
     { t: 272, txt: 'DEAD FOR DAYS.', d: 2.4 },
     { t: 282, txt: 'THE VOICE WAS A TAPE LOOP.', d: 3 },
-    { t: 290, txt: 'IT WAS NEVER A MONSTER.', d: 2.6 },
-    { t: 294, txt: 'IT WAS THE RESCUE TEAM.', d: 2.8 },
-    { t: 298, txt: 'AND HE FLOODED THEM OUT.', d: 3 },
-    { t: 306, txt: 'THE AIR POCKET AT THE TOP.', d: 2.6 },
+    { t: 290, txt: 'IT WAS NEVER A MONSTER.', d: 2.2 },
+    { t: 293, txt: 'DIVERS.', d: 2 },
+    { t: 295.5, txt: 'THE RESCUE TEAM.', d: 2.2 },
+    { t: 298, txt: 'HE KILLED THEM.', d: 2.4 },
+    { t: 301.5, txt: 'THE RADIO LOG. DAY ONE:', d: 2.4 },
+    { t: 304.5, txt: '"DIVERS WILL REACH YOU."', d: 2.8 },
+    { t: 308.5, txt: 'THE LAST POCKET OF AIR.', d: 2.4 },
+    { t: 315, txt: 'NOTHING LEFT TO BREATHE.', d: 3 },
   ],
   chapters: [
     { t: 0, txt: 'OXYGEN', sub: 'A FILM WITHOUT DIALOGUE', d: 2.8 },
@@ -382,6 +393,9 @@ const S = {
     { t: 193, d: 0.5, type: 'shake', amp: 12 },
     { t: 196, d: 0.5, type: 'shake', amp: 13 },
     { t: 240, d: 2, type: 'shake', amp: 20 },
+    { t: 240.9, d: 0.7, type: 'bangRipple', side: 'L', amp: 1.9 },
+    { t: 241.5, d: 0.7, type: 'bangRipple', side: 'L', amp: 1.9 },
+    { t: 242.1, d: 0.7, type: 'bangRipple', side: 'L', amp: 1.9 },
     { t: 243, d: 0.8, type: 'shake', amp: 6 },
     { t: 312, d: 1.2, type: 'shake', amp: 10 },
     { t: 128, d: 1, type: 'glitch' },
@@ -393,7 +407,7 @@ const S = {
     { t: 163, d: 1.5, type: 'flicker' },
     { t: 240, d: 2, type: 'flicker' },
     { t: 312, d: 3, type: 'flicker' },
-    { t: 314, d: 10, type: 'lightsOut', a: 0.97 },
+    { t: 318, d: 10, type: 'lightsOut', a: 0.97 },
     { t: 240, d: 0.8, type: 'flash', a: 0.3 },
     { t: 318, d: 5, type: 'iris', close: true },
   ],
@@ -415,6 +429,7 @@ const S = {
       [182, 'breath'],
       [194, 'voiceA'], [200, 'voiceB'], [205, 'voiceC'], [211, 'voiceD'], [258, 'voiceE'], [264, 'voiceF'],
       [240, 'clank'], [240.3, 'hiss'], [241, 'rush'],
+      [240.9, 'knock'], [241.5, 'knock'], [242.1, 'knockD'], [242.7, 'knockD'],
       [243, 'silenceHit'], [312, 'silenceHit'], [312, 'powerdown'],
       [282, 'sting'],
     ],
@@ -489,6 +504,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     clutch: { lean: 0.1, headTilt: 0.12, headTurn: -0.2, crouch: 0.12, Ls: 55, Le: -95, Rs: 60, Re: -95, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
     ears: { lean: -0.05, headTilt: 0.1, headTurn: 0, crouch: 0.08, Ls: 100, Le: -35, Rs: -100, Re: 35, Lh: -8, Lk: 10, Rh: 8, Rk: -10, phase: 0, cycle: 0 },
+    reachUp: { lean: -0.04, headTilt: -0.34, headTurn: 0, crouch: 0, Ls: 170, Le: -4, Rs: -170, Re: 4, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     slump: { lean: 0.5, headTilt: 0.55, headTurn: 0, crouch: 0.58, Ls: 30, Le: 60, Rs: -30, Re: 50, Lh: -40, Lk: 92, Rh: 26, Rk: -70, phase: 0, cycle: 0 },
     nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
   };
@@ -797,6 +813,33 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       ctx.beginPath(); ctx.arc(0, -nh / 2 + 6 * cam.z, 4.4 * cam.z, 0, TAU); ctx.fill();
       ctx.restore();
     }
+    // radio log pinned by the console (the message that gives the rescue away)
+    {
+      const rx = toS(1620), ry = toY(470);
+      if (R.logLight > 0.02) {
+        const g1 = ctx.createRadialGradient(rx, ry, 10 * cam.z, rx, ry, 180 * cam.z);
+        g1.addColorStop(0, 'rgba(255,236,190,' + (0.34 * R.logLight * R.power) + ')');
+        g1.addColorStop(1, 'rgba(255,236,190,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(rx - 190 * cam.z, ry - 190 * cam.z, 380 * cam.z, 380 * cam.z);
+      }
+      ctx.save();
+      ctx.translate(rx, ry); ctx.rotate(-0.03);
+      const rw = 118 * cam.z, rh = 96 * cam.z;
+      ctx.fillStyle = '#d8d2be';
+      ctx.fillRect(-rw / 2, -rh / 2, rw, rh);
+      ctx.strokeStyle = '#8f8672'; ctx.lineWidth = 2; ctx.strokeRect(-rw / 2, -rh / 2, rw, rh);
+      ctx.fillStyle = '#39424e';
+      ctx.font = `bold ${Math.max(4, Math.round(8 * cam.z))}px Arial`; ctx.textAlign = 'center';
+      ctx.fillText('RADIO LOG - DAY 1', 0, -rh * 0.26);
+      ctx.font = `${Math.max(3.5, Math.round(7 * cam.z))}px Arial`;
+      ctx.fillText('SURFACE COMMAND', 0, -rh * 0.06);
+      ctx.fillText('RESCUE DIVERS WILL', 0, rh * 0.12);
+      ctx.fillText('REACH YOU. HOLD OUT.', 0, rh * 0.3);
+      ctx.fillStyle = '#8a2a2a';
+      ctx.beginPath(); ctx.arc(0, -rh / 2 + 5 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
     // wall-mounted countdown timer (reads the same clock as the HUD)
     {
       const tx = toS(1120), ty = toY(280);
@@ -1024,10 +1067,10 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       // viewport window (outside: the drowned rescue team)
       {
         const vx0 = toS(1730), vx1 = toS(1905), vy0 = toY(560), vy1 = toY(380);
-        ctx.fillStyle = '#02060c';
+        ctx.fillStyle = '#081c2e';
         ctx.fillRect(vx0, vy1, vx1 - vx0, vy0 - vy1);
         const vg2 = ctx.createLinearGradient(0, vy1, 0, vy0);
-        vg2.addColorStop(0, '#061524'); vg2.addColorStop(1, '#020509');
+        vg2.addColorStop(0, '#123351'); vg2.addColorStop(1, '#071a2c');
         ctx.fillStyle = vg2;
         ctx.fillRect(vx0, vy1, vx1 - vx0, vy0 - vy1);
         ctx.save();
@@ -1041,25 +1084,42 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         if (R.windowDivers > 0.01) {
           ctx.save();
           ctx.globalAlpha = R.windowDivers;
+          const lamps = Math.round(R.diverLamps);
           const dv = [
-            { fx: 0.24, fy: 0.55, rot: 0.35, bob: 0.9 },
-            { fx: 0.55, fy: 0.42, rot: -0.1, bob: 1.7 },
-            { fx: 0.82, fy: 0.62, rot: 0.6, bob: 0.4 },
+            { fx: 0.22, fy: 0.5, rot: 0.3, bob: 0.9, lamp: 1 },
+            { fx: 0.52, fy: 0.38, rot: -0.08, bob: 1.7, lamp: 2 },
+            { fx: 0.8, fy: 0.58, rot: 0.55, bob: 0.4, lamp: 3 },
           ];
           for (const d of dv) {
-            const dx = vx0 + (vx1 - vx0) * d.fx, dy = vy1 + (vy0 - vy1) * d.fy + Math.sin(t * 0.9 + d.bob) * 5 * cam.z;
+            const dx = vx0 + (vx1 - vx0) * d.fx, dy = vy1 + (vy0 - vy1) * d.fy + Math.sin(t * 0.5 + d.bob) * 2.5 * cam.z;
+            const k = 1.35 * cam.z;
             ctx.save();
             ctx.translate(dx, dy); ctx.rotate(d.rot);
+            ctx.strokeStyle = 'rgba(140,170,190,0.5)'; ctx.lineWidth = 1.8 * k;
+            ctx.beginPath(); ctx.moveTo(0, -22 * k); ctx.quadraticCurveTo(20 * k, -80 * k, 46 * k, -170 * k); ctx.stroke();
             ctx.strokeStyle = '#0a141f'; ctx.fillStyle = '#0a141f'; ctx.lineCap = 'round';
-            ctx.lineWidth = 7 * cam.z;
-            ctx.beginPath(); ctx.arc(0, -26 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(0, -14 * cam.z); ctx.lineTo(0, 18 * cam.z); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-3 * cam.z, -8 * cam.z); ctx.lineTo(-20 * cam.z, 4 * cam.z); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(3 * cam.z, -8 * cam.z); ctx.lineTo(22 * cam.z, -2 * cam.z); ctx.stroke();
+            ctx.lineWidth = 11 * k;
+            ctx.beginPath(); ctx.arc(0, -30 * k, 16 * k, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, -16 * k); ctx.lineTo(0, 22 * k); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-4 * k, -8 * k); ctx.lineTo(-30 * k, 10 * k); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(4 * k, -6 * k); ctx.lineTo(30 * k, -5 * k); ctx.stroke();
             ctx.fillStyle = '#0d1826';
-            ctx.fillRect(-8 * cam.z, 12 * cam.z, 16 * cam.z, 30 * cam.z);
+            ctx.fillRect(-15 * k, 2 * k, 30 * k, 40 * k);
+            ctx.beginPath(); ctx.moveTo(-3 * k, 22 * k); ctx.lineTo(-11 * k, 54 * k); ctx.lineTo(-2 * k, 48 * k); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(3 * k, 22 * k); ctx.lineTo(11 * k, 54 * k); ctx.lineTo(2 * k, 48 * k); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#131f2e';
-            ctx.beginPath(); ctx.arc(0, -26 * cam.z, 6.4 * cam.z, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, -30 * k, 8.5 * k, 0, TAU); ctx.fill();
+            if (lamps >= d.lamp) {
+              ctx.fillStyle = 'rgba(191,232,255,0.16)';
+              ctx.beginPath();
+              ctx.moveTo(5 * k, -31 * k);
+              ctx.lineTo(46 * k, -6 * k); ctx.lineTo(52 * k, 26 * k);
+              ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#bfe8ff';
+              ctx.shadowColor = '#bfe8ff'; ctx.shadowBlur = 20 * k;
+              ctx.beginPath(); ctx.arc(5 * k, -31 * k, 3.6 * k, 0, TAU); ctx.fill();
+              ctx.shadowBlur = 0;
+            }
             ctx.restore();
           }
           ctx.restore();
@@ -1399,6 +1459,8 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     R.note = kfVal(S.note, t, 1);
     R.porthShadow = kfVal(S.porthShadow, t, 0);
     R.windowDivers = kfVal(S.windowDivers, t, 0);
+    R.diverLamps = kfValLin(S.diverLamps, t, 3);
+    R.logLight = kfVal(S.logLight, t, 0);
     R.exterior = kfVal(S.exterior, t, 0);
     R.wheelRot = kfValLin(S.wheelRot, t, 0);
     R.welded = kfVal(S.welded, t, 0);
