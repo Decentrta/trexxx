@@ -19,6 +19,7 @@
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
+    pointL: { lean: 0.1, headTilt: 0.04, headTurn: -0.4, crouch: 0, Ls: -84, Le: -8, Rs: 8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 118, Re: 26, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 132, Le: -58, Rs: 140, Re: -62, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
@@ -28,7 +29,7 @@
     brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 40, Le: -84, Rs: 50, Re: -90, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
     driverIdle: { lean: 0.02, headTilt: 0, headTurn: 0, crouch: 0, Ls: -8, Le: 10, Rs: 8, Re: 10, Lh: -3, Lk: 3, Rh: 3, Rk: -3, phase: 0, cycle: 0 },
-    driverHand: { lean: 0.04, headTilt: 0.1, headTurn: 0, crouch: 0, Ls: 78, Le: -16, Rs: -8, Le2: 0, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    driverHand: { lean: 0.04, headTilt: 0.1, headTurn: 0, crouch: 0, Ls: -8, Le: 10, Rs: -84, Re: -12, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
     push: { lean: 0.3, headTilt: -0.06, headTurn: 0.25, crouch: 0.12, Ls: 72, Le: -4, Rs: 90, Re: -2, Lh: -16, Lk: 22, Rh: 12, Rk: -14, phase: 0, cycle: 0 },
   };
@@ -59,6 +60,15 @@
     }
     return kfs[kfs.length - 1][1];
   }
+  function kfValLin(kfs, t, base) { // linear interpolation - no ice drift
+    if (kfs == null) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+    }
+    return kfs[kfs.length - 1][1];
+  }
   function stepVal(kfs, t, base) { // hard cuts, no interpolation
     if (kfs == null) return base;
     let v = base;
@@ -72,14 +82,16 @@
     const x = st.x, y = st.y, h = st.h || 300;
     const s = h / 300;
     const pose = st.pose || P.idle;
-    const ph = pose.cycle ? t * pose.cycle * TAU + (seed || 0) : 0;
+    const speed = Math.abs(st.speed || 0);
+    const ph = pose.cycle ? (st.dist || 0) * (pose.cycle > 8 ? 0.02 : 0.023) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
     if (pose.cycle) {
-      const swing = pose === P.run ? 42 : 26;
+      const isRun = pose.cycle > 8;
+      const swing = isRun ? 42 : 26;
       Ls += Math.sin(ph) * swing; Le += Math.max(0, -Math.sin(ph)) * 40;
       Rs += Math.sin(ph + Math.PI) * swing; Re += Math.max(0, -Math.sin(ph + Math.PI)) * 40;
-      Lh += Math.sin(ph + Math.PI) * (pose === P.run ? 46 : 26); Lk += Math.max(0, Math.sin(ph + Math.PI)) * (pose === P.run ? 60 : 24);
-      Rh += Math.sin(ph) * (pose === P.run ? 46 : 26); Rk += Math.max(0, Math.sin(ph)) * (pose === P.run ? 60 : 24);
+      Lh += Math.sin(ph + Math.PI) * (isRun ? 46 : 26); Lk += Math.max(0, Math.sin(ph + Math.PI)) * (isRun ? 60 : 24);
+      Rh += Math.sin(ph) * (isRun ? 46 : 26); Rk += Math.max(0, Math.sin(ph)) * (isRun ? 60 : 24);
     }
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
@@ -87,7 +99,7 @@
     ctx.save();
     ctx.globalAlpha = st.visible != null ? st.visible : 1;
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = 20; }
-    ctx.translate(x, y + (pose.cycle ? Math.abs(Math.sin(ph)) * -8 * s : 0));
+    ctx.translate(x, y + (pose.cycle ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
     ctx.rotate(pose.lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // legs
@@ -283,6 +295,7 @@
       const st = {
         x: toS(c.x), y: toY(c.y || FLOOR), h: (c.h || 300) * cam.z,
         visible: c.visible, pose: c.pose,
+        dist: c.x - c.x0, speed: (c.speed || 0) * cam.z,
       };
       let pal = PAL[name];
       if (c.gray != null && c.gray > 0.01) {
@@ -375,17 +388,26 @@
       const c = S.chars[name];
       if (!c) continue;
       const pose = poseAt(c.kfs, t);
-      let x = kfVal(c.xk, t, c.x);
+      const x = kfValLin(c.xk, t, c.x);
       const visible = kfVal(c.vis, t, c.visible != null ? c.visible : 1);
       let col = null;
       if (freezeAll > 0 && name !== 'you') col = 1;
-      chars[name] = { x, y: c.y, h: c.h, visible, pose, gray: col };
+      let speed = 0;
+      if (c.xk && c.xk.length > 1) {
+        const xa = kfValLin(c.xk, t - 0.15, c.x), xb = kfValLin(c.xk, t + 0.15, c.x);
+        speed = (xb - xa) / 0.3;
+      }
+      const x0 = c.xk && c.xk.length ? c.xk[0][1] : c.x;
+      chars[name] = { x, x0, speed, y: c.y, h: c.h, visible, pose, gray: col };
     }
     // girl graying at grab
     if (S.girlGrabAt && t >= S.girlGrabAt) {
       const p = clamp((t - S.girlGrabAt) / 1.2, 0, 1);
-      chars.girl.pose = p >= 1 ? P.frozen : chars.girl.pose;
+      if (t < (S.girlWakeAt || Infinity)) chars.girl.pose = p >= 1 ? P.frozen : chars.girl.pose;
       chars.girl.gray = p;
+    }
+    if (S.girlWakeAt && t >= S.girlWakeAt) {
+      chars.girl.gray = clamp(1 - (t - S.girlWakeAt) / 1.5, 0, 1);
     }
     S.grays = grays;
     S._chars = chars;
