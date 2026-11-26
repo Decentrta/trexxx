@@ -52,19 +52,19 @@
     kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
-    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 132, Le: -58, Rs: 140, Re: -62, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 116, Le: -44, Rs: 124, Re: -48, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 118, Re: 26, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 40, Le: -84, Rs: 50, Re: -90, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 106, Re: 20, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 58, Le: -26, Rs: 64, Re: -28, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
     claw: { lean: 0.3, headTilt: 0.2, headTurn: 0.3, crouch: 0.14, Ls: 96, Le: -70, Rs: 104, Re: -74, Lh: -14, Lk: 20, Rh: 12, Rk: -16, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
     wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     pointL: { lean: 0.1, headTilt: 0.04, headTurn: -0.4, crouch: 0, Ls: -84, Le: -8, Rs: 8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    grayWait: { lean: 0.14, headTilt: 0.5, headTurn: 0, crouch: 0.12, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
-    grayRaise: { lean: 0.1, headTilt: -0.04, headTurn: 0, crouch: 0.1, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
+    grayWait: { lean: 0.3, headTilt: 0.72, headTurn: 0, crouch: 0.26, Ls: 8, Le: 18, Rs: -8, Re: 18, Lh: -5, Lk: 10, Rh: 5, Rk: -10, phase: 0, cycle: 0 },
+    grayRaise: { lean: 0.22, headTilt: -0.06, headTurn: 0, crouch: 0.2, Ls: 8, Le: 18, Rs: -8, Re: 18, Lh: -5, Lk: 10, Rh: 5, Rk: -10, phase: 0, cycle: 0 },
     grab: { lean: 0.24, headTilt: 0.12, headTurn: 0.3, crouch: 0.1, Ls: -14, Le: 10, Rs: 104, Re: -12, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
     nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
   };
@@ -90,10 +90,12 @@
     const s = h / 300;
     const pose = st.pose || P.idle;
     const speed = Math.abs(st.speed || 0);
-    const ph = pose.cycle ? (st.dist || 0) * (pose.cycle > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
+    const bw = (st.build && st.build.w) || 1;
+    const cyc = pose.cycle || (speed > 18 && !st.noStep ? 5.5 : 0);
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
-    if (pose.cycle) {
-      const isRun = pose.cycle > 8;
+    if (cyc) {
+      const isRun = cyc > 8;
       const hip = isRun ? 30 : 24;
       const kneeF = isRun ? 55 : 30;
       const arm = isRun ? 24 : 12;
@@ -106,15 +108,15 @@
     if (pose.noNo) { var headOsc = Math.sin(t * 9.5) * 0.55; } else { var headOsc = 0; }
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
-    const lw = 14 * s;
+    const lw = 14 * s * bw;
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
-    ctx.translate(x, y + (pose.cycle ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
+    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
     ctx.rotate(pose.lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.lineWidth = lw;
-    const hipW = 12 * s;
+    const hipW = 12 * s * bw;
     function seg(ax, ay, a1, l1, a2, l2) {
       const A1 = a1 * RAD, A2 = (a1 + a2) * RAD;
       const bx = ax + Math.sin(A1) * l1, by = ay + Math.cos(A1) * l1;
@@ -127,7 +129,16 @@
     seg(hipW, hipY, Rh, legL, Rk, legS);
     ctx.lineWidth = lw * 1.05;
     ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
-    const shW = 20 * s;
+    const shW = 20 * s * bw;
+    if (st.acc && st.acc.includes('skirt')) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-14 * s * bw, hipY + 6);
+      ctx.lineTo(14 * s * bw, hipY + 6);
+      ctx.lineTo(30 * s * bw, hipY + 78 * s * cr);
+      ctx.lineTo(-30 * s * bw, hipY + 78 * s * cr);
+      ctx.closePath(); ctx.fill();
+    }
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     ctx.save();
@@ -135,6 +146,13 @@
     ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
     ctx.fillStyle = pal.line;
     ctx.beginPath(); ctx.arc(0, 0, 32 * s, 0, TAU); ctx.fill();
+    if (st.acc && st.acc.includes('hat')) {
+      ctx.beginPath(); ctx.arc(0, -18 * s, 19 * s, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-30 * s, -20 * s, 60 * s, 6 * s);
+    }
+    if (st.acc && st.acc.includes('pigtails')) {
+      ctx.beginPath(); ctx.arc(-38 * s, 4 * s, 10 * s, 0, TAU); ctx.arc(38 * s, 4 * s, 10 * s, 0, TAU); ctx.fill();
+    }
     if (pal.eyes) {
       ctx.shadowColor = pal.eyes; ctx.shadowBlur = 14;
       ctx.fillStyle = pal.eyes;
@@ -156,7 +174,7 @@
     next: { line: '#f2f2f0', face: 'white' },
     shadow: { line: '#05070b', face: 'none', eyes: '#f4f6ff', shadow: '#000010', blur: 26 },
     mirror: { line: '#9aa4b2', face: 'white' },
-    gray: { line: '#454c56', face: 'none' },
+    gray: { line: '#6d7784', face: 'none' },
   };
 
   // ── scene ──
@@ -404,18 +422,26 @@
         ctx.fillText(String(b.f), b.x, b.y + 4.5 * cam.z);
       }
     }
-    // alarm button at the bottom of the panel
+    // close-doors + alarm at the bottom of the panel
     {
-      const ax0 = pX - pW * 0.32, ay0 = pTop + 386 * cam.z, aw = pW * 0.64, ah = 30 * cam.z;
+      const bw2 = pW * 0.42, bh = 30 * cam.z, by0 = pTop + 386 * cam.z;
+      const closeLit = R.pressedBtn === 'close';
       const alarmLit = R.pressedBtn === 'alarm';
-      ctx.beginPath(); ctx.roundRect(ax0, ay0, aw, ah, 6 * cam.z);
+      ctx.beginPath(); ctx.roundRect(pX - pW * 0.36, by0, bw2, bh, 6 * cam.z);
+      ctx.fillStyle = '#0a1410';
+      if (closeLit) { ctx.shadowColor = '#3ddc84'; ctx.shadowBlur = 20; }
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = closeLit ? '#8ff5bc' : '#3f5a4c'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
+      ctx.fillStyle = closeLit ? '#8ff5bc' : '#5f7a6c';
+      ctx.font = `bold ${Math.round(11 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
+      ctx.fillText('CLOSE', pX - pW * 0.36 + bw2 / 2, by0 + bh * 0.68);
+      ctx.beginPath(); ctx.roundRect(pX + pW * 0.36 - bw2, by0, bw2, bh, 6 * cam.z);
       ctx.fillStyle = '#1a0708';
       if (alarmLit) { ctx.shadowColor = '#ff2e2e'; ctx.shadowBlur = 22; }
       ctx.fill(); ctx.shadowBlur = 0;
       ctx.strokeStyle = alarmLit ? '#ff5a4a' : '#a03030'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
       ctx.fillStyle = alarmLit ? '#ffb0a0' : '#a03030';
-      ctx.font = `bold ${Math.round(11 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
-      ctx.fillText('ALARM', pX, ay0 + ah * 0.68);
+      ctx.fillText('ALARM', pX + pW * 0.36 - bw2 / 2, by0 + bh * 0.68);
     }
 
     // ceiling light
@@ -452,6 +478,7 @@
       const st = {
         x: toS(c.x), y: toY(c.y || FLOOR), h: (c.h || 300) * cam.z,
         visible: c.visible, pose: c.pose, dist: c.dist || 0, speed: (c.speed || 0) * cam.z,
+        build: c.build, acc: c.acc, noStep: c.noStep,
       };
       const drawn = drawStick(ctx, st, pal, t, name.length * 7.3);
       if (name === 'you') { R.youInfo = st; R.youHands = drawn; }
@@ -604,7 +631,7 @@
           dist += Math.abs(b[1] - a[1]) * clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
         }
       }
-      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha, pose };
+      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha, pose, build: c.build, acc: c.acc, noStep: c.noStep };
     }
     if (S.youDarkAt && t >= S.youDarkAt) {
       chars.you.dark = clamp((t - S.youDarkAt) / 9, 0, 1);

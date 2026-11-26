@@ -151,258 +151,256 @@ span{color:#8a94a3;font-size:13px}
 })();
 </script>
 <script>'use strict';
-// THE 13TH FLOOR — full screenplay as data. Duration 584s (~9:44). No dialogue.
-// STAKES: 11:47 PM. A tired father holding his kid's crayon drawing promised her
-// he'd be home by midnight. BIG QUESTION: what is waiting in the hallway — and why
-// does her drawing have FOUR figures? HEAD FAKE: the apartment hallway that looks
-// like escape. REHOOK: every loop closes straight into the next one.
-// He enters at the lobby, presses 12 — the elevator flies past 12 and stops at 13.
-// Doors open every sixty seconds. Someone is always waiting. He must not let them in.
-// The child is his daughter. The elevator offers him the lobby; the lobby mirror
-// shows her, inside it. The only way she leaves is if someone stays. He stays.
+// THE 13TH FLOOR — full screenplay as data. Duration 394s (~6:34). No dialogue.
+// STAKES: 11:47 PM. A father holding his kid's crayon drawing promised her he'd be
+// home by midnight. BIG QUESTION: what is waiting in the hallway — and why does her
+// drawing have FOUR figures? HEAD FAKE: the apartment hallway that looks like escape.
+// REHOOK: every loop closes straight into the next one.
+// He enters at the lobby, presses 12 — the elevator flies past it and stops at 13.
+// Doors open every THIRTY seconds. Someone is always waiting. If he doesn't hit the
+// CLOSE DOORS button in time, they get in. The child is his daughter — he can't close
+// the door on her. The elevator offers him the lobby; the lobby mirror shows her,
+// inside it. The only way she leaves is if someone stays. He stays.
 // Final rider: a woman. In the corner now — the shadow, and two gray figures.
 const S = {
-  duration: 584,
-  floor: [[0, 1], [42, 2], [48, 3], [54, 4], [60, 5], [66, 6], [72, 7], [78, 8], [84, 9], [90, 10], [96, 11], [101, 12], [106, 13], [444, 1], [472, 13], [528, 1], [584, 1]],
-  carW: [[0, 1250], [165, 1250], [167, 1160], [217, 1160], [219, 1110], [265, 1110], [267, 1060], [307, 1060], [309, 1010], [351, 1010], [353, 970], [383, 970], [385, 940], [415, 940], [417, 900], [584, 900]],
-  countdown: [[112, 60], [155, 0], [156, 56], [207, 0], [208, 52], [255, 0], [256, 48], [299, 0], [300, 44], [339, 0], [340, 40], [375, 0], [376, 36], [407, 0], [408, 32], [443, 0], [444, 0], [584, 0]],
-  countdownEnd: 444,
-  desc: [[0, 0], [36, 1], [105, 1], [106, 0], [566, 1], [573, 1], [574, 0]],
-  hallLit: [[0, 0], [207, 0], [208, 1], [404, 1], [406, 0], [584, 0]],
-  homeHall: [[340, 1], [353, 0], [584, 0]],
-  lobby: [[0, 1], [16, 0], [443, 0], [444, 1], [528, 0], [529, 1], [584, 1]],
-  mirror: [[0, 'normal'], [477, 'normal'], [478, 'kid'], [494, 'kid'], [496, 'normal'], [565, 'normal'], [566, 'waiters'], [584, 'waiters']],
-  pressedBtn: [[30, 12], [34, 0], [357, 'alarm'], [361, 0], [569, 1], [573, 0]],
+  duration: 394,
+  floor: [[0, 1], [26.5, 2], [28, 3], [29.5, 4], [31, 5], [32.5, 6], [34, 7], [35.5, 8], [37, 9], [38.5, 10], [40, 11], [41.5, 12], [45, 13], [280, 1], [308, 13], [336, 1], [394, 1]],
+  carW: [[0, 1250], [73, 1250], [75, 1160], [102, 1160], [104, 1110], [137, 1110], [139, 1060], [164, 1060], [166, 1010], [202, 1010], [204, 970], [229, 970], [231, 940], [257, 940], [259, 900], [394, 900]],
+  countdown: [[49, 30], [65, 0], [66, 28], [95, 0], [96, 26], [127, 0], [128, 24], [157, 0], [158, 22], [189, 0], [190, 20], [221, 0], [222, 18], [249, 0], [250, 16], [279, 0], [280, 0]],
+  countdownEnd: 280,
+  desc: [[0, 0], [25, 1], [44, 1], [45, 0], [375, 1], [381, 1], [382, 0]],
+  hallLit: [[0, 0], [95, 0], [96, 1], [248, 0], [394, 0]],
+  homeHall: [[190, 1], [202, 0], [394, 0]],
+  lobby: [[0, 1], [15, 0], [279, 0], [280, 1], [336, 0], [337, 1], [394, 1]],
+  mirror: [[0, 'normal'], [293, 'normal'], [294, 'kid'], [306, 'kid'], [308, 'normal'], [394, 'normal']],
+  pressedBtn: [[22, 12], [26, 0], [101, 'close'], [102.5, 0], [163, 'close'], [164.5, 0], [205, 'alarm'], [209, 0], [374, 1], [378, 0]],
   // crayon drawing prop: held -> rips from his hand -> on the dark hallway floor ->
   // floats in mid-air (it wants him to step out) -> she is holding it at the end
-  prop: [[0, 'held'], [350, 'flying'], [351.5, 'hall'], [408, 'float'], [424, 'hall'], [525, 'hers'], [584, 'hers']],
-  propX: [[0, 1100], [350, 1140], [351.5, 880], [424, 880], [525, 880], [584, 880]],
-  propY: [[0, 700], [350, 660], [351.5, 845], [407, 845], [409, 520], [422, 520], [424, 845], [525, 845], [584, 845]],
-  propRot: [[350, 0.35], [351.5, 2.9], [424, 2.9], [430, 0.1], [525, 0.1], [584, 0.1]],
-  propAlpha: [[550, 1], [557, 0], [584, 0]],
-  crumpleAt: 258,
-  darkFigAt: 376,
+  prop: [[0, 'held'], [197, 'flying'], [198.5, 'hall'], [250, 'float'], [262, 'hall'], [338, 'hers'], [394, 'hers']],
+  propX: [[0, 1100], [197, 1140], [198.5, 880], [262, 880], [338, 880], [394, 880]],
+  propY: [[0, 700], [197, 660], [198.5, 845], [249, 845], [251, 520], [260, 520], [262, 845], [338, 845], [394, 845]],
+  propRot: [[197, 0.35], [198.5, 2.9], [262, 2.9], [266, 0.1], [338, 0.1], [394, 0.1]],
+  propAlpha: [[348, 1], [356, 0], [394, 0]],
+  crumpleAt: 130,
+  darkFigAt: 222,
   shots: [
     { t0: 0, t1: 20, cx: 1150, z: 0.85 },
     { t0: 20, t1: 36, cx: 1350, z: 1.0 },
-    { t0: 36, t1: 60, cx: 900, z: 0.95 },
-    { t0: 60, t1: 104, cx: 1300, z: 0.9 },
-    { t0: 104, t1: 118, cx: 950, z: 1.15 },
-    { t0: 118, t1: 152, cx: 1450, z: 1.0 },
-    { t0: 152, t1: 168, cx: 950, z: 1.05 },
-    { t0: 168, t1: 206, cx: 1500, z: 0.95 },
-    { t0: 206, t1: 222, cx: 1000, z: 1.15 },
-    { t0: 222, t1: 252, cx: 1550, z: 1.0 },
-    { t0: 252, t1: 270, cx: 1050, z: 1.2 },
-    { t0: 270, t1: 298, cx: 1400, z: 1.05 },
-    { t0: 298, t1: 312, cx: 1100, z: 1.1 },
-    { t0: 312, t1: 338, cx: 1550, z: 1.05 },
-    { t0: 338, t1: 356, cx: 1150, z: 1.05 },
-    { t0: 356, t1: 374, cx: 1530, z: 1.3 },
-    { t0: 374, t1: 388, cx: 980, z: 1.35 },
-    { t0: 388, t1: 406, cx: 1520, z: 0.95 },
-    { t0: 406, t1: 420, cx: 960, z: 1.3 },
-    { t0: 420, t1: 442, cx: 1420, z: 0.95 },
-    { t0: 442, t1: 462, cx: 1100, z: 1.0, cx2: 900 },
-    { t0: 462, t1: 476, cx: 1420, z: 1.0 },
-    { t0: 476, t1: 496, cx: 1500, z: 1.25, cx2: 1560, z2: 1.45 },
-    { t0: 496, t1: 510, cx: 1480, z: 1.1 },
-    { t0: 510, t1: 528, cx: 1500, z: 1.05 },
-    { t0: 528, t1: 546, cx: 1100, z: 1.0 },
-    { t0: 546, t1: 562, cx: 1150, z: 0.95 },
-    { t0: 562, t1: 584, cx: 1300, z: 0.9 },
+    { t0: 36, t1: 46, cx: 950, z: 1.05 },
+    { t0: 46, t1: 64, cx: 1450, z: 1.0 },
+    { t0: 64, t1: 76, cx: 950, z: 1.05 },
+    { t0: 76, t1: 94, cx: 1500, z: 0.95 },
+    { t0: 94, t1: 104, cx: 1000, z: 1.15 },
+    { t0: 104, t1: 124, cx: 1520, z: 1.0 },
+    { t0: 124, t1: 140, cx: 1050, z: 1.2 },
+    { t0: 140, t1: 156, cx: 1400, z: 1.05 },
+    { t0: 156, t1: 168, cx: 1100, z: 1.1 },
+    { t0: 168, t1: 186, cx: 1550, z: 1.05 },
+    { t0: 186, t1: 204, cx: 1150, z: 1.05 },
+    { t0: 204, t1: 220, cx: 1560, z: 1.3 },
+    { t0: 220, t1: 232, cx: 980, z: 1.35 },
+    { t0: 232, t1: 248, cx: 1520, z: 0.95 },
+    { t0: 248, t1: 262, cx: 960, z: 1.3 },
+    { t0: 262, t1: 278, cx: 1420, z: 0.95 },
+    { t0: 278, t1: 292, cx: 1100, z: 1.0, cx2: 900 },
+    { t0: 292, t1: 310, cx: 1500, z: 1.25, cx2: 1560, z2: 1.45 },
+    { t0: 310, t1: 336, cx: 1480, z: 1.05 },
+    { t0: 336, t1: 358, cx: 1100, z: 1.0 },
+    { t0: 358, t1: 366, cx: 1150, z: 0.95 },
+    { t0: 366, t1: 394, cx: 1300, z: 0.9 },
   ],
   // draw order = definition order: hallway waiters first, you always in front
   chars: {
     gray1: {
-      x: 790, h: 285,
-      xk: [[208, 790], [218, 790], [301, 790], [310, 790], [409, 730], [584, 730]],
-      kfs: [[0, 'grayWait'], [214, 'grayWait'], [216, 'grayRaise'], [584, 'grayRaise']],
-      vis: [[0, 0], [208, 0], [209, 0.9], [217, 0.9], [218, 0], [300, 0], [301, 0], [302, 0.9], [309, 0.9], [310, 0], [407, 0], [409, 0], [410, 0.9], [417, 0.9], [418, 0], [584, 0]],
+      x: 790, h: 290, build: { w: 0.85 }, acc: ['hat'],
+      xk: [[96, 790], [102, 790], [158, 790], [165, 790], [250, 730], [394, 730]],
+      kfs: [[0, 'grayWait'], [100, 'grayWait'], [102, 'grayRaise'], [394, 'grayRaise']],
+      vis: [[0, 0], [96, 0], [97, 0.9], [101, 0.9], [102, 0], [157, 0], [158, 0], [159, 0.9], [165, 0.9], [166, 0], [248, 0], [250, 0], [251, 0.9], [257, 0.9], [258, 0], [394, 0]],
     },
     gray2: {
-      x: 970, h: 285,
-      xk: [[301, 970], [310, 970], [409, 810], [584, 810]],
-      kfs: [[0, 'grayWait'], [584, 'grayWait']],
-      vis: [[0, 0], [301, 0], [302, 0.9], [309, 0.9], [310, 0], [407, 0], [409, 0], [410, 0.9], [417, 0.9], [418, 0], [584, 0]],
+      x: 970, h: 270, build: { w: 1.4 },
+      xk: [[158, 950], [165, 950], [250, 810], [394, 810]],
+      kfs: [[0, 'grayWait'], [394, 'grayWait']],
+      vis: [[0, 0], [157, 0], [158, 0], [159, 0.9], [165, 0.9], [166, 0], [248, 0], [250, 0], [251, 0.9], [257, 0.9], [258, 0], [394, 0]],
     },
     gray3: {
-      x: 940, h: 285,
-      xk: [[409, 890], [584, 890]],
-      kfs: [[0, 'grayWait'], [584, 'grayWait']],
-      vis: [[0, 0], [407, 0], [409, 0], [410, 0.9], [417, 0.9], [418, 0], [584, 0]],
+      x: 890, h: 285,
+      xk: [[250, 890], [394, 890]],
+      kfs: [[0, 'grayWait'], [394, 'grayWait']],
+      vis: [[0, 0], [248, 0], [250, 0], [251, 0.9], [257, 0.9], [258, 0], [394, 0]],
     },
     gray4: {
-      x: 1050, h: 285,
-      xk: [[409, 1050], [584, 1050]],
-      kfs: [[0, 'grayWait'], [584, 'grayWait']],
-      vis: [[0, 0], [407, 0], [409, 0], [410, 0.9], [417, 0.9], [418, 0], [584, 0]],
+      x: 1010, h: 295, build: { w: 0.75 },
+      xk: [[250, 1010], [394, 1010]],
+      kfs: [[0, 'grayWait'], [394, 'grayWait']],
+      vis: [[0, 0], [248, 0], [250, 0], [251, 0.9], [257, 0.9], [258, 0], [394, 0]],
     },
     grayKid: {
-      x: 970, h: 190,
-      xk: [[409, 970], [417, 970], [564, 1260], [584, 1260]],
-      kfs: [[0, 'grayWait'], [584, 'grayWait']],
-      vis: [[0, 0], [407, 0], [409, 0], [410, 0.9], [417, 0.9], [418, 0], [563, 0], [564, 0.95], [584, 0.95]],
+      x: 970, h: 190, build: { w: 0.9 },
+      xk: [[250, 970], [257, 970], [370, 1260], [394, 1260]],
+      kfs: [[0, 'grayWait'], [394, 'grayWait']],
+      vis: [[0, 0], [248, 0], [250, 0], [251, 0.9], [257, 0.9], [258, 0], [369, 0], [370, 0.95], [394, 0.95]],
     },
     grayYou: {
       x: 1200, h: 310,
-      xk: [[564, 1200], [584, 1200]],
-      kfs: [[0, 'grayWait'], [584, 'grayWait']],
-      vis: [[0, 0], [563, 0], [564, 0.95], [584, 0.95]],
+      xk: [[370, 1200], [394, 1200]],
+      kfs: [[0, 'grayWait'], [394, 'grayWait']],
+      vis: [[0, 0], [369, 0], [370, 0.95], [394, 0.95]],
     },
     kid: {
-      x: 880, h: 190,
-      xk: [[256, 880], [267, 880], [301, 880], [310, 880], [531, 880], [546, 880], [556, 800], [562, 800], [584, 800]],
-      kfs: [[0, 'stare'], [256, 'stare'], [266, 'stare'], [303, 'stare'], [305, 'reach'], [309, 'reach'], [531, 'stare'], [544, 'reach'], [548, 'idle'], [556, 'idle'], [584, 'idle']],
-      vis: [[0, 0], [255, 0], [256, 0], [257, 1], [266, 1], [267, 0], [300, 0], [301, 0], [302, 1], [309, 1], [310, 0], [530, 0], [531, 0], [532, 1], [546, 1], [550, 0.9], [556, 0], [584, 0]],
+      x: 880, h: 190, build: { w: 0.85 }, acc: ['pigtails'],
+      xk: [[128, 880], [137, 880], [158, 880], [166, 880], [338, 880], [352, 880], [358, 800], [364, 800], [394, 800]],
+      kfs: [[0, 'stare'], [128, 'stare'], [136, 'stare'], [159, 'stare'], [161, 'reach'], [165, 'reach'], [338, 'stare'], [350, 'reach'], [352, 'idle'], [358, 'idle'], [394, 'idle']],
+      vis: [[0, 0], [127, 0], [128, 0], [129, 1], [136, 1], [137, 0], [157, 0], [158, 0], [159, 1], [165, 1], [166, 0], [337, 0], [338, 0], [339, 1], [352, 1], [354, 0.9], [358, 0], [394, 0]],
     },
     shadow: {
       x: 1680, h: 290,
-      xk: [[0, 1680], [230, 1680], [259, 1380], [266, 1380], [267, 1600], [300, 1600], [345, 1600], [348, 1150], [353, 1150], [354, 1600], [514, 1600], [518, 1440], [548, 1440], [584, 1440]],
-      kfs: [[0, 'idle'], [230, 'stare'], [258, 'stare'], [260, 'nonono'], [265, 'nonono'], [267, 'stare'], [300, 'stare'], [345, 'stare'], [347, 'grab'], [352, 'grab'], [354, 'stare'], [516, 'stare'], [518, 'kneel'], [546, 'kneel'], [548, 'stare'], [584, 'stare']],
-      vis: [[0, 0], [229, 0], [230, 0.35], [255, 0.5], [258, 0.9], [266, 0.9], [267, 0.45], [299, 0.45], [300, 0.55], [338, 0.55], [340, 0.95], [353, 0.95], [354, 0.5], [511, 0.5], [514, 0.8], [546, 0.8], [548, 0.3], [584, 0.3]],
+      xk: [[0, 1680], [130, 1680], [133, 1380], [137, 1380], [140, 1600], [194, 1600], [197, 1150], [199, 1150], [202, 1600], [322, 1600], [326, 1440], [354, 1500], [394, 1500]],
+      kfs: [[0, 'idle'], [130, 'stare'], [133, 'nonono'], [136, 'nonono'], [137, 'stare'], [194, 'stare'], [196, 'grab'], [199, 'grab'], [201, 'stare'], [322, 'stare'], [324, 'kneel'], [352, 'kneel'], [354, 'stare'], [394, 'stare']],
+      vis: [[0, 0], [129, 0], [130, 0.4], [133, 0.9], [137, 0.5], [193, 0.5], [196, 0.95], [199, 0.95], [202, 0.5], [318, 0.5], [322, 0.85], [352, 0.85], [354, 0.55], [394, 0.55]],
     },
     woman: {
-      x: 640, h: 300,
-      xk: [[562, 640], [566, 1180], [569, 1460], [572, 1460], [575, 1330], [584, 1330]],
-      kfs: [[0, 'idle'], [562, 'walk'], [568, 'walk'], [569, 'press'], [571, 'press'], [572, 'idle'], [584, 'idle']],
-      vis: [[0, 0], [561, 0], [562, 0], [563, 1], [584, 1]],
+      x: 640, h: 295, build: { w: 0.9 }, acc: ['skirt', 'hat'],
+      xk: [[368, 640], [372, 1180], [375, 1460], [378, 1460], [381, 1330], [394, 1330]],
+      kfs: [[0, 'idle'], [368, 'walk'], [374, 'walk'], [375, 'press'], [377, 'press'], [378, 'idle'], [394, 'idle']],
+      vis: [[0, 0], [367, 0], [368, 0], [369, 1], [394, 1]],
     },
     you: {
       x: 700, h: 310,
-      xk: [[0, 700], [8, 700], [14, 1480], [16, 1480], [18, 1520], [29, 1520], [31, 1620], [33, 1620], [104, 1620], [106, 1560], [110, 1560], [118, 1620], [150, 1620], [156, 1450], [164, 1450], [166, 1560], [206, 1560], [210, 1420], [216, 1420], [218, 1560], [255, 1560], [258, 1420], [266, 1420], [267, 1560], [299, 1560], [301, 1430], [306, 1290], [309, 1290], [312, 1560], [338, 1560], [340, 1480], [344, 1200], [350, 1080], [353, 1080], [356, 1520], [374, 1520], [377, 1150], [383, 1150], [385, 1500], [406, 1500], [409, 1250], [415, 1250], [417, 1560], [442, 1560], [449, 780], [478, 780], [482, 780], [490, 1550], [492, 1620], [496, 1620], [514, 1620], [516, 1560], [536, 1560], [546, 1120], [556, 860], [562, 820], [584, 820]],
+      xk: [[0, 700], [6, 700], [12, 1480], [14, 1480], [16, 1520], [21, 1520], [23, 1620], [25, 1620], [43, 1620], [45, 1560], [64, 1560], [66, 1450], [72, 1450], [74, 1560], [96, 1500], [101, 1500], [102, 1560], [126, 1560], [128, 1420], [136, 1420], [137, 1560], [158, 1430], [160, 1560], [165, 1560], [186, 1560], [188, 1480], [192, 1200], [197, 1080], [199, 1080], [204, 1560], [209, 1560], [220, 1560], [222, 1150], [226, 1150], [228, 1560], [248, 1560], [250, 1250], [254, 1250], [256, 1560], [278, 1560], [280, 1560], [286, 780], [296, 780], [298, 780], [304, 1550], [306, 1620], [310, 1620], [312, 1560], [340, 1560], [344, 1120], [352, 860], [358, 820], [394, 820]],
       kfs: [
-        [0, 'idle'], [8, 'idle'], [9, 'walk'], [13, 'walk'], [14, 'idle'], [16, 'stare'], [18, 'stare'], [20, 'idle'],
-        [29, 'idle'], [30, 'press'], [32, 'press'], [33, 'idle'],
-        [104, 'idle'], [105, 'brace'], [107, 'brace'], [109, 'shock'], [112, 'back'], [116, 'back'], [118, 'idle'],
-        [148, 'idle'], [150, 'stare'], [154, 'stare'], [156, 'stare'], [160, 'back'], [163, 'back'], [165, 'idle'],
-        [206, 'stare'], [210, 'back'], [214, 'back'], [216, 'idle'], [218, 'idle'],
-        [255, 'stare'], [257, 'frozen'], [264, 'frozen'], [267, 'back'], [272, 'back'], [276, 'idle'],
-        [299, 'idle'], [301, 'stare'], [304, 'back'], [307, 'back'], [309, 'back'], [313, 'back'], [317, 'idle'],
-        [338, 'idle'], [340, 'stare'], [344, 'walk'], [349, 'reach'], [350, 'frozen'], [353, 'shock'],
-        [355, 'walk'], [357, 'press'], [359, 'press'], [361, 'bang'], [363, 'bang'], [365, 'idle'],
-        [374, 'idle'], [377, 'walk'], [380, 'kneel'], [384, 'kneel'], [386, 'shock'], [390, 'back'], [394, 'back'], [398, 'idle'],
-        [406, 'idle'], [409, 'shock'], [413, 'shock'], [415, 'back'], [417, 'back'], [421, 'idle'],
-        [442, 'idle'], [444, 'run'], [449, 'run'], [451, 'idle'], [456, 'stare'], [476, 'stare'],
-        [478, 'shock'], [481, 'shock'], [482, 'run'], [489, 'run'], [490, 'shock'], [492, 'stare'], [496, 'stare'],
-        [500, 'kneel'], [508, 'kneel'], [514, 'kneel'], [516, 'idle'], [518, 'kneel'], [528, 'kneel'],
-        [530, 'shock'], [534, 'shock'], [538, 'idle'], [540, 'walk'], [546, 'walk'], [548, 'reach'], [552, 'reach'],
-        [556, 'walk'], [562, 'walk'], [584, 'walk'],
+        [0, 'idle'], [6, 'idle'], [7, 'walk'], [11, 'walk'], [12, 'idle'], [14, 'stare'], [16, 'stare'], [18, 'idle'],
+        [21, 'idle'], [22, 'press'], [24, 'press'], [25, 'idle'],
+        [43, 'idle'], [44, 'brace'], [45.5, 'brace'], [46, 'shock'], [49, 'back'], [52, 'back'], [54, 'idle'],
+        [64, 'stare'], [68, 'stare'], [71, 'back'], [73, 'back'], [75, 'idle'],
+        [96, 'stare'], [100, 'shock'], [101, 'press'], [103, 'press'], [104, 'idle'],
+        [126, 'stare'], [128, 'frozen'], [135, 'frozen'], [136, 'shock'], [137, 'back'], [141, 'back'], [145, 'idle'],
+        [156, 'idle'], [158, 'stare'], [159, 'walk'], [160, 'press'], [163, 'press'], [164, 'idle'],
+        [186, 'idle'], [188, 'stare'], [190, 'walk'], [196, 'reach'], [197, 'frozen'], [199, 'shock'],
+        [204, 'walk'], [205, 'press'], [207, 'bang'], [209, 'bang'], [211, 'idle'],
+        [220, 'idle'], [222, 'walk'], [223, 'kneel'], [227, 'kneel'], [228, 'shock'], [232, 'back'], [236, 'back'], [240, 'idle'],
+        [248, 'idle'], [250, 'shock'], [254, 'shock'], [256, 'back'], [258, 'back'], [262, 'idle'],
+        [278, 'idle'], [280, 'run'], [286, 'run'], [288, 'idle'], [292, 'stare'], [294, 'shock'], [296, 'shock'],
+        [298, 'run'], [304, 'run'], [306, 'shock'], [308, 'stare'], [312, 'stare'], [316, 'kneel'], [334, 'kneel'],
+        [336, 'shock'], [340, 'shock'], [344, 'walk'], [348, 'reach'], [352, 'reach'], [354, 'walk'], [358, 'walk'], [394, 'walk'],
       ],
-      vis: [[0, 1], [548, 1], [556, 0.8], [562, 0], [584, 0]],
+      vis: [[0, 1], [344, 1], [352, 0.85], [358, 0], [394, 0]],
     },
   },
   intercom: [
-    { t: 36, d: 5, lines: ['GOING UP.'] },
-    { t: 112, d: 7, lines: ['SIXTY SECONDS.'] },
-    { t: 262, d: 5, lines: ['DO NOT LET THEM IN.'] },
-    { t: 512, d: 5, lines: ['SHE CANNOT LEAVE.'] },
-    { t: 519, d: 6, lines: ['UNLESS SOMEONE STAYS.'] },
-    { t: 566, d: 3.5, lines: ['GOING UP.'] },
-    { t: 570, d: 3.5, lines: ['SIXTY SECONDS.'] },
+    { t: 24, d: 5, lines: ['GOING UP.'] },
+    { t: 48, d: 6, lines: ['THIRTY SECONDS.'] },
+    { t: 104, d: 4, lines: ['GOOD.'] },
+    { t: 133, d: 5, lines: ['DO NOT LET THEM IN.'] },
+    { t: 318, d: 5, lines: ['SHE CANNOT LEAVE.'] },
+    { t: 324, d: 6, lines: ['UNLESS SOMEONE STAYS.'] },
+    { t: 376, d: 3.5, lines: ['GOING UP.'] },
+    { t: 380, d: 3.5, lines: ['THIRTY SECONDS.'] },
   ],
   rules: [
-    { t: 118, txt: 'RULE 1: THE DOORS OPEN EVERY SIXTY SECONDS.', d: 5.5 },
-    { t: 128, txt: 'RULE 2: SOMEONE WILL BE WAITING. DO NOT LET THEM IN.', d: 5.5 },
-    { t: 138, txt: 'RULE 3: THE ELEVATOR DECIDES WHO LEAVES.', d: 5.5 },
+    { t: 49, txt: 'RULE 1: THE DOORS OPEN EVERY THIRTY SECONDS.', d: 5.5 },
+    { t: 56, txt: 'RULE 2: SOMEONE WILL BE WAITING. PRESS CLOSE DOORS.', d: 5.5 },
+    { t: 63, txt: 'RULE 3: THE ELEVATOR DECIDES WHO LEAVES.', d: 5.5 },
   ],
   captions: [
-    { t: 4, txt: '11:47 PM.', d: 2.6 },
-    { t: 17, txt: 'HE PROMISED HER HE\'D BE HOME BY MIDNIGHT.', d: 3.6 },
-    { t: 21.5, txt: 'MIDNIGHT IN 13 MINUTES.', d: 3 },
-    { t: 104, txt: 'IT DID NOT STOP AT 12.', d: 2.8 },
-    { t: 108.5, txt: 'THERE IS NO FLOOR 13.', d: 3 },
-    { t: 158, txt: 'NOBODY.', d: 2.4 },
-    { t: 211, txt: 'IT WAS WAITING.', d: 2.8 },
-    { t: 261, txt: 'HE KNEW HER.', d: 2.6 },
-    { t: 304, txt: 'DO NOT LET THEM IN.', d: 2.8 },
-    { t: 345, txt: 'HIS FLOOR. HIS DOOR.', d: 2.6 },
-    { t: 351.5, txt: 'IT IS NOT HIS FLOOR.', d: 2.8 },
-    { t: 359, txt: 'NOTHING.', d: 2.2 },
-    { t: 379, txt: 'ONE OF THEM WAS ALWAYS DARK.', d: 3.2 },
-    { t: 410, txt: 'IT WANTS HIM TO STEP OUT.', d: 3 },
-    { t: 446, txt: 'THE LOBBY.', d: 2.4 },
-    { t: 479, txt: 'SHE WAS IN THE MIRROR.', d: 2.6 },
-    { t: 483, txt: 'SHE IS INSIDE IT.', d: 2.6 },
-    { t: 536, txt: 'SHE WAS WAITING.', d: 2.6 },
-    { t: 558, txt: 'NOBODY EVER STAYS.', d: 2.8 },
+    { t: 3.5, txt: '11:47 PM.', d: 2.4 },
+    { t: 14, txt: 'HE PROMISED HER HE\'D BE HOME BY MIDNIGHT.', d: 3.4 },
+    { t: 30, txt: 'MIDNIGHT IN 13 MINUTES.', d: 2.8 },
+    { t: 43, txt: 'IT DID NOT STOP AT 12.', d: 2.6 },
+    { t: 46.5, txt: 'THERE IS NO FLOOR 13.', d: 2.8 },
+    { t: 68, txt: 'NOBODY.', d: 2.2 },
+    { t: 98, txt: 'IT WAS WAITING.', d: 2.6 },
+    { t: 103, txt: 'HE FOUND IT.', d: 2.2 },
+    { t: 131, txt: 'HE KNEW HER.', d: 2.4 },
+    { t: 160, txt: 'DO NOT LET THEM IN.', d: 2.6 },
+    { t: 192, txt: 'HIS FLOOR. HIS DOOR.', d: 2.4 },
+    { t: 198.5, txt: 'IT IS NOT HIS FLOOR.', d: 2.6 },
+    { t: 206, txt: 'NOTHING.', d: 2 },
+    { t: 224, txt: 'ONE OF THEM WAS ALWAYS DARK.', d: 2.8 },
+    { t: 252, txt: 'IT WANTS HIM TO STEP OUT.', d: 2.6 },
+    { t: 282, txt: 'THE LOBBY.', d: 2.2 },
+    { t: 295, txt: 'SHE WAS IN THE MIRROR.', d: 2.4 },
+    { t: 299, txt: 'SHE IS INSIDE IT.', d: 2.4 },
+    { t: 342, txt: 'SHE WAS WAITING.', d: 2.4 },
+    { t: 362, txt: 'NOBODY EVER STAYS.', d: 2.6 },
   ],
   chapters: [
     { t: 0, txt: 'THE 13TH FLOOR', sub: 'A FILM WITHOUT DIALOGUE', d: 3 },
-    { t: 44, txt: 'I. GOING UP', sub: 'ONE RIDER. TWELVE FLOORS.', d: 3 },
-    { t: 112, txt: 'II. SIXTY SECONDS', sub: 'READ THE RULES', d: 3 },
-    { t: 250, txt: 'III. THE CHILD', sub: 'DO NOT LET THEM IN', d: 3 },
-    { t: 372, txt: 'IV. THE FOURTH FIGURE', sub: 'COUNT AGAIN', d: 3 },
-    { t: 508, txt: 'V. THE CHOICE', sub: 'SOMEONE HAS TO STAY', d: 3 },
-    { t: 574, txt: 'THE 13TH FLOOR', sub: 'EVERY BUILDING HAS ONE.', d: 10 },
+    { t: 25, txt: 'I. GOING UP', sub: 'ONE RIDER. TWELVE FLOORS.', d: 3 },
+    { t: 47, txt: 'II. THIRTY SECONDS', sub: 'READ THE RULES', d: 3 },
+    { t: 126, txt: 'III. THE CHILD', sub: 'DO NOT LET THEM IN', d: 3 },
+    { t: 220, txt: 'IV. THE FOURTH FIGURE', sub: 'COUNT AGAIN', d: 3 },
+    { t: 314, txt: 'V. THE CHOICE', sub: 'SOMEONE HAS TO STAY', d: 3 },
+    { t: 384, txt: 'THE 13TH FLOOR', sub: 'EVERY BUILDING HAS ONE.', d: 10 },
   ],
   fx: [
     { t: 0, d: 2.5, type: 'iris' },
-    { t: 0, d: 15, type: 'doorOpen', slide: 1.5 },
-    { t: 156, d: 9, type: 'doorOpen' },
-    { t: 208, d: 9, type: 'doorOpen' },
-    { t: 256, d: 10, type: 'doorOpen' },
-    { t: 300, d: 9, type: 'doorOpen' },
-    { t: 340, d: 13, type: 'doorOpen', snap: true },
-    { t: 376, d: 9, type: 'doorOpen' },
-    { t: 408, d: 9, type: 'doorOpen' },
-    { t: 444, d: 46, type: 'doorOpen', snap: true },
-    { t: 530, d: 26, type: 'doorOpen', snap: true },
-    { t: 560, d: 24, type: 'doorOpen' },
-    { t: 106, d: 1.2, type: 'shake', amp: 18 },
-    { t: 166, d: 0.6, type: 'shake', amp: 6 },
-    { t: 218, d: 0.6, type: 'shake', amp: 6 },
-    { t: 267, d: 0.6, type: 'shake', amp: 7 },
-    { t: 310, d: 0.6, type: 'shake', amp: 6 },
-    { t: 350, d: 1, type: 'shake', amp: 10 },
-    { t: 353, d: 0.5, type: 'shake', amp: 12 },
-    { t: 385, d: 0.6, type: 'shake', amp: 6 },
-    { t: 417, d: 0.6, type: 'shake', amp: 7 },
-    { t: 490, d: 0.8, type: 'shake', amp: 14 },
-    { t: 104, d: 1, type: 'glitch' },
-    { t: 350, d: 1, type: 'glitch' },
-    { t: 106, d: 1.5, type: 'displayGlitch' },
-    { t: 156, d: 1.2, type: 'displayGlitch' },
-    { t: 208, d: 1.2, type: 'displayGlitch' },
-    { t: 256, d: 1.2, type: 'displayGlitch' },
-    { t: 300, d: 1.2, type: 'displayGlitch' },
-    { t: 340, d: 1.2, type: 'displayGlitch' },
-    { t: 376, d: 1.2, type: 'displayGlitch' },
-    { t: 408, d: 1.2, type: 'displayGlitch' },
-    { t: 444, d: 1.2, type: 'displayGlitch' },
-    { t: 472, d: 1.2, type: 'displayGlitch' },
-    { t: 528, d: 1.2, type: 'displayGlitch' },
-    { t: 560, d: 1.2, type: 'displayGlitch' },
-    { t: 214, d: 2.5, type: 'flicker' },
-    { t: 257, d: 2.5, type: 'flicker' },
-    { t: 305, d: 2, type: 'flicker' },
-    { t: 348, d: 1.5, type: 'flicker' },
-    { t: 386, d: 2, type: 'flicker' },
-    { t: 478, d: 2.5, type: 'flicker' },
-    { t: 564, d: 2, type: 'flicker' },
-    { t: 406, d: 2, type: 'lightsOut', a: 0.9 },
-    { t: 444, d: 2, type: 'flash', a: 0.5 },
-    { t: 530, d: 2, type: 'flash', a: 0.35 },
+    { t: 0, d: 14, type: 'doorOpen', slide: 1.5 },
+    { t: 66, d: 7, type: 'doorOpen' },
+    { t: 96, d: 5, type: 'doorOpen', snap: true },
+    { t: 128, d: 9, type: 'doorOpen' },
+    { t: 158, d: 5, type: 'doorOpen', snap: true },
+    { t: 190, d: 12, type: 'doorOpen', snap: true },
+    { t: 222, d: 7, type: 'doorOpen' },
+    { t: 250, d: 7, type: 'doorOpen' },
+    { t: 280, d: 26, type: 'doorOpen', snap: true },
+    { t: 338, d: 22, type: 'doorOpen', snap: true },
+    { t: 366, d: 34, type: 'doorOpen' },
+    { t: 45, d: 1.2, type: 'shake', amp: 18 },
+    { t: 73, d: 0.6, type: 'shake', amp: 6 },
+    { t: 101.5, d: 0.6, type: 'shake', amp: 7 },
+    { t: 137, d: 0.6, type: 'shake', amp: 7 },
+    { t: 163.5, d: 0.6, type: 'shake', amp: 6 },
+    { t: 197, d: 1, type: 'shake', amp: 10 },
+    { t: 202, d: 0.5, type: 'shake', amp: 12 },
+    { t: 229, d: 0.6, type: 'shake', amp: 6 },
+    { t: 257, d: 0.6, type: 'shake', amp: 7 },
+    { t: 306, d: 0.8, type: 'shake', amp: 14 },
+    { t: 43, d: 1, type: 'glitch' },
+    { t: 197, d: 1, type: 'glitch' },
+    { t: 45, d: 1.5, type: 'displayGlitch' },
+    { t: 66, d: 1.2, type: 'displayGlitch' },
+    { t: 96, d: 1.2, type: 'displayGlitch' },
+    { t: 128, d: 1.2, type: 'displayGlitch' },
+    { t: 158, d: 1.2, type: 'displayGlitch' },
+    { t: 190, d: 1.2, type: 'displayGlitch' },
+    { t: 222, d: 1.2, type: 'displayGlitch' },
+    { t: 250, d: 1.2, type: 'displayGlitch' },
+    { t: 280, d: 1.2, type: 'displayGlitch' },
+    { t: 308, d: 1.2, type: 'displayGlitch' },
+    { t: 336, d: 1.2, type: 'displayGlitch' },
+    { t: 366, d: 1.2, type: 'displayGlitch' },
+    { t: 33, d: 1.5, type: 'flicker' },
+    { t: 100, d: 2, type: 'flicker' },
+    { t: 129, d: 2, type: 'flicker' },
+    { t: 161, d: 1.5, type: 'flicker' },
+    { t: 196, d: 1.5, type: 'flicker' },
+    { t: 224, d: 2, type: 'flicker' },
+    { t: 294, d: 2.5, type: 'flicker' },
+    { t: 370, d: 2, type: 'flicker' },
+    { t: 248, d: 2, type: 'lightsOut', a: 0.9 },
+    { t: 280, d: 2, type: 'flash', a: 0.5 },
+    { t: 338, d: 2, type: 'flash', a: 0.35 },
   ],
   audio: {
-    hum: [[0, 0.55], [444, 0.4], [462, 0.55], [584, 0.55]],
-    tick: [[0, 0.12], [112, 0.35], [444, 0.15], [452, 0.3], [584, 0.3]],
-    heartbeat: [[104, 130, 1.4], [206, 234, 1.5], [254, 272, 1.7], [338, 368, 1.6], [406, 420, 1.8], [442, 494, 1.7], [508, 532, 1.3], [560, 584, 1.4]],
+    hum: [[0, 0.55], [280, 0.4], [296, 0.55], [394, 0.55]],
+    tick: [[0, 0.12], [49, 0.4], [280, 0.15], [288, 0.3], [394, 0.3]],
+    heartbeat: [[44, 58, 1.5], [95, 110, 1.6], [127, 145, 1.8], [188, 210, 1.7], [220, 236, 1.8], [248, 262, 1.9], [278, 312, 1.7], [314, 340, 1.3], [366, 394, 1.4]],
     cues: [
-      [30, 'beep'], [357, 'buzz'], [569, 'beep'],
-      [42, 'ding'], [48, 'ding'], [54, 'ding'], [60, 'ding'], [66, 'ding'], [72, 'ding'], [78, 'ding'], [84, 'ding'], [90, 'ding'], [96, 'ding'], [101, 'ding'],
-      [528, 'ding'], [560, 'ding'],
-      [1, 'doors'], [14, 'doors'],
-      [156, 'doors'], [165, 'doors'], [208, 'doors'], [217, 'doors'], [256, 'doors'], [266, 'doors'],
-      [300, 'doors'], [309, 'doors'], [340, 'doors'], [353, 'doors'], [376, 'doors'], [385, 'doors'],
-      [408, 'doors'], [417, 'doors'], [444, 'doors'], [490, 'doors'], [530, 'doors'], [556, 'doors'], [560, 'doors'],
-      [36, 'cable'], [566, 'cable'],
-      [106, 'bang'], [353, 'bang3'], [490, 'bang'],
-      [478, 'glassSting'],
-      [258, 'whisper'], [381, 'whisper'], [532, 'whisper'],
-      [106, 'silenceHit'], [490, 'silenceHit'],
-      [446, 'walksteps'], [540, 'walksteps'],
-      [36, 'voice1'], [112, 'voice2'], [512, 'voice3'], [519, 'voice4'], [566, 'voice5'], [570, 'voice6'],
+      [22, 'beep'], [205, 'buzz'], [374, 'beep'],
+      [26.5, 'ding'], [28, 'ding'], [29.5, 'ding'], [31, 'ding'], [32.5, 'ding'], [34, 'ding'], [35.5, 'ding'], [37, 'ding'], [38.5, 'ding'], [40, 'ding'], [41.5, 'ding'],
+      [336, 'ding'], [366, 'ding'],
+      [1, 'doors'], [13, 'doors'],
+      [66, 'doors'], [72.5, 'doors'], [96, 'doors'], [101.5, 'doors'], [128, 'doors'], [137, 'doors'],
+      [158, 'doors'], [163.5, 'doors'], [190, 'doors'], [202, 'doors'], [222, 'doors'], [229, 'doors'],
+      [250, 'doors'], [257, 'doors'], [280, 'doors'], [306, 'doors'], [338, 'doors'], [360, 'doors'], [366, 'doors'],
+      [25, 'cable'], [375, 'cable'],
+      [45, 'bang'], [202, 'bang3'], [306, 'bang'],
+      [294, 'glassSting'],
+      [129, 'whisper'], [224, 'whisper'], [339, 'whisper'],
+      [45, 'silenceHit'], [306, 'silenceHit'],
+      [282, 'walksteps'], [344, 'walksteps'],
+      [24, 'voice1'], [48, 'voice2'], [104, 'voice1'], [133, 'voice3'], [318, 'voice3'], [324, 'voice4'], [376, 'voice5'], [380, 'voice6'],
     ],
   },
 };
@@ -464,19 +462,19 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
-    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 132, Le: -58, Rs: 140, Re: -62, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 116, Le: -44, Rs: 124, Re: -48, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 118, Re: 26, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 40, Le: -84, Rs: 50, Re: -90, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 106, Re: 20, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 58, Le: -26, Rs: 64, Re: -28, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
     claw: { lean: 0.3, headTilt: 0.2, headTurn: 0.3, crouch: 0.14, Ls: 96, Le: -70, Rs: 104, Re: -74, Lh: -14, Lk: 20, Rh: 12, Rk: -16, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
     wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     pointL: { lean: 0.1, headTilt: 0.04, headTurn: -0.4, crouch: 0, Ls: -84, Le: -8, Rs: 8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    grayWait: { lean: 0.14, headTilt: 0.5, headTurn: 0, crouch: 0.12, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
-    grayRaise: { lean: 0.1, headTilt: -0.04, headTurn: 0, crouch: 0.1, Ls: 6, Le: 14, Rs: -6, Re: 14, Lh: -3, Lk: 6, Rh: 3, Rk: -6, phase: 0, cycle: 0 },
+    grayWait: { lean: 0.3, headTilt: 0.72, headTurn: 0, crouch: 0.26, Ls: 8, Le: 18, Rs: -8, Re: 18, Lh: -5, Lk: 10, Rh: 5, Rk: -10, phase: 0, cycle: 0 },
+    grayRaise: { lean: 0.22, headTilt: -0.06, headTurn: 0, crouch: 0.2, Ls: 8, Le: 18, Rs: -8, Re: 18, Lh: -5, Lk: 10, Rh: 5, Rk: -10, phase: 0, cycle: 0 },
     grab: { lean: 0.24, headTilt: 0.12, headTurn: 0.3, crouch: 0.1, Ls: -14, Le: 10, Rs: 104, Re: -12, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
     nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
   };
@@ -502,10 +500,12 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     const s = h / 300;
     const pose = st.pose || P.idle;
     const speed = Math.abs(st.speed || 0);
-    const ph = pose.cycle ? (st.dist || 0) * (pose.cycle > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
+    const bw = (st.build && st.build.w) || 1;
+    const cyc = pose.cycle || (speed > 18 && !st.noStep ? 5.5 : 0);
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
-    if (pose.cycle) {
-      const isRun = pose.cycle > 8;
+    if (cyc) {
+      const isRun = cyc > 8;
       const hip = isRun ? 30 : 24;
       const kneeF = isRun ? 55 : 30;
       const arm = isRun ? 24 : 12;
@@ -518,15 +518,15 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     if (pose.noNo) { var headOsc = Math.sin(t * 9.5) * 0.55; } else { var headOsc = 0; }
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
-    const lw = 14 * s;
+    const lw = 14 * s * bw;
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
-    ctx.translate(x, y + (pose.cycle ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
+    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
     ctx.rotate(pose.lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.lineWidth = lw;
-    const hipW = 12 * s;
+    const hipW = 12 * s * bw;
     function seg(ax, ay, a1, l1, a2, l2) {
       const A1 = a1 * RAD, A2 = (a1 + a2) * RAD;
       const bx = ax + Math.sin(A1) * l1, by = ay + Math.cos(A1) * l1;
@@ -539,7 +539,16 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     seg(hipW, hipY, Rh, legL, Rk, legS);
     ctx.lineWidth = lw * 1.05;
     ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
-    const shW = 20 * s;
+    const shW = 20 * s * bw;
+    if (st.acc && st.acc.includes('skirt')) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-14 * s * bw, hipY + 6);
+      ctx.lineTo(14 * s * bw, hipY + 6);
+      ctx.lineTo(30 * s * bw, hipY + 78 * s * cr);
+      ctx.lineTo(-30 * s * bw, hipY + 78 * s * cr);
+      ctx.closePath(); ctx.fill();
+    }
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     ctx.save();
@@ -547,6 +556,13 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
     ctx.fillStyle = pal.line;
     ctx.beginPath(); ctx.arc(0, 0, 32 * s, 0, TAU); ctx.fill();
+    if (st.acc && st.acc.includes('hat')) {
+      ctx.beginPath(); ctx.arc(0, -18 * s, 19 * s, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-30 * s, -20 * s, 60 * s, 6 * s);
+    }
+    if (st.acc && st.acc.includes('pigtails')) {
+      ctx.beginPath(); ctx.arc(-38 * s, 4 * s, 10 * s, 0, TAU); ctx.arc(38 * s, 4 * s, 10 * s, 0, TAU); ctx.fill();
+    }
     if (pal.eyes) {
       ctx.shadowColor = pal.eyes; ctx.shadowBlur = 14;
       ctx.fillStyle = pal.eyes;
@@ -568,7 +584,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     next: { line: '#f2f2f0', face: 'white' },
     shadow: { line: '#05070b', face: 'none', eyes: '#f4f6ff', shadow: '#000010', blur: 26 },
     mirror: { line: '#9aa4b2', face: 'white' },
-    gray: { line: '#454c56', face: 'none' },
+    gray: { line: '#6d7784', face: 'none' },
   };
 
   // ── scene ──
@@ -816,18 +832,26 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         ctx.fillText(String(b.f), b.x, b.y + 4.5 * cam.z);
       }
     }
-    // alarm button at the bottom of the panel
+    // close-doors + alarm at the bottom of the panel
     {
-      const ax0 = pX - pW * 0.32, ay0 = pTop + 386 * cam.z, aw = pW * 0.64, ah = 30 * cam.z;
+      const bw2 = pW * 0.42, bh = 30 * cam.z, by0 = pTop + 386 * cam.z;
+      const closeLit = R.pressedBtn === 'close';
       const alarmLit = R.pressedBtn === 'alarm';
-      ctx.beginPath(); ctx.roundRect(ax0, ay0, aw, ah, 6 * cam.z);
+      ctx.beginPath(); ctx.roundRect(pX - pW * 0.36, by0, bw2, bh, 6 * cam.z);
+      ctx.fillStyle = '#0a1410';
+      if (closeLit) { ctx.shadowColor = '#3ddc84'; ctx.shadowBlur = 20; }
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = closeLit ? '#8ff5bc' : '#3f5a4c'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
+      ctx.fillStyle = closeLit ? '#8ff5bc' : '#5f7a6c';
+      ctx.font = `bold ${Math.round(11 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
+      ctx.fillText('CLOSE', pX - pW * 0.36 + bw2 / 2, by0 + bh * 0.68);
+      ctx.beginPath(); ctx.roundRect(pX + pW * 0.36 - bw2, by0, bw2, bh, 6 * cam.z);
       ctx.fillStyle = '#1a0708';
       if (alarmLit) { ctx.shadowColor = '#ff2e2e'; ctx.shadowBlur = 22; }
       ctx.fill(); ctx.shadowBlur = 0;
       ctx.strokeStyle = alarmLit ? '#ff5a4a' : '#a03030'; ctx.lineWidth = 2.4 * cam.z; ctx.stroke();
       ctx.fillStyle = alarmLit ? '#ffb0a0' : '#a03030';
-      ctx.font = `bold ${Math.round(11 * cam.z + 2)}px Arial`; ctx.textAlign = 'center';
-      ctx.fillText('ALARM', pX, ay0 + ah * 0.68);
+      ctx.fillText('ALARM', pX + pW * 0.36 - bw2 / 2, by0 + bh * 0.68);
     }
 
     // ceiling light
@@ -864,6 +888,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       const st = {
         x: toS(c.x), y: toY(c.y || FLOOR), h: (c.h || 300) * cam.z,
         visible: c.visible, pose: c.pose, dist: c.dist || 0, speed: (c.speed || 0) * cam.z,
+        build: c.build, acc: c.acc, noStep: c.noStep,
       };
       const drawn = drawStick(ctx, st, pal, t, name.length * 7.3);
       if (name === 'you') { R.youInfo = st; R.youHands = drawn; }
@@ -1016,7 +1041,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
           dist += Math.abs(b[1] - a[1]) * clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
         }
       }
-      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha, pose };
+      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha, pose, build: c.build, acc: c.acc, noStep: c.noStep };
     }
     if (S.youDarkAt && t >= S.youDarkAt) {
       chars.you.dark = clamp((t - S.youDarkAt) / 9, 0, 1);
