@@ -1,95 +1,66 @@
-# OXYGEN — a stickman deep-sea horror film
+# OXYGEN — a stickman deep-sea thriller (6:00)
 
-A ~6:40 no-dialogue animated film. Fully procedural: every frame is drawn by
-`engine.js` (deterministic, seeded), the score is synthesized by `audio.js`,
-and the screenplay is pure data in `story.js`. Watch `oxygen.mp4`, or open
-`player.html` in any browser for the live rendered version with sound.
+A stickman animated short rendered entirely in code — no footage, no images, no AI video.
+Every frame is drawn deterministically by `engine.js` from the story data in `story.js`.
 
-## Logline
+**Watch it:** open `player.html` in any browser and hit **PLAY WITH SOUND**.
+Full film: `oxygen.mp4` (1920×1080, 30 fps, 6:00).
 
-The last awake crewman on a sinking submarine must keep a hidden 11-year-old
-stowaway alive on 30 minutes of air — while following a captain's voice that
-has been a tape recording the whole time, and knocking on the hull that turns
-out to be the rescue team he's been sealing out.
+---
 
-## The four story rules
+## The Story
 
-- **Stakes** — Marek, the engineer nobody thanks, and ILA (11), who was never
-  on the crew list. Her lungs are smaller than his: every minute he burns, she
-  runs out first. Two HUDs: his gauge and hers.
-- **Big question** — who is banging on the hull, and why does it answer him?
-  He taps three times. It taps back. Then it taps *before he finishes*.
-- **Head fake** — the film trains you to fear the banging and Rule 1
-  (DO NOT OPEN THE AIRLOCK). The reveal: the banging is the rescue team's hand
-  tools, the captain's voice is a tape keeping him calm, and the flooding is
-  his own fault — he opened the rusted blow valve trying to surface.
-- **Rehook** — the drill breaks through at the last second, a diver's glove
-  reaches through the water, the O2 gauge reads an impossible number, and the
-  end card opens **DAY 2: THE AIR WAS NEVER THE PROBLEM.**
+You wake up on the floor of a sinking submarine, 3,400 meters down. You are the only one
+awake. The wall timer reads **30:00** and starts counting down. A note pinned to the
+bulkhead in shaky handwriting:
 
-## Structure (timestamps)
+> *"The sub is sinking. I'm going to check the hull. If I don't come back, follow the rules."*
 
-| t | Beat |
-|---|------|
-| 0:00 | Cold open. Black. Hull groan. Red strobes. O2: 30:00. Marek wakes. |
-| 0:10 | Three knocks on the hull. |
-| 0:26 | The torpedo bay: ILA. She was never on the crew list — six days hidden. |
-| 0:44 | He taps three times. It taps back. |
-| 0:58 | He opens the blow valve to surface. It was rusted open. Leaks begin. |
-| 1:10 | The three rules appear: DO NOT OPEN THE AIRLOCK / THE SONAR IS LYING TO YOU / TRUST THE CAPTAIN'S VOICE. |
-| 1:34 | The crawl to the control room. Leaks jet from pipe seams. The sonar blip teleports — the sonar is lying. |
-| 2:20 | The knocking becomes rhythmic. Intercom: "DO NOT RESPOND TO IT." The voice knows. |
-| 2:45 | Her lungs: nine minutes. His gauge: twenty-two. |
-| 3:15 | The loudest barrage. He sprints to the airlock and hammers the wheel shut himself. |
-| 3:48 | "STAY HERE." He leaves her on the bench. |
-| 4:00 | The intercom calls his name: "MAREK. COME TO THE CONTROL ROOM." |
-| 4:22 | The captain — dead for hours, tape recorder still turning. He presses STOP. The voice keeps talking. Twice. The third time, silence. |
-| 4:56 | The sonar printout: the banging signature is HAND TOOLS. The rescue team. The valve he opened. The water was him. |
-| 5:30 | The run back through chest-high water. Her lungs: sixty seconds. |
-| 5:52 | He hammers the welds off, spins the wheel. |
-| 6:08 | The rescue drill bites through. White light. A glove reaches through the water. |
-| 6:20 | The O2 gauge reads an impossible number. Black. DAY 2. |
+Then the banging starts.
 
-## Cast
+## The Rules
 
-- **MAREK** — the engineer. Heavyset, glowing cyan O2 band on his wrist.
-- **ILA** — 11, pigtails, clutching a crayon drawing of the sub surfacing.
-- **THE CAPTAIN** — found dead at the console, tape recorder in hand.
-- **THE DIVER** — a dark silhouette and a helmet lamp, at the very end.
-- **THE BANGING** — never a character. The scariest thing in the film is a knock.
+1. **DO NOT OPEN THE AIRLOCK.**
+2. **THE SONAR IS LYING TO YOU.**
+3. **TRUST THE CAPTAIN'S VOICE.**
 
-## The set (every object is real submarine hardware)
+## The Six Acts
 
-Airlock hatch with spoke wheel + hazard ring + weld blobs, torpedo tubes with
-cross-handles, blow-valve with turning wheel + pressure gauge, ceiling pipe
-runs with brackets and catenary conduit cables, floor grating, pipe bench,
-repeater sonar screen + control-room console (three live screens, big scope,
-captain's chair), red emergency strobes with light cones, leak jets, flood
-water with surface wobble, floating debris and bubbles, knock ripples on the
-hull, welding sparks, the drill beam, and three always-on HUDs: O2 REMAINING,
-ILA, and DEPTH.
+| Act | Time | What happens |
+|-----|------|--------------|
+| 1 — THE AWAKENING | 0:00–1:00 | Wake on the floor. The 30:00 timer. The captain's note. The first violent BANG on the hull. |
+| 2 — THE RULES | 1:00–2:00 | Rules burn onto the screen in red. A static whisper on the intercom: *"Don't let them in."* A massive shapeless shadow drifts past the porthole. |
+| 3 — THE SONAR | 2:00–3:00 | Sonar shows a huge creature circling the sub — but the banging comes from a small, distinct shape near the airlock. The sonar is lying. The creature is a decoy. |
+| 4 — THE CAPTAIN'S VOICE | 3:00–4:00 | A calm voice over the intercom: *"It's me. I'm in the control room. The hull is breached. Flood the lower decks… Trust me."* The red FLOOD lever waits. |
+| 5 — THE DISCOVERY | 4:00–5:00 | The lever drops. Water roars in. The banging stops. In the control room: the captain, dead for days, a tape recorder looping in his cold hand. Out the viewport — the "monster" is the rescue team. Drowned by him. |
+| 6 — THE FINALE | 5:00–6:00 | The sub floods. An air pocket. A fading heartbeat. At 00:00 the lights die. *YOU SURVIVED. BUT AT WHAT COST?* The submarine rests on the seafloor — a tomb. |
 
-## Movement rules
+**RULE 4: HUMANITY IS THE REAL MONSTER.**
 
-- Any character that translates faster than walking speed automatically gets a
-  full stepping gait (alternating legs, knee fold, body bob, arm swing) driven
-  by cumulative distance — no floating, no sliding.
-- Wading through deep water visually slows everyone down; the water tints
-  their legs.
+---
+
+## The Craft
+
+- **The survivor** wears a heavy rusted diving suit — round helmet, glowing visor dots, neck ring.
+- **The captain** is only ever a photograph figure slumped in his chair and a voice on the tape.
+- **The rescue team** is never seen alive — only heard, then as silhouettes drifting past the control-room viewport.
+- Pressure gauge, captain's note, wall countdown, red FLOOD lever, porthole with marine snow,
+  sonar with the lying sweep, emergency lamps — all real, working set pieces in the corridor.
+- **Audio is synthesized**, not sampled: hull groans, drips, sonar pings synced to the banging,
+  the intercom whisper, hyperventilating breath, the flood roar, the power-down whine.
 
 ## Files
 
-- `oxygen.mp4` — the film (6:40, 1080p30, h264 + AAC)
-- `player.html` — self-contained browser player
-- `engine.js` / `story.js` / `audio.js` — deterministic renderer, screenplay-as-data, procedural score
-- `build.js` / `render.js` — rebuild the player / re-render the film
-- `thumbnail.jpg` — poster frame
+- `oxygen.mp4` — the film (6:00, 1080p)
+- `player.html` — browser player (canvas + synthesized sound), self-contained
+- `engine.js` — deterministic frame renderer
+- `story.js` — every keyframe, camera shot, caption, rule card and audio cue as data
+- `audio.js` — procedural soundtrack synthesizer
+- `thumbnail.jpg` — YouTube thumbnail frame
 
-## Rebuild
+## Rebuild from source
 
 ```bash
-npm install            # skia-canvas, ffmpeg-static, dejavu-fonts-ttf
-node render.js         # ~10 min, writes oxygen.mp4
-node build.js          # writes player.html
-node preview.js '[2,64,130,381]'   # QA frames into preview/
+node render.js     # → oxygen.mp4 (needs skia-canvas + ffmpeg-static)
+node build.js      # → player.html
 ```

@@ -112,10 +112,30 @@
         const saw = (f * tt % 1) * 2 - 1;
         return limit((saw * 0.3 + noise() * 0.16 + Math.sin(TAU * f * tt) * 0.2) * (0.3 + p * 0.7) * 0.6);
       });
-      else if (kind === 'rush') add(ct, 7, (tt, p) => {
+      else if (kind === 'rush') add(ct, 12, (tt, p) => {
         const swell = Math.min(1, p * 3) * Math.max(0, 1 - Math.max(0, p - 0.55) * 2.2);
         return limit((brown2(tt) * 2.2 + Math.sin(TAU * 46 * tt) * 0.5) * swell * 0.85);
       });
+      else if (kind === 'whisper') add(ct, 4, (tt, p) => {
+        const gate = Math.sin(TAU * 1.9 * tt) > -0.35 ? 1 : 0.1;
+        const sib = noise() * (0.55 + 0.45 * Math.sin(TAU * 5.7 * tt)) + noise() * 0.3 * Math.sin(TAU * 3400 * tt);
+        return limit(sib * gate * Math.sin(Math.PI * Math.min(1, p * 1.05)) * 0.34);
+      });
+      else if (kind === 'breath') add(ct, 10, tt => {
+        const cyc = Math.max(0, Math.sin(TAU * tt / 2.4));
+        const sw = Math.pow(cyc, 2.2) * (1 - Math.min(1, tt / 10) * 0.25);
+        return limit((noise() * 0.7 + noise() * Math.sin(TAU * 900 * tt) * 0.2) * sw * 0.4);
+      });
+      else if (kind === 'powerdown') add(ct, 2.5, tt => {
+        const p = Math.min(1, tt / 2.5);
+        const f = 380 * Math.pow(40 / 380, p);
+        return limit((Math.sin(TAU * f * tt) * 0.5 + Math.sin(TAU * f * 0.5 * tt) * 0.25 + noise() * 0.06) * Math.exp(-tt * 1.4) * 0.6);
+      });
+      else if (kind === 'sting') {
+        for (let k = 0; k < 5; k++) { const f = 1200 + rnd() * 600; add(ct, 1.8, tt => limit(Math.sin(TAU * (f + 11 * k) * tt) * Math.exp(-tt * 3.2) * 0.16)); }
+        add(ct, 2.2, tt => limit(Math.sin(TAU * 58 * tt) * Math.exp(-tt * 2.6) * 0.7));
+        add(ct, 0.2, tt => limit(noise() * Math.exp(-tt * 42) * 0.45));
+      }
       else if (kind === 'tapestop') add(ct, 0.6, tt => limit(Math.sin(TAU * (300 - 250 * Math.min(1, tt * 3)) * tt) * Math.exp(-tt * 6) * 0.4));
       else if (kind === 'alarm') {
         for (let k = 0; k < 12; k++) add(ct + k * 0.5, 0.3, tt => limit(Math.sin(TAU * (k % 2 ? 620 : 880) * tt) * Math.exp(-tt * 8) * 0.16));
@@ -123,7 +143,7 @@
       else if (kind === 'beep') add(ct, 0.25, tt => Math.sin(TAU * 880 * tt) * Math.exp(-tt * 26) * 0.32);
       else if (kind === 'silenceHit') add(ct, 0.5, tt => limit(Math.sin(TAU * 30 * tt) * 0.6 * Math.exp(-tt * 8)));
       else if (kind === 'voiceA' || kind === 'voiceB' || kind === 'voiceC' || kind === 'voiceD' || kind === 'voiceE' || kind === 'voiceF') {
-        const d = kind === 'voiceA' ? 4.5 : kind === 'voiceB' ? 4.5 : kind === 'voiceC' ? 3.5 : kind === 'voiceD' ? 4 : kind === 'voiceE' ? 5 : 16;
+        const d = kind === 'voiceA' ? 5 : kind === 'voiceB' ? 4 : kind === 'voiceC' ? 5 : kind === 'voiceD' ? 3.5 : kind === 'voiceE' ? 6 : 3.5;
         add(ct, d, (tt, p) => {
           const gate = Math.sin(TAU * 3.4 * tt) > -0.18 ? 1 : 0.12;
           const form = 480 + 600 * Math.abs(Math.sin(TAU * 0.45 * tt)) + 190 * Math.sin(TAU * 2.1 * tt);
