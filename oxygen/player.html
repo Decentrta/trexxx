@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OXYGEN — a stickman film</title>
+<style>
+html,body{margin:0;background:#04050a;color:#ece7d8;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+canvas{max-width:100vw;max-height:calc(100vh - 60px);aspect-ratio:16/9;display:block}
+#bar{height:60px;display:flex;align-items:center;gap:18px}
+button{background:#d93434;color:#fff;border:0;padding:10px 22px;font:bold 15px Arial;border-radius:6px;cursor:pointer}
+span{color:#8a94a3;font-size:13px}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="bar"><button id="btn">&#9654; PLAY WITH SOUND</button><span>OXYGEN &middot; 6:40 &middot; no dialogue</span></div>
+<script>'use strict';
+// OXYGEN — film audio. Beds (engine drone, hull creaks, drips, countdown tick, heartbeat)
+// + cues (knocks, taps, hiss, sonar, voices, clank, drill, rush, alarm, tape stop).
+(function () {
+  const TAU = Math.PI * 2;
+  function rng(seed) { let a = seed | 0; return function () { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const limit = v => v > 1 ? 1 : v < -1 ? -1 : v;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function atLerp(kfs, t, base) {
+    if (kfs == null || !kfs.length) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], (t - a[0]) / Math.max(1e-6, b[0] - a[0]));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+
+  function synth(S, sr) {
+    sr = sr || 44100;
+    const dur = S.duration;
+    const N = Math.floor(sr * dur);
+    const out = new Float32Array(N);
+    const rnd = rng(1313);
+    const A = S.audio || {};
+
+    let lp = 0, lp2 = 0, brown = 0;
+    let nextTick = 0, tickVol = 0.12, tickEnv = 0;
+    let nextBeat = Infinity, beatEnv = 0, hbRate = 1;
+    const hbWins = A.heartbeat || [];
+    let nextCreak = 6, creakT = -1, creakF = 80, creakDur = 2.5;
+    let nextDrip = 2, dripT = -1, dripF = 2600;
+    let leakVol = 0;
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const hum = atLerp(A.hum, t, 0);
+      const tv = atLerp(A.tick, t, 0.1);
+      tickVol += (tv - tickVol) * 0.001;
+      const w = rnd() * 2 - 1;
+      brown = (brown + 0.02 * w) * 0.998;
+      lp += 0.012 * (brown * 6 - lp);
+      lp2 += 0.05 * (lp - lp2);
+      // engine drone: 44Hz fundamental + slow swell
+      const drone = (Math.sin(TAU * 44 * t) * 0.5 + Math.sin(TAU * 88 * t + Math.sin(t * 0.7)) * 0.22 + Math.sin(TAU * 132 * t) * 0.08) * (0.7 + 0.3 * Math.sin(t * 0.9));
+      const humS = (drone * 1.5 + lp * 2 + lp2 * 1.4) * hum * 1.7;
+      // hull creaks: scheduled descending groans
+      if (t >= nextCreak) { creakT = t; creakF = 60 + rnd() * 60; creakDur = 1.8 + rnd() * 2; nextCreak = t + 7 + rnd() * 9; }
+      let creak = 0;
+      if (creakT >= 0) {
+        const ct = t - creakT;
+        if (ct < creakDur) {
+          const p = ct / creakDur;
+          const f = creakF * (1 - 0.5 * p);
+          creak = Math.sin(TAU * f * ct + Math.sin(ct * 7.3) * 1.4) * Math.sin(Math.PI * p) * 0.14;
+          creak += Math.sin(TAU * f * 0.5 * ct) * Math.sin(Math.PI * p) * 0.1;
+        }
+      }
+      // drips: ping + echo, louder as leaks grow
+      const leakKf = S.leaks ? atLerp(S.leaks, t, 0) : 0;
+      if (t >= nextDrip) { dripT = t; dripF = 2200 + rnd() * 1800; nextDrip = t + 1.6 + rnd() * 3.4; }
+      let drip = 0;
+      if (dripT >= 0) {
+        const dt = t - dripT;
+        if (dt < 0.4) drip = Math.sin(TAU * dripF * dt) * Math.exp(-dt * 26) * (0.05 + leakKf * 0.075);
+        if (dt >= 0.31 && dt < 0.71) drip += Math.sin(TAU * dripF * (dt - 0.31)) * Math.exp(-(dt - 0.31) * 26) * (0.02 + leakKf * 0.04);
+      }
+      // valve/leak hiss bed
+      leakVol += (leakKf * 0.05 - leakVol) * 0.001;
+      const hissBed = w * leakVol * (0.6 + 0.4 * Math.sin(t * 3.1));
+      // O2 tick
+      if (t >= nextTick) { tickEnv = 1; nextTick += 1; }
+      tickEnv *= Math.pow(0.00005, 1 / sr);
+      const tick = tickEnv * (0.6 * Math.sin(TAU * 3200 * t) + 0.4 * w) * tickVol * 0.5;
+      // heartbeat
+      for (const hwin of hbWins) {
+        if (t >= hwin[0] && t < hwin[1] && (nextBeat === Infinity || t >= nextBeat || nextBeat < hwin[0] || nextBeat > hwin[1])) {
+          beatEnv = 1; hbRate = hwin[2]; nextBeat = t + 0.95 / hbRate;
+        }
+      }
+      if (t >= nextBeat) { beatEnv = 1; nextBeat += 0.95 / hbRate; }
+      beatEnv *= Math.pow(0.00008, 1 / sr);
+      const beat = beatEnv * beatEnv * Math.sin(TAU * 54 * t) * 0.55;
+      out[i] = humS + creak + drip + hissBed + tick + beat;
+    }
+
+    const add = (start, len, fn) => {
+      const s0 = Math.floor(start * sr), n = Math.floor(len * sr);
+      for (let j = 0; j < n; j++) {
+        const idx = s0 + j; if (idx < 0 || idx >= N) continue;
+        out[idx] += fn(j / sr, j / n);
+      }
+    };
+    const noise = () => rnd() * 2 - 1;
+    for (const [ct, kind] of A.cues || []) {
+      if (kind === 'knock') add(ct, 0.9, tt => limit((Math.sin(TAU * 68 * tt) * 0.9 + noise() * 0.5 * Math.exp(-tt * 40)) * Math.exp(-tt * 10) * 0.95));
+      else if (kind === 'knockD') add(ct, 1.2, tt => limit((Math.sin(TAU * 52 * tt) * 1.1 + noise() * 0.6 * Math.exp(-tt * 34)) * Math.exp(-tt * 7) * 1.05));
+      else if (kind === 'tap') add(ct, 0.3, tt => limit((Math.sin(TAU * 420 * tt) * 0.5 + noise() * 0.3) * Math.exp(-tt * 34) * 0.5));
+      else if (kind === 'hiss') add(ct, 5, (tt, p) => limit(noise() * Math.sin(Math.PI * Math.min(1, p * 1.1)) * (0.4 + 0.2 * Math.sin(TAU * 9 * tt)) * 0.55));
+      else if (kind === 'leak') add(ct, 6, (tt, p) => limit((noise() * 0.6 + Math.sin(TAU * 1400 * tt) * 0.1) * Math.sin(Math.PI * Math.min(1, p)) * 0.3));
+      else if (kind === 'sonar') {
+        add(ct, 1.4, tt => limit(Math.sin(TAU * 1250 * tt) * Math.exp(-tt * 4.5) * 0.3));
+        add(ct + 0.55, 1.4, tt => limit(Math.sin(TAU * 1250 * tt) * Math.exp(-tt * 4.5) * 0.14));
+        add(ct + 1.1, 1.4, tt => limit(Math.sin(TAU * 1250 * tt) * Math.exp(-tt * 4.5) * 0.06));
+      }
+      else if (kind === 'clank') {
+        for (let k = 0; k < 4; k++) { const f = 700 + rnd() * 1400; add(ct, 0.5, tt => Math.sin(TAU * f * tt) * Math.exp(-tt * 16) * 0.3); }
+        add(ct, 0.3, tt => limit(noise() * Math.exp(-tt * 50) * 0.5));
+      }
+      else if (kind === 'drill') add(ct, 9, (tt, p) => {
+        const f = 60 + p * 1300;
+        const saw = (f * tt % 1) * 2 - 1;
+        return limit((saw * 0.3 + noise() * 0.16 + Math.sin(TAU * f * tt) * 0.2) * (0.3 + p * 0.7) * 0.6);
+      });
+      else if (kind === 'rush') add(ct, 7, (tt, p) => {
+        const swell = Math.min(1, p * 3) * Math.max(0, 1 - Math.max(0, p - 0.55) * 2.2);
+        return limit((brown2(tt) * 2.2 + Math.sin(TAU * 46 * tt) * 0.5) * swell * 0.85);
+      });
+      else if (kind === 'tapestop') add(ct, 0.6, tt => limit(Math.sin(TAU * (300 - 250 * Math.min(1, tt * 3)) * tt) * Math.exp(-tt * 6) * 0.4));
+      else if (kind === 'alarm') {
+        for (let k = 0; k < 12; k++) add(ct + k * 0.5, 0.3, tt => limit(Math.sin(TAU * (k % 2 ? 620 : 880) * tt) * Math.exp(-tt * 8) * 0.16));
+      }
+      else if (kind === 'beep') add(ct, 0.25, tt => Math.sin(TAU * 880 * tt) * Math.exp(-tt * 26) * 0.32);
+      else if (kind === 'silenceHit') add(ct, 0.5, tt => limit(Math.sin(TAU * 30 * tt) * 0.6 * Math.exp(-tt * 8)));
+      else if (kind === 'voiceA' || kind === 'voiceB' || kind === 'voiceC' || kind === 'voiceD' || kind === 'voiceE' || kind === 'voiceF') {
+        const d = kind === 'voiceA' ? 4.5 : kind === 'voiceB' ? 4.5 : kind === 'voiceC' ? 3.5 : kind === 'voiceD' ? 4 : kind === 'voiceE' ? 5 : 16;
+        add(ct, d, (tt, p) => {
+          const gate = Math.sin(TAU * 3.4 * tt) > -0.18 ? 1 : 0.12;
+          const form = 480 + 600 * Math.abs(Math.sin(TAU * 0.45 * tt)) + 190 * Math.sin(TAU * 2.1 * tt);
+          const raw = noise();
+          const bp = raw * Math.sin(TAU * form * tt) * 0.9 + raw * Math.sin(TAU * 2200 * tt) * 0.2;
+          const env = Math.sin(Math.PI * Math.min(1, p * 1.04));
+          return limit(bp * gate * env * 0.5 + raw * gate * env * 0.05);
+        });
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      out[i] = Math.tanh(out[i] * 1.15) * 0.88 * Math.min(1, t / 0.4) * Math.min(1, (dur - t) / 1.5);
+    }
+    return out;
+  }
+
+  // brown-ish noise generator for the rush cue (stateless approximation)
+  let rushState = 0;
+  function brown2(tt) {
+    rushState = (rushState * 0.997 + (Math.sin(tt * 12345.678) % 1) * 0.06);
+    return rushState;
+  }
+
+  function toWav(samples, sr) {
+    const n = samples.length;
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint32(32, 2, true); dv.setUint16(34, 16, true);
+    ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const v = Math.max(-32768, Math.min(32767, samples[i] * 32767)); dv.setInt16(44 + i * 2, v, true); }
+    return Buffer.from(buf);
+  }
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = { synth, toWav };
+  if (typeof window !== 'undefined') {
+    let actx = null, node = null;
+    window.__OXaudio = {
+      get playing() { return !!node; },
+      start(S) {
+        this.stop();
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        const raw = synth(S, 44100);
+        const buf = actx.createBuffer(1, raw.length, 44100);
+        buf.getChannelData(0).set(raw);
+        node = actx.createBufferSource(); node.buffer = buf;
+        const g = actx.createGain(); g.gain.value = 0.9;
+        node.connect(g); g.connect(actx.destination); node.start();
+      },
+      stop() { if (node) { try { node.stop(); } catch (e) {} node = null; } },
+    };
+  }
+})();
+</script>
+<script>'use strict';
+// OXYGEN — full screenplay as data. Duration 400s (~6:40). No dialogue.
+// STAKES: Marek, the engineer nobody thanks, is the only one awake on a sinking sub
+// at 3,400 meters — and the only other person alive is ILA, an 11-year-old stowaway
+// he has been hiding for six days. Her lungs are smaller than his: every minute he
+// burns, she runs out first. BIG QUESTION: who is knocking on the hull — and why does
+// it answer him? HEAD FAKE: the film trains you to fear the banging and the sealed
+// airlock (RULE 1). The reveal: the captain's calm voice is a tape, the banging is the
+// rescue team's hand tools, and the water is Marek's own fault — he opened the rusted
+// blow valve trying to surface. REHOOK: the drill breaks through at the last second,
+// the O2 gauge reads an impossible number, and the end card opens Day 2.
+const S = {
+  duration: 400,
+  o2: [[0, 30], [100, 26.5], [160, 23], [200, 20.5], [240, 18], [262, 16.5], [300, 12.5], [330, 9], [352, 6], [368, 3.6], [376, 1.8], [380, 0.2], [384, -1.8], [400, -1.8]],
+  ilaO2: [[160, 9], [200, 7.4], [240, 6.1], [262, 5.2], [300, 3.4], [330, 2.2], [352, 1.3], [368, 0.7], [376, 0.2], [378, 0], [400, 0]],
+  ilaO2At: 160,
+  o2GlitchAt: 378,
+  depth: [[0, 3400], [400, 3481]],
+  water: [[64, 1150], [66, 1060], [100, 970], [160, 900], [200, 860], [240, 840], [300, 810], [336, 750], [352, 720], [368, 700], [386, 690], [400, 690]],
+  leaks: [[0, 0], [64, 0], [66, 0.25], [100, 0.55], [190, 0.85], [300, 1], [400, 1]],
+  valveRot: [[0, 0], [62, 0], [66, 4.2], [400, 4.2]],
+  wheelRot: [[0, 0], [204, 0], [211, -0.6], [362, -0.6], [368, 1.2], [400, 1.2]],
+  welded: [[0, 0], [208, 1], [362, 0], [400, 0]],
+  sonarOn: [[0, 0], [100, 1], [400, 1]],
+  sonarLie: [[0, 0], [128, 1], [300, 1], [400, 1]],
+  sonarBlip1A: [[100, 2.2], [130, 2.2], [131, 4.6], [400, 4.6]],
+  sonarBlip1D: [[100, 0.75], [131, 0.75], [132, 0.4], [400, 0.4]],
+  sonarBlip2A: [[140, 3.1], [180, 3.1], [181, 0.7], [400, 0.7]],
+  sonarBlip2D: [[140, 0.6], [181, 0.6], [182, 0.3], [400, 0.3]],
+  beam: [[0, 0], [368, 0], [376, 0.35], [386, 1], [400, 1]],
+  hatchOpen: [[0, 0], [368, 0], [377, 0.5], [386, 1], [400, 1]],
+  ilaDrawing: [[0, 0], [30, 1], [400, 1]],
+  prop: [[262, 'rec'], [272, 'recHeld'], [296, 'rec'], [300, 'paperHeld'], [312, 'paperDown'], [400, 'paperDown']],
+  propX: [[262, 1725], [296, 1725], [312, 1700], [400, 1700]],
+  propY: [[262, 688], [296, 688], [312, 862], [400, 862]],
+  propRot: [[312, 0.4], [400, 0.4]],
+  shots: [
+    { t0: 0, t1: 13, cx: 1250, z: 0.92 },
+    { t0: 13, t1: 26, cx: 1000, z: 0.95, cx2: 820 },
+    { t0: 26, t1: 44, cx: 700, z: 1.05 },
+    { t0: 44, t1: 58, cx: 560, z: 1.1 },
+    { t0: 58, t1: 66, cx: 880, z: 1.15 },
+    { t0: 66, t1: 92, cx: 950, z: 0.95 },
+    { t0: 92, t1: 112, cx: 1150, z: 0.9, cx2: 1300 },
+    { t0: 112, t1: 124, cx: 1450, z: 1.05 },
+    { t0: 124, t1: 140, cx: 1450, z: 1.25 },
+    { t0: 140, t1: 160, cx: 1500, z: 1.0 },
+    { t0: 160, t1: 180, cx: 1460, z: 1.15 },
+    { t0: 180, t1: 198, cx: 1500, z: 1.0 },
+    { t0: 198, t1: 218, cx: 520, z: 1.15 },
+    { t0: 218, t1: 228, cx: 1400, z: 1.0 },
+    { t0: 228, t1: 246, cx: 950, z: 1.0 },
+    { t0: 246, t1: 262, cx: 1600, z: 0.95, cx2: 1700 },
+    { t0: 262, t1: 300, cx: 1780, z: 1.1 },
+    { t0: 300, t1: 330, cx: 1800, z: 1.2 },
+    { t0: 330, t1: 348, cx: 1300, z: 0.85, cx2: 620 },
+    { t0: 348, t1: 368, cx: 470, z: 1.2 },
+    { t0: 368, t1: 386, cx: 470, z: 1.3, z2: 1.45 },
+    { t0: 386, t1: 400, cx: 470, z: 1.0 },
+  ],
+  chars: {
+    captain: {
+      x: 1840, h: 300, build: { w: 1.05 }, acc: ['hat'],
+      kfs: [[0, 'slump'], [400, 'slump']],
+      vis: [[0, 0], [261, 0], [262, 0.9], [400, 0.9]],
+    },
+    ila: {
+      x: 600, h: 185, build: { w: 0.8 }, acc: ['pigtails'],
+      xk: [[0, 600], [29, 600], [32, 660], [44, 660], [92, 660], [94, 660], [110, 1380], [124, 1420], [140, 1480], [146, 1480], [148, 1440], [151, 1440], [154, 1480], [160, 1480], [172, 1420], [180, 1420], [195, 1480], [205, 1480], [225, 1480], [228, 1480], [236, 900], [240, 900], [400, 900]],
+      kfs: [[0, 'stare'], [28, 'stare'], [30, 'walk'], [32, 'idle'], [44, 'stare'], [92, 'idle'], [94, 'walk'], [110, 'walk'], [112, 'idle'], [124, 'stare'], [140, 'stare'], [146, 'walk'], [148, 'kneel'], [151, 'kneel'], [154, 'idle'], [160, 'stare'], [172, 'idle'], [174, 'stare'], [195, 'frozen'], [205, 'frozen'], [219, 'frozen'], [227, 'idle'], [228, 'walk'], [236, 'idle'], [240, 'stare'], [330, 'stare'], [337, 'idle'], [338, 'walk'], [346, 'walk'], [347, 'idle'], [375, 'stare'], [380, 'reach'], [386, 'reach']],
+      vis: [[0, 0], [29, 0], [30, 0.9], [400, 0.9]],
+    },
+    you: {
+      x: 1200, h: 310, build: { w: 1.15 }, acc: ['band'],
+      xk: [[0, 1200], [18, 1200], [26, 660], [44, 660], [48, 520], [56, 520], [62, 880], [68, 880], [70, 900], [92, 900], [94, 900], [110, 1420], [112, 1420], [124, 1420], [134, 1420], [137, 1520], [155, 1520], [160, 1520], [172, 1520], [174, 1440], [180, 1440], [184, 1440], [186, 1520], [195, 1520], [199, 1520], [205, 470], [218, 470], [219, 470], [225, 1440], [228, 1440], [236, 920], [240, 920], [246, 920], [255, 1690], [296, 1690], [314, 1690], [330, 1690], [336, 920], [338, 920], [341, 920], [347, 470], [400, 470]],
+      kfs: [
+        [0, 'down'], [4, 'kneel'], [7, 'idle'],
+        [18, 'idle'], [19, 'walk'], [25, 'walk'], [26, 'idle'],
+        [27, 'kneel'], [35, 'kneel'], [36, 'reach'], [40, 'reach'], [42, 'kneel'],
+        [44, 'idle'], [45, 'walk'], [47, 'walk'], [48, 'idle'],
+        [49, 'bang'], [50, 'idle'], [50.5, 'bang'], [51.5, 'idle'],
+        [52, 'stare'], [54, 'shock'], [55, 'back'], [56, 'idle'],
+        [58, 'walk'], [62, 'walk'], [63, 'press'], [66, 'press'], [67, 'shock'], [68.5, 'back'], [69, 'idle'],
+        [70, 'stare'], [80, 'stare'], [88, 'idle'],
+        [94, 'walk'], [110, 'walk'], [112, 'idle'],
+        [124, 'stare'], [128, 'shock'], [131, 'frozen'], [134, 'back'], [137, 'idle'],
+        [140, 'frozen'], [144, 'idle'],
+        [160, 'idle'], [165, 'wrist'], [168, 'wrist'], [170, 'idle'],
+        [172, 'walk'], [174, 'kneel'], [180, 'kneel'], [181, 'idle'],
+        [184, 'walk'], [190, 'idle'],
+        [195, 'idle'], [198, 'shock'], [199, 'run'], [205, 'run'], [206, 'idle'],
+        [207, 'hammer'], [209, 'hammer'], [211, 'idle'], [213, 'brace'], [217, 'brace'], [218, 'idle'],
+        [219, 'run'], [225, 'run'], [226, 'idle'],
+        [228, 'walk'], [232, 'walk'], [233, 'idle'], [240, 'kneel'], [244, 'kneel'], [245, 'idle'],
+        [246, 'walk'], [255, 'walk'], [256, 'idle'],
+        [258, 'stare'], [262, 'shock'], [264, 'back'], [266, 'back'], [268, 'idle'],
+        [271, 'reach'], [273, 'press'], [275, 'shock'], [277, 'reach'], [278, 'press'], [280, 'frozen'], [282, 'reach'], [284, 'press'], [286, 'stare'],
+        [296, 'reach'], [300, 'reach'], [301, 'stare'], [304, 'frozen'], [306, 'shock'], [310, 'back'], [314, 'kneel'], [322, 'kneel'], [324, 'shock'], [328, 'shock'],
+        [330, 'run'], [336, 'run'], [337, 'idle'], [338, 'reach'], [340, 'walk'], [346, 'walk'], [347, 'idle'],
+        [353, 'hammer'], [355, 'hammer'], [357, 'hammer'], [359, 'hammer'], [361, 'idle'],
+        [362, 'press'], [367, 'press'], [368, 'brace'], [372, 'brace'], [375, 'shock'],
+        [378, 'shock'], [380, 'reach'], [386, 'reach'],
+      ],
+      vis: [[0, 1], [400, 1]],
+    },
+    diver: {
+      x: 470, h: 315,
+      xk: [[377, 470], [382, 470], [386, 520], [400, 520]],
+      kfs: [[0, 'stare'], [380, 'stare'], [382, 'walk'], [386, 'walk']],
+      vis: [[0, 0], [377, 0], [378, 1], [385, 1], [386, 0.9], [400, 0.9]],
+    },
+  },
+  intercom: [
+    { t: 70, d: 4.5, lines: ['OXYGEN AT THIRTY MINUTES.'] },
+    { t: 75, d: 4.5, lines: ['DO NOT OPEN THE AIRLOCK.'] },
+    { t: 82, d: 3.5, lines: ['TRUST MY VOICE.'] },
+    { t: 140, d: 4, lines: ['DO NOT RESPOND TO IT.'] },
+    { t: 240, d: 5, lines: ['MAREK. COME TO THE CONTROL ROOM.'] },
+    { t: 268, d: 16, lines: ['STAY CALM. I AM HERE. STAY CALM.'] },
+  ],
+  rules: [
+    { t: 70, txt: 'RULE 1: DO NOT OPEN THE AIRLOCK.', d: 5.5 },
+    { t: 77.5, txt: 'RULE 2: THE SONAR IS LYING TO YOU.', d: 5.5 },
+    { t: 85, txt: 'RULE 3: TRUST THE CAPTAIN\u2019S VOICE.', d: 5.5 },
+  ],
+  captions: [
+    { t: 3.5, txt: 'DEPTH: 3,400 METERS.', d: 2.6 },
+    { t: 15, txt: 'HE WAS THE ONLY ONE AWAKE.', d: 3 },
+    { t: 30, txt: 'SHE WAS NOT ON THE CREW LIST.', d: 2.8 },
+    { t: 34, txt: 'HE HAD BEEN HIDING HER FOR SIX DAYS.', d: 3.2 },
+    { t: 47, txt: 'HE TAPPED THREE TIMES.', d: 2.4 },
+    { t: 52.5, txt: 'IT TAPPED BACK.', d: 2.4 },
+    { t: 62, txt: 'BLOW THE BALLAST. SURFACE.', d: 2.4 },
+    { t: 66, txt: 'THE VALVE WAS RUSTED OPEN.', d: 2.8 },
+    { t: 126, txt: 'THE BLIP MOVED WRONG.', d: 2.4 },
+    { t: 130, txt: 'THE SONAR IS LYING.', d: 2.4 },
+    { t: 166, txt: 'HIS GAUGE: TWENTY-TWO MINUTES.', d: 2.6 },
+    { t: 174, txt: 'HER LUNGS: NINE MINUTES.', d: 2.8 },
+    { t: 205, txt: 'DO NOT OPEN THE AIRLOCK.', d: 2.6 },
+    { t: 214, txt: 'HE SEALED IT HIMSELF.', d: 2.6 },
+    { t: 236, txt: 'STAY HERE.', d: 2 },
+    { t: 264, txt: 'THE CAPTAIN.', d: 2 },
+    { t: 268, txt: 'DEAD FOR HOURS.', d: 2.4 },
+    { t: 280, txt: 'IT KEEPS TALKING.', d: 2.2 },
+    { t: 287, txt: 'A TAPE. RECORDED TO KEEP HIM CALM.', d: 3.2 },
+    { t: 302, txt: 'THE BANGING SIGNATURE: HAND TOOLS.', d: 3 },
+    { t: 310, txt: 'THE RESCUE TEAM.', d: 2.6 },
+    { t: 316, txt: 'THE VALVE HE OPENED.', d: 2.6 },
+    { t: 320, txt: 'THE WATER WAS HIM.', d: 2.6 },
+    { t: 356, txt: 'HER LUNGS: SIXTY SECONDS.', d: 2.6 },
+  ],
+  chapters: [
+    { t: 0, txt: 'OXYGEN', sub: 'A FILM WITHOUT DIALOGUE', d: 2.8 },
+    { t: 26, txt: 'I. THE STOWAWAY', sub: 'SIX DAYS HIDDEN', d: 3 },
+    { t: 70, txt: 'II. THREE RULES', sub: 'PAINTED IN RED', d: 3 },
+    { t: 213, txt: 'III. SEALED', sub: 'BY HIS OWN HAND', d: 2.6 },
+    { t: 262, txt: 'IV. THE TAPE', sub: 'THE VOICE WAS NEVER LIVE', d: 3 },
+    { t: 318, txt: 'V. THE WATER WAS HIM', sub: 'COUNT HER MINUTES', d: 3 },
+    { t: 390, txt: 'DAY 2.', sub: 'THE AIR WAS NEVER THE PROBLEM.', d: 9 },
+  ],
+  fx: [
+    { t: 0, d: 2.5, type: 'iris' },
+    { t: 10, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 10.9, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 11.8, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 52.2, d: 1, type: 'bangRipple', side: 'L' },
+    { t: 53.1, d: 1, type: 'bangRipple', side: 'L' },
+    { t: 54, d: 1, type: 'bangRipple', side: 'L' },
+    { t: 140, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 141, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 142, d: 0.9, type: 'bangRipple', side: 'R' },
+    { t: 160, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.2 },
+    { t: 161, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.2 },
+    { t: 162, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.2 },
+    { t: 195, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.3 },
+    { t: 196, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.3 },
+    { t: 197, d: 0.9, type: 'bangRipple', side: 'R', amp: 1.3 },
+    { t: 369, d: 1, type: 'bangRipple', side: 'L', amp: 1.6 },
+    { t: 371, d: 1, type: 'bangRipple', side: 'L', amp: 1.8 },
+    { t: 373, d: 1, type: 'bangRipple', side: 'L', amp: 2 },
+    { t: 375, d: 1, type: 'bangRipple', side: 'L', amp: 2.2 },
+    { t: 10, d: 0.5, type: 'shake', amp: 10 },
+    { t: 10.9, d: 0.5, type: 'shake', amp: 10 },
+    { t: 11.8, d: 0.5, type: 'shake', amp: 10 },
+    { t: 52.2, d: 0.5, type: 'shake', amp: 8 },
+    { t: 53.1, d: 0.5, type: 'shake', amp: 8 },
+    { t: 54, d: 0.5, type: 'shake', amp: 8 },
+    { t: 63, d: 1, type: 'shake', amp: 8 },
+    { t: 140, d: 0.5, type: 'shake', amp: 8 },
+    { t: 141, d: 0.5, type: 'shake', amp: 8 },
+    { t: 142, d: 0.5, type: 'shake', amp: 8 },
+    { t: 160, d: 0.5, type: 'shake', amp: 10 },
+    { t: 161, d: 0.5, type: 'shake', amp: 10 },
+    { t: 162, d: 0.5, type: 'shake', amp: 10 },
+    { t: 195, d: 0.6, type: 'shake', amp: 11 },
+    { t: 196, d: 0.6, type: 'shake', amp: 11 },
+    { t: 197, d: 0.6, type: 'shake', amp: 11 },
+    { t: 205, d: 0.5, type: 'shake', amp: 6 },
+    { t: 207, d: 0.5, type: 'shake', amp: 6 },
+    { t: 209, d: 0.5, type: 'shake', amp: 6 },
+    { t: 354, d: 0.5, type: 'shake', amp: 7 },
+    { t: 357, d: 0.5, type: 'shake', amp: 7 },
+    { t: 360, d: 0.5, type: 'shake', amp: 7 },
+    { t: 369, d: 0.8, type: 'shake', amp: 16 },
+    { t: 371, d: 0.8, type: 'shake', amp: 16 },
+    { t: 373, d: 0.8, type: 'shake', amp: 18 },
+    { t: 376, d: 1.5, type: 'shake', amp: 22 },
+    { t: 128, d: 1, type: 'glitch' },
+    { t: 306, d: 1.2, type: 'glitch' },
+    { t: 378, d: 1.5, type: 'glitch' },
+    { t: 66, d: 2, type: 'flicker' },
+    { t: 124, d: 1.5, type: 'flicker' },
+    { t: 195, d: 2, type: 'flicker' },
+    { t: 284, d: 2.5, type: 'flicker' },
+    { t: 330, d: 2, type: 'flicker' },
+    { t: 368, d: 3, type: 'flicker' },
+    { t: 284, d: 2.5, type: 'lightsOut', a: 0.88 },
+    { t: 316, d: 0.5, type: 'flash', a: 0.25 },
+    { t: 376, d: 1.2, type: 'flash', a: 0.9 },
+    { t: 205, d: 0.5, type: 'sparks', x: 452, y: 560 },
+    { t: 207, d: 0.5, type: 'sparks', x: 452, y: 560 },
+    { t: 209, d: 0.5, type: 'sparks', x: 452, y: 560 },
+    { t: 354, d: 0.6, type: 'sparks', x: 452, y: 560 },
+    { t: 357, d: 0.6, type: 'sparks', x: 452, y: 560 },
+    { t: 360, d: 0.6, type: 'sparks', x: 452, y: 560 },
+    { t: 386, d: 4, type: 'iris', close: true },
+  ],
+  audio: {
+    hum: [[0, 0.5], [370, 0.55], [377, 0.05], [400, 0.05]],
+    tick: [[0, 0.1], [66, 0.2], [330, 0.35], [386, 0.1]],
+    heartbeat: [[44, 68, 1.3], [124, 146, 1.5], [192, 226, 1.7], [258, 290, 1.6], [296, 344, 1.9], [344, 386, 2.2]],
+    cues: [
+      [10, 'knock'], [10.9, 'knock'], [11.8, 'knock'],
+      [49, 'tap'], [50, 'tap'], [51, 'tap'],
+      [52.2, 'knockD'], [53.1, 'knockD'], [54, 'knockD'],
+      [63, 'hiss'], [66, 'leak'],
+      [70, 'voiceA'], [75, 'voiceB'], [82, 'voiceC'],
+      [100, 'sonar'], [124, 'sonar'], [150, 'sonar'], [180, 'sonar'], [240, 'sonar'],
+      [140, 'voiceD'], [240, 'voiceE'], [268, 'voiceF'],
+      [272, 'beep'], [278, 'beep'], [284, 'tapestop'],
+      [306, 'silenceHit'], [316, 'hiss'],
+      [330, 'alarm'],
+      [354, 'clank'], [357, 'clank'], [360, 'clank'],
+      [368, 'drill'], [376, 'rush'],
+    ],
+  },
+};
+
+if (typeof module !== 'undefined' && module.exports) module.exports = S;
+if (typeof window !== 'undefined') window.__STORY__ = S;
+</script>
+<script>'use strict';
+// OXYGEN — a ~6:40 no-dialogue stickman film. Deep-sea submarine horror.
+// Flat theatrical interior of a corridor section: airlock hatch (left, round wheel door),
+// torpedo tubes, blow valve on a ceiling riser, bench, repeater sonar screen, control
+// room console (scope + screens + captain's chair), rising flood water, red emergency
+// strobes, O2 HUD, banging ripples on the hull, sparks, drill beam, diver.
+(function () {
+  const W = 1920, H = 1080, TAU = Math.PI * 2, RAD = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const easeIO = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const easeO = p => 1 - Math.pow(1 - p, 3);
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function kfVal(kfs, t, base) {
+    if (kfs == null) return base;
+    if (typeof kfs === 'number') return kfs;
+    if (!kfs.length) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], easeIO(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+  function kfValLin(kfs, t, base) {
+    if (kfs == null) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+  function stepVal(kfs, t, base) {
+    if (kfs == null) return base;
+    let v = base;
+    for (const k of kfs) if (t >= k[0]) v = k[1];
+    return v;
+  }
+  function blendHex(a, b, p) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    return '#' + [16, 8, 0].map(sh => Math.round(lerp(pa >> sh & 255, pb >> sh & 255, p)).toString(16).padStart(2, '0')).join('');
+  }
+
+  const FLOOR = 880, CEIL = 130, SUBW0 = 380, SUBW1 = 1960;
+
+  const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle', 'noNo'];
+  const P = {
+    idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    down: { lean: 1.32, headTilt: 0.3, headTurn: 0, crouch: 0, Ls: 12, Le: 10, Rs: -10, Re: 6, Lh: 6, Lk: 3, Rh: -6, Rk: -2, phase: 0, cycle: 0 },
+    kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
+    walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
+    run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
+    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 116, Le: -44, Rs: 124, Re: -48, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
+    reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    bang: { lean: 0.1, headTilt: 0, headTurn: 0.3, crouch: 0, Ls: 8, Le: 8, Rs: 106, Re: 20, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    hammer: { lean: 0.14, headTilt: 0.06, headTurn: 0.3, crouch: 0.08, Ls: 64, Le: -70, Rs: 118, Re: -40, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 0, cycle: 0 },
+    brace: { lean: 0.12, headTilt: 0.1, headTurn: 0.2, crouch: 0.2, Ls: 58, Le: -26, Rs: 64, Re: -28, Lh: -12, Lk: 18, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
+    stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
+    wrist: { lean: 0, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 24, Le: 118, Rs: 8, Re: 10, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    clutch: { lean: 0.1, headTilt: 0.12, headTurn: -0.2, crouch: 0.12, Ls: 55, Le: -95, Rs: 60, Re: -95, Lh: -10, Lk: 14, Rh: 8, Rk: -12, phase: 0, cycle: 0 },
+    slump: { lean: 0.5, headTilt: 0.55, headTurn: 0, crouch: 0.58, Ls: 30, Le: 60, Rs: -30, Re: 50, Lh: -40, Lk: 92, Rh: 26, Rk: -70, phase: 0, cycle: 0 },
+    nonono: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0, noNo: 1 },
+  };
+  function poseAt(kfs, t) {
+    if (!kfs || !kfs.length) return { ...P.idle };
+    const norm = k => { const o = { ...P[k[1]] }; if (k[2]) for (const key of Object.keys(k[2])) o[key] = k[2][key]; return o; };
+    if (t <= kfs[0][0]) return norm(kfs[0]);
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const p = easeIO(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+        const pa = norm(a), pb = norm(b), o = {};
+        for (const k of POSE_KEYS) o[k] = lerp(pa[k] != null ? pa[k] : P.idle[k], pb[k] != null ? pb[k] : P.idle[k], p);
+        return o;
+      }
+    }
+    return norm(kfs[kfs.length - 1]);
+  }
+
+  function drawStick(ctx, st, pal, t, seed) {
+    if ((st.visible != null ? st.visible : 1) <= 0.01) return null;
+    const x = st.x, y = st.y, h = st.h || 300;
+    const s = h / 300;
+    const pose = st.pose || P.idle;
+    const speed = Math.abs(st.speed || 0);
+    const bw = (st.build && st.build.w) || 1;
+    const cyc = pose.cycle || (speed > 18 && !st.noStep ? 5.5 : 0);
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
+    let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
+    if (cyc) {
+      const isRun = cyc > 8;
+      const hip = isRun ? 30 : 24;
+      const kneeF = isRun ? 55 : 30;
+      const arm = isRun ? 24 : 12;
+      const sL = Math.sin(ph), cL = Math.cos(ph);
+      Lh += sL * hip; Lk += -8 - Math.max(0, cL) * kneeF;
+      Rh += -sL * hip; Rk += -8 - Math.max(0, -cL) * kneeF;
+      Ls += -sL * arm; Le += 10 + Math.max(0, -sL) * 16;
+      Rs += sL * arm; Re += 10 + Math.max(0, sL) * 16;
+    }
+    if (pose.noNo) { var headOsc = Math.sin(t * 9.5) * 0.55; } else { var headOsc = 0; }
+    const cr = 1 - 0.4 * pose.crouch;
+    const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
+    const lw = 14 * s * bw;
+    ctx.save();
+    ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
+    if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
+    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
+    ctx.rotate(pose.lean);
+    ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = lw;
+    const hipW = 12 * s * bw;
+    function seg(ax, ay, a1, l1, a2, l2) {
+      const A1 = a1 * RAD, A2 = (a1 + a2) * RAD;
+      const bx = ax + Math.sin(A1) * l1, by = ay + Math.cos(A1) * l1;
+      const cx2 = bx + Math.sin(A2) * l2, cy2 = by + Math.cos(A2) * l2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx2, cy2); ctx.stroke();
+      return [cx2, cy2];
+    }
+    const legL = 80 * s * cr, legS = 76 * s * cr;
+    seg(-hipW, hipY, Lh, legL, Lk, legS);
+    seg(hipW, hipY, Rh, legL, Rk, legS);
+    ctx.lineWidth = lw * 1.05;
+    ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+    const shW = 20 * s * bw;
+    if (st.acc && st.acc.includes('skirt')) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-14 * s * bw, hipY + 6);
+      ctx.lineTo(14 * s * bw, hipY + 6);
+      ctx.lineTo(30 * s * bw, hipY + 78 * s * cr);
+      ctx.lineTo(-30 * s * bw, hipY + 78 * s * cr);
+      ctx.closePath(); ctx.fill();
+    }
+    const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
+    const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
+    if (st.acc && st.acc.includes('band')) {
+      ctx.save();
+      ctx.strokeStyle = '#41d8ff'; ctx.lineWidth = lw * 0.85;
+      ctx.shadowColor = '#41d8ff'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(handL[0] - 5 * s, handL[1] + 7 * s); ctx.lineTo(handL[0] - 5 * s, handL[1] - 7 * s); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(pose.headTurn * 10 * s + headOsc * 14 * s, headY);
+    ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
+    ctx.fillStyle = pal.line;
+    ctx.beginPath(); ctx.arc(0, 0, 32 * s, 0, TAU); ctx.fill();
+    if (st.acc && st.acc.includes('hat')) {
+      ctx.beginPath(); ctx.arc(0, -18 * s, 19 * s, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-30 * s, -20 * s, 60 * s, 6 * s);
+    }
+    if (st.acc && st.acc.includes('pigtails')) {
+      ctx.beginPath(); ctx.arc(-38 * s, 4 * s, 10 * s, 0, TAU); ctx.arc(38 * s, 4 * s, 10 * s, 0, TAU); ctx.fill();
+    }
+    if (pal.eyes) {
+      ctx.shadowColor = pal.eyes; ctx.shadowBlur = 14;
+      ctx.fillStyle = pal.eyes;
+      ctx.beginPath(); ctx.arc(-11 * s, -2 * s, 4.4 * s, 0, TAU); ctx.arc(11 * s, -2 * s, 4.4 * s, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+    } else if (pal.face === 'white') {
+      ctx.fillStyle = '#0c0e12';
+      ctx.beginPath(); ctx.arc(-11 * s, -2 * s, 3.4 * s, 0, TAU); ctx.arc(11 * s, -2 * s, 3.4 * s, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+    return { handL: [x + handL[0], y + handL[1]], handR: [x + handR[0], y + handR[1]], head: [x + pose.headTurn * 10 * s, y + headY] };
+  }
+
+  const PAL = {
+    you: { line: '#f2f2f0', face: 'white' },
+    ila: { line: '#e8e2d4', face: 'white' },
+    captain: { line: '#8d96a4', face: 'none' },
+    diver: { line: '#0b1017', face: 'none', eyes: '#bfe8ff', shadow: '#0e2f4a', blur: 30 },
+    gray: { line: '#6d7784', face: 'none' },
+  };
+
+  // ── set pieces ──
+  function drawScope(ctx, sx, sy, r, t, S, R, rnd) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = '#040a06';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,190,110,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+    for (let ring = 1; ring <= 3; ring++) {
+      ctx.strokeStyle = 'rgba(60,190,110,0.22)';
+      ctx.beginPath(); ctx.arc(0, 0, r * ring / 3.4, 0, TAU); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(60,190,110,0.14)';
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+    const swp = (t * 1.3) % TAU;
+    const grd = ctx.createConicGradient ? null : null;
+    ctx.strokeStyle = 'rgba(110,255,160,0.85)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(swp) * r, Math.sin(swp) * r); ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,255,160,0.28)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(Math.cos(swp - 0.22) * r, Math.sin(swp - 0.22) * r); ctx.lineTo(Math.cos(swp) * r, Math.sin(swp) * r); ctx.stroke();
+    if (R.sonarOn > 0.5) {
+      const blips = [
+        { a: kfValLin(S.sonarBlip1A, t, 2.2), d: kfValLin(S.sonarBlip1D, t, 0.6) },
+        { a: kfValLin(S.sonarBlip2A, t, 3.1), d: kfValLin(S.sonarBlip2D, t, 0.5) },
+      ];
+      for (const b of blips) {
+        const rel = ((swp - b.a) % TAU + TAU) % TAU;
+        if (rel < 1.8) {
+          const fade = clamp(1 - rel / 1.8, 0, 1);
+          const jit = R.sonarLie > 0.5 ? (rnd() - 0.5) * r * 0.12 : 0;
+          const bx = Math.cos(b.a) * b.d * r + jit, by = Math.sin(b.a) * b.d * r + jit;
+          ctx.fillStyle = `rgba(140,255,170,${0.9 * fade})`;
+          ctx.shadowColor = '#8fffaa'; ctx.shadowBlur = 10 * fade;
+          ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, TAU); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawWorld(ctx, t, S, R) {
+    const cam = R.cam;
+    const toS = wx => (wx - cam.cx) * cam.z + W / 2;
+    const toY = wy => (wy - 560) * cam.z + H / 2 + 40;
+    const floorY = toY(FLOOR), ceilY = toY(CEIL);
+    const rnd = mulberry32(Math.floor(t * 30) * 77 + 5);
+
+    // black water beyond the corridor ends
+    ctx.fillStyle = '#020409'; ctx.fillRect(0, 0, W, H);
+
+    // hull interior
+    const xL = toS(SUBW0), xR = toS(SUBW1);
+    const hullG = ctx.createLinearGradient(0, ceilY, 0, floorY);
+    hullG.addColorStop(0, '#131b22');
+    hullG.addColorStop(0.5, '#1a232c');
+    hullG.addColorStop(1, '#10161d');
+    ctx.fillStyle = hullG;
+    ctx.fillRect(xL, ceilY, xR - xL, floorY - ceilY);
+
+    // horizontal stiffener ribs + rivets
+    for (const wy of [200, 300, 760]) {
+      ctx.strokeStyle = '#0d1218'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(xL, toY(wy)); ctx.lineTo(xR, toY(wy)); ctx.stroke();
+    }
+    ctx.fillStyle = '#232e3a';
+    for (let wx = SUBW0 + 40; wx < SUBW1; wx += 90) {
+      const sx = toS(wx); if (sx < -20 || sx > W + 20) continue;
+      ctx.beginPath(); ctx.arc(sx, toY(305), 3 * cam.z, 0, TAU); ctx.arc(sx, toY(755), 3 * cam.z, 0, TAU); ctx.fill();
+    }
+    // vertical bulkhead frames
+    for (let wx = SUBW0 + 260; wx < SUBW1 - 100; wx += 440) {
+      const sx = toS(wx); if (sx < -30 || sx > W + 30) continue;
+      ctx.fillStyle = '#0e141b';
+      ctx.fillRect(sx - 9 * cam.z, ceilY, 18 * cam.z, floorY - ceilY);
+      ctx.strokeStyle = '#1f2833'; ctx.lineWidth = 2;
+      ctx.strokeRect(sx - 9 * cam.z, ceilY, 18 * cam.z, floorY - ceilY);
+    }
+    // rust streaks
+    const rr0 = mulberry32(9);
+    for (let i = 0; i < 16; i++) {
+      const sx = toS(SUBW0 + 80 + rr0() * (SUBW1 - SUBW0 - 160));
+      const sy = toY(300 + rr0() * 300);
+      if (sx < -20 || sx > W + 20) continue;
+      ctx.strokeStyle = `rgba(122,63,30,${0.14 + rr0() * 0.14})`;
+      ctx.lineWidth = 3 + rr0() * 5;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (rr0() - 0.5) * 8, sy + 60 + rr0() * 130); ctx.stroke();
+    }
+    // scuffed dents
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    for (let i = 0; i < 10; i++) {
+      const sx = toS(SUBW0 + 120 + rr0() * (SUBW1 - SUBW0 - 240)), sy = toY(560 + rr0() * 280);
+      if (sx < -20 || sx > W + 20) continue;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (rr0() - 0.5) * 100 * cam.z, sy + (rr0() - 0.5) * 40 * cam.z); ctx.stroke();
+    }
+
+    // floor slab with grating panel
+    ctx.fillStyle = '#0a0e14';
+    ctx.fillRect(xL - 6, floorY, xR - xL + 12, H - floorY + 6);
+    {
+      const gx0 = toS(1080), gx1 = toS(1240), gy0 = floorY, gy1 = toY(960);
+      ctx.fillStyle = '#05080c';
+      ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+      ctx.strokeStyle = '#1c242e'; ctx.lineWidth = 2.4 * cam.z;
+      for (let i = 0; i < 6; i++) {
+        const lx = gx0 + (gx1 - gx0) * i / 5;
+        ctx.beginPath(); ctx.moveTo(lx, gy0 + 3); ctx.lineTo(lx, gy1 - 3); ctx.stroke();
+      }
+      ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+    }
+    // ceiling slab + cable trays
+    ctx.fillStyle = '#0a0e14';
+    ctx.fillRect(xL - 6, ceilY - (H - ceilY + 6), xR - xL + 12, H - ceilY + 6);
+    ctx.strokeStyle = '#141a22'; ctx.lineWidth = 7;
+    for (const wy of [168, 236]) {
+      ctx.beginPath(); ctx.moveTo(xL, toY(wy)); ctx.lineTo(xR, toY(wy)); ctx.stroke();
+    }
+    ctx.fillStyle = '#1c2530';
+    for (let wx = SUBW0 + 130; wx < SUBW1; wx += 260) {
+      const sx = toS(wx); if (sx < -20 || sx > W + 20) continue;
+      ctx.fillRect(sx - 4, toY(236), 8 * cam.z, toY(300) - toY(236));
+    }
+    // conduit cables (catenary)
+    ctx.strokeStyle = '#101720'; ctx.lineWidth = 3.4;
+    for (let wx = SUBW0 + 100; wx < SUBW1 - 200; wx += 420) {
+      const a = toS(wx), b = toS(wx + 420), mid = (a + b) / 2;
+      ctx.beginPath(); ctx.moveTo(a, toY(255));
+      ctx.quadraticCurveTo(mid, toY(300), b, toY(255)); ctx.stroke();
+    }
+
+    // pipes with leak jets
+    ctx.strokeStyle = '#26313d'; ctx.lineWidth = 12 * cam.z;
+    ctx.beginPath(); ctx.moveTo(xL, toY(300)); ctx.lineTo(xR, toY(300)); ctx.stroke();
+    ctx.strokeStyle = '#2e3a48'; ctx.lineWidth = 9 * cam.z;
+    ctx.beginPath(); ctx.moveTo(xL, toY(340)); ctx.lineTo(xR, toY(340)); ctx.stroke();
+    // vertical riser + blow valve
+    {
+      const rx = toS(880);
+      ctx.strokeStyle = '#2b3644'; ctx.lineWidth = 10 * cam.z;
+      ctx.beginPath(); ctx.moveTo(rx, toY(300)); ctx.lineTo(rx, toY(700)); ctx.stroke();
+      const vy = toY(490), vr = 46 * cam.z;
+      ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 7 * cam.z;
+      ctx.beginPath(); ctx.arc(rx, vy, vr, 0, TAU); ctx.stroke();
+      const vrRot = R.valveRot * RAD;
+      for (let k = 0; k < 4; k++) {
+        const aa = vrRot + k * TAU / 4;
+        ctx.beginPath(); ctx.moveTo(rx, vy); ctx.lineTo(rx + Math.cos(aa) * vr, vy + Math.sin(aa) * vr); ctx.stroke();
+      }
+      ctx.fillStyle = '#3a4656';
+      ctx.beginPath(); ctx.arc(rx, vy, 10 * cam.z, 0, TAU); ctx.fill();
+      // pressure gauge next to valve
+      const gy = toY(400), gr = 30 * cam.z;
+      ctx.fillStyle = '#0c1117'; ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 4 * cam.z;
+      ctx.beginPath(); ctx.arc(rx + 64 * cam.z, gy, gr, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#9fe8d0'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(rx + 64 * cam.z, gy);
+      ctx.lineTo(rx + 64 * cam.z + Math.cos((-1.1 + (R.leaks > 0.1 ? 1.7 : 0.2)) ) * gr * 0.72, gy + Math.sin((-1.1 + (R.leaks > 0.1 ? 1.7 : 0.2))) * gr * 0.72);
+      ctx.stroke();
+    }
+    // leak jets
+    if (R.leaks > 0.02) {
+      for (const [lx, ly] of [[1010, 300], [1440, 340], [760, 300], [1700, 300]]) {
+        const sx = toS(lx), sy = toY(ly + 6);
+        if (sx < -30 || sx > W + 30) continue;
+        const seedL = mulberry32(lx);
+        const nJ = 3;
+        for (let j = 0; j < nJ; j++) {
+          const ph = (t * (2.2 + seedL()) + j * 1.7) % 1;
+          const dropY = sy + ph * (FLOOR - ly) * cam.z * (0.9 + 0.3 * R.leaks);
+          const alpha = R.leaks * 0.7 * (1 - ph * 0.4);
+          ctx.strokeStyle = `rgba(160,215,240,${alpha})`;
+          ctx.lineWidth = 2.6 * cam.z;
+          ctx.beginPath(); ctx.moveTo(sx + (j - 1) * 5 * cam.z, sy);
+          ctx.lineTo(sx + (j - 1) * 5 * cam.z + (seedL() - 0.5) * 26 * cam.z * ph * 3, dropY); ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(160,215,240,${0.5 * R.leaks})`;
+        ctx.beginPath(); ctx.arc(sx, sy + 4 * cam.z, 5 * cam.z, 0, TAU); ctx.fill();
+      }
+    }
+
+    // airlock hatch (left end): big round door + wheel + welds
+    {
+      const hx = toS(452), hy = toY(560), hr = 178 * cam.z;
+      // hazard stripes ring
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.strokeStyle = '#8a6d1f'; ctx.lineWidth = 12 * cam.z;
+      ctx.setLineDash([26 * cam.z, 18 * cam.z]);
+      ctx.beginPath(); ctx.arc(0, 0, hr + 14 * cam.z, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      // door recess (opens into black)
+      ctx.fillStyle = '#01030a';
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fill();
+      if (R.hatchOpen > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = R.hatchOpen;
+        const bg = ctx.createRadialGradient(hx, hy, 4, hx, hy, hr);
+        bg.addColorStop(0, 'rgba(235,244,255,0.95)');
+        bg.addColorStop(0.5, 'rgba(190,220,255,0.5)');
+        bg.addColorStop(1, 'rgba(120,170,230,0.1)');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#1a232d';
+      ctx.beginPath(); ctx.arc(hx, hy, hr * (1 - 0.62 * R.hatchOpen), 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#394553'; ctx.lineWidth = 7 * cam.z; ctx.stroke();
+      ctx.strokeStyle = '#12181f'; ctx.lineWidth = 3;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath(); ctx.arc(hx, hy, hr * (0.35 + k * 0.2) * (1 - 0.62 * R.hatchOpen), -0.6, 1.4); ctx.stroke();
+      }
+      // wheel
+      const wr = hr * 0.52, wrRot = R.wheelRot * RAD;
+      ctx.strokeStyle = R.welded > 0.5 ? '#5d4a3a' : '#5b6a7c';
+      ctx.lineWidth = 8 * cam.z;
+      for (let k = 0; k < 6; k++) {
+        const aa = wrRot + k * TAU / 6;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(aa) * wr, hy + Math.sin(aa) * wr); ctx.stroke();
+      }
+      ctx.lineWidth = 6 * cam.z;
+      ctx.beginPath(); ctx.arc(hx, hy, wr, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#2b3542';
+      ctx.beginPath(); ctx.arc(hx, hy, 12 * cam.z, 0, TAU); ctx.fill();
+      // weld blobs
+      if (R.welded > 0.5) {
+        const wr2 = mulberry32(33);
+        ctx.fillStyle = '#6f6154';
+        for (let k = 0; k < 7; k++) {
+          const aa = wr2() * TAU, dist = hr * (0.92 + wr2() * 0.06);
+          ctx.beginPath();
+          ctx.arc(hx + Math.cos(aa) * dist, hy + Math.sin(aa) * dist, (6 + wr2() * 7) * cam.z, 0, TAU);
+          ctx.fill();
+        }
+      }
+    }
+
+    // torpedo tubes (back wall, left-mid)
+    for (const tx of [620, 770]) {
+      const sx = toS(tx), sy = toY(600), tr = 92 * cam.z;
+      ctx.fillStyle = '#0d1219';
+      ctx.beginPath(); ctx.arc(sx, sy, tr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#3a4757'; ctx.lineWidth = 8 * cam.z; ctx.stroke();
+      ctx.strokeStyle = '#232d3a'; ctx.lineWidth = 4 * cam.z;
+      ctx.beginPath(); ctx.arc(sx, sy, tr * 0.62, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#46536a'; ctx.lineWidth = 6 * cam.z;
+      for (let k = 0; k < 4; k++) {
+        const aa = k * TAU / 4 + 0.4;
+        ctx.beginPath(); ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(aa) * tr * 0.86, sy + Math.sin(aa) * tr * 0.86); ctx.stroke();
+      }
+      ctx.fillStyle = '#2a3542';
+      ctx.beginPath(); ctx.arc(sx, sy, 9 * cam.z, 0, TAU); ctx.fill();
+    }
+
+    // bench (mid corridor)
+    {
+      const bx0 = toS(870), bx1 = toS(1000), by = toY(742);
+      ctx.fillStyle = '#1e2833';
+      ctx.fillRect(bx0, by, bx1 - bx0, 16 * cam.z);
+      ctx.strokeStyle = '#0e141b'; ctx.lineWidth = 5 * cam.z;
+      ctx.beginPath(); ctx.moveTo(bx0 + 10, by + 16 * cam.z); ctx.lineTo(bx0 + 10, floorY); ctx.moveTo(bx1 - 10, by + 16 * cam.z); ctx.lineTo(bx1 - 10, floorY); ctx.stroke();
+    }
+
+    // repeater sonar screen (wall, mid-right)
+    if (R.sonarOn > 0.02) {
+      const scx = toS(1450), scy = toY(420), sw = 150 * cam.z;
+      ctx.fillStyle = '#0a0f14';
+      ctx.fillRect(scx - sw / 2, scy - sw / 2 - 12 * cam.z, sw, sw);
+      ctx.strokeStyle = '#2c3844'; ctx.lineWidth = 4 * cam.z;
+      ctx.strokeRect(scx - sw / 2, scy - sw / 2 - 12 * cam.z, sw, sw);
+      ctx.save();
+      ctx.globalAlpha = R.sonarOn;
+      drawScope(ctx, scx, scy - 12 * cam.z, sw * 0.4, t, S, R, rnd);
+      ctx.restore();
+    }
+
+    // control room: console, screens, scope, chair
+    {
+      const cx0 = toS(1600), cx1 = toS(1940), cy = toY(700);
+      ctx.fillStyle = '#161e27';
+      ctx.fillRect(cx0, cy, cx1 - cx0, 22 * cam.z);
+      ctx.fillStyle = '#0e141b';
+      ctx.fillRect(cx0 + 20 * cam.z, cy + 22 * cam.z, 16 * cam.z, floorY - cy - 22 * cam.z);
+      ctx.fillRect(cx1 - 36 * cam.z, cy + 22 * cam.z, 16 * cam.z, floorY - cy - 22 * cam.z);
+      // small screens
+      for (let k = 0; k < 3; k++) {
+        const ssx = toS(1650 + k * 110), ssy = toY(560);
+        ctx.fillStyle = '#050a0e';
+        ctx.fillRect(ssx - 42 * cam.z, ssy - 30 * cam.z, 84 * cam.z, 60 * cam.z);
+        ctx.strokeStyle = '#2c3844'; ctx.lineWidth = 3 * cam.z; ctx.strokeRect(ssx - 42 * cam.z, ssy - 30 * cam.z, 84 * cam.z, 60 * cam.z);
+        ctx.strokeStyle = `rgba(120,220,190,${0.25 + 0.2 * Math.sin(t * (3 + k) + k * 2)})`;
+        ctx.lineWidth = 1.6;
+        for (let j = 0; j < 4; j++) {
+          ctx.beginPath();
+          ctx.moveTo(ssx - 34 * cam.z, ssy - 18 * cam.z + j * 12 * cam.z);
+          for (let p = 1; p <= 8; p++) ctx.lineTo(ssx - 34 * cam.z + p * 8.5 * cam.z, ssy - 18 * cam.z + j * 12 * cam.z + Math.sin(t * 5 + j + p + k) * 4);
+          ctx.stroke();
+        }
+      }
+      // big scope
+      if (R.sonarOn > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = R.sonarOn;
+        drawScope(ctx, toS(1800), toY(430), 130 * cam.z, t, S, R, rnd);
+        ctx.restore();
+      }
+      // chair
+      {
+        const chx = toS(1840), chy = toY(742);
+        ctx.strokeStyle = '#2a3542'; ctx.lineWidth = 7 * cam.z;
+        ctx.beginPath(); ctx.moveTo(chx - 30 * cam.z, chy); ctx.lineTo(chx - 30 * cam.z, floorY); ctx.moveTo(chx + 30 * cam.z, chy); ctx.lineTo(chx + 30 * cam.z, floorY); ctx.stroke();
+        ctx.fillStyle = '#1c2531';
+        ctx.fillRect(chx - 34 * cam.z, chy - 12 * cam.z, 68 * cam.z, 14 * cam.z);
+        ctx.fillRect(chx + 30 * cam.z, chy - 120 * cam.z, 10 * cam.z, 110 * cam.z);
+      }
+    }
+
+    // red emergency lamps + strobe cones
+    for (const lx of [700, 1150, 1700]) {
+      const sx = toS(lx), sy = toY(150);
+      const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.6 + lx), 2);
+      const lit = R.strobe > 0.5 ? pulse * (Math.sin(t * 30) > 0 ? 1 : 0.25) : pulse;
+      ctx.fillStyle = '#3a2026';
+      ctx.beginPath(); ctx.arc(sx, sy + 6 * cam.z, 14 * cam.z, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = clamp(lit * R.flick, 0, 1);
+      ctx.fillStyle = '#ff3a34';
+      ctx.shadowColor = '#ff3a34'; ctx.shadowBlur = 40 * cam.z;
+      ctx.beginPath(); ctx.arc(sx, sy + 2 * cam.z, 9 * cam.z, 0, TAU); ctx.fill();
+      const cone = ctx.createLinearGradient(0, sy, 0, floorY);
+      cone.addColorStop(0, `rgba(255,58,52,${0.16 * R.flick})`);
+      cone.addColorStop(1, 'rgba(255,58,52,0)');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(sx - 12 * cam.z, sy); ctx.lineTo(sx + 12 * cam.z, sy);
+      ctx.lineTo(sx + 300 * cam.z, floorY); ctx.lineTo(sx - 300 * cam.z, floorY);
+      ctx.fill();
+      ctx.restore();
+    }
+    // cool work light strip (weak, so the scene is readable)
+    {
+      const sx0 = toS(1000), sx1 = toS(1400), sy = toY(160);
+      ctx.save();
+      ctx.globalAlpha = 0.5 * R.flick;
+      ctx.fillStyle = '#bfe0ea';
+      ctx.beginPath(); ctx.roundRect(sx0, sy, sx1 - sx0, 10 * cam.z, 5); ctx.fill();
+      ctx.restore();
+    }
+
+    // characters
+    for (const name of Object.keys(S._chars)) {
+      const c = S._chars[name];
+      if (!c) continue;
+      const pal = PAL[name] || PAL.gray;
+      const st = {
+        x: toS(c.x), y: toY(c.y || FLOOR), h: (c.h || 300) * cam.z,
+        visible: c.visible, pose: c.pose, dist: c.dist || 0, speed: (c.speed || 0) * cam.z,
+        build: c.build, acc: c.acc, noStep: c.noStep,
+      };
+      const drawn = drawStick(ctx, st, pal, t, name.length * 7.3);
+      if (name === 'you') { R.youHands = drawn; }
+      if (name === 'ila') { R.ilaHands = drawn; }
+      if (name === 'diver' && drawn) R.diverHead = drawn.head;
+    }
+
+    // captain's tape recorder / printout prop
+    if (R.prop) {
+      const pp = R.prop;
+      let px, py, prot;
+      if (pp.kind === 'recHeld' && R.youHands) { px = R.youHands.handR[0] + 6 * cam.z; py = R.youHands.handR[1] - 6 * cam.z; prot = 0.2; }
+      else if (pp.kind === 'paperHeld' && R.youHands) { px = R.youHands.handR[0] + 8 * cam.z; py = R.youHands.handR[1] - 14 * cam.z; prot = -0.12; }
+      else { px = toS(pp.x); py = toY(pp.y); prot = pp.rot || 0; }
+      ctx.save();
+      ctx.translate(px, py); ctx.rotate(prot);
+      if (pp.kind === 'rec' || pp.kind === 'recHeld') {
+        const dw = 74 * cam.z, dh = 46 * cam.z;
+        ctx.fillStyle = '#2c2c30';
+        ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+        ctx.strokeStyle = '#17181c'; ctx.lineWidth = 3; ctx.strokeRect(-dw / 2, -dh / 2, dw, dh);
+        ctx.fillStyle = '#101013';
+        for (const k of [-1, 1]) {
+          ctx.beginPath(); ctx.arc(k * dw * 0.26, -dh * 0.08, dh * 0.26, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#4a4a52'; ctx.lineWidth = 2.4;
+          const sp = t * (R.prop.kind === 'rec' ? 3 : 0.4);
+          ctx.beginPath(); ctx.moveTo(k * dw * 0.26, -dh * 0.08);
+          ctx.lineTo(k * dw * 0.26 + Math.cos(sp + k) * dh * 0.22, -dh * 0.08 + Math.sin(sp + k) * dh * 0.22); ctx.stroke();
+        }
+        ctx.fillStyle = '#1d2a20';
+        ctx.fillRect(-dw * 0.1, dh * 0.14, dw * 0.2, dh * 0.16);
+      } else {
+        const dw = 66 * cam.z, dh = 50 * cam.z;
+        ctx.fillStyle = '#dfe4ea';
+        ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+        ctx.strokeStyle = '#8a94a2'; ctx.lineWidth = 2; ctx.strokeRect(-dw / 2, -dh / 2, dw, dh);
+        ctx.strokeStyle = '#5a6472'; ctx.lineWidth = 1.6;
+        for (let j = 0; j < 5; j++) {
+          ctx.beginPath(); ctx.moveTo(-dw * 0.36, -dh * 0.3 + j * dh * 0.15); ctx.lineTo(dw * 0.36, -dh * 0.3 + j * dh * 0.15); ctx.stroke();
+        }
+        ctx.strokeStyle = '#3ba0d8'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-dw * 0.36, dh * 0.32); ctx.lineTo(dw * 0.1, dh * 0.32); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ILA's crayon drawing (in her hand)
+    if (R.ilaDrawing > 0.5 && R.ilaHands) {
+      const px = R.ilaHands.handR[0] + 4 * cam.z, py = R.ilaHands.handR[1] - 8 * cam.z;
+      const dw = 54 * cam.z, dh = 42 * cam.z;
+      ctx.save();
+      ctx.translate(px, py); ctx.rotate(0.12);
+      ctx.fillStyle = '#f3ecd8'; ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+      ctx.strokeStyle = '#2a7fbe'; ctx.lineWidth = 2.6 * cam.z;
+      ctx.beginPath(); ctx.moveTo(-dw * 0.34, dh * 0.3);
+      ctx.quadraticCurveTo(0, -dh * 0.42, dw * 0.34, dh * 0.3); ctx.stroke();
+      ctx.strokeStyle = '#3f7a44'; ctx.lineWidth = 2.2 * cam.z;
+      ctx.beginPath(); ctx.moveTo(-dw * 0.3, dh * 0.32); ctx.lineTo(dw * 0.3, dh * 0.32); ctx.stroke();
+      ctx.restore();
+    }
+
+    // drill beam from the hatch (before water so it lights the scene)
+    if (R.beam > 0.02) {
+      const hx = toS(452), hy = toY(560);
+      const reach = lerp(300, 1500, easeO(R.beam)) * cam.z;
+      const g = ctx.createLinearGradient(hx, hy, hx + reach, hy);
+      g.addColorStop(0, `rgba(235,244,255,${0.55 * R.beam})`);
+      g.addColorStop(1, 'rgba(190,220,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy - 90 * cam.z * R.beam);
+      ctx.lineTo(hx + reach, hy - 240 * cam.z * R.beam);
+      ctx.lineTo(hx + reach, hy + 240 * cam.z * R.beam);
+      ctx.lineTo(hx, hy + 90 * cam.z * R.beam);
+      ctx.fill();
+    }
+
+    // diver's helmet lamp glow
+    if (R.diverHead) {
+      const dx = R.diverHead[0], dy = R.diverHead[1] - 10 * cam.z;
+      const g = ctx.createRadialGradient(dx, dy, 2, dx, dy, 150 * cam.z);
+      g.addColorStop(0, 'rgba(220,240,255,0.5)');
+      g.addColorStop(1, 'rgba(220,240,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(dx - 160 * cam.z, dy - 160 * cam.z, 320 * cam.z, 320 * cam.z);
+    }
+
+    // flood water (drawn over legs, translucent)
+    if (R.water < FLOOR - 2) {
+      const wy = toY(R.water);
+      const wg = ctx.createLinearGradient(0, wy, 0, H);
+      wg.addColorStop(0, 'rgba(16,44,60,0.5)');
+      wg.addColorStop(1, 'rgba(4,12,20,0.88)');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(0, wy + Math.sin(t * 1.7) * 3);
+      for (let x = 0; x <= W; x += 60) ctx.lineTo(x, wy + Math.sin(x * 0.02 + t * 1.9) * 4 + Math.sin(x * 0.055 - t * 1.2) * 2.4);
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(150,210,235,${0.3 * clamp(R.leaks + 0.3, 0, 1)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, wy + Math.sin(t * 1.7) * 3);
+      for (let x = 0; x <= W; x += 60) ctx.lineTo(x, wy + Math.sin(x * 0.02 + t * 1.9) * 4 + Math.sin(x * 0.055 - t * 1.2) * 2.4);
+      ctx.stroke();
+      // floating debris + bubbles
+      const rr2 = mulberry32(21);
+      for (let i = 0; i < 14; i++) {
+        const dx = (rr2() * W + t * (6 + rr2() * 14)) % W;
+        const dy = wy + 12 + rr2() * clamp(H - wy - 20, 10, 500);
+        ctx.fillStyle = `rgba(120,150,170,${0.14 + rr2() * 0.12})`;
+        ctx.fillRect(dx, dy, 3 + rr2() * 4, 2);
+      }
+      for (let i = 0; i < 10; i++) {
+        const bx = rr2() * W;
+        const spd = 30 + rr2() * 60;
+        const by = H - ((t * spd + rr2() * H) % Math.max(20, H - wy - 10));
+        ctx.strokeStyle = `rgba(170,215,240,${0.16 + rr2() * 0.1})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(bx, wy + 10 + by * 0.4 + (H - wy) * 0.4, 2 + rr2() * 2.4, 0, TAU); ctx.stroke();
+      }
+    }
+
+    // knock ripples on the hull
+    for (const b of R.bangs) {
+      const p = clamp(b.age, 0, 1);
+      const a = (1 - p) * (b.amp || 1);
+      const ex = b.side === 'L' ? toS(SUBW0) : toS(SUBW1);
+      for (let k = 0; k < 3; k++) {
+        const rad = (60 + k * 90 + p * (340 + k * 130)) * cam.z * (b.amp || 1);
+        ctx.strokeStyle = `rgba(255,90,70,${0.5 * a * (1 - k * 0.26)})`;
+        ctx.lineWidth = 5 - k;
+        ctx.beginPath(); ctx.arc(ex, toY(560), rad, b.side === 'L' ? -1.1 : Math.PI - 1.1, b.side === 'L' ? 1.1 : Math.PI + 1.1); ctx.stroke();
+      }
+    }
+    // sparks
+    for (const sp of R.sparks) {
+      const p = clamp(sp.age, 0, 1);
+      const rr3 = mulberry32(Math.floor(sp.t * 1000));
+      for (let k = 0; k < 9; k++) {
+        const aa = -Math.PI / 2 + (rr3() - 0.5) * 2.4, dist = rr3() * 120 * cam.z * (0.4 + p);
+        const ox = toS(sp.x) + Math.cos(aa) * dist * p, oy = toY(sp.y) + Math.sin(aa) * dist * p + 220 * p * p * cam.z;
+        ctx.strokeStyle = `rgba(255,${180 + rr3() * 70 | 0},90,${(1 - p) * 0.9})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox - Math.cos(aa) * 14, oy - Math.sin(aa) * 14 - 3); ctx.stroke();
+      }
+    }
+
+    return { toS, toY };
+  }
+
+  // ── HUD ──
+  function drawHUD(ctx, t, S, R) {
+    const fmt = v => {
+      const neg = v < 0;
+      const av = Math.abs(v);
+      const m = Math.floor(av), s = Math.floor((av - m) * 60);
+      return (neg ? '-' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    };
+    // main O2 gauge (top-left)
+    {
+      const v = R.o2;
+      const low = v <= 5;
+      const glitch = R.o2Glitch && (t * 24 | 0) % 3 !== 0;
+      const col = v < 0 || glitch ? '#ff4040' : low ? (t % 0.8 < 0.4 ? '#ff4040' : '#ff8a7a') : '#41d8ff';
+      ctx.fillStyle = 'rgba(4,8,12,0.82)';
+      ctx.beginPath(); ctx.roundRect(34, 30, 250, 92, 12); ctx.fill();
+      ctx.strokeStyle = low || v < 0 ? '#7c2a26' : '#1f4c60'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.shadowColor = col; ctx.shadowBlur = glitch ? 26 : 14;
+      ctx.font = 'bold 52px Arial'; ctx.textAlign = 'left';
+      ctx.fillText(glitch ? '--:--' : fmt(v), 54, 96);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#5f7a8c'; ctx.font = 'bold 20px Arial';
+      ctx.fillText('O2 REMAINING', 56, 56);
+    }
+    // ILA gauge (bottom-right, from ilaO2At)
+    if (R.ilaO2 != null) {
+      const v = R.ilaO2;
+      const low = v <= 1.5;
+      const col = low ? (t % 0.5 < 0.25 ? '#ff4040' : '#8c2018') : '#41d8ff';
+      ctx.fillStyle = 'rgba(4,8,12,0.82)';
+      ctx.beginPath(); ctx.roundRect(W - 284, H - 122, 250, 92, 12); ctx.fill();
+      ctx.strokeStyle = low ? '#7c2a26' : '#1f4c60'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.shadowColor = col; ctx.shadowBlur = 14;
+      ctx.font = 'bold 52px Arial'; ctx.textAlign = 'right';
+      ctx.fillText(fmt(Math.max(0, v)), W - 54, H - 56);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#5f7a8c'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'left';
+      ctx.fillText('ILA', W - 264, H - 96);
+    }
+    // depth (top-right)
+    ctx.fillStyle = 'rgba(4,8,12,0.8)';
+    ctx.beginPath(); ctx.roundRect(W - 284, 30, 250, 54, 10); ctx.fill();
+    ctx.strokeStyle = '#1f4c60'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = '#7fb2c4'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('DEPTH ' + Math.round(R.depth).toLocaleString('en-US') + ' M', W - 264, 66);
+  }
+
+  // ── overlays ──
+  function renderFrame(ctx, t, S) {
+    const rnd = mulberry32(Math.floor(t * 30) * 131 + 17);
+    const R = { flick: 0.82 + 0.18 * Math.sin(t * 7.7) * Math.sin(t * 2.9), strobe: 1, sonarOn: kfVal(S.sonarOn, t, 0), sonarLie: kfVal(S.sonarLie, t, 0), bangs: [], sparks: [] };
+    let cam = { cx: 1150, z: 1 };
+    for (const s of S.shots) if (t >= s.t0 && t < s.t1) {
+      const p = easeIO(clamp((t - s.t0) / Math.max(1e-6, s.t1 - s.t0), 0, 1));
+      cam = { cx: s.cx2 != null ? lerp(s.cx, s.cx2, p) : s.cx, z: s.z2 != null ? lerp(s.z, s.z2, p) : s.z };
+    }
+    R.cam = cam;
+    let shake = 0, flash = 0, dark = 0, glitch = 0, iris = 0, irisSign = 1;
+    for (const f of S.fx || []) {
+      if (t < f.t || t > f.t + (f.d || 0.01)) continue;
+      const p = clamp((t - f.t) / Math.max(1e-6, f.d || 0.01), 0, 1);
+      if (f.type === 'shake') shake = Math.max(shake, (f.amp || 14) * (1 - p));
+      if (f.type === 'flash') flash = Math.max(flash, (f.a || 1) * (1 - p));
+      if (f.type === 'lightsOut') dark = Math.max(dark, f.a != null ? f.a : 0.92);
+      if (f.type === 'glitch') glitch = Math.max(glitch, 1 - p * 0.4);
+      if (f.type === 'flicker') R.flick = Math.min(R.flick, 0.22 + 0.78 * Math.abs(Math.sin(t * 30)));
+      if (f.type === 'iris') { iris = Math.max(iris, easeIO(p)); irisSign = f.close ? -1 : 1; }
+      if (f.type === 'bangRipple') R.bangs.push({ age: p, side: f.side, amp: f.amp, t: f.t });
+      if (f.type === 'sparks') R.sparks.push({ age: p, x: f.x, y: f.y, t: f.t });
+    }
+    R.strobe = t > 8 ? 1 : 0;
+    R.o2 = kfValLin(S.o2, t, 30);
+    R.ilaO2 = t >= S.ilaO2At ? kfValLin(S.ilaO2, t, 0) : null;
+    R.o2Glitch = S.o2GlitchAt != null && t >= S.o2GlitchAt;
+    R.depth = kfValLin(S.depth, t, 3400);
+    R.water = kfValLin(S.water, t, FLOOR + 300);
+    R.leaks = kfVal(S.leaks, t, 0);
+    R.valveRot = kfValLin(S.valveRot, t, 0);
+    R.wheelRot = kfValLin(S.wheelRot, t, 0);
+    R.welded = kfVal(S.welded, t, 0);
+    R.hatchOpen = kfVal(S.hatchOpen, t, 0);
+    R.beam = kfVal(S.beam, t, 0);
+    R.ilaDrawing = kfVal(S.ilaDrawing, t, 0);
+    const pstate = stepVal(S.prop, t, 'none');
+    R.prop = pstate === 'none' ? null : {
+      kind: pstate,
+      x: kfValLin(S.propX, t, 1725),
+      y: kfValLin(S.propY, t, 688),
+      rot: kfValLin(S.propRot, t, 0),
+    };
+    for (const v of S.intercom || []) {
+      if (t >= v.t && t < v.t + v.d) { R.intercom = 1; R.intercomLine = v; break; }
+    }
+
+    const chars = {};
+    for (const name of Object.keys(S.chars)) {
+      const c = S.chars[name];
+      if (!c) continue;
+      const pose = poseAt(c.kfs, t);
+      const x = kfValLin(c.xk, t, c.x);
+      const visible = kfVal(c.vis, t, c.visible != null ? c.visible : 1);
+      let speed = 0;
+      if (c.xk && c.xk.length > 1) {
+        const xa = kfValLin(c.xk, t - 0.15, c.x), xb = kfValLin(c.xk, t + 0.15, c.x);
+        speed = (xb - xa) / 0.3;
+      }
+      let dist = 0;
+      if (c.xk && c.xk.length > 1) {
+        for (let i = 1; i < c.xk.length && c.xk[i - 1][0] < t; i++) {
+          const a = c.xk[i - 1], b = c.xk[i];
+          dist += Math.abs(b[1] - a[1]) * clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+        }
+      }
+      chars[name] = { x, dist, speed, y: c.y, h: c.h, visible, alpha: kfVal(c.al, t, 1), pose, build: c.build, acc: c.acc, noStep: c.noStep };
+    }
+    S._chars = chars;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0.2) ctx.translate((rnd() - 0.5) * shake * 2, (rnd() - 0.5) * shake * 1.5);
+    drawWorld(ctx, t, S, R);
+    ctx.restore();
+
+    if (dark > 0.01) {
+      ctx.fillStyle = `rgba(2,4,8,${dark})`;
+      ctx.fillRect(0, 0, W, H);
+      if (R.youHands) {
+        const gx = R.youHands.handR[0], gy = R.youHands.handR[1];
+        const g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 130);
+        g.addColorStop(0, `rgba(200,170,110,${0.35 * dark})`);
+        g.addColorStop(1, 'rgba(200,170,110,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(gx - 150, gy - 150, 300, 300);
+      }
+    }
+    if (flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${clamp(flash, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
+
+    // intercom text
+    if (R.intercomLine) {
+      const v = R.intercomLine;
+      const a = clamp((t - v.t) / 0.25, 0, 1) * clamp((v.t + v.d - t) / 0.4, 0, 1);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(3,5,8,0.85)'; ctx.fillRect(0, H * 0.36, W, H * 0.26);
+      ctx.fillStyle = '#d93434'; ctx.fillRect(0, H * 0.36, 10, H * 0.26);
+      ctx.textAlign = 'center';
+      const lines = v.lines;
+      let yy = H * 0.36 + 84;
+      lines.forEach((ln, i) => {
+        const lt = (t - v.t) - i * 0.9;
+        const n = Math.floor(Math.max(0, lt) / 0.03);
+        if (n <= 0) return;
+        ctx.fillStyle = '#ece7d8';
+        ctx.font = 'bold 58px Arial';
+        ctx.fillText(ln.slice(0, n), W / 2 + (glitch > 0.01 ? (rnd() - 0.5) * 10 : 0), yy + i * 86);
+      });
+      ctx.restore();
+    }
+
+    // rule cards
+    for (const r of S.rules || []) {
+      const tin = clamp((t - r.t) / 0.5, 0, 1), tout = clamp((t - (r.t + (r.d || 5))) / 0.5, 0, 1);
+      const a = easeO(tin) * (1 - tout);
+      if (a <= 0.01) continue;
+      ctx.save(); ctx.globalAlpha = a;
+      const y = H * 0.8;
+      ctx.fillStyle = 'rgba(4,6,9,0.9)'; ctx.fillRect(0, y - 66, W, 104);
+      ctx.fillStyle = '#d93434'; ctx.fillRect(0, y - 66, 12, 104);
+      ctx.font = 'bold 46px Arial'; ctx.textAlign = 'left';
+      const n = Math.floor((t - r.t) / 0.03);
+      ctx.fillStyle = '#ece7d8';
+      ctx.fillText(r.txt.slice(0, n), 52 + (1 - easeO(tin)) * -70, y + 4);
+      ctx.restore();
+    }
+
+    // captions
+    for (const c of S.captions || []) {
+      if (t < c.t || t > c.t + (c.d || 2.6)) continue;
+      const a = clamp((t - c.t) / 0.25, 0, 1) * clamp((c.t + (c.d || 2.6) - t) / 0.4, 0, 1);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.textAlign = 'center';
+      ctx.font = 'italic bold 44px Arial';
+      ctx.fillStyle = '#cfd4de';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 10;
+      ctx.fillText(c.txt, W / 2, H * 0.15);
+      ctx.restore();
+    }
+
+    // chapter cards
+    for (const c of S.chapters || []) {
+      const d = c.d || 3.2;
+      const a = clamp((t - c.t) / 0.5, 0, 1) * clamp((c.t + d - t) / 0.7, 0, 1);
+      if (a <= 0.01) continue;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(2,4,7,0.96)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#41d8ff'; ctx.font = 'bold 30px Arial';
+      ctx.fillText('OXYGEN', W / 2, H / 2 - 70);
+      ctx.fillStyle = '#ece7d8'; ctx.font = 'bold 92px Arial';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 24;
+      ctx.fillText(c.txt, W / 2, H / 2 + 40);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#6d7f8c'; ctx.font = '24px Arial';
+      ctx.fillText(c.sub || '', W / 2, H / 2 + 110);
+      ctx.restore();
+    }
+
+    // iris
+    if (iris > 0.01 && iris < 0.999) {
+      const open = irisSign > 0 ? iris : 1 - iris;
+      const gap = open * H * 0.62;
+      ctx.fillStyle = '#010203';
+      ctx.beginPath(); ctx.rect(0, 0, W, H / 2 - gap / 2); ctx.fill();
+      ctx.beginPath(); ctx.rect(0, H / 2 + gap / 2, W, H / 2 - gap / 2 + 2); ctx.fill();
+      ctx.fillStyle = 'rgba(220,225,235,0.5)';
+      ctx.fillRect(0, H / 2 - gap / 2 - 3, W, 3); ctx.fillRect(0, H / 2 + gap / 2, W, 3);
+    } else if (irisSign < 0 && iris >= 0.999) {
+      ctx.fillStyle = '#010203'; ctx.fillRect(0, 0, W, H);
+    }
+
+    // analog overlay
+    ctx.fillStyle = 'rgba(0,0,0,0.07)';
+    for (let y = 0; y < H; y += 5) ctx.fillRect(0, y, W, 1.6);
+    if (glitch > 0.01) {
+      for (let i = 0; i < 6; i++) {
+        const y = rnd() * H, hh = 6 + rnd() * 22, dx = (rnd() - 0.5) * 60 * glitch;
+        ctx.save(); ctx.globalAlpha = 0.5;
+        ctx.drawImage(ctx.canvas, 0, y, W, hh, dx, y, W, hh);
+        ctx.restore();
+      }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let i = 0; i < 160; i++) ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1150);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.58)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    drawHUD(ctx, t, S, R);
+  }
+
+  const API = { renderFrame, W, H };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (typeof window !== 'undefined') {
+    window.__FILMOX = API;
+    const cv = document.getElementById('c');
+    const ctx = cv.getContext('2d');
+    const S = window.__STORY__;
+    if (window.__RENDER__) {
+      window.__renderFrame = tt => renderFrame(ctx, tt, S);
+      window.__READY = true;
+    } else {
+      let t0 = null;
+      function loop(ts) {
+        if (t0 == null) t0 = ts;
+        const t = ((ts - t0) / 1000) % S.duration;
+        renderFrame(ctx, t, S);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+  }
+})();
+</script>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),S=window.__STORY__,A=window.__OXaudio;
+let t0=null;
+function loop(ts){if(t0===null)t0=ts;const t=((ts-t0)/1000)%S.duration;window.__FILMOX.renderFrame(ctx,t,S);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+document.getElementById('btn').onclick=()=>{if(A.playing){A.stop();document.getElementById('btn').textContent='\u25b6 PLAY WITH SOUND';t0=performance.now()-1;}else{A.start(S);document.getElementById('btn').textContent='\u23f9 STOP SOUND';t0=performance.now();}};
+</script>
+</body></html>
