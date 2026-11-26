@@ -1,0 +1,188 @@
+{
+  "num": 5,
+  "title": "DAY 5",
+  "ep": "FINALE: 24 HOURS",
+  "timer": [
+    [
+      0,
+      86394
+    ],
+    [
+      20,
+      0
+    ]
+  ],
+  "bed": {
+    "rumble": 0.6,
+    "tick": 0.7,
+    "drone": 0.5,
+    "bedCut": [
+      [
+        15,
+        1
+      ],
+      [
+        15.05,
+        0
+      ]
+    ],
+    "heartbeat": [
+      [
+        15.5,
+        0.4
+      ]
+    ]
+  },
+  "cues": [
+    [
+      5.2,
+      "creak"
+    ],
+    [
+      15,
+      "explosion"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. YOU ARE THE CONDUCTOR."
+    },
+    {
+      "t": 10,
+      "txt": "2. THIS HAS HAPPENED 99 TIMES."
+    },
+    {
+      "t": 15,
+      "txt": "3. END THE LOOP."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 300,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.4,
+          "stumble"
+        ],
+        [
+          7.2,
+          "idle"
+        ],
+        [
+          10.2,
+          "idle"
+        ],
+        [
+          14.8,
+          "push"
+        ],
+        [
+          15.2,
+          "push"
+        ],
+        [
+          17.5,
+          "push"
+        ],
+        [
+          20,
+          "push"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ],
+        [
+          16.8,
+          1
+        ],
+        [
+          19.5,
+          0
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.3,
+          "unmask"
+        ],
+        [
+          8.5,
+          "unmask"
+        ],
+        [
+          10.2,
+          "pointDoor"
+        ],
+        [
+          12.8,
+          "pointAt"
+        ],
+        [
+          15.3,
+          "idle"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      15,
+      1.2,
+      "flash"
+    ],
+    [
+      15,
+      2,
+      "shake",
+      {
+        "amp": 14
+      }
+    ],
+    [
+      16.8,
+      2.8,
+      "dust"
+    ],
+    [
+      15.5,
+      24,
+      "bright"
+    ],
+    [
+      15,
+      24,
+      "timerBroken"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "FOLLOW FOR SEASON 2",
+    "b": "DAY 100: NO RULES"
+  }
+}

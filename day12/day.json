@@ -1,0 +1,146 @@
+{
+  "num": 12,
+  "title": "DAY 12",
+  "ep": "THE MAP",
+  "timer": [
+    [
+      0,
+      402
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.55,
+    "tick": 0.35,
+    "drone": 0.35
+  },
+  "cues": [
+    [
+      6.5,
+      "strike"
+    ],
+    [
+      14,
+      "whisper"
+    ],
+    [
+      18.5,
+      "mech"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. THE TRACK IS A CIRCLE."
+    },
+    {
+      "t": 10,
+      "txt": "2. EVERY EXIT LOOPS BACK."
+    },
+    {
+      "t": 15,
+      "txt": "3. THE STATION IS A RUMOR."
+    }
+  ],
+  "map": [
+    [
+      0,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          6.3,
+          "trace"
+        ],
+        [
+          10,
+          "trace"
+        ],
+        [
+          13,
+          "shock"
+        ],
+        [
+          15.4,
+          "shock"
+        ],
+        [
+          18.5,
+          "push"
+        ],
+        [
+          20,
+          "push"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          10.4,
+          "node"
+        ],
+        [
+          20,
+          "node"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      18.5,
+      1.2,
+      "shake",
+      {
+        "amp": 8
+      }
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "TEAR THE MAP",
+    "b": "TRACE THE LOOP"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "num": 6,
+  "title": "DAY 6",
+  "ep": "THE RESET",
+  "timer": [
+    [
+      0,
+      257
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.55,
+    "tick": 0.5,
+    "drone": 0.25
+  },
+  "cues": [
+    [
+      1,
+      "boomSoft"
+    ],
+    [
+      10,
+      "whisper"
+    ],
+    [
+      15,
+      "mech"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. THE LOOP NEVER ENDS."
+    },
+    {
+      "t": 10,
+      "txt": "2. MEMORY IS CONTRABAND."
+    },
+    {
+      "t": 15,
+      "txt": "3. FORGET, OR IT COSTS YOU."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.5,
+          "shock"
+        ],
+        [
+          10.2,
+          "shock"
+        ],
+        [
+          14.8,
+          "brace"
+        ],
+        [
+          20,
+          "idle"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          10.4,
+          "collect"
+        ],
+        [
+          15.2,
+          "pointAt"
+        ],
+        [
+          20,
+          "pointAt"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      18,
+      1,
+      "flash"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "DRINK THE WATER",
+    "b": "KEEP THE MEMORY"
+  }
+}

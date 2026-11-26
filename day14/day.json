@@ -1,0 +1,166 @@
+{
+  "num": 14,
+  "title": "DAY 14",
+  "ep": "THE LAST TRAIN",
+  "timer": [
+    [
+      0,
+      120
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.3,
+    "tick": 0.2,
+    "drone": 0.3,
+    "bedCut": [
+      [
+        14,
+        1
+      ],
+      [
+        14.1,
+        0
+      ]
+    ]
+  },
+  "cues": [
+    [
+      4,
+      "chime"
+    ],
+    [
+      9,
+      "chime"
+    ],
+    [
+      14.2,
+      "boomSoft"
+    ],
+    [
+      16,
+      "screech2"
+    ]
+  ],
+  "doorLight": [
+    [
+      13,
+      0
+    ],
+    [
+      15.5,
+      1
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. THERE IS ONE STOP."
+    },
+    {
+      "t": 10,
+      "txt": "2. IT WAS ALWAYS COMING."
+    },
+    {
+      "t": 15,
+      "txt": "3. SEATS ARE FOREVER."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 265,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.6,
+          "lookR",
+          {
+            "headTurn": 1
+          }
+        ],
+        [
+          10,
+          "idle"
+        ],
+        [
+          14.6,
+          "shock"
+        ],
+        [
+          18,
+          "stepF",
+          {
+            "x": 215
+          }
+        ],
+        [
+          20,
+          "brace",
+          {
+            "x": 215
+          }
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 480,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          11,
+          "node"
+        ],
+        [
+          16,
+          "pointDoor"
+        ],
+        [
+          20,
+          "pointDoor"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      14.2,
+      1.4,
+      "flash"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "STEP OFF",
+    "b": "STAY ABOARD"
+  }
+}

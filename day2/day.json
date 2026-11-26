@@ -1,0 +1,141 @@
+{
+  "num": 2,
+  "title": "DAY 2",
+  "ep": "THE VOICE",
+  "timer": [
+    [
+      0,
+      252
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.55,
+    "tick": 0.35,
+    "drone": 0.2
+  },
+  "cues": [
+    [
+      5.2,
+      "whisper"
+    ],
+    [
+      15,
+      "strike"
+    ],
+    [
+      20.5,
+      "whisper"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. A VOICE IS NEVER A PERSON."
+    },
+    {
+      "t": 10,
+      "txt": "2. ONE VOICE MEANS MANY."
+    },
+    {
+      "t": 15,
+      "txt": "3. NOISE IS A WEAPON."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 250,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          10.2,
+          "weapon"
+        ],
+        [
+          14.8,
+          "strike"
+        ],
+        [
+          16.5,
+          "weapon"
+        ],
+        [
+          20,
+          "weapon"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 480,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.5,
+          "pointHover"
+        ],
+        [
+          7.5,
+          "pointHover"
+        ],
+        [
+          9,
+          "pointDoor"
+        ],
+        [
+          16.8,
+          "pointDoor"
+        ],
+        [
+          18,
+          "nod"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      15,
+      0.5,
+      "shake",
+      {
+        "amp": 10
+      }
+    ],
+    [
+      15,
+      0.3,
+      "sparks"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "OPEN THE DOOR",
+    "b": "SEAL THE CAR"
+  }
+}

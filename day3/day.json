@@ -1,0 +1,161 @@
+{
+  "num": 3,
+  "title": "DAY 3",
+  "ep": "THE RULES LIE",
+  "timer": [
+    [
+      0,
+      390
+    ],
+    [
+      20,
+      0
+    ]
+  ],
+  "bed": {
+    "rumble": 0.5,
+    "tick": 0.55,
+    "drone": 0.35
+  },
+  "cues": [
+    [
+      10.2,
+      "whisper"
+    ],
+    [
+      15,
+      "glass"
+    ],
+    [
+      20.3,
+      "boomSoft"
+    ]
+  ],
+  "conductorInvisible": true,
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. RULES CAN LIE."
+    },
+    {
+      "t": 10,
+      "txt": "2. THE TIMER IS NOT REAL."
+    },
+    {
+      "t": 15,
+      "txt": "3. THE TUNNEL IS THE ONLY WAY OUT."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.5,
+          "stepF",
+          {
+            "x": 210
+          }
+        ],
+        [
+          8,
+          "idle",
+          {
+            "x": 210
+          }
+        ],
+        [
+          10.2,
+          "shock",
+          {
+            "x": 210
+          }
+        ],
+        [
+          14.8,
+          "smashDown",
+          {
+            "x": 210
+          }
+        ],
+        [
+          16,
+          "shock",
+          {
+            "x": 210
+          }
+        ],
+        [
+          20,
+          "idle",
+          {
+            "x": 210
+          }
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 480,
+      "visible": [
+        [
+          0,
+          0
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      10,
+      5,
+      "glitch",
+      {
+        "amp": 1
+      }
+    ],
+    [
+      15,
+      0.3,
+      "sparks"
+    ],
+    [
+      15,
+      0.4,
+      "shake",
+      {
+        "amp": 8
+      }
+    ],
+    [
+      15,
+      24,
+      "timerBroken"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "RUN THROUGH",
+    "b": "WAIT FOR THE TRAIN"
+  }
+}

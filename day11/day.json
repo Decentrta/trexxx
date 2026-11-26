@@ -1,0 +1,159 @@
+{
+  "num": 11,
+  "title": "DAY 11",
+  "ep": "THE CAPTAIN",
+  "timer": [
+    [
+      0,
+      480
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.55,
+    "tick": 0.4,
+    "drone": 0.6
+  },
+  "cues": [
+    [
+      6,
+      "boomSoft"
+    ],
+    [
+      11,
+      "mech"
+    ],
+    [
+      16,
+      "creak"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. THE CONDUCTOR HAS A CONDUCTOR."
+    },
+    {
+      "t": 10,
+      "txt": "2. RULES ARE WRITTEN UPSTAIRS."
+    },
+    {
+      "t": 15,
+      "txt": "3. NOBODY HAS SEEN THE DRIVER."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          7,
+          "lookR",
+          {
+            "headTurn": 1
+          }
+        ],
+        [
+          12,
+          "shock"
+        ],
+        [
+          17,
+          "brace"
+        ],
+        [
+          20,
+          "brace"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 475,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          8,
+          "cower"
+        ],
+        [
+          15.5,
+          "cower"
+        ],
+        [
+          20,
+          "cower"
+        ]
+      ]
+    },
+    "captain": {
+      "x": 430,
+      "visible": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          7,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          11.2,
+          "pointAt"
+        ],
+        [
+          20,
+          "pointAt"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      7,
+      1,
+      "flash"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "FOLLOW THE CAPTAIN",
+    "b": "STAY LOW"
+  }
+}

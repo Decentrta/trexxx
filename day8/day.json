@@ -1,0 +1,139 @@
+{
+  "num": 8,
+  "title": "DAY 8",
+  "ep": "THE WATCH",
+  "timer": [
+    [
+      0,
+      300
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.45,
+    "tick": 0.95,
+    "drone": 0.25
+  },
+  "cues": [
+    [
+      5.4,
+      "creak"
+    ],
+    [
+      12,
+      "strike"
+    ],
+    [
+      18,
+      "whisper"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. TIME IS THE ONLY CURRENCY."
+    },
+    {
+      "t": 10,
+      "txt": "2. THE FARE IS ALWAYS YOURS."
+    },
+    {
+      "t": 15,
+      "txt": "3. A GIFT IS A DEBT."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          10.3,
+          "reach"
+        ],
+        [
+          13.2,
+          "reach"
+        ],
+        [
+          16,
+          "raiseWatch"
+        ],
+        [
+          20,
+          "raiseWatch"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 460,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.5,
+          "reachBack"
+        ],
+        [
+          13.2,
+          "reachBack"
+        ],
+        [
+          15.5,
+          "giveCore"
+        ],
+        [
+          20,
+          "idle"
+        ]
+      ]
+    }
+  },
+  "watch": [
+    [
+      15,
+      1
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      12,
+      0.4,
+      "sparks"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "TAKE THE WATCH",
+    "b": "PAY ANOTHER WAY"
+  }
+}

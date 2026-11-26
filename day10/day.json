@@ -1,0 +1,143 @@
+{
+  "num": 10,
+  "title": "DAY 10",
+  "ep": "THE TUNNEL LIGHTS",
+  "timer": [
+    [
+      0,
+      540
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 1,
+    "tick": 0.6,
+    "drone": 0.5
+  },
+  "cues": [
+    [
+      5,
+      "screech"
+    ],
+    [
+      10,
+      "screech"
+    ],
+    [
+      15,
+      "screech"
+    ]
+  ],
+  "strobe": [
+    [
+      4.5,
+      1
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      9.5,
+      1
+    ],
+    [
+      14.5,
+      1
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. THE LIGHTS COUNT DOWN TOO."
+    },
+    {
+      "t": 10,
+      "txt": "2. EACH DARK TUNNEL TAKES A DAY."
+    },
+    {
+      "t": 15,
+      "txt": "3. NINE TUNNELS REMAIN."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.4,
+          "brace"
+        ],
+        [
+          10.4,
+          "brace"
+        ],
+        [
+          15.2,
+          "brace"
+        ],
+        [
+          19,
+          "cover"
+        ],
+        [
+          20,
+          "cover"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          15.5,
+          "pointDoor"
+        ],
+        [
+          20,
+          "pointDoor"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      4.5,
+      18,
+      "strobe"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "PULL THE BRAKE",
+    "b": "SHUT YOUR EYES"
+  }
+}

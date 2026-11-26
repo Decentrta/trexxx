@@ -1,0 +1,148 @@
+{
+  "num": 9,
+  "title": "DAY 9",
+  "ep": "THE OTHER TRAIN",
+  "timer": [
+    [
+      0,
+      426
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.65,
+    "tick": 0.3,
+    "drone": 0.4
+  },
+  "cues": [
+    [
+      8,
+      "strike"
+    ],
+    [
+      12.5,
+      "whisper"
+    ],
+    [
+      19,
+      "boomSoft"
+    ]
+  ],
+  "otherTrain": [
+    [
+      0,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. YOUR WINDOW REFLECTS NOTHING."
+    },
+    {
+      "t": 10,
+      "txt": "2. THE OTHER TRAIN IS ALSO YOU."
+    },
+    {
+      "t": 15,
+      "txt": "3. ONLY ONE REACHES THE STATION."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          7,
+          "reach"
+        ],
+        [
+          9,
+          "reachPress"
+        ],
+        [
+          11,
+          "reachPress"
+        ],
+        [
+          14.5,
+          "idle"
+        ],
+        [
+          17,
+          "shock"
+        ],
+        [
+          20,
+          "shock"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          15.2,
+          "pointDoor"
+        ],
+        [
+          20,
+          "pointDoor"
+        ]
+      ]
+    }
+  },
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      6,
+      0.6,
+      "flash"
+    ],
+    [
+      19,
+      0.8,
+      "flash"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "WAVE TO YOURSELF",
+    "b": "COVER THE WINDOW"
+  }
+}

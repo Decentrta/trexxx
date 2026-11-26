@@ -1,0 +1,69 @@
+# THE 4:17 TRAIN — Season One (15 Days)
+
+Procedurally animated vertical short-form series (720×1280, 30fps, 24s per episode,
+H.264 + AAC MP4). One shared deterministic canvas engine renders every episode from a
+data config; audio is synthesized procedurally (no samples, no stock music).
+Renders natively in Node via `skia-canvas` — no browser needed.
+
+## Files
+
+- `season1-full-16x9.mp4` — full 6-minute Season One, pillarboxed 1920×1080-container 16:9 (Saturday upload cut)
+- `day1/ … day15/`
+  - `index.html` — self-contained playable episode (open in a browser; ▶ PLAY AUDIO for the procedural soundtrack)
+  - `dayN.mp4` — the rendered vertical episode
+  - `day.json` — that episode's full beat config (editable)
+  - `day.wav` — the synthesized soundtrack
+- `index.html` — gallery hub linking all 15 playable episodes
+- `engine.js` — shared environment: train car, Survivor/Conductor/Captain/rival rigs, timer, rule cards, choice cards, FX
+- `days.js` — all 15 episodes as data
+- `audio.js` — procedural synth (rumble, ticks, metallic strike, glass smash, mechanical groan, explosion, whisper, creak, station chime, brake screech, heartbeat)
+- `build.js` — regenerates `dayN/index.html` from `days.js`
+- `render.js` — renders frames + WAV → MP4
+
+## Commands
+
+```bash
+node build.js          # rebuild all episode HTML from days.js
+node render.js         # render every day to MP4 (~16s/day)
+node render.js 5 15    # re-render specific days
+```
+
+## Season schedule
+
+| Day | Episode | Hook |
+|-----|---------|------|
+| 1 | THE BOARDING | Rules established, Conductor arrives |
+| 2 | THE VOICE | Infected can mimic voices; Conductor hesitates |
+| 3 | THE RULES LIE | Conductor gone; Survivor smashes the timer |
+| 4 | THE TUNNEL | The Conductor was never human |
+| 5 | FINALE: 24 HOURS | "You are the Conductor." Explosion, dust, silence, heartbeat |
+| 6 | THE RESET | The loop didn't end. Memory is contraband |
+| 7 | THE 99 | The other passengers |
+| 8 | THE WATCH | Time is the only currency — a gift is a debt |
+| 9 | THE OTHER TRAIN | The window shows another train… also you |
+| 10 | THE TUNNEL LIGHTS | Nine tunnels remain; lights count down |
+| 11 | THE CAPTAIN | The Conductor has a Conductor |
+| 12 | THE MAP | The track is a circle. The station is a rumor |
+| 13 | THE RIVAL | The train breeds copies |
+| 14 | THE LAST TRAIN | One stop. It was always coming |
+| 15 | DAY 100: NO RULES | No rules. Make your own. End of Season One |
+
+## Editing an episode
+
+Edit `days.js` (or the extracted `dayN/day.json`, then rebuild), then re-render:
+
+```bash
+node build.js && node render.js 2
+```
+
+Beat schema per day: `timer` keyframes, `rules` (main text beats, appear at t),
+`chars` (pose keyframes: `[time, poseName, overrides]` — poses in `engine.js`:
+idle/pointDoor/hesitate/weapon/strike/shock/smash/reach/push/unmask/kneel/…),
+`fx` (title, shake, flash, glitch, strobe, sparks, dust, bright, timerBroken),
+`choice` (A/B card at 20s), `cues` (audio events), `bed` (continuous sound mix).
+
+## Publishing
+
+Days 1–5: Mon–Fri (Season One arc per the original blueprint).
+Days 6–15: the follow-on drop (2/day or daily to stretch the run).
+`season1-full-16x9.mp4`: the Saturday long-form for the main channel.

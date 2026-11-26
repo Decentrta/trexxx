@@ -1,0 +1,185 @@
+{
+  "num": 15,
+  "title": "DAY 15",
+  "ep": "DAY 100: NO RULES",
+  "timer": [
+    [
+      0,
+      36039
+    ],
+    [
+      20,
+      0
+    ]
+  ],
+  "bed": {
+    "rumble": 0.5,
+    "tick": 1,
+    "drone": 0.6,
+    "heartbeat": [
+      [
+        0,
+        0.65
+      ]
+    ]
+  },
+  "cues": [
+    [
+      5.2,
+      "creak"
+    ],
+    [
+      15,
+      "mech"
+    ],
+    [
+      17.5,
+      "explosion2"
+    ]
+  ],
+  "noRules": true,
+  "rules": [
+    {
+      "t": 5,
+      "txt": "NO RULE 1."
+    },
+    {
+      "t": 10,
+      "txt": "NO RULE 2."
+    },
+    {
+      "t": 15,
+      "txt": "NO RULE 3. MAKE YOUR OWN."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 300,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.6,
+          "raiseWatch"
+        ],
+        [
+          10,
+          "raiseWatch"
+        ],
+        [
+          14.6,
+          "push"
+        ],
+        [
+          17,
+          "push"
+        ],
+        [
+          20,
+          "push"
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 475,
+      "visible": [
+        [
+          0,
+          1
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          19.2,
+          0
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.4,
+          "unmask"
+        ],
+        [
+          10.3,
+          "node"
+        ],
+        [
+          15.3,
+          "kneel"
+        ],
+        [
+          19,
+          "kneel"
+        ]
+      ]
+    }
+  },
+  "watch": [
+    [
+      8,
+      1
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      15,
+      1,
+      "shake",
+      {
+        "amp": 9
+      }
+    ],
+    [
+      17.5,
+      1.6,
+      "flash"
+    ],
+    [
+      17,
+      2.2,
+      "dust"
+    ],
+    [
+      17.5,
+      24,
+      "bright"
+    ],
+    [
+      15,
+      24,
+      "timerBroken"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "WAKE UP",
+    "b": "RIDE FOREVER"
+  },
+  "endCard": {
+    "t": 22.6,
+    "txt": "END OF SEASON ONE"
+  }
+}

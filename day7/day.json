@@ -1,0 +1,162 @@
+{
+  "num": 7,
+  "title": "DAY 7",
+  "ep": "THE 99",
+  "timer": [
+    [
+      0,
+      612
+    ],
+    [
+      20,
+      1
+    ]
+  ],
+  "bed": {
+    "rumble": 0.5,
+    "tick": 0.3,
+    "drone": 0.4
+  },
+  "cues": [
+    [
+      5,
+      "whisper"
+    ],
+    [
+      9,
+      "whisper"
+    ],
+    [
+      13,
+      "whisper"
+    ],
+    [
+      17.5,
+      "whisper"
+    ]
+  ],
+  "rules": [
+    {
+      "t": 5,
+      "txt": "1. YOU RIDE WITH 99 OTHERS."
+    },
+    {
+      "t": 10,
+      "txt": "2. THEY CHOSE TO STAY."
+    },
+    {
+      "t": 15,
+      "txt": "3. SOME STILL REMEMBER."
+    }
+  ],
+  "chars": {
+    "survivor": {
+      "x": 285,
+      "y": 1085,
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          5.5,
+          "stepF",
+          {
+            "x": 200
+          }
+        ],
+        [
+          10,
+          "lookL",
+          {
+            "x": 200
+          }
+        ],
+        [
+          12,
+          "stepF",
+          {
+            "x": 130
+          }
+        ],
+        [
+          15,
+          "idle",
+          {
+            "x": 130
+          }
+        ],
+        [
+          19,
+          "shock",
+          {
+            "x": 130
+          }
+        ]
+      ]
+    },
+    "conductor": {
+      "x": 470,
+      "visible": [
+        [
+          0,
+          1
+        ]
+      ],
+      "kfs": [
+        [
+          0,
+          "idle"
+        ],
+        [
+          15.5,
+          "collect"
+        ],
+        [
+          20,
+          "collect"
+        ]
+      ]
+    }
+  },
+  "ghosts": [
+    [
+      0,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      8,
+      0.9
+    ],
+    [
+      20,
+      0.9
+    ]
+  ],
+  "fx": [
+    [
+      0,
+      3.5,
+      "title"
+    ],
+    [
+      8,
+      2.5,
+      "ghostStrobe"
+    ],
+    [
+      23.4,
+      24,
+      "vignettePulse"
+    ]
+  ],
+  "choice": {
+    "t": 20,
+    "a": "WAKE THEM",
+    "b": "LET THEM SLEEP"
+  }
+}
