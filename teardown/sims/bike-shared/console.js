@@ -5,7 +5,7 @@
 import {CAMS, OVERLAYS, PART_COUNT, STAGES, exOf, smoother} from './kin.js';
 export {CAMS, OVERLAYS};
 
-export const C = {ink: '#16181b', mute: '#8b8f95', faint: '#c9ccd0', line: '#e1e3e6', panel: 'rgba(248,248,249,.94)', red: '#d6182b', blue: '#3d8fe0', grey: '#5d6670', orange: '#f05a23', body: '#b31226', steel: '#c9cbd0'};
+export const C = {ink: '#16181b', mute: '#8b8f95', faint: '#c9ccd0', line: '#e1e3e6', panel: 'rgba(248,248,249,.94)', red: '#d6182b', blue: '#3d8fe0', grey: '#5d6670', orange: '#f05a23', body: '#1e2c52', steel: '#c9cbd0'};
 export const FOCUS = STAGES.map(([name, a]) => [name, Math.round(a * 360) + 40]);
 const CSS = `
 #app{font-family:Inter,system-ui,sans-serif;color:${C.ink};-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -40,8 +40,8 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ title and teardown percentage
   add(`<div style="position:absolute;left:35px;top:33px;width:43px;height:3px;background:${C.red}"></div>`);
-  add(`<div style="position:absolute;left:35px;top:47px;font-size:24px;font-weight:700;letter-spacing:-.2px">Supersport <span style="color:${C.red}">1000</span></div>`);
-  add(`<div class="cp" style="position:absolute;left:35px;top:81px;font-weight:500;letter-spacing:1.7px;font-size:9.4px">999 CC INLINE-FOUR &nbsp;\u2022&nbsp; 205 HP &nbsp;\u2022&nbsp; 199 KG</div>`);
+  add(`<div style="position:absolute;left:35px;top:47px;font-size:24px;font-weight:700;letter-spacing:-.2px">YAMAHA <span style="color:${C.red}">MT-15</span></div>`);
+  add(`<div class="cp" style="position:absolute;left:35px;top:81px;font-weight:500;letter-spacing:1.7px;font-size:9.4px">155 CC VVA SINGLE &nbsp;\u2022&nbsp; 18.5 HP &nbsp;\u2022&nbsp; 141 KG</div>`);
   const pctBig = add(`<div style="position:absolute;left:33px;top:103px;font-size:56px;font-weight:800;letter-spacing:-3.2px;color:${C.red};line-height:1"></div>`);
   add(`<div style="position:absolute;left:238px;top:141px;font-size:11px;font-weight:500">TAKEN APART</div>`);
   add(`<div style="position:absolute;left:35px;top:166px;width:247px;height:6px;border:1px solid ${C.faint};border-top:none"></div>`);
@@ -58,18 +58,18 @@ export function createConsole(app) {
   add(`<div class="cp mu" style="position:absolute;right:${1600 - 271}px;top:286px;font-weight:500">OUTER FIRST</div>`);
   const stageList = add(`<div style="position:absolute;left:46px;top:306px;width:224px"></div>`);
   add(`<div style="position:absolute;left:46px;top:492px;width:226px;height:1px;background:${C.line}"></div>`);
-  add(`<div style="position:absolute;left:46px;top:499px;font-size:9.5px;color:${C.mute}">bodywork, consumables, running gear \u2014 the engine leaves <b style="color:${C.ink}">last</b></div>`);
+  add(`<div style="position:absolute;left:46px;top:499px;font-size:9.5px;color:${C.mute}">cowl, shrouds, running gear \u2014 the engine leaves <b style="color:${C.ink}">last</b></div>`);
 
   // ------------------------------------------------------------ facts
   add(`<div class="pn" style="left:35px;top:540px;width:247px;height:154px"></div>`);
   add(`<div class="cp" style="position:absolute;left:46px;top:552px;font-weight:700">THE BIKE</div>`);
   const facts = add(`<div style="position:absolute;left:46px;top:574px;width:224px"></div>`);
   facts.innerHTML = [
-    ['WHEELBASE', '1410 MM'],
-    ['FRONT / REAR', '120/70 \u00b7 190/55 ZR17'],
-    ['FORK', '\u00d843 MM UPSIDE-DOWN'],
-    ['BRAKES', '2 \u00d7 310 MM DISCS'],
-    ['EXHAUST', '4-2-1 UNDERBELLY'],
+    ['WHEELBASE', '1335 MM'],
+    ['TYRES', '110/70 \u00b7 140/70 R17'],
+    ['FORK', '\u00d837 MM UPSIDE-DOWN'],
+    ['BRAKES', '282 / 220 MM DISCS'],
+    ['TANK', '10 L \u00b7 6-SPEED'],
   ]
     .map(([k, v]) => `<div class="cp" style="height:22.5px;display:flex;align-items:center;justify-content:space-between;font-weight:500;border-bottom:1px solid ${C.faint}"><span style="color:${C.mute}">${k}</span><span style="color:${C.ink}">${v}</span></div>`)
     .join('');
@@ -92,7 +92,7 @@ export function createConsole(app) {
 
   // ------------------------------------------------------------ legend
   add(`<div class="cp" style="position:absolute;left:598px;top:36px;display:flex;gap:16px;font-weight:500;font-size:9.6px">
-    ${[['FAIRING', C.body], ['STEEL', C.steel], ['RUBBER & DARK', C.grey], ['SERVICE POINT', C.red]].map(([n, c]) => `<span><i style="display:inline-block;width:15px;height:2.4px;background:${c};vertical-align:middle;margin-right:6px"></i>${n}</span>`).join('')}</div>`);
+    ${[['BODYWORK', C.body], ['STEEL', C.steel], ['RUBBER & DARK', C.grey], ['SERVICE POINT', C.red]].map(([n, c]) => `<span><i style="display:inline-block;width:15px;height:2.4px;background:${c};vertical-align:middle;margin-right:6px"></i>${n}</span>`).join('')}</div>`);
 
   // ------------------------------------------------------------ teardown state
   add(`<div class="pn" style="left:1318px;top:36px;width:245px;height:209px"></div>`);
@@ -208,23 +208,24 @@ export function createConsole(app) {
 
       // part map: the bike in profile with each stage's parts lighting up as they leave
       {
-        const X = (z) => 116 + z * 0.145;
+        const X = (z) => 116 + z * 0.155;
         const Y = (y) => 232 - y * 0.29;
-        const wheel = (cx) => `<circle cx="${cx}" cy="${Y(310)}" r="45" fill="none" stroke="${C.mute}" stroke-width="1.4"/><circle cx="${cx}" cy="${Y(310)}" r="30" fill="none" stroke="${C.faint}" stroke-width="1"/>`;
-        let h = wheel(X(705)) + wheel(X(-705));
-        h += `<path d="M${X(430)} ${Y(990)} L${X(-160)} ${Y(490)}" stroke="${C.mute}" stroke-width="2.4" fill="none"/>
-          <path d="M${X(560)} ${Y(900)} Q${X(500)} ${Y(1010)} ${X(120)} ${Y(1010)} Q${X(-60)} ${Y(1000)} ${X(-140)} ${Y(960)} L${X(-470)} ${Y(990)}" stroke="${C.mute}" stroke-width="2.4" fill="none"/>
-          <circle cx="${X(0)}" cy="${Y(500)}" r="16" fill="none" stroke="${C.mute}" stroke-width="2"/>`;
+        const wheel = (cx) => `<circle cx="${cx}" cy="${Y(303)}" r="45" fill="none" stroke="${C.mute}" stroke-width="1.4"/><circle cx="${cx}" cy="${Y(303)}" r="30" fill="none" stroke="${C.faint}" stroke-width="1"/>`;
+        let h = wheel(X(668)) + wheel(X(-668));
+        h += `<path d="M${X(400)} ${Y(940)} L${X(-120)} ${Y(470)}" stroke="${C.mute}" stroke-width="2.4" fill="none"/>
+          <path d="M${X(560)} ${Y(880)} Q${X(480)} ${Y(990)} ${X(120)} ${Y(990)} Q${X(-60)} ${Y(980)} ${X(-140)} ${Y(940)} L${X(-470)} ${Y(970)}" stroke="${C.mute}" stroke-width="2.4" fill="none"/>
+          <circle cx="${X(0)}" cy="${Y(460)}" r="15" fill="none" stroke="${C.mute}" stroke-width="2"/>`;
         const marks = [
-          ['NOSE', 560, 900, 0.02],
-          ['TANK', 120, 1010, 0.2],
-          ['SEAT', -260, 960, 0.26],
-          ['SCREEN', 470, 1080, 0.38],
-          ['FORK', 480, 700, 0.68],
-          ['WHEELS', 705, 310, 0.54],
-          ['EXHAUST', -550, 540, 0.8],
-          ['SWINGARM', -500, 470, 0.9],
-          ['ENGINE', 0, 500, 1.02],
+          ['COWL', 560, 1050, 0.02],
+          ['TANK', 120, 990, 0.14],
+          ['SEAT', -180, 800, 0.28],
+          ['TAIL', -460, 950, 0.31],
+          ['BARS', 330, 1040, 0.42],
+          ['WHEELS', 668, 310, 0.54],
+          ['FORK', 500, 620, 0.66],
+          ['EXHAUST', -260, 370, 0.78],
+          ['SWINGARM', -420, 400, 0.88],
+          ['ENGINE', 0, 460, 1.0],
         ];
         for (const [name, z, y, a] of marks) {
           const on = p >= a;

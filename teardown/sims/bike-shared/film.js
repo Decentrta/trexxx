@@ -1,7 +1,7 @@
-// Supersport 1000, the explorer film: the bike (engine.js) on the pale studio (stage.js) under the overlay
-// (console.js). The teardown clock runs the whole film: the operator walks the assembled bike, then the parts come
-// off in workshop order — fairings, tank and seat, screen and bars, wheels, the front end, the exhaust, the
-// swingarm, and the sealed engine last — each stage held long enough to name what left. A pure function of t.
+// Yamaha MT-15, the explorer film: the naked streetfighter (engine.js) on the pale studio (stage.js) under the
+// overlay (console.js). The teardown clock runs the whole film: the operator walks the assembled bike, then the
+// parts come off in workshop order — cowl and mirrors, shrouds and tank, seat and tail, bars and radiator, the
+// wheels, the USD front end, the exhaust, the swingarm, and the sealed 155 cc single last. A pure function of t.
 import {runSim} from '../kit/runtime.js';
 import {CAMS, createConsole} from './console.js';
 import {createBikeStage} from './stage.js';
@@ -27,7 +27,6 @@ const ss = (a, b, t) => smoother((t - a) / (b - a));
 
 // ------------------------------------------------------------ the teardown clock
 const EX_EV = SCRIPT.filter((e) => e.ex !== undefined);
-const exHold = 1.12;
 export const exAt = (t) => {
   // piecewise: before the first event nothing has left; between events the clock eases to that stage's target
   let v = 0;
@@ -43,11 +42,11 @@ export const trackAt = () => 1;
 
 // ------------------------------------------------------------ views, each a function of u (seconds since it came on)
 export const VIEW_FN = {
-  hero: (u) => ({tx: 0, ty: 0.55, tz: 0, az: 38 + 5 * u, el: 14 + 1.5 * u, d: 3.1, sx: -50, sy: 8}),
-  side: (u) => ({tx: 0, ty: 0.55, tz: 0, az: 96 - 4 * u, el: 8 + u, d: 2.9, sx: -40, sy: 8}),
-  front: (u) => ({tx: 0, ty: 0.55, tz: 0.25, az: 10 + 3 * u, el: 10 + 1.5 * u, d: 2.6, sx: -40, sy: 10}),
-  rear: (u) => ({tx: 0, ty: 0.55, tz: -0.2, az: 170 + 3 * u, el: 12 + 1.5 * u, d: 2.7, sx: -40, sy: 10}),
-  top: (u) => ({tx: 0, ty: 0.5, tz: 0, az: 34 + 4 * u, el: 58, d: 3.4, sx: -50, sy: 8}),
+  hero: (u) => ({tx: 0, ty: 0.52, tz: 0, az: 38 + 5 * u, el: 14 + 1.5 * u, d: 2.9, sx: -50, sy: 8}),
+  side: (u) => ({tx: 0, ty: 0.52, tz: 0, az: 96 - 4 * u, el: 8 + u, d: 2.7, sx: -40, sy: 8}),
+  front: (u) => ({tx: 0, ty: 0.52, tz: 0.25, az: 10 + 3 * u, el: 10 + 1.5 * u, d: 2.4, sx: -40, sy: 10}),
+  rear: (u) => ({tx: 0, ty: 0.52, tz: -0.2, az: 170 + 3 * u, el: 12 + 1.5 * u, d: 2.5, sx: -40, sy: 10}),
+  top: (u) => ({tx: 0, ty: 0.48, tz: 0, az: 34 + 4 * u, el: 58, d: 3.1, sx: -50, sy: 8}),
 };
 const VIEWS = SCRIPT.filter((e) => e.cam).map((e) => [e.t, e.cam]);
 export const camAt = (t, list = VIEWS) => {
@@ -118,14 +117,15 @@ export function makeConsoleFrame(ui, st) {
     const callouts = [];
     // one callout set per teardown stage: the part group leaving right now
     const sets = [
-      [0.02, [['Nose fairing', 'TWIN LED EYES', [0, 900, 700], [962, 196], 130], ['Side fairing', 'PUSH-PIN MOUNTED', [158, 700, 200], [1168, 470], 130], ['Belly pan', 'ONE PIECE', [0, 280, 250], [306, 704], 120]]],
-      [0.2, [['Fuel tank', '15.5 L STEEL SHELL', [0, 1050, 110], [962, 196], 120], ['Seat unit', 'QUICK RELEASE', [0, 950, -300], [1168, 572], 120]]],
-      [0.38, [['Windscreen', 'TOOL-FREE MOUNTS', [0, 1160, 560], [962, 196], 130], ['Handlebars', 'CLIP-ONS', [0, 1060, 330], [306, 404], 110]]],
-      [0.54, [['Front wheel', '120/70 ZR17 \u00b7 5 SPOKES', [0, 310, 705], [306, 404], 150], ['Rear wheel', '190/55 ZR17', [0, 310, -705], [1168, 572], 130]]],
-      [0.68, [['USD forks', '\u00d843 MM \u00b7 FULLY ADJUSTABLE', [0, 740, 560], [962, 196], 160], ['Twin discs', '310 MM \u00b7 RADIAL CALIPERS', [95, 310, 640], [1168, 470], 160]]],
-      [0.8, [['4-2-1 exhaust', 'STAINLESS \u00b7 430 MM CAN', [135, 520, -640], [306, 404], 140], ['Chain drive', '530 PITCH \u00b7 16/43', [92, 380, -400], [1168, 572], 130]]],
-      [0.9, [['Swingarm', 'ALLOY \u00b7 BRACED', [0, 530, -280], [306, 404], 130], ['Rear shock', 'LINKAGE MOUNTED', [0, 700, -380], [1168, 196], 130]]],
-      [1.02, [['Engine', 'SEALED 999 CC INLINE-FOUR', [0, 500, 40], [962, 470], 170]]],
+      [0.02, [['Headlight cowl', 'TWIN-EYE LED', [0, 1050, 640], [962, 196], 130], ['Mirrors', 'BAR-STALK MOUNTED', [80, 1120, 440], [1168, 470], 130]]],
+      [0.14, [['Tank shrouds', 'MT MUSCLE WINGS', [170, 870, 200], [1168, 470], 120], ['Fuel tank', '10 L STEEL SHELL', [0, 990, 120], [962, 196], 120]]],
+      [0.28, [['Split seat', 'STEP SEAT \u00b7 795 MM', [0, 790, -160], [306, 404], 120], ['Tail cowl', 'LED TAIL LAMP', [0, 940, -480], [1168, 196], 120], ['Number plate', 'HANGING BRACKET', [0, 740, -560], [306, 704], 110]]],
+      [0.42, [['Handlebars', 'WIDE FLAT BARS', [0, 1030, 360], [306, 404], 120], ['Radiator', 'LIQUID-COOLED 155', [0, 610, 440], [1168, 470], 120]]],
+      [0.54, [['Front wheel', '110/70 R17 \u00b7 ALLOY', [0, 293, 668], [306, 404], 140], ['Rear wheel', '140/70 R17', [0, 314, -668], [1168, 572], 130]]],
+      [0.66, [['USD fork', '\u00d837 MM INVERTED', [0, 700, 560], [962, 196], 140], ['Front disc', '282 MM PETAL', [95, 293, 620], [1168, 470], 140]]],
+      [0.78, [['Muffler', 'SHORT SIDE-EXIT CAN', [150, 380, -240], [306, 404], 140], ['Chain drive', '428 PITCH \u00b7 14/42', [-95, 380, -400], [1168, 572], 130]]],
+      [0.88, [['Swingarm', 'BOX-SECTION ALLOY', [0, 400, -350], [306, 404], 130], ['Mono-cross shock', 'LINKAGE MOUNTED', [0, 620, -260], [1168, 196], 130]]],
+      [1.0, [['Engine', 'SEALED 155 CC VVA SINGLE', [0, 460, 40], [962, 470], 170]]],
     ];
     let chosen = sets[0][1];
     for (const [a, set] of sets) if (p >= a) chosen = set;
@@ -134,7 +134,7 @@ export function makeConsoleFrame(ui, st) {
       if (pt) callouts.push({name, sub, at: pt, label, w, o: vis});
     }
     const lead = live && !live.overlays.callouts ? 0 : 1;
-    callouts.push({name: '', sub: '', at: P(0, 1010, 110), label: [282, 152], w: 0, o: lead});
+    callouts.push({name: '', sub: '', at: P(0, 990, 120), label: [282, 152], w: 0, o: lead});
     ui.update({
       th,
       playText: live ? live.playText : 'FILM',
