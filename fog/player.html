@@ -1732,21 +1732,36 @@ span{color:#8a94a3;font-size:13px}
     ctx.fillStyle = '#101115'; ctx.fillRect(0, 0, W, H);
     const f = clamp(R.fog, 0, 1), dead = R.engineDie > 0.5;
     const interior = R.domeLight > 0.02 ? 0.16 + 0.3 * R.domeLight : 0;
-    // rear window: fog wall behind
+    // rear window (behind the B-pillar): fog wall behind
+    const rw0 = 3960, rw1 = 4256;
+    const rwp = [[rw0 + 14, 690], [rw1, 690], [rw1, 452], [rw1 - 90, 426], [rw0 + 26, 446]];
+    const tracePoly = (pts, close) => {
+      ctx.beginPath();
+      ctx.moveTo(toS(pts[0][0]), toY(pts[0][1]));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(toS(pts[i][0]), toY(pts[i][1]));
+      if (close) ctx.closePath();
+    };
     ctx.save();
-    ctx.beginPath(); ctx.rect(bx0 + 4, toY(424), toS(4600) - bx0 - 8, toY(690) - toY(424)); ctx.clip();
-    drawFogInto(ctx, bx0 + 4, toY(424), toS(4600) - 4, toY(690), f, t, 3);
+    tracePoly(rwp, true); ctx.clip();
+    drawFogInto(ctx, toS(rw0), toY(424), toS(rw1), toY(690), f, t, 3);
     if (R.childNear > 0.2 && f > 0.6) {
       const c2 = clamp(R.childNear, 0, 1);
-      drawChild(ctx, toS(4400), toY(672), 120 * z * (0.8 + 0.25 * c2), t, false, false);
+      drawChild(ctx, toS(4100), toY(676), 120 * z * (0.8 + 0.25 * c2), t, false, false);
     }
-    if (R.bang > 0.05) drawBangKids(ctx, t, R.bang, [[toS(4330), toY(500), toS(4560), toY(688)]]);
-    drawCracks(ctx, bx0 + 4, toY(424), toS(4600), toY(690), R.crack * 0.8, t, [[0.4, 0.5]]);
-    glassFog(ctx, bx0 + 4, toY(424), toS(4600), toY(690), Math.max(R.breathe * 0.5, R.figLean * 0.4));
+    if (R.bang > 0.05) drawBangKids(ctx, t, R.bang, [[toS(3990), toY(500), toS(4230), toY(688)]]);
+    drawCracks(ctx, toS(rw0), toY(424), toS(rw1), toY(690), R.crack * 0.8, t, [[0.45, 0.5]]);
+    glassFog(ctx, toS(rw0), toY(424), toS(rw1), toY(690), Math.max(R.breathe * 0.5, R.figLean * 0.4));
     ctx.restore();
+    ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 3 * z;
+    tracePoly(rwp, true); ctx.stroke();
     // rear bench
     ctx.fillStyle = '#1d2026';
-    ctx.fillRect(bx0 + 4, toY(700), toS(4600) - bx0 - 8, toY(790) - toY(700));
+    ctx.fillRect(toS(3950), toY(700), toS(4260) - toS(3950), toY(790) - toY(700));
+    // B-pillar
+    ctx.fillStyle = '#12151a';
+    ctx.fillRect(toS(4256), toY(424), toS(4312) - toS(4256), toY(880) - toY(424));
+    ctx.fillStyle = '#22262c';
+    ctx.fillRect(toS(4262), toY(424), 5 * z, toY(880) - toY(424));
     // driver door panel + window
     ctx.fillStyle = '#191c21';
     ctx.fillRect(bx0, toY(690), toS(4620) - bx0, toY(880) - toY(690));
@@ -1754,8 +1769,13 @@ span{color:#8a94a3;font-size:13px}
     ctx.fillRect(bx0 + 10 * z, toY(742), toS(4620) - bx0 - 20 * z, 16 * z);
     ctx.fillStyle = dead ? '#14161a' : '#2a2f37';
     ctx.beginPath(); ctx.arc(toS(4380), toY(760), 7 * z, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#262a31';
+    ctx.fillRect(toS(4440), toY(788), toS(4610) - toS(4440), 20 * z);
+    ctx.fillStyle = '#343a43';
+    ctx.fillRect(toS(4310), toY(690), toS(4612) - toS(4310), 7 * z);
+    const dwp = [[4310, 688], [4612, 674], [4612, 470], [4562, 434], [4340, 434]];
     ctx.save();
-    ctx.beginPath(); ctx.rect(bx0 + 8, toY(430), toS(4616) - bx0 - 16, toY(688) - toY(430)); ctx.clip();
+    tracePoly(dwp, true); ctx.clip();
     drawFogInto(ctx, bx0 + 8, toY(430), toS(4616) - 8, toY(688), f, t, 7);
     if (f > 0.5 && R.childNear > 0.05) {
       const c2 = clamp(R.childNear, 0, 1);
@@ -1763,18 +1783,30 @@ span{color:#8a94a3;font-size:13px}
       for (let i = 0; i < 3; i++) {
         const grow = clamp((R.childNear - (0.1 + i * 0.18)) * 2.2, 0, 1);
         if (grow <= 0.02) continue;
-        drawChild(ctx, toS(bases[i][0]), toY(668), bases[i][1] * z * (0.85 + 0.3 * grow), t, false, false);
+        drawChild(ctx, toS(bases[i][0]), toY(676), bases[i][1] * z * (0.85 + 0.3 * grow), t, false, false);
       }
     }
     if (R.headSnap > 0.05 && R.childNear > 0.1) {
-      drawChild(ctx, toS(4470), toY(668), 172 * z, t, false, true);
+      drawChild(ctx, toS(4470), toY(676), 172 * z, t, false, true);
     }
     if (R.bang > 0.05) drawBangKids(ctx, t, R.bang, [[toS(4330), toY(470), toS(4590), toY(688)]]);
     drawCracks(ctx, bx0 + 8, toY(430), toS(4616), toY(688), R.crack, t, [[0.35, 0.55], [0.72, 0.4]]);
     glassFog(ctx, bx0 + 8, toY(430), toS(4616), toY(688), R.breathe * 0.7);
     ctx.restore();
     ctx.fillStyle = '#121419';
-    ctx.fillRect(bx0 + 6, toY(424), toS(4618) - bx0 - 12, 7 * z);
+    ctx.fillRect(toS(4336), toY(428), toS(4566) - toS(4336), 7 * z);
+    ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 3 * z;
+    tracePoly(dwp, true); ctx.stroke();
+    // side mirror outside the door glass
+    const smx = toS(4630), smy = toY(500);
+    ctx.strokeStyle = '#0d0f13'; ctx.lineWidth = 4 * z;
+    ctx.beginPath(); ctx.moveTo(toS(4614), toY(540)); ctx.lineTo(smx, smy); ctx.stroke();
+    ctx.fillStyle = '#17191e';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(smx, smy - 15 * z, 36 * z, 30 * z, 6 * z); else ctx.rect(smx, smy - 15 * z, 36 * z, 30 * z);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(140,150,165,0.26)';
+    ctx.fillRect(smx + 4 * z, smy - 11 * z, 28 * z, 22 * z);
     // note fluttering at the sill, visible while he grabs it
     if (R.noteGrab > 0.02) {
       const ng3 = clamp(R.noteGrab, 0, 1);
@@ -1788,9 +1820,16 @@ span{color:#8a94a3;font-size:13px}
       for (let li = 0; li < 4; li++) ctx.fillRect(-16 * z, (-20 + li * 12) * z, 32 * z, 2 * z);
       ctx.restore();
     }
-    // headliner + dome light
+    // headliner + sloped roof
     ctx.fillStyle = '#17191e';
-    ctx.fillRect(bx0, toY(376), toS(5470) - bx0, toY(430) - toY(376));
+    ctx.beginPath();
+    ctx.moveTo(toS(4256), toY(424)); ctx.lineTo(toS(4256), toY(386));
+    ctx.lineTo(toS(4700), toY(344)); ctx.lineTo(toS(4980), toY(378));
+    ctx.lineTo(toS(5470), toY(372)); ctx.lineTo(toS(5470), toY(430));
+    ctx.lineTo(toS(4256), toY(430));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,198,210,0.07)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(toS(4256), toY(386)); ctx.lineTo(toS(4700), toY(344)); ctx.lineTo(toS(4980), toY(378)); ctx.stroke();
     if (interior > 0) {
       const dg = ctx.createRadialGradient(toS(5020), toY(405), 6, toS(5020), toY(405), 480 * z);
       dg.addColorStop(0, `rgba(255,228,180,${0.34 * R.domeLight})`);
@@ -1883,9 +1922,32 @@ span{color:#8a94a3;font-size:13px}
       ctx.restore();
     }
     if (R.bang > 0.05) drawBangKids(ctx, t, R.bang, [[wxs0 + 20, wys0 + 10, wxs0 + (wxs1 - wxs0) * 0.4, wys1]]);
+    // the car's own hood, visible ahead
+    ctx.fillStyle = '#14171c';
+    ctx.beginPath();
+    ctx.moveTo(wxs0, wys1); ctx.lineTo(wxs0, wys1 - 44 * z);
+    ctx.quadraticCurveTo((wxs0 + wxs1) / 2, wys1 - 118 * z, wxs1, wys1 - 40 * z);
+    ctx.lineTo(wxs1, wys1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,200,215,0.16)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(wxs0, wys1 - 44 * z);
+    ctx.quadraticCurveTo((wxs0 + wxs1) / 2, wys1 - 118 * z, wxs1, wys1 - 40 * z); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,130,145,0.10)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(wxs0 + 30 * z, wys1); ctx.lineTo((wxs0 + wxs1) / 2 - 14 * z, wys1 - 108 * z); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wxs1 - 30 * z, wys1); ctx.lineTo((wxs0 + wxs1) / 2 + 14 * z, wys1 - 108 * z); ctx.stroke();
     drawCracks(ctx, wxs0, wys0, wxs1, wys1, R.crack, t, [[0.3, 0.6], [0.68, 0.35], [0.5, 0.75]]);
     glassFog(ctx, wxs0, wys0, wxs1, wys1, Math.max(R.breathe * 0.55, R.figLean * 0.6));
     ctx.restore();
+    // sun visors hanging into the windshield top
+    for (const [vxp, vrot] of [[wxs0 + 40 * z, 0.16], [wxs1 - 200 * z, -0.1]]) {
+      ctx.save(); ctx.translate(vxp, wys0 + 2); ctx.rotate(vrot);
+      ctx.fillStyle = '#1a1d23';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, 150 * z, 26 * z, 6 * z); else ctx.rect(0, 0, 150 * z, 26 * z);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(200,210,225,0.06)';
+      ctx.fillRect(4, 0, 142 * z, 4 * z);
+      ctx.restore();
+    }
     // wiper arm sweeping the windshield
     if (R.wiper > 0.03) {
       const wp = clamp(R.wiper, 0, 1);
@@ -1904,11 +1966,22 @@ span{color:#8a94a3;font-size:13px}
     ctx.moveTo(toS(4930), toY(380)); ctx.lineTo(toS(4990), toY(380));
     ctx.lineTo(toS(5090), toY(690)); ctx.lineTo(toS(5030), toY(690));
     ctx.closePath(); ctx.fill();
-    // dashboard
+    // dashboard with curved top + vents
     ctx.fillStyle = '#1d2026';
     ctx.fillRect(toS(4850), toY(690), toS(5150) - toS(4850), toY(810) - toY(690));
     ctx.fillStyle = '#262a30';
     ctx.fillRect(toS(4850), toY(690), toS(5150) - toS(4850), 14 * z);
+    ctx.fillStyle = '#31363e';
+    ctx.beginPath();
+    ctx.moveTo(toS(4850), toY(690)); ctx.lineTo(toS(5150), toY(690));
+    ctx.lineTo(toS(5150), toY(674)); ctx.lineTo(toS(4850), toY(683));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#101318';
+    for (const vx of [5002, 5054]) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(toS(vx), toY(702), 34 * z, 9 * z, 4 * z); else ctx.rect(toS(vx), toY(702), 34 * z, 9 * z);
+      ctx.fill();
+    }
     const dashOn = !dead;
     ctx.fillStyle = dashOn ? '#14161a' : '#101216';
     ctx.fillRect(toS(4980), toY(716), 70 * z, 12 * z);
