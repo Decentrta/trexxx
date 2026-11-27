@@ -25,6 +25,7 @@
   }
   function kfValLin(kfs, t, base) {
     if (kfs == null) return base;
+    if (typeof kfs === 'number') return kfs;
     if (!kfs.length) return base;
     if (t <= kfs[0][0]) return kfs[0][1];
     for (let i = 0; i < kfs.length - 1; i++) {
@@ -152,23 +153,27 @@
       ctx.restore();
     }
     if (st.acc && st.acc.includes('torch') && st.torchA > 0.02) {
-      const tx = handR[0], ty = handR[1];
+      const useL = st.acc.includes('bat') && st.batA != null && st.batA > 0.02;
+      const tsrc = useL ? handL : handR;
+      const tx = tsrc[0], ty = tsrc[1];
       const ta = st.torchA != null ? st.torchA : 0;
+      const tdir = st.torchDir != null && st.torchDir < 0 ? -1 : 1;
       ctx.save();
-      ctx.translate(tx, ty); ctx.rotate(0.06);
+      ctx.translate(tx, ty); ctx.rotate(0.06); ctx.scale(tdir, 1);
+      const tb = st.torchBoost || 1;
       if (ta > 0.02) {
-        ctx.fillStyle = `rgba(250,240,205,${0.34 * ta})`;
+        ctx.fillStyle = `rgba(250,240,205,${Math.min(1, 0.34 * ta * tb)})`;
         ctx.beginPath();
         ctx.moveTo(20 * s, 0);
         ctx.lineTo(640 * s, -190 * s); ctx.lineTo(640 * s, 120 * s);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = `rgba(255,250,228,${0.42 * ta})`;
+        ctx.fillStyle = `rgba(255,250,228,${Math.min(1, 0.42 * ta * tb)})`;
         ctx.beginPath();
         ctx.moveTo(20 * s, 0);
         ctx.lineTo(640 * s, -70 * s); ctx.lineTo(640 * s, 46 * s);
         ctx.closePath(); ctx.fill();
         const pool = ctx.createRadialGradient(430 * s, 130 * s, 8, 430 * s, 130 * s, 300 * s);
-        pool.addColorStop(0, `rgba(255,246,214,${0.3 * ta})`);
+        pool.addColorStop(0, `rgba(255,246,214,${Math.min(1, 0.3 * ta * tb)})`);
         pool.addColorStop(1, 'rgba(255,246,214,0)');
         ctx.fillStyle = pool;
         ctx.fillRect(120 * s, -40 * s, 640 * s, 340 * s);
@@ -179,13 +184,14 @@
       ctx.strokeRect(-6 * s, -7 * s, 26 * s, 14 * s);
       if (ta > 0.02) {
         const gl = ctx.createRadialGradient(24 * s, 0, 2, 24 * s, 0, 72 * s);
-        gl.addColorStop(0, `rgba(255,250,224,${0.85 * ta})`);
+        gl.addColorStop(0, `rgba(255,250,224,${Math.min(1, 0.85 * ta * tb)})`);
         gl.addColorStop(0.4, `rgba(255,246,214,${0.32 * ta})`);
         gl.addColorStop(1, 'rgba(255,246,214,0)');
         ctx.fillStyle = gl;
         ctx.fillRect(-48 * s, -72 * s, 150 * s, 144 * s);
       }
       ctx.restore();
+      st.torchScreen = [st.x + tx + 24 * s * tdir, st.y + ty, tdir];
     }
     ctx.save();
     if (st.acc && st.acc.includes('hair')) {
@@ -304,7 +310,9 @@
 
   // the Wolf-Man — 3.1m standing, crouches to ~2.05m through doors.
   // Full silhouette: hunched spiked back, snouted head, pinned ears, long
-  // clawed arms, digitigrade legs, low tail.
+  // clawed arms, digitigrade legs, low tail. o.amp/o.ph drive a walk cycle
+  // (legs swing + lift, arms swing, body bobs, head bobs, tail sways);
+  // o.pressed pins him against glass with both clawed hands splayed on it.
   function drawWolf(ctx, sx, fy, k, crouch, o) {
     o = o || {};
     const a = o.alpha != null ? o.alpha : 1;
@@ -314,7 +322,10 @@
     ctx.translate(sx, fy);
     const cr = 1 - 0.42 * clamp(crouch, 0, 1);
     const col = o.smoke ? '#161820' : '#080a0f';
-    const hk = (v) => v * k * cr;
+    const wamp = clamp(o.amp != null ? o.amp : 0, 0, 1);
+    const ph = o.ph || 0;
+    const swA = Math.sin(ph) * wamp;
+    ctx.translate(0, -Math.abs(Math.cos(ph)) * 4 * k * wamp);
     if (o.eyesGlow > 0.02) {
       const eg = ctx.createRadialGradient(0, -300 * k * cr, 10, 0, -300 * k * cr, 130 * k);
       eg.addColorStop(0, `rgba(217,52,52,${0.42 * o.eyesGlow})`);
@@ -324,10 +335,10 @@
     }
     ctx.fillStyle = col;
     ctx.strokeStyle = '#000'; ctx.lineWidth = 3 * k;
-    // tail — low, thick at the base, curling back
+    // tail — low, thick at the base, curling back, swaying with the stride
     ctx.beginPath();
     ctx.moveTo(70 * k, -150 * k * cr);
-    ctx.bezierCurveTo(150 * k, -120 * k * cr, 185 * k, -40 * k, 150 * k, 8 * k);
+    ctx.bezierCurveTo(150 * k, -120 * k * cr, (185 + swA * 10) * k, -40 * k, 150 * k + swA * 18 * k, 8 * k);
     ctx.bezierCurveTo(135 * k, -18 * k, 110 * k, -80 * k * cr, 62 * k, -96 * k * cr);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // hunched torso with a spiked ridge along the spine
@@ -337,7 +348,7 @@
     ctx.bezierCurveTo(60 * k, -300 * k * cr, 96 * k, -210 * k * cr, 78 * k, -80 * k);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    for (const [sx2, sy2, sr] of [[-84, -190, 15], [-58, -262, 13], [-22, -302, 11]]) {
+    for (const [sx2, sy2] of [[-84, -190], [-58, -262], [-22, -302]]) {
       ctx.moveTo(sx2 * k, sy2 * k * cr);
       ctx.lineTo((sx2 - 12) * k, (sy2 - 20) * k * cr);
       ctx.lineTo((sx2 + 10) * k, (sy2 + 4) * k * cr);
@@ -352,73 +363,103 @@
       ctx.lineTo((fx2 + 16) * k, fy2 * k * cr);
     }
     ctx.closePath(); ctx.fill();
-    // head — skull dome, snout, open jaw
-    const hx = -34 * k, hy = hk(-332);
+    // head — skull dome + snout + open jaw; bobs with the stride, sways when pressed to glass
+    const hx = -34 * k, hy = -332 * k * cr + Math.sin(ph * 2) * 3 * k * wamp;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(o.pressed ? 0.05 * Math.sin(ph) : swA * 0.03);
     ctx.beginPath();
-    ctx.ellipse(hx + 6 * k, hy, 40 * k, 36 * k, -0.08, 0, TAU);
+    ctx.ellipse(6 * k, 0, 44 * k, 40 * k, -0.08, 0, TAU);
     ctx.fill(); ctx.stroke();
+    // neck fill into the hunch
+    ctx.beginPath();
+    ctx.ellipse(26 * k, 16 * k, 30 * k, 26 * k, 0.5, 0, TAU); ctx.fill();
     // snout upper
     ctx.beginPath();
-    ctx.moveTo(hx - 12 * k, hy - 16 * k);
-    ctx.quadraticCurveTo(hx - 66 * k, hy - 14 * k, hx - 84 * k, hy + 4 * k);
-    ctx.quadraticCurveTo(hx - 50 * k, hy + 10 * k, hx - 8 * k, hy + 12 * k);
+    ctx.moveTo(-12 * k, -18 * k);
+    ctx.quadraticCurveTo(-70 * k, -16 * k, -90 * k, 4 * k);
+    ctx.quadraticCurveTo(-52 * k, 11 * k, -8 * k, 13 * k);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // jaw lower, hanging open
     ctx.beginPath();
-    ctx.moveTo(hx - 8 * k, hy + 12 * k);
-    ctx.quadraticCurveTo(hx - 46 * k, hy + 16 * k, hx - 66 * k, hy + 34 * k);
-    ctx.quadraticCurveTo(hx - 34 * k, hy + 30 * k, hx - 2 * k, hy + 22 * k);
+    ctx.moveTo(-8 * k, 13 * k);
+    ctx.quadraticCurveTo(-48 * k, 18 * k, -70 * k, 38 * k);
+    ctx.quadraticCurveTo(-36 * k, 33 * k, -2 * k, 24 * k);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // teeth notches along the gap
     ctx.fillStyle = o.smoke ? '#3a3e48' : '#b8b2a2';
     for (let i = 0; i < 4; i++) {
-      const tx2 = hx - 18 * k - i * 15 * k, ty2 = hy + 8 * k + i * 3 * k;
+      const tx2 = -20 * k - i * 16 * k, ty2 = 9 * k + i * 3 * k;
       ctx.beginPath();
-      ctx.moveTo(tx2, ty2); ctx.lineTo(tx2 + 4 * k, ty2 + 9 * k); ctx.lineTo(tx2 + 8 * k, ty2);
+      ctx.moveTo(tx2, ty2); ctx.lineTo(tx2 + 4 * k, ty2 + 10 * k); ctx.lineTo(tx2 + 9 * k, ty2);
       ctx.closePath(); ctx.fill();
     }
     // pinned ears
     ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.moveTo(hx + 22 * k, hy - 22 * k); ctx.lineTo(hx + 46 * k, hy - 62 * k); ctx.lineTo(hx + 48 * k, hy - 12 * k);
+    ctx.moveTo(24 * k, -24 * k); ctx.lineTo(50 * k, -66 * k); ctx.lineTo(52 * k, -13 * k);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(hx + 2 * k, hy - 30 * k); ctx.lineTo(hx + 6 * k, hy - 72 * k); ctx.lineTo(hx + 26 * k, hy - 30 * k);
+    ctx.moveTo(2 * k, -33 * k); ctx.lineTo(7 * k, -78 * k); ctx.lineTo(28 * k, -33 * k);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     if (o.eyesGlow > 0.02) {
       ctx.fillStyle = '#ff4040';
       ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 24;
-      ctx.beginPath(); ctx.arc(hx - 26 * k, hy - 8 * k, 6.4 * k, 0, TAU); ctx.arc(hx - 6 * k, hy - 10 * k, 6.4 * k, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(-28 * k, -8 * k, 6.8 * k, 0, TAU); ctx.arc(-7 * k, -11 * k, 6.8 * k, 0, TAU); ctx.fill();
       ctx.shadowBlur = 0;
     }
-    // long arms — shoulder, elbow, knuckle-walking hands with claw fingers
-    ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = 24 * k;
-    ctx.beginPath();
-    ctx.moveTo(-30 * k, -252 * k * cr); ctx.quadraticCurveTo(-104 * k, -190 * k * cr, -118 * k, -78 * k * cr); ctx.lineTo(-122 * k, -8 * k);
-    ctx.moveTo(50 * k, -244 * k * cr); ctx.quadraticCurveTo(116 * k, -190 * k * cr, 128 * k, -86 * k * cr); ctx.lineTo(132 * k, -10 * k);
-    ctx.stroke();
+    ctx.restore();
+    // long arms — swing with the stride, or splay on the glass when pressed
+    let hLx, hLy, hRx, hRy;
+    if (o.pressed) {
+      hLx = -104 * k; hLy = -296 * k * cr;
+      hRx = 122 * k; hRy = -288 * k * cr;
+      ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 24 * k;
+      ctx.beginPath();
+      ctx.moveTo(-30 * k, -252 * k * cr); ctx.quadraticCurveTo(-82 * k, -290 * k * cr, hLx, hLy);
+      ctx.moveTo(50 * k, -244 * k * cr); ctx.quadraticCurveTo(98 * k, -280 * k * cr, hRx, hRy);
+      ctx.stroke();
+    } else {
+      hLx = -122 * k - swA * 26 * k; hLy = -8 * k - Math.max(0, -swA) * 12 * k;
+      hRx = 132 * k + swA * 26 * k; hRy = -10 * k - Math.max(0, swA) * 12 * k;
+      ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 24 * k;
+      ctx.beginPath();
+      ctx.moveTo(-30 * k, -252 * k * cr); ctx.quadraticCurveTo(-104 * k, -190 * k * cr, hLx - 4 * k, -80 * k * cr); ctx.lineTo(hLx, hLy);
+      ctx.moveTo(50 * k, -244 * k * cr); ctx.quadraticCurveTo(116 * k, -190 * k * cr, hRx - 4 * k, -84 * k * cr); ctx.lineTo(hRx, hRy);
+      ctx.stroke();
+    }
+    // claw fingers splayed from each hand
     ctx.fillStyle = col;
-    for (const [ax2, dir] of [[-122, -1], [132, 1]]) {
+    for (const [ax2, ay2, dir] of [[hLx, hLy, -1], [hRx, hRy, 1]]) {
       for (let i = 0; i < 3; i++) {
         const sp = (i - 1) * 12 * k;
         ctx.beginPath();
-        ctx.moveTo(ax2 * k + sp * 0.4, -10 * k);
-        ctx.quadraticCurveTo((ax2 + dir * 10) * k + sp, 4 * k, (ax2 + dir * 6) * k + sp, 26 * k + (i === 1 ? 6 : 0) * k);
+        ctx.moveTo(ax2 + sp * 0.4, ay2);
+        ctx.quadraticCurveTo(ax2 + dir * 10 * k + sp, ay2 + 14 * k, ax2 + dir * 6 * k + sp, ay2 + 36 * k + (i === 1 ? 7 : 0) * k);
         ctx.lineWidth = 4.6 * k; ctx.strokeStyle = col; ctx.stroke();
       }
     }
-    // digitigrade legs — thigh back, shin forward, long foot
+    // digitigrade legs — thigh back, shin forward, swing + lift with the stride
     ctx.lineWidth = 30 * k;
+    function wolfLeg(hx2, base, swg) {
+      const lift = Math.max(0, swg) * 13 * k;
+      const fx2 = hx2 + base * k + swg * 34 * k;
+      ctx.moveTo(hx2, -84 * k);
+      ctx.quadraticCurveTo(hx2 - 24 * k, -44 * k, hx2 + base * 0.4 * k + swg * 14 * k, -20 * k - lift * 0.5);
+      ctx.lineTo(fx2, -lift);
+      return fx2;
+    }
     ctx.beginPath();
-    ctx.moveTo(-38 * k, -84 * k); ctx.quadraticCurveTo(-64 * k, -44 * k, -46 * k, -20 * k); ctx.lineTo(-74 * k, 0);
-    ctx.moveTo(42 * k, -84 * k); ctx.quadraticCurveTo(66 * k, -46 * k, 50 * k, -20 * k); ctx.lineTo(80 * k, 0);
+    const fL = wolfLeg(-38 * k, -36, swA);
+    const fR = wolfLeg(42 * k, 38, -swA);
     ctx.stroke();
-    // paw claws at the heels
+    // paw claws at the heels, travelling with the feet
     ctx.lineWidth = 5 * k;
     ctx.beginPath();
-    ctx.moveTo(-76 * k, -2 * k); ctx.lineTo(-92 * k, 2 * k);
-    ctx.moveTo(82 * k, -2 * k); ctx.lineTo(98 * k, 2 * k);
+    ctx.moveTo(fL - 2 * k, -2 * k); ctx.lineTo(fL - 18 * k, 2 * k);
+    ctx.moveTo(fR + 2 * k, -2 * k); ctx.lineTo(fR + 18 * k, 2 * k);
     ctx.stroke();
     if (o.smoke > 0.01) {
       const rg = mulberry32(53);
@@ -492,9 +533,9 @@
       ctx.beginPath(); ctx.ellipse(toS(665), groundY - 8 * cam.z, 70 * cam.z, 24 * cam.z, 0, Math.PI, TAU); ctx.fill();
       if (R.stuckShovel > 0.5) {
         ctx.strokeStyle = '#7a6a4e'; ctx.lineWidth = 5 * cam.z;
-        ctx.beginPath(); ctx.moveTo(toS(540), groundY); ctx.lineTo(toS(552), groundY - 190 * cam.z); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(toS(445), groundY); ctx.lineTo(toS(457), groundY - 190 * cam.z); ctx.stroke();
         ctx.fillStyle = '#5c6066';
-        ctx.beginPath(); ctx.ellipse(toS(537), groundY - 4 * cam.z, 12 * cam.z, 7 * cam.z, 0.3, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(toS(442), groundY - 4 * cam.z, 12 * cam.z, 7 * cam.z, 0.3, 0, TAU); ctx.fill();
       }
       // dirt crumbs keep falling around the hole while he digs; a burst when the shovel strikes something
       if (t > 9 && t < 34.5) {
@@ -636,7 +677,7 @@
         ctx.save();
         ctx.beginPath(); ctx.rect(wx0, wy0, wx1 - wx0, wy1 - wy0); ctx.clip();
         const wxs = (wx0 + wx1) / 2;
-        drawWolf(ctx, wxs, wy1 + 40 * cam.z, 0.83 * cam.z, 0.72, { alpha: R.wolfWindow, eyesGlow: 1 });
+        drawWolf(ctx, wxs, wy1 + 40 * cam.z, 0.83 * cam.z, 0.72, { alpha: R.wolfWindow, eyesGlow: 1, pressed: true, amp: 0.06, ph: t * 1.3 });
         ctx.restore();
       }
       // rain streaks on the glass
@@ -854,8 +895,10 @@
 
     // ── the Wolf-Man (outside at the window / inside / on the stairs / bedroom) ──
     if (R.wolfIn > 0.01) {
+      const wspd = Math.abs(kfValLin(S.wolfX, t + 0.15, R.wolfX) - kfValLin(S.wolfX, t - 0.15, R.wolfX)) / 0.3;
       drawWolf(ctx, toS(R.wolfX), toY(R.wolfY), cam.z * 1.0, R.wolfCrouch, {
         alpha: R.wolfIn * (1 - R.wolfSmoke), eyesGlow: R.wolfEyes, smoke: R.wolfSmoke,
+        amp: clamp(wspd / 70, 0.06, 1), ph: R.wolfX * 0.05,
       });
     }
 
@@ -913,9 +956,11 @@
         visible: c.visible, pose: c.pose, dist: c.dist || 0, speed: (c.speed || 0) * cam.z,
         build: c.build, acc: c.acc, noStep: c.noStep, smile: c.smile,
         torchA: kfValLin(c.torchA, t, 0), shovelA: kfValLin(c.shovelA, t, 0.35),
+        torchDir: c.torchDir, torchBoost: c.torchBoost,
         batA: kfVal(c.batA, t, 1), eyesRed: kfVal(c.eyesRed, t, 0),
       };
       drawStick(ctx, st, pal, t, name.length * 7.3);
+      if (st.torchScreen) c.torchScreen = st.torchScreen;
     }
     return { toS, toY };
   }
@@ -1016,6 +1061,8 @@
         noStep: c.noStepKf ? kfVal(c.noStepKf, t, 0) > 0.5 : !!c.noStep,
         smile: c.smileKf ? kfVal(c.smileKf, t, 0) : 0,
         torchA: kfValLin(c.torchA, t, 0), shovelA: kfValLin(c.shovelA, t, 0.35),
+        torchDir: kfValLin(c.torchDir, t, 1),
+        torchBoost: dark > 0.05 ? 1 + dark * 1.9 : 1,
         batA: kfVal(c.batA, t, 1), eyesRed: kfVal(c.eyesRed, t, 0),
       };
     }
@@ -1024,8 +1071,8 @@
     // heads carried in a character's hands override the spot placement
     const bc = R.headsCarrier > 0.5 ? (chars.sister || chars.brother) : chars.brother;
     if (R.headsCarried > 0.5 && bc) {
-      R.headsX = bc.x + 34;
-      R.headsY = bc.y - 120 * (bc.h / 300);
+      R.headsX = bc.x + 62;
+      R.headsY = bc.y - 192 * (bc.h / 300);
       R.headsSpot = 0;
       R.headsCarried = 0;
     }
@@ -1051,6 +1098,24 @@
       };
       if (R.wolfWindow > 0.01) em(R.wolfWindow, (tsx(1020) + tsx(1180)) / 2, tsy(714) + 40 * cam.z, 0.83 * cam.z, 0.698);
       if (R.wolfIn > 0.01) em(R.wolfIn * (1 - R.wolfSmoke), tsx(R.wolfX), tsy(R.wolfY), cam.z, 1 - 0.42 * clamp(R.wolfCrouch, 0, 1));
+    }
+    // the flashlight beam is emissive — it cuts through the darkness overlay
+    const bch = chars.brother;
+    if (dark > 0.05 && bch && bch.torchScreen && bch.torchA > 0.02) {
+      const [bx2, by2, bdir] = bch.torchScreen;
+      const z = cam.z;
+      ctx.save();
+      ctx.translate(bx2, by2); ctx.scale(bdir, 1);
+      ctx.fillStyle = `rgba(255,250,224,${0.5 * bch.torchA})`;
+      ctx.beginPath(); ctx.moveTo(6 * z, -4 * z); ctx.lineTo(640 * z, -190 * z); ctx.lineTo(640 * z, 120 * z); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(255,250,228,${0.3 * bch.torchA})`;
+      ctx.beginPath(); ctx.moveTo(6 * z, -4 * z); ctx.lineTo(640 * z, -60 * z); ctx.lineTo(640 * z, 40 * z); ctx.closePath(); ctx.fill();
+      const lg = ctx.createRadialGradient(8 * z, 0, 1, 8 * z, 0, 60 * z);
+      lg.addColorStop(0, `rgba(255,252,236,${0.95 * bch.torchA})`);
+      lg.addColorStop(1, 'rgba(255,252,236,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(-52 * z, -60 * z, 120 * z, 120 * z);
+      ctx.restore();
     }
     if (flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${clamp(flash, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
 
