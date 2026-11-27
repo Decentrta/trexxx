@@ -894,26 +894,47 @@
       ctx.closePath(); ctx.fill();
     }
     ctx.save();
+    let dEdge = 0;
     if (R.doorOpen > 0.02) {
-      ctx.translate(drx1, by1);
-      ctx.rotate(-easeIO(clamp(R.doorOpen, 0, 1)) * 1.15);
-      ctx.translate(-drx1, -by1);
+      const da = easeIO(clamp(R.doorOpen, 0, 1));
+      const sw = Math.max(Math.cos(da * 1.35), 0.05);
+      dEdge = 1 - sw;
+      ctx.translate(drx1, 0);
+      ctx.scale(sw, 1);
+      ctx.translate(-drx1, 0);
     }
     ctx.fillStyle = '#2c3037';
     ctx.fillRect(drx0, dry0, drx1 - drx0, by1 - dry0);
     ctx.strokeStyle = '#17191d'; ctx.lineWidth = 2;
     ctx.strokeRect(drx0, dry0, drx1 - drx0, by1 - dry0);
-    ctx.fillStyle = '#1a1d21';
+    ctx.fillStyle = '#333a42';
     ctx.fillRect(toS(1615), toY(585), toS(1665) - toS(1615), toY(645) - toY(585));
-    if (R.shadowCloser > 0.55 && R.doorOpen < 0.5) {
-      const wm = clamp((R.shadowCloser - 0.55) * 2.4, 0, 0.85);
-      const wflick = mulberry32(Math.floor(t * 14) * 37 + 5)() > 0.3 ? 1 : 0.25;
-      ctx.fillStyle = `rgba(4,5,8,${wm * wflick})`;
+    if (R.doorFig > 0.05 && R.doorOpen < 0.5) {
+      const wm = clamp(R.doorFig * 1.05, 0, 0.94);
+      const wflick = mulberry32(Math.floor(t * 14) * 37 + 5)() > 0.25 ? 1 : 0.35;
       const wxm = toS(1615) + 8 * z, wym = toY(585) + 4 * z;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(wxm, wym, (toS(1665) - toS(1615)) - 16 * z, (toY(645) - toY(585)) - 8 * z); ctx.clip();
+      ctx.fillStyle = `rgba(120,130,142,${0.16 * wm * wflick})`;
+      ctx.fillRect(wxm, wym, (toS(1665) - toS(1615)) - 16 * z, (toY(645) - toY(585)) - 8 * z);
+      ctx.fillStyle = `rgba(3,4,7,${wm * wflick})`;
       ctx.beginPath();
-      ctx.ellipse(wxm + 20 * z, wym + 34 * z, 12 * z, 15 * z, 0, 0, TAU);
-      ctx.ellipse(wxm + 20 * z, wym + 66 * z, 16 * z, 34 * z, 0, 0, TAU);
+      ctx.ellipse(wxm + 20 * z, wym + 30 * z, 11 * z, 13 * z, 0, 0, TAU);
+      ctx.ellipse(wxm + 20 * z, wym + 62 * z, 17 * z, 36 * z, 0, 0, TAU);
       ctx.fill();
+      if (wm > 0.45) {
+        ctx.fillStyle = `rgba(217,52,52,${0.5 * wm * wflick})`;
+        ctx.beginPath();
+        ctx.arc(wxm + 16 * z, wym + 28 * z, 1.6 * z, 0, TAU);
+        ctx.arc(wxm + 24 * z, wym + 28 * z, 1.6 * z, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(20,23,28,0.8)'; ctx.lineWidth = 1.4 * z;
+      for (let i = 1; i < 4; i++) {
+        const wx = wxm + ((toS(1665) - toS(1615)) - 16 * z) * i / 4;
+        ctx.beginPath(); ctx.moveTo(wx, wym); ctx.lineTo(wx, wym + (toY(645) - toY(585)) - 8 * z); ctx.stroke();
+      }
     }
     ctx.strokeStyle = '#4a4f57'; ctx.lineWidth = 4 * z;
     ctx.beginPath(); ctx.moveTo(drx1 - 14 * z, toY(712)); ctx.lineTo(drx1 - 14 * z, toY(742)); ctx.stroke();
@@ -923,6 +944,25 @@
     ctx.font = `${11 * z}px Arial`; ctx.textAlign = 'center';
     ctx.fillText('STUDIO B', (drx0 + drx1) / 2, (toY(516) + toY(544)) / 2 + 4 * z);
     ctx.restore();
+    if (dEdge > 0.06) {
+      ctx.fillStyle = '#22262d';
+      ctx.fillRect(drx1 - 12 * z, dry0, 12 * z, by1 - dry0);
+      ctx.fillStyle = '#3d434b';
+      ctx.fillRect(drx1 - 5 * z, dry0 + (by1 - dry0) * 0.32, 3.4 * z, (by1 - dry0) * 0.3);
+    }
+    if (R.doorFig > 0.15 && R.doorOpen < 0.5) {
+      const gm = clamp(R.doorFig * 0.95, 0, 0.85);
+      ctx.fillStyle = `rgba(255,238,205,${0.12 * (1 - gm * 0.6)})`;
+      ctx.fillRect(drx0 + 4 * z, by1, drx1 - drx0 - 8 * z, 4.5 * z);
+      ctx.fillStyle = `rgba(2,3,5,${gm})`;
+      const fsh = mulberry32(Math.floor(t * 9) * 19 + 2)() > 0.2 ? 1 : 0.55;
+      ctx.globalAlpha *= fsh;
+      ctx.beginPath();
+      ctx.ellipse(toS(1626), by1 + 2 * z, 7 * z, 4.6 * z, 0, 0, TAU);
+      ctx.ellipse(toS(1656), by1 + 2 * z, 7 * z, 4.6 * z, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha /= fsh;
+    }
   }
 
   function killDeadBoxCol(kd) {
@@ -934,6 +974,15 @@
     const z = cam.z;
     const bx0 = toS(4300), bx1 = toS(5500);
     ctx.fillStyle = '#17181b'; ctx.fillRect(0, 0, W, H);
+    // headliner + dome light
+    ctx.fillStyle = '#1c1f24';
+    ctx.fillRect(bx0, toY(376), toS(5470) - bx0, toY(430) - toY(376));
+    ctx.fillStyle = '#262a31';
+    ctx.fillRect(bx0, toY(376), toS(5470) - bx0, 7 * z);
+    ctx.fillStyle = '#2e333b';
+    ctx.fillRect(toS(4980), toY(398), 80 * z, 14 * z);
+    ctx.fillStyle = 'rgba(255,225,170,0.5)';
+    ctx.fillRect(toS(4988), toY(402), 64 * z, 6 * z);
     // rear window + rear bench (behind the driver, to the left)
     ctx.save();
     ctx.beginPath(); ctx.rect(bx0 + 4, toY(424), toS(4600) - bx0 - 8, toY(690) - toY(424)); ctx.clip();
@@ -955,7 +1004,26 @@
     ctx.fillStyle = g2; ctx.fillRect(bx0 + 8, toY(430), toS(4616) - bx0 - 16, toY(688) - toY(430));
     ctx.fillStyle = 'rgba(60,64,70,0.7)';
     ctx.fillRect(bx0 + 8, toY(640), toS(4616) - bx0 - 16, toY(688) - toY(640));
+    // parked car + lamp post outside the driver window
+    ctx.fillStyle = 'rgba(28,32,38,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(bx0 + 30 * z, toY(620));
+    ctx.lineTo(bx0 + 60 * z, toY(560)); ctx.lineTo(bx0 + 210 * z, toY(556));
+    ctx.lineTo(bx0 + 250 * z, toY(620)); ctx.lineTo(bx0 + 250 * z, toY(660));
+    ctx.lineTo(bx0 + 30 * z, toY(660)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(160,170,185,0.25)';
+    ctx.fillRect(bx0 + 78 * z, toY(572), 50 * z, 18 * z);
+    ctx.fillRect(bx0 + 140 * z, toY(572), 50 * z, 18 * z);
+    ctx.fillStyle = 'rgba(30,34,40,0.9)';
+    ctx.fillRect(toS(4568), toY(500), 6 * z, toY(688) - toY(500));
+    ctx.fillStyle = '#101318';
+    ctx.beginPath(); ctx.ellipse(toS(4585), toY(486), 22 * z, 13 * z, -0.08, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(150,160,175,0.3)';
+    ctx.beginPath(); ctx.ellipse(toS(4583), toY(484), 15 * z, 7 * z, -0.08, 0, TAU); ctx.fill();
     ctx.restore();
+    // door-frame divider
+    ctx.fillStyle = '#14161a';
+    ctx.fillRect(bx0 + 6, toY(424), toS(4618) - bx0 - 12, 7 * z);
     // windshield: dawn over the lot
     const wxs0 = toS(4950), wxs1 = toS(5400), wys0 = toY(384), wys1 = toY(688);
     ctx.save();
@@ -992,7 +1060,23 @@
     ctx.fillRect(toS(4900), toY(730), 60 * z, 22 * z);
     ctx.fillStyle = t < 455 ? '#4a5568' : '#3a2a20';
     ctx.beginPath(); ctx.arc(toS(4930), toY(741), 3 * z, 0, TAU); ctx.fill();
-    // steering wheel + column
+    // sun visors
+    ctx.fillStyle = '#1d2126';
+    ctx.fillRect(toS(4958), toY(388), toS(5150) - toS(4958), 15 * z);
+    ctx.fillRect(toS(5210), toY(388), toS(5360) - toS(5210), 15 * z);
+    // instrument cluster behind the wheel
+    ctx.fillStyle = '#0e1013';
+    ctx.beginPath();
+    ctx.moveTo(toS(4812), toY(692)); ctx.lineTo(toS(4936), toY(692));
+    ctx.lineTo(toS(4928), toY(742)); ctx.lineTo(toS(4822), toY(742)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#2c313a'; ctx.lineWidth = 2.4 * z;
+    for (const gxc of [4844, 4902]) {
+      ctx.beginPath(); ctx.arc(toS(gxc), toY(716), 13 * z, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toS(gxc), toY(716)); ctx.lineTo(toS(gxc) + 7 * z, toY(708)); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,180,90,0.5)';
+    ctx.fillRect(toS(4878), toY(728), 4 * z, 4 * z);
+    // steering wheel + column (3 spokes + hub)
     const wc = [toS(4765), toY(715)], wr = 30 * z;
     ctx.strokeStyle = '#101216'; ctx.lineWidth = 7 * z;
     ctx.beginPath(); ctx.moveTo(wc[0] + 8 * z, wc[1] + 6 * z); ctx.lineTo(toS(4830), toY(742)); ctx.stroke();
@@ -1002,16 +1086,37 @@
     ctx.beginPath(); ctx.arc(0, 0, wr, 0, TAU); ctx.stroke();
     ctx.strokeStyle = '#1b1e24'; ctx.lineWidth = 5 * z;
     ctx.beginPath(); ctx.moveTo(-wr, 0); ctx.lineTo(wr, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, wr); ctx.stroke();
+    ctx.fillStyle = '#20242a';
+    ctx.beginPath(); ctx.arc(0, 0, 8.5 * z, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#101318';
+    ctx.beginPath(); ctx.arc(0, 0, 4 * z, 0, TAU); ctx.fill();
     ctx.restore();
-    // seat
+    // seat + headrest
     ctx.fillStyle = '#20242a';
     ctx.fillRect(toS(4626), toY(640), 26 * z, toY(815) - toY(640));
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(toS(4628), toY(596), 22 * z, 50 * z, 8 * z) : ctx.rect(toS(4628), toY(596), 22 * z, 50 * z);
+    ctx.fill();
     ctx.fillRect(toS(4640), toY(812), 92 * z, 16 * z);
     ctx.fillStyle = '#191c20';
     ctx.fillRect(toS(4660), toY(828), 14 * z, toY(880) - toY(828));
     ctx.fillRect(toS(4706), toY(828), 14 * z, toY(880) - toY(828));
+    // gear stick + handbrake
+    ctx.strokeStyle = '#15181d'; ctx.lineWidth = 6 * z;
+    ctx.beginPath(); ctx.moveTo(toS(4822), toY(862)); ctx.lineTo(toS(4838), toY(806)); ctx.stroke();
+    ctx.fillStyle = '#262b32';
+    ctx.beginPath(); ctx.arc(toS(4839), toY(801), 6.5 * z, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#15181d'; ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo(toS(4870), toY(862)); ctx.lineTo(toS(4890), toY(818)); ctx.stroke();
+    ctx.fillStyle = '#101318';
+    ctx.fillRect(toS(4886), toY(812), 12 * z, 8 * z);
+    ctx.fillStyle = '#1c2026';
+    ctx.fillRect(toS(4740), toY(856), toS(4930) - toS(4740), toY(880) - toY(856));
     // rearview mirror
     const mr0 = toS(4870), mr1 = toS(5010), my0 = toY(480), my1 = toY(548);
+    ctx.strokeStyle = '#14161a'; ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo((mr0 + mr1) / 2, my0); ctx.lineTo((mr0 + mr1) / 2, toY(430)); ctx.stroke();
     ctx.fillStyle = '#1a1d21';
     ctx.beginPath(); ctx.rect(mr0, my0, mr1 - mr0, my1 - my0); ctx.fill();
     ctx.strokeStyle = '#0c0e11'; ctx.lineWidth = 2; ctx.strokeRect(mr0, my0, mr1 - mr0, my1 - my0);
@@ -1082,6 +1187,19 @@
       const hands = drawStick(ctx, st, pal, t, name.length * 7.3);
       if (S._dbg) S._dbg.hands[name] = hands;
     }
+    if (R.carVis > 0.5 && S._chars.arthur && S._chars.arthur.visible > 0.5) {
+      const a = S._chars.arthur;
+      const z2 = cam.z;
+      const bx = toS(a.x), byy = toY(a.y);
+      ctx.strokeStyle = '#101318'; ctx.lineWidth = 11 * z2; ctx.lineCap = 'butt';
+      ctx.beginPath(); ctx.moveTo(bx - 26 * z2, byy - 78 * z2); ctx.lineTo(bx + 20 * z2, byy - 232 * z2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,160,175,0.22)'; ctx.lineWidth = 3 * z2;
+      ctx.beginPath(); ctx.moveTo(bx - 26 * z2, byy - 78 * z2); ctx.lineTo(bx + 20 * z2, byy - 232 * z2); ctx.stroke();
+      ctx.fillStyle = '#1c2026';
+      ctx.fillRect(bx - 4 * z2, byy - 168 * z2, 14 * z2, 12 * z2);
+      ctx.fillStyle = '#b03030';
+      ctx.fillRect(bx + 1 * z2, byy - 165 * z2, 4 * z2, 6 * z2);
+    }
     return { toS, toY };
   }
 
@@ -1100,9 +1218,11 @@
       roomLight: kfVal(S.roomLight, t, 0),
       carVis: kfVal(S.carVis, t, 0),
       shadowCloser: kfValLin(S.shadowCloser, t, 0),
+      doorFig: kfValLin(S.doorFig, t, 0),
       mirrorHi: kfVal(S.mirrorHi, t, 0),
       hijArm: kfVal(S.hijArm, t, 0),
       famToss: kfVal(S.famToss, t, 0),
+      faceScare: kfVal(S.faceScare, t, 0),
     };
     const chars = {};
     for (const name of Object.keys(S.chars)) {
@@ -1181,6 +1301,43 @@
         ctx.fillStyle = `rgba(255,255,255,${clamp(f.a * (1 - p), 0, 1)})`;
         ctx.fillRect(0, 0, W, H);
       }
+    }
+
+    if (R.faceScare > 0.02) {
+      const p = easeIO(clamp(R.faceScare, 0, 1));
+      const jit = mulberry32(Math.floor(t * 60) * 29 + 7);
+      const jx = (jit() - 0.5) * 30 * p, jy = (jit() - 0.5) * 20 * p;
+      ctx.fillStyle = `rgba(2,3,5,${0.94 * p})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(960 + jx, 560 + jy);
+      const ms = 330 * (0.5 + 0.5 * p);
+      ctx.fillStyle = '#ddd8cc';
+      ctx.strokeStyle = '#0a0b0d'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 0, 0.76 * ms, 0.9 * ms, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(10,11,13,0.45)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const a = jit() * TAU;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 0.68 * ms, Math.sin(a) * 0.82 * ms);
+        ctx.quadraticCurveTo(Math.cos(a + 2.2) * 0.3 * ms, Math.sin(a + 2.2) * 0.3 * ms, 0, 0); ctx.stroke();
+      }
+      ctx.fillStyle = '#050608';
+      ctx.beginPath(); ctx.ellipse(-0.29 * ms, -0.16 * ms, 0.16 * ms, 0.25 * ms, 0.1, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0.29 * ms, -0.16 * ms, 0.16 * ms, 0.25 * ms, -0.1, 0, TAU); ctx.fill();
+      ctx.fillStyle = `rgba(217,52,52,${0.85 * p})`;
+      ctx.beginPath(); ctx.arc(-0.29 * ms, -0.12 * ms, 0.045 * ms, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(0.29 * ms, -0.12 * ms, 0.045 * ms, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#050608'; ctx.lineWidth = 0.075 * ms; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-0.56 * ms, 0.28 * ms); ctx.quadraticCurveTo(0, 0.82 * ms, 0.56 * ms, 0.28 * ms); ctx.stroke();
+      ctx.lineWidth = 0.018 * ms;
+      for (let i = -3; i <= 3; i++) {
+        const tx = i * 0.16 * ms;
+        const ty = 0.28 * ms + 0.54 * ms * (1 - (tx * tx) / (0.56 * 0.56 * ms * ms)) * 0.5;
+        ctx.beginPath(); ctx.moveTo(tx, ty - 0.05 * ms); ctx.lineTo(tx, ty + 0.05 * ms); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = `rgba(200,210,225,${0.09 * p})`;
+      for (let i = 0; i < 70; i++) ctx.fillRect(jit() * W, jit() * H, jit() * 70, 1.6);
     }
 
     ctx.textAlign = 'center';
