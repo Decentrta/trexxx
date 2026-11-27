@@ -38,25 +38,25 @@
   const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'hipDrop', 'thighL', 'shinL', 'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle', 'noNo'];
   const P = {
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    lean: { lean: 0.22, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 34, Le: 62, Rs: 40, Re: 58, Lh: 85, Lk: -85, Rh: 80, Rk: -80, phase: 0, cycle: 0 },
-    chair: { lean: 0.05, headTilt: 0.03, headTurn: 0.1, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 16, Le: 30, Rs: 22, Re: 28, Lh: 85, Lk: -85, Rh: 80, Rk: -80, phase: 0, cycle: 0 },
-    chairL: { lean: -0.05, headTilt: 0.03, headTurn: -0.1, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -10, Le: -22, Rs: -16, Re: -26, Lh: -85, Lk: 85, Rh: -80, Rk: 80, phase: 0, cycle: 0 },
-    leanL: { lean: -0.24, headTilt: 0.05, headTurn: -0.3, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -70, Le: -6, Rs: -16, Re: -30, Lh: -85, Lk: 85, Rh: -80, Rk: 80, phase: 0, cycle: 0 },
+    lean: { lean: 0.22, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 34, Le: 62, Rs: 40, Re: 58, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+    chair: { lean: 0.05, headTilt: 0.03, headTurn: 0.1, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 16, Le: 30, Rs: 22, Re: 28, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+    chairL: { lean: -0.05, headTilt: 0.03, headTurn: -0.1, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -10, Le: -22, Rs: -16, Re: -26, Lh: -32, Lk: 85, Rh: -28, Rk: 80, phase: 0, cycle: 0 },
+    leanL: { lean: -0.24, headTilt: 0.05, headTurn: -0.3, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -70, Le: -6, Rs: -16, Re: -30, Lh: -32, Lk: 85, Rh: -28, Rk: 80, phase: 0, cycle: 0 },
     logSit: { lean: 0.06, headTilt: 0.03, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 68, shinL: 72, Lh: 118, Lk: -118, Rh: 112, Rk: -112, Ls: -8, Le: 24, Rs: 16, Re: 28, phase: 0, cycle: 0 },
     slump: { lean: 0.62, headTilt: 0.9, headTurn: 0.3, crouch: 0, hipDrop: 40, thighL: 68, shinL: 72, Lh: 100, Lk: -30, Rh: 96, Rk: -26, Ls: 30, Le: 12, Rs: 34, Re: 10, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
     runL: { lean: -0.22, headTilt: 0.06, headTurn: -0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: 20, Le: 28, Rs: -20, Re: 28, Lh: 4, Lk: 4, Rh: -4, Rk: -4, phase: 1, cycle: 10.5 },
     stand: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: -4, Le: 8, Rs: 4, Re: 8, Lh: -3, Lk: 3, Rh: 3, Rk: -3, phase: 0, cycle: 0 },
-    reachL: { lean: -0.14, headTilt: 0.04, headTurn: -0.3, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -78, Le: -4, Rs: -14, Re: -28, Lh: -85, Lk: 85, Rh: -80, Rk: 80, phase: 0, cycle: 0 },
+    reachL: { lean: -0.14, headTilt: 0.04, headTurn: -0.3, crouch: 0, hipDrop: 67, thighL: 68, shinL: 72, Ls: -78, Le: -4, Rs: -14, Re: -28, Lh: -32, Lk: 85, Rh: -28, Rk: 80, phase: 0, cycle: 0 },
     raise: { lean: -0.08, headTilt: -0.08, headTurn: 0.15, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 150, Le: -28, Rs: 158, Re: -32, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 0, cycle: 0 },
     strike: { lean: 0.38, headTilt: 0.42, headTurn: 0.2, crouch: 0.12, hipDrop: 0, thighL: 80, shinL: 76, Ls: -24, Le: 30, Rs: 42, Re: -12, Lh: -12, Lk: 16, Rh: 14, Rk: -12, phase: 0, cycle: 0 },
     shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, hipDrop: 0, thighL: 80, shinL: 76, Ls: -26, Le: -8, Rs: 26, Re: 8, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
-    cower: { lean: -0.14, headTilt: -0.3, headTurn: -0.2, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: -118, Le: 46, Rs: -126, Re: 52, Lh: 85, Lk: -85, Rh: 80, Rk: -80, phase: 0, cycle: 0 },
-    frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: 85, Lk: -85, Rh: 80, Rk: -80, phase: 0, cycle: 0 },
+    cower: { lean: -0.14, headTilt: -0.3, headTurn: -0.2, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: -118, Le: 46, Rs: -126, Re: 52, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+    frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
-    vacant: { lean: 0.04, headTilt: 0.03, headTurn: 0, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 8, Le: 16, Rs: 6, Re: 14, Lh: 85, Lk: -85, Rh: 80, Rk: -80, phase: 0, cycle: 0 },
+    vacant: { lean: 0.04, headTilt: 0.03, headTurn: 0, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 8, Le: 16, Rs: 6, Re: 14, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
   };
   function poseAt(kfs, t) {
     if (!kfs || !kfs.length) return { ...P.idle };
@@ -89,7 +89,7 @@
       if (d > dM) { tx *= dM / d; ty *= dM / d; d = dM; }
       const cm = clamp((legL * legL + d * d - legS * legS) / (2 * legL * Math.max(d, 1e-6)), -1, 1);
       const a = Math.acos(cm);
-      const f1 = Math.atan2(tx, ty) + a;
+      const f1 = Math.atan2(tx, ty) + (Lhang >= 0 ? 1 : -1) * a;
       const kx = Math.sin(f1) * legL, ky = Math.cos(f1) * legL;
       const f2 = Math.atan2(tx - kx, ty - ky);
       return [f1 / RAD, (f2 - f1) / RAD];
@@ -167,7 +167,7 @@
       return [cx2, cy2];
     }
     const legL = lerp(80 * s * cr, pose.thighL * s, sitW), legS = lerp(76 * s * cr, pose.shinL * s, sitW);
-    if (sitW > 0.5 && !cyc) {
+    if (!cyc) {
       const pl = plantLegs(hipY, pv, pose.lean, Lh, Rh, legL, legS);
       Lh = pl[0]; Lk = pl[1]; Rh = pl[2]; Rk = pl[3];
     }
@@ -193,19 +193,38 @@
       ctx.restore();
     }
     const shW = 20 * s * bw;
+    if (st.acc && st.acc.includes('suit')) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-shW, neckY + 6 * s);
+      ctx.lineTo(shW, neckY + 6 * s);
+      ctx.lineTo(9 * s * bw, hipY + 8 * s);
+      ctx.lineTo(-9 * s * bw, hipY + 8 * s);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#cfcaba'; ctx.lineWidth = 2.6 * s;
+      ctx.beginPath(); ctx.moveTo(-5 * s, neckY + 9 * s); ctx.lineTo(-3 * s, hipY + 2 * s); ctx.stroke();
+      ctx.strokeStyle = '#6b2f28'; ctx.lineWidth = 4.2 * s;
+      ctx.beginPath(); ctx.moveTo(0, neckY + 11 * s); ctx.lineTo(0, neckY + 36 * s); ctx.stroke();
+      ctx.fillStyle = '#b9a13c';
+      ctx.beginPath(); ctx.arc(-15 * s * bw, neckY + 22 * s, 4.4 * s, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1 * s; ctx.stroke();
+    }
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     // the rock — glued to the right hand, blood-tinted after the strike
     if (st.acc && st.acc.includes('rock') && (st.rockA || 0) > 0.02) {
       ctx.save();
       ctx.translate(handR[0], handR[1]);
-      ctx.fillStyle = '#3f3b35'; ctx.strokeStyle = '#26231f'; ctx.lineWidth = 1.6 * s;
+      const rf = pal === PAL.refl;
+      ctx.fillStyle = rf ? '#6e695e' : '#3f3b35'; ctx.strokeStyle = rf ? '#98938a' : '#26231f'; ctx.lineWidth = 1.6 * s;
       ctx.beginPath();
       ctx.moveTo(-12 * s, -4 * s); ctx.lineTo(-4 * s, -12 * s); ctx.lineTo(8 * s, -10 * s);
       ctx.lineTo(13 * s, 0); ctx.lineTo(6 * s, 11 * s); ctx.lineTo(-8 * s, 9 * s);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = st.rockBlood > 0.02 ? '#5e1d1d' : '#4a463f';
+      ctx.fillStyle = st.rockBlood > 0.02 ? (rf ? '#8a3434' : '#5e1d1d') : (rf ? '#7d7869' : '#4a463f');
       ctx.beginPath(); ctx.ellipse(-2 * s, -2 * s, 5 * s, 3.4 * s, 0.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(214,218,224,0.32)';
+      ctx.beginPath(); ctx.ellipse(-4 * s, -6 * s, 5.6 * s, 2.8 * s, 0.5, 0, TAU); ctx.fill();
       ctx.restore();
     }
     ctx.save();
