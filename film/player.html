@@ -872,11 +872,11 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
 
   function sceneInt(g, t, S, cam, zoom) {
     const T = S.times;
-    g.fillStyle = "#242b33";
+    g.fillStyle = "#0a0d11";
     g.fillRect(INT.x0, 0, INT.x1 - INT.x0, INT.wallH);
-    g.fillStyle = "#1b2127";
+    g.fillStyle = "#06080b";
     g.fillRect(INT.x0, INT.wallH * 0.62, INT.x1 - INT.x0, INT.wallH * 0.38);
-    g.fillStyle = "#151a20";
+    g.fillStyle = "#04060a";
     g.fillRect(INT.x0 - 600, -0.62 * 170, INT.x1 - INT.x0 + 1200, 0.62 * 170);
     g.strokeStyle = "rgba(0,0,0,0.35)";
     g.lineWidth = 2 / zoom;
@@ -890,32 +890,43 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
       g.beginPath(); g.moveTo(sx, dr() * 1.2 * 170); g.lineTo(sx + (dr() - 0.5) * 30, dr() * 1.6 * 170); g.stroke();
     }
 
-    g.fillStyle = "#10151a";
+    g.fillStyle = "#080b0e";
     g.fillRect(0.3 * 170, 0, 0.9 * 170, 2.05 * 170);
-    g.strokeStyle = "#3a444e";
+    g.strokeStyle = "#20262d";
     g.lineWidth = 3 / zoom;
     g.strokeRect(0.3 * 170, 0, 0.9 * 170, 2.05 * 170);
     if (t > T.doorShut) {
-      g.fillStyle = "rgba(0,0,0,0.25)";
+      g.fillStyle = "rgba(0,0,0,0.35)";
       g.fillRect(0.3 * 170, 0, 0.9 * 170, 2.05 * 170);
     }
-    g.fillStyle = "#2c343d";
+    g.fillStyle = "#191f26";
     g.fillRect(0.62 * 170, 0.95 * 170, 0.26 * 170, 0.05 * 170);
 
     const mrx = 1.05 * 170, mrw = 1.0 * 170, mry = 1.12 * 170, mrh = 0.8 * 170;
-    g.fillStyle = "#39424c";
+    g.fillStyle = "#10141a";
     g.fillRect(mrx, mry, mrw, mrh);
-    g.strokeStyle = "#11151a";
+    g.strokeStyle = "#0b0e12";
     g.lineWidth = 4 / zoom;
     g.strokeRect(mrx, mry, mrw, mrh);
     const mg = g.createLinearGradient(mrx, mry + mrh, mrx + mrw, mry);
-    mg.addColorStop(0, "rgba(140,165,190,0.14)");
-    mg.addColorStop(1, "rgba(140,165,190,0.02)");
+    mg.addColorStop(0, "rgba(140,165,190,0.07)");
+    mg.addColorStop(1, "rgba(140,165,190,0.01)");
     g.fillStyle = mg;
     g.fillRect(mrx, mry, mrw, mrh);
 
-    g.fillStyle = "#39424c";
+    g.fillStyle = "#171c22";
     g.fillRect(2.45 * 170, 2.58 * 170, 1.15 * 170, 0.05 * 170);
+
+    g.strokeStyle = "#0d1014";
+    g.lineWidth = 2.5 / zoom;
+    g.beginPath();
+    g.moveTo(3.02 * 170, INT.wallH);
+    g.lineTo(3.02 * 170, 2.52 * 170);
+    g.stroke();
+    g.fillStyle = "#1a1f25";
+    g.beginPath();
+    g.arc(3.02 * 170, 2.5 * 170, 0.045 * 170, 0, TAU);
+    g.fill();
 
     const detBehind = t > T.detStand;
     if (!detBehind) drawChair(g, 1.9 * 170, zoom);
@@ -923,9 +934,9 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
 
     drawDetective(g, t, S, zoom);
 
-    g.fillStyle = "#2e353c";
+    g.fillStyle = "#1b2026";
     g.fillRect(TBL.cx - TBL.half, TBL.top - 0.03 * 170, TBL.half * 2, 0.05 * 170);
-    g.strokeStyle = "#171c21";
+    g.strokeStyle = "#0f1318";
     g.lineWidth = 2.5 / zoom;
     g.strokeRect(TBL.cx - TBL.half, TBL.top - 0.03 * 170, TBL.half * 2, 0.05 * 170);
     g.beginPath();
@@ -954,7 +965,7 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
   }
 
   function drawChair(g, x, zoom) {
-    g.strokeStyle = "#3c454f";
+    g.strokeStyle = "#242b33";
     g.lineWidth = 4 / zoom;
     g.beginPath();
     g.moveTo(x - 0.18 * 170, 0.45 * 170); g.lineTo(x + 0.18 * 170, 0.45 * 170);
@@ -1374,37 +1385,37 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
     let lx = W / 2, ly = H / 2, inner = 0.1, outer = 0.78, rad = 900;
     if (sc.id === "int") {
       const flick = 0.86 + 0.1 * Math.sin(t * 43) + 0.04 * Math.sin(t * 7.7);
-      const p = worldToScreen(cam, 3.02 * 170, 2.45 * 170);
+      const p = worldToScreen(cam, 3.02 * 170, 2.42 * 170);
       lx = p[0]; ly = p[1];
-      rad = 720 * cam.zoom;
-      inner = 0.08 * flick; outer = 0.62 + (1 - flick) * 0.5;
-      if (t > T.mirrorOn && t < 300) { inner *= 1.25; outer = Math.min(0.85, outer + 0.12); }
+      rad = 700 * cam.zoom;
+      inner = 0.03 * flick; outer = 0.9 - (1 - flick) * 0.06;
+      if (t > T.mirrorOn && t < 300) { inner *= 1.2; outer = Math.min(0.94, outer + 0.05); }
     } else if (sc.id === "camp") {
       const p = worldToScreen(cam, 1050, 0.4 * 170);
       lx = p[0]; ly = p[1];
-      rad = 640 * cam.zoom;
+      rad = 620 * cam.zoom;
       const dim = kfs([[0, 0], [51, 0], [61, 0.85]], t - 59);
-      inner = 0.06; outer = 0.72 + dim * 0.2;
+      inner = 0.03; outer = 0.84 + dim * 0.12;
     } else if (sc.id === "truth") {
       const p = worldToScreen(cam, 1150, 0.4 * 170);
       lx = p[0]; ly = p[1];
-      rad = 620 * cam.zoom;
-      inner = 0.06; outer = 0.75;
+      rad = 600 * cam.zoom;
+      inner = 0.03; outer = 0.87;
     } else if (sc.id === "run" || sc.id === "runflip") {
-      lx = W * 0.45; ly = H * 0.5; rad = 760;
-      inner = 0.22; outer = 0.72;
+      lx = W * 0.45; ly = H * 0.5; rad = 720;
+      inner = 0.12; outer = 0.86;
     } else if (sc.id === "prints") {
-      lx = W * 0.5; ly = H * 0.42; rad = 820;
-      inner = 0.18; outer = 0.66;
+      lx = W * 0.5; ly = H * 0.42; rad = 800;
+      inner = 0.1; outer = 0.82;
     }
     const gr = g.createRadialGradient(lx, ly, rad * 0.12, lx, ly, rad);
     gr.addColorStop(0, "rgba(0,0,0," + inner + ")");
     gr.addColorStop(1, "rgba(0,0,0," + outer + ")");
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);
-    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.44, W / 2, H / 2, H * 0.95);
+    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.95);
     vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(0,0,0,0.55)");
+    vg.addColorStop(1, "rgba(0,0,0,0.62)");
     g.fillStyle = vg;
     g.fillRect(0, 0, W, H);
   }
@@ -1415,11 +1426,50 @@ if (typeof window !== "undefined") window.__BODOMstory = S;
     applyCam(g, cam, sc.id === "runflip");
     if (sc.id === "int") {
       const flick = 0.8 + 0.14 * Math.sin(t * 43) + 0.06 * Math.sin(t * 7.7);
-      const grd = g.createRadialGradient(3.02 * 170, 2.56 * 170, 10, 3.02 * 170, 2.56 * 170, 2.9 * 170);
-      grd.addColorStop(0, "rgba(190,205,225," + 0.34 * flick + ")");
-      grd.addColorStop(1, "rgba(190,205,225,0)");
+      const bx = 3.02 * 170, by = 2.44 * 170;
+      const grd = g.createRadialGradient(bx, by, 4, bx, by, 1.15 * 170);
+      grd.addColorStop(0, "rgba(255,241,214," + 0.5 * flick + ")");
+      grd.addColorStop(0.35, "rgba(232,220,196," + 0.16 * flick + ")");
+      grd.addColorStop(1, "rgba(232,220,196,0)");
       g.fillStyle = grd;
-      g.fillRect(-400, -400, 2400, 1400);
+      g.fillRect(bx - 1.3 * 170, by - 1.3 * 170, 2.6 * 170, 2.6 * 170);
+      const baseY = 0.05 * 170;
+      const topHalf = 0.055 * 170, botHalf = 1.35 * 170;
+      const cone = g.createLinearGradient(0, by, 0, baseY);
+      cone.addColorStop(0, "rgba(255,238,206," + 0.17 * flick + ")");
+      cone.addColorStop(0.55, "rgba(255,238,206," + 0.07 * flick + ")");
+      cone.addColorStop(1, "rgba(255,238,206,0)");
+      g.fillStyle = cone;
+      g.beginPath();
+      g.moveTo(bx - topHalf, by);
+      g.lineTo(bx + topHalf, by);
+      g.lineTo(bx + botHalf, baseY);
+      g.lineTo(bx - botHalf, baseY);
+      g.closePath();
+      g.fill();
+      const pool = g.createRadialGradient(TBL.cx, TBL.top + 0.02 * 170, 4, TBL.cx, TBL.top + 0.02 * 170, TBL.half * 1.25);
+      pool.addColorStop(0, "rgba(255,238,206," + 0.2 * flick + ")");
+      pool.addColorStop(1, "rgba(255,238,206,0)");
+      g.save();
+      g.translate(TBL.cx, TBL.top + 0.02 * 170);
+      g.scale(1, 0.16);
+      g.translate(-TBL.cx, -(TBL.top + 0.02 * 170));
+      g.fillStyle = pool;
+      g.fillRect(TBL.cx - TBL.half * 1.3, TBL.top - 0.3 * 170, TBL.half * 2.6, 0.6 * 170);
+      g.restore();
+      g.fillStyle = "rgba(255,246,226," + (0.55 + 0.3 * flick) + ")";
+      g.beginPath();
+      g.arc(bx, by, 0.038 * 170, 0, TAU);
+      g.fill();
+      if (t > T.mirrorOn && t < 300) {
+        const mcx = 1.55 * 170, mcy = 1.52 * 170;
+        const mgl = g.createRadialGradient(mcx, mcy, 4, mcx, mcy, 0.75 * 170);
+        mgl.addColorStop(0, "rgba(150,180,210,0.14)");
+        mgl.addColorStop(1, "rgba(150,180,210,0)");
+        g.fillStyle = mgl;
+        g.fillRect(0.9 * 170, 0.9 * 170, 1.4 * 170, 1.3 * 170);
+        drawReflection(g, t, S, cam.zoom, S.times);
+      }
       const pulse = 0.75 + 0.25 * Math.sin(t * 2.2);
       const playing = true;
       if (playing) {
