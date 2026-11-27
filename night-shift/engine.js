@@ -162,21 +162,29 @@
       ctx.fillStyle = '#0e1013';
       ctx.fillRect(20 * s, -9 * s, 7 * s, 18 * s);
       if (ta > 0.02) {
-        ctx.fillStyle = `rgba(250,240,205,${0.13 * ta})`;
+        ctx.fillStyle = `rgba(250,240,205,${0.42 * ta})`;
         ctx.beginPath();
         ctx.moveTo(27 * s, 0);
         ctx.lineTo(700 * s, -180 * s); ctx.lineTo(700 * s, 110 * s);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = `rgba(255,248,222,${0.11 * ta})`;
+        ctx.fillStyle = `rgba(255,248,222,${0.36 * ta})`;
         ctx.beginPath();
         ctx.moveTo(27 * s, 0);
         ctx.lineTo(700 * s, -95 * s); ctx.lineTo(700 * s, 55 * s);
         ctx.closePath(); ctx.fill();
-        const gl = ctx.createRadialGradient(30 * s, 0, 2, 30 * s, 0, 60 * s);
-        gl.addColorStop(0, `rgba(255,246,214,${0.5 * ta})`);
+        ctx.fillStyle = `rgba(255,250,230,${0.44 * ta})`;
+        ctx.beginPath();
+        ctx.ellipse(560 * s, -6 * s, 260 * s, 80 * s, 0, 0, TAU); ctx.fill();
+        const pl = ctx.createRadialGradient(700 * s, 10 * s, 4, 700 * s, 10 * s, 240 * s);
+        pl.addColorStop(0, `rgba(255,248,222,${0.4 * ta})`);
+        pl.addColorStop(1, 'rgba(255,248,222,0)');
+        ctx.fillStyle = pl;
+        ctx.beginPath(); ctx.ellipse(700 * s, 14 * s, 300 * s, 42 * s, 0, 0, TAU); ctx.fill();
+        const gl = ctx.createRadialGradient(30 * s, 0, 2, 30 * s, 0, 80 * s);
+        gl.addColorStop(0, `rgba(255,246,214,${0.85 * ta})`);
         gl.addColorStop(1, 'rgba(255,246,214,0)');
         ctx.fillStyle = gl;
-        ctx.fillRect(-30 * s, -60 * s, 120 * s, 120 * s);
+        ctx.fillRect(-60 * s, -90 * s, 180 * s, 180 * s);
       }
       ctx.restore();
     }
@@ -200,7 +208,8 @@
     }
     if (st.smile > 0.02) {
       ctx.strokeStyle = '#0c0e12'; ctx.lineWidth = 3 * s;
-      ctx.beginPath(); ctx.arc(0, 8 * s, 14 * s, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+      const big = st.smile > 0.9;
+      ctx.beginPath(); ctx.arc(0, 7 * s, (big ? 17 : 14) * s, big ? 0.12 * Math.PI : 0.25 * Math.PI, big ? 0.88 * Math.PI : 0.75 * Math.PI); ctx.stroke();
     }
     ctx.restore();
     ctx.restore();
@@ -270,6 +279,23 @@
     ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
   }
   function toY2(wy, floorY, cam) { return floorY - (FLOOR - wy) * cam.z; }
+
+  function drawTie(ctx, sx, sy, cam, rot, flat, sc) {
+    const z = (sc || cam.z);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+    if (flat) ctx.scale(1.7, 0.6);
+    ctx.fillStyle = '#7a2a2a';
+    ctx.fillRect(-4 * z, -6 * z, 8 * z, 5 * z);
+    ctx.beginPath();
+    ctx.moveTo(-5 * z, -1 * z); ctx.lineTo(5 * z, -1 * z);
+    ctx.lineTo(2.5 * z, 20 * z); ctx.lineTo(0, 24 * z); ctx.lineTo(-2.5 * z, 20 * z);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   function drawGuardFigure(ctx, sx, floorY, k, alpha, col) {
     ctx.globalAlpha *= alpha;
@@ -507,7 +533,8 @@
       // wet prints the shadow leaves in the booth
       for (const pr of S.boothPrints || []) {
         if (t < pr[0]) continue;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        const fs = pr[3] != null ? pr[3] : pr[0] + 12;
+        const a = clamp((t - pr[0]) / 0.6, 0, 1) * clamp((fs + 5 - t) / 5, 0, 1);
         for (const [fx, fy] of [[-8, 5], [8, 20]]) {
           ctx.fillStyle = `rgba(150,185,200,${0.3 * a})`;
           ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, floorY + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
@@ -607,7 +634,8 @@
       for (const pr of S.prints || []) {
         if (t < pr[0]) continue;
         const py = pr[2] ? toY(pr[2]) : floorY;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        const fs = pr[3] != null ? pr[3] : pr[0] + 12;
+        const a = clamp((t - pr[0]) / 0.6, 0, 1) * clamp((fs + 5 - t) / 5, 0, 1);
         for (const [fx, fy] of [[-8, 4], [8, 18]]) {
           ctx.fillStyle = `rgba(150,185,200,${0.32 * a})`;
           ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, py + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
@@ -686,11 +714,18 @@
       const rg = mulberry32(97);
       const ta = 0.4 + 0.6 * (R.torchA != null ? R.torchA : 0);
       for (let i = 0; i < 46; i++) {
-        const gx = 2630 + rg() * 520;
+        let gx = 2630 + rg() * 520;
         const k = 0.34 + rg() * 0.4;
+        let al = 0.4 + 0.45 * rg();
+        const bStart = 366 + (i % 14) * 0.55;
+        const bp = clamp((t - bStart) / 6.5, 0, 1);
+        if (bp > 0) {
+          gx = gx + (3530 - gx) * easeIO(bp);
+          al *= 1 - clamp((bp - 0.88) / 0.12, 0, 1);
+        }
         const sx = toS(gx);
         if (sx < -60 || sx > W + 60) continue;
-        drawGuardFigure(ctx, sx, cf, k * cam.z, (0.4 + 0.45 * rg()) * ta, '#333b46');
+        drawGuardFigure(ctx, sx, cf, k * cam.z, al * ta, '#333b46');
       }
       // cavern elevator
       drawElevator(ctx, toS(2600), cf, cam, R.elevDoor, R, t);
@@ -739,19 +774,24 @@
           ctx.fillRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
           ctx.strokeStyle = '#101317'; ctx.lineWidth = 3; ctx.strokeRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
           if (k === 2 || k === 5 || k === 6) {
-            const fx = sx + 56 * cam.z, fy = bodyY + 196 * cam.z;
-            ctx.strokeStyle = 'rgba(4,6,9,0.95)'; ctx.lineWidth = 11 * cam.z;
-            ctx.beginPath();
-            ctx.moveTo(fx - 10 * cam.z, fy); ctx.lineTo(fx - 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx + 10 * cam.z, fy); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx - 7 * cam.z, fy - 60 * cam.z); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx, fy - 60 * cam.z); ctx.lineTo(fx, fy - 118 * cam.z);
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(4,6,9,0.95)';
-            ctx.beginPath(); ctx.arc(fx, fy - 142 * cam.z, 17 * cam.z, 0, TAU); ctx.fill();
-            ctx.fillStyle = 'rgba(216,228,222,0.75)';
-            ctx.beginPath(); ctx.arc(fx - 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU);
-            ctx.arc(fx + 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
+            const wL = bodyY + 98 * cam.z, wB = bodyY + 212 * cam.z;
+            const fig = (fx2, sc) => {
+              const fFoot = wB - 3 * cam.z;
+              ctx.strokeStyle = 'rgba(4,6,9,0.95)'; ctx.lineWidth = 9 * cam.z * sc;
+              ctx.beginPath();
+              ctx.moveTo(fx2 - 9 * cam.z * sc, fFoot); ctx.lineTo(fx2 - 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2 + 9 * cam.z * sc, fFoot); ctx.lineTo(fx2 + 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2 - 6 * cam.z * sc, fFoot - 44 * cam.z * sc); ctx.lineTo(fx2 + 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2, fFoot - 44 * cam.z * sc); ctx.lineTo(fx2, fFoot - 92 * cam.z * sc);
+              ctx.stroke();
+              ctx.fillStyle = 'rgba(4,6,9,0.95)';
+              ctx.beginPath(); ctx.arc(fx2, fFoot - 105 * cam.z * sc, 12 * cam.z * sc, 0, TAU); ctx.fill();
+              ctx.fillStyle = 'rgba(216,228,222,0.8)';
+              ctx.beginPath(); ctx.arc(fx2 - 4.5 * cam.z * sc, fFoot - 107 * cam.z * sc, 3 * cam.z * sc, 0, TAU);
+              ctx.arc(fx2 + 4.5 * cam.z * sc, fFoot - 107 * cam.z * sc, 3 * cam.z * sc, 0, TAU); ctx.fill();
+            };
+            fig(sx + 56 * cam.z, 1);
+            if (k === 5) fig(sx + 84 * cam.z, 0.7);
           }
         }
         // the doors — one set, opens onto the platform
@@ -807,6 +847,21 @@
         torchA: kfValLin(c.torchA, t, 0), torchDir: kfVal(c.torchDir, t, 1),
       };
       ret[name] = drawStick(ctx, st, pal, t, name.length * 7.3);
+    }
+    // the manager's tie — falls when he vanishes, is picked up, then worn
+    {
+      const tw = kfValLin(S.tieWorn, t, 0);
+      if (t >= 352.5 && t < 354) {
+        const p = (t - 352.5) / 1.5;
+        drawTie(ctx, toS(2760), toY(760) + (toY(946) - toY(760)) * p, cam, Math.sin(p * 7) * 0.5, false);
+      } else if (t >= 354 && t < 361) {
+        drawTie(ctx, toS(2760), toY(946), cam, 0, true);
+      } else if (t >= 361 && t < 364.5 && ret.guard) {
+        drawTie(ctx, ret.guard.handR[0], ret.guard.handR[1] + 6 * cam.z, cam, 0.55, false);
+      } else if (tw > 0.01 && ret.guard) {
+        const gs = 290 * cam.z / 300;
+        drawTie(ctx, ret.guard.head[0], ret.guard.head[1] + 40 * gs, cam, 0.06, false, gs);
+      }
     }
     // the job application — from the manager's hand into the guard's
     if (t >= 320.5 && t < 350 && ret.manager && ret.guard) {

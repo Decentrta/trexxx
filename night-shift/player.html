@@ -10,7 +10,7 @@ button{background:#d93434;color:#fff;border:0;padding:10px 22px;font:bold 15px A
 span{color:#8a94a3;font-size:13px}
 </style></head><body>
 <canvas id="c" width="1920" height="1080"></canvas>
-<div id="bar"><button id="btn">&#9654; PLAY WITH SOUND</button><span>THE NIGHT SHIFT &middot; 6:00 &middot; no dialogue</span></div>
+<div id="bar"><button id="btn">&#9654; PLAY WITH SOUND</button><span>THE NIGHT SHIFT &middot; 6:30 &middot; no dialogue</span></div>
 <script>// THE NIGHT SHIFT — station audio. Beds (fluorescent hum/buzz, train + elevator
 // rumble, water drips, heartbeat) + cues (creaks, steps, CRT chime, manager voice,
 // brake screech, wet drags, breath, phone rings, mother whisper, janitor rasp,
@@ -241,20 +241,21 @@ span{color:#8a94a3;font-size:13px}
 //        A job application. $1,000 a night. His hand shakes as he signs.
 //        YOU DIDN'T SURVIVE THE NIGHT SHIFT. YOU JUST GOT PROMOTED.
 const S = {
-  duration: 360,
+  duration: 390,
   title: 'THE NIGHT SHIFT',
-  clock: [[0, 107], [78, 119], [82, 120], [240, 120], [300, 131], [360, 134]],
+  clock: [[0, 107], [78, 119], [82, 120], [240, 120], [300, 131], [360, 134], [390, 138]],
   crtOn: [[0, 0], [25, 0], [27, 1], [58, 1], [60, 0], [360, 0]],
-  trainX: [[0, 2450], [76, 2450], [88, 800], [102, 800], [116, 5200], [360, 5200]],
+  trainX: [[0, 2450], [76, 2450], [88, 800], [102, 800], [116, 5200], [352, 5200], [364, 3100], [382, 3100], [386, 8500], [390, 8500]],
   boothDoor: [[0, 0], [61, 0], [63, 1], [73, 1], [75, 0], [114, 0], [115, 1], [125, 1], [127, 0], [149, 0], [151.5, 1], [176, 1], [178, 0], [360, 0]],
-  trainDoor: [[0, 0], [87, 0], [90, 1], [101, 1], [104, 0], [360, 0]],
+  trainDoor: [[0, 0], [87, 0], [90, 1], [101, 1], [104, 0], [366, 0], [367, 1], [377, 1], [378, 0], [390, 0]],
+  tieWorn: [[0, 0], [364.5, 0], [366, 1], [390, 1]],
   elevDoor: [[0, 0], [247, 0], [250, 1], [253, 1], [255, 0], [261, 0], [263, 1], [265.5, 0], [266, 0], [306, 0], [309, 1], [313, 1], [315, 0], [360, 0]],
-  torchA: [[0, 0], [195, 0], [197, 1], [254, 1], [255, 0], [261, 0], [263, 1], [345, 1], [346, 0], [360, 0]],
+  torchA: [[0, 0], [195, 0], [197, 1], [254, 1], [255, 0], [261, 0], [263, 1], [384, 1], [385, 0], [390, 0]],
   platLight: [[0, 1], [78, 1], [82, 0.55], [100, 0.55], [106, 1], [360, 1]],
   phoneShake: [[0, 0], [134, 0], [135.2, 1], [136.4, 0], [138, 0], [139.2, 1], [140.4, 0], [141, 0], [142.2, 1], [143.4, 0], [145, 0], [146.2, 1], [147.4, 0], [360, 0]],
   hudOn: [[0, 1], [253, 1], [254, 0], [262, 0], [263, 1], [360, 1]],
-  prints: [[91, 690], [93, 672], [95, 655], [97, 645], [99, 638], [104, 1140], [105.5, 1185], [107, 1230], [108.5, 1290, 950], [110, 1360, 950], [111.5, 1425, 950], [113, 1480, 950]],
-  boothPrints: [[151.5, 660], [153, 620], [154.5, 580], [156, 540], [157.5, 500]],
+  prints: [[91, 690, null, 106], [93, 672, null, 106], [95, 655, null, 106], [97, 645, null, 106], [99, 638, null, 106], [104, 1140, null, 117], [105.5, 1185, null, 117], [107, 1230, null, 117], [108.5, 1290, 950, 117], [110, 1360, 950, 117], [111.5, 1425, 950, 117], [113, 1480, 950, 117]],
+  boothPrints: [[151.5, 660, null, 178], [153, 620, null, 178], [154.5, 580, null, 178], [156, 540, null, 178], [157.5, 500, null, 178]],
   shots: [
     { t0: 0, t1: 8, cx: 420, z: 0.95 },
     { t0: 8, t1: 26, cx: 440, z: 1.05 },
@@ -280,13 +281,17 @@ const S = {
     { t0: 306, t1: 318, cx: 2700, z: 1.05 },
     { t0: 318, t1: 334, cx: 2720, z: 1.15 },
     { t0: 334, t1: 346, cx: 2760, z: 1.0 },
-    { t0: 346, t1: 360, cx: 2850, z: 0.75 },
+    { t0: 346, t1: 356, cx: 2700, z: 0.85 },
+    { t0: 356, t1: 364, cx: 2680, z: 0.95 },
+    { t0: 364, t1: 372, cx: 2800, z: 0.8 },
+    { t0: 372, t1: 380, cx: 2950, z: 0.85 },
+    { t0: 380, t1: 390, cx: 2750, z: 0.75 },
   ],
   chars: {
     guard: {
       x: 240, h: 290, build: { w: 1.0 }, acc: ['cap', 'badge', 'torch'],
       yk: [[0, 880], [192, 880], [193.2, 854], [194.1, 828], [194.9, 802], [195.6, 776], [254, 776], [262, 950], [360, 950]],
-      xk: [[0, 240], [4, 240], [14, 470], [62, 470], [64, 470], [70, 640], [114, 640], [119, 560], [124, 470], [131, 470], [181, 470], [192, 1500], [196, 1730], [206, 2000], [216, 2160], [238, 2160], [244, 2490], [248, 2490], [251, 2470], [254, 2470], [262, 2600], [272, 2600], [284, 2790], [292, 2790], [300, 2550], [318, 2550], [322, 2660], [360, 2660]],
+      xk: [[0, 240], [4, 240], [14, 470], [62, 470], [64, 470], [70, 640], [114, 640], [119, 560], [124, 470], [131, 470], [181, 470], [192, 1500], [196, 1730], [206, 2000], [216, 2160], [238, 2160], [244, 2490], [248, 2490], [251, 2470], [254, 2470], [262, 2600], [272, 2600], [284, 2790], [292, 2790], [300, 2550], [318, 2550], [322, 2660], [344, 2660], [354, 2660], [359, 2755], [366, 2755], [373.5, 3520], [376, 3530], [390, 3530]],
       kfs: [
         [0, 'idle'], [4, 'idle'], [5, 'walk'], [13, 'walk'], [15, 'idle'], [16, 'sit'],
         [26, 'sit'], [60, 'sit'], [62, 'sit'], [64, 'walk'], [70, 'walk'], [72, 'idle'],
@@ -301,9 +306,12 @@ const S = {
         [262, 'idle'], [266, 'shock'], [270, 'idle'], [272, 'creep'], [283, 'creep'], [284, 'stare'], [292, 'stare'], [294, 'walkBack', { headTurn: 0.5 }], [299, 'walkBack', { headTurn: 0.5 }],
         [302, 'press'], [305, 'press'], [306, 'shock'], [310, 'idle'],
         [322, 'reach'], [324, 'reach'], [326, 'down'], [334, 'down'], [335, 'stare', { headTurn: 0.5 }], [338, 'stare', { headTurn: 0.5 }],
-        [339, 'sign'], [344, 'sign'], [345, 'idle'],
+        [339, 'sign'], [344, 'sign'], [345, 'idle'], [348, 'stare', { headTurn: 0.6 }], [352, 'stare', { headTurn: 0.6 }],
+        [354, 'walk'], [358.5, 'walk'], [359, 'idle'], [361, 'down'], [363.5, 'down'], [364.5, 'idle'], [366, 'idle'],
+        [367, 'walk'], [373.5, 'walk'], [374.5, 'idle'], [390, 'idle'],
       ],
-      vis: [[0, 1], [360, 1]],
+      vis: [[0, 1], [376, 1], [378, 0.25], [378.6, 0], [390, 0]],
+      smileKf: [[370, 0], [372, 1], [390, 1]],
     },
     shadow: {
       x: 620, h: 300, build: { w: 1.05 }, acc: [],
@@ -336,8 +344,8 @@ const S = {
         [0, 'idle'], [310, 'walk'], [317, 'walk'], [318, 'idle', { headTurn: -0.4 }],
         [321, 'reachL', { headTurn: -0.4 }], [324, 'idle', { headTurn: -0.4 }], [360, 'idle', { headTurn: -0.4 }],
       ],
-      vis: [[0, 0], [308, 0], [309, 1], [360, 1]],
-      smileKf: [[0, 1], [360, 1]],
+      vis: [[0, 0], [308, 0], [309, 1], [352.5, 1], [353.3, 0], [360, 0]],
+      smileKf: [[0, 1], [352.5, 1], [353.3, 0], [360, 0]],
     },
   },
   captions: [
@@ -415,6 +423,12 @@ const S = {
     { t: 335.5, txt: '"THE PAY IS $1,000 A NIGHT."', d: 2.8, col: '#d93434' },
     { t: 339, txt: 'THE CROWD WAITED.', d: 2.2 },
     { t: 342, txt: 'HIS HAND SHOOK AS HE SIGNED.', d: 2.6 },
+    { t: 348, txt: 'A TRAIN CAME BACK.', d: 2.6, col: '#d93434' },
+    { t: 352.5, txt: 'THE MANAGER VANISHED.', d: 2.6 },
+    { t: 357, txt: 'HE LEFT HIS TIE.', d: 2.4 },
+    { t: 364, txt: 'THE CROWD MOVED.', d: 2.4, col: '#d93434' },
+    { t: 369, txt: 'EVERY GUARD. ALL ABOARD.', d: 2.8 },
+    { t: 374, txt: 'THE NEW MANAGER SMILED.', d: 3, col: '#d93434' },
   ],
   chapters: [
     { t: 0.5, txt: 'THE NIGHT SHIFT', sub: 'A FILM WITHOUT DIALOGUE', d: 2.6 },
@@ -424,9 +438,9 @@ const S = {
     { t: 182, txt: 'IV. THE JANITOR', sub: 'TELL HIM YOU QUIT', d: 2.6 },
     { t: 242, txt: 'V. THE MISTAKE', sub: 'THERE IS NO BASEMENT', d: 2.6 },
     { t: 302, txt: 'VI. THE NEW MANAGER', sub: 'THE PAY IS $1,000', d: 2.6 },
-    { t: 346, txt: 'YOU DIDN\'T SURVIVE THE NIGHT SHIFT.', sub: '', d: 4.6, noHead: true },
-    { t: 351, txt: 'YOU JUST GOT PROMOTED.', sub: '', d: 4.4, noHead: true },
-    { t: 355.5, txt: 'RULE 4', sub: 'NEVER QUIT.', d: 4.5, noHead: true, red: true },
+    { t: 378.5, txt: 'YOU DIDN\'T SURVIVE THE NIGHT SHIFT.', sub: '', d: 4.4, noHead: true },
+    { t: 383.2, txt: 'YOU JUST GOT PROMOTED.', sub: '', d: 4.2, noHead: true },
+    { t: 387.6, txt: 'RULE 4', sub: 'NEVER QUIT.', d: 2.4, noHead: true, red: true },
   ],
   fx: [
     { t: 0, d: 2.5, type: 'iris' },
@@ -454,14 +468,18 @@ const S = {
     { t: 306, d: 0.4, type: 'flash', a: 0.12 },
     { t: 314, d: 0.8, type: 'glitch' },
     { t: 343, d: 0.8, type: 'glitch' },
-    { t: 345, d: 15, type: 'lightsOut', a: 1 },
-    { t: 346, d: 2, type: 'iris', close: true },
+    { t: 353, d: 0.7, type: 'glitch' },
+    { t: 356, d: 1.2, type: 'shake', amp: 10 },
+    { t: 362, d: 0.4, type: 'flash', a: 0.1 },
+    { t: 377, d: 0.4, type: 'flash', a: 0.08 },
+    { t: 382, d: 1, type: 'shake', amp: 6 },
+    { t: 384, d: 6, type: 'lightsOut', a: 0.85 },
   ],
   audio: {
-    hum: [[0, 0.2], [120, 0.24], [180, 0.22], [254, 0.02], [262, 0.06], [306, 0.08], [346, 0], [360, 0]],
-    rumble: [[0, 0], [64, 0.05], [74, 0.2], [82, 0.65], [104, 0.5], [114, 0.1], [124, 0], [254, 0], [256, 0.5], [262, 0.15], [266, 0], [346, 0]],
-    drip: [[0, 0], [176, 0], [182, 0.5], [246, 0.5], [250, 0], [260, 0.7], [320, 0.7], [346, 0]],
-    heartbeat: [[84, 106, 1.5], [134, 160, 1.7], [204, 240, 1.5], [262, 306, 1.9], [306, 345, 1.2]],
+    hum: [[0, 0.2], [120, 0.24], [180, 0.22], [254, 0.02], [262, 0.06], [306, 0.08], [384, 0.08], [386, 0], [390, 0]],
+    rumble: [[0, 0], [64, 0.05], [74, 0.2], [82, 0.65], [104, 0.5], [114, 0.1], [124, 0], [254, 0], [256, 0.5], [262, 0.15], [266, 0], [348, 0.35], [356, 0.6], [364, 0.45], [380, 0.4], [386, 0.2], [390, 0]],
+    drip: [[0, 0], [176, 0], [182, 0.5], [246, 0.5], [250, 0], [260, 0.7], [320, 0.7], [384, 0.5], [390, 0]],
+    heartbeat: [[84, 106, 1.5], [134, 160, 1.7], [204, 240, 1.5], [262, 306, 1.9], [306, 378, 1.2]],
     cues: [
       [2, 'doorCreak'], [6, 'stepS'], [9, 'stepS'], [12, 'stepS'], [16, 'binderThud'],
       [26, 'crtChime'], [31, 'managerVoice'], [38, 'managerVoice'],
@@ -493,7 +511,11 @@ const S = {
       [311, 'stepS'], [314, 'stepS'], [318, 'managerVoice'],
       [322, 'paperRustle'],
       [337, 'penScratch'], [339, 'penScratch'], [341, 'penScratch'],
-      [344, 'sting'], [352, 'ding'],
+      [344, 'sting'],
+      [349, 'screech'], [353, 'silenceIn'], [357, 'thud'],
+      [360, 'stepS'], [362, 'stepS'], [364, 'ding'], [367, 'doorHis'],
+      [369, 'stepS'], [371, 'stepS'], [373, 'stepS'], [375, 'stepS'],
+      [377, 'doorHis'], [378, 'slam'], [382, 'screech'],
     ],
   },
 };
@@ -665,21 +687,29 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       ctx.fillStyle = '#0e1013';
       ctx.fillRect(20 * s, -9 * s, 7 * s, 18 * s);
       if (ta > 0.02) {
-        ctx.fillStyle = `rgba(250,240,205,${0.13 * ta})`;
+        ctx.fillStyle = `rgba(250,240,205,${0.42 * ta})`;
         ctx.beginPath();
         ctx.moveTo(27 * s, 0);
         ctx.lineTo(700 * s, -180 * s); ctx.lineTo(700 * s, 110 * s);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = `rgba(255,248,222,${0.11 * ta})`;
+        ctx.fillStyle = `rgba(255,248,222,${0.36 * ta})`;
         ctx.beginPath();
         ctx.moveTo(27 * s, 0);
         ctx.lineTo(700 * s, -95 * s); ctx.lineTo(700 * s, 55 * s);
         ctx.closePath(); ctx.fill();
-        const gl = ctx.createRadialGradient(30 * s, 0, 2, 30 * s, 0, 60 * s);
-        gl.addColorStop(0, `rgba(255,246,214,${0.5 * ta})`);
+        ctx.fillStyle = `rgba(255,250,230,${0.44 * ta})`;
+        ctx.beginPath();
+        ctx.ellipse(560 * s, -6 * s, 260 * s, 80 * s, 0, 0, TAU); ctx.fill();
+        const pl = ctx.createRadialGradient(700 * s, 10 * s, 4, 700 * s, 10 * s, 240 * s);
+        pl.addColorStop(0, `rgba(255,248,222,${0.4 * ta})`);
+        pl.addColorStop(1, 'rgba(255,248,222,0)');
+        ctx.fillStyle = pl;
+        ctx.beginPath(); ctx.ellipse(700 * s, 14 * s, 300 * s, 42 * s, 0, 0, TAU); ctx.fill();
+        const gl = ctx.createRadialGradient(30 * s, 0, 2, 30 * s, 0, 80 * s);
+        gl.addColorStop(0, `rgba(255,246,214,${0.85 * ta})`);
         gl.addColorStop(1, 'rgba(255,246,214,0)');
         ctx.fillStyle = gl;
-        ctx.fillRect(-30 * s, -60 * s, 120 * s, 120 * s);
+        ctx.fillRect(-60 * s, -90 * s, 180 * s, 180 * s);
       }
       ctx.restore();
     }
@@ -703,7 +733,8 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     }
     if (st.smile > 0.02) {
       ctx.strokeStyle = '#0c0e12'; ctx.lineWidth = 3 * s;
-      ctx.beginPath(); ctx.arc(0, 8 * s, 14 * s, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+      const big = st.smile > 0.9;
+      ctx.beginPath(); ctx.arc(0, 7 * s, (big ? 17 : 14) * s, big ? 0.12 * Math.PI : 0.25 * Math.PI, big ? 0.88 * Math.PI : 0.75 * Math.PI); ctx.stroke();
     }
     ctx.restore();
     ctx.restore();
@@ -773,6 +804,23 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
   }
   function toY2(wy, floorY, cam) { return floorY - (FLOOR - wy) * cam.z; }
+
+  function drawTie(ctx, sx, sy, cam, rot, flat, sc) {
+    const z = (sc || cam.z);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+    if (flat) ctx.scale(1.7, 0.6);
+    ctx.fillStyle = '#7a2a2a';
+    ctx.fillRect(-4 * z, -6 * z, 8 * z, 5 * z);
+    ctx.beginPath();
+    ctx.moveTo(-5 * z, -1 * z); ctx.lineTo(5 * z, -1 * z);
+    ctx.lineTo(2.5 * z, 20 * z); ctx.lineTo(0, 24 * z); ctx.lineTo(-2.5 * z, 20 * z);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   function drawGuardFigure(ctx, sx, floorY, k, alpha, col) {
     ctx.globalAlpha *= alpha;
@@ -1010,7 +1058,8 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       // wet prints the shadow leaves in the booth
       for (const pr of S.boothPrints || []) {
         if (t < pr[0]) continue;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        const fs = pr[3] != null ? pr[3] : pr[0] + 12;
+        const a = clamp((t - pr[0]) / 0.6, 0, 1) * clamp((fs + 5 - t) / 5, 0, 1);
         for (const [fx, fy] of [[-8, 5], [8, 20]]) {
           ctx.fillStyle = `rgba(150,185,200,${0.3 * a})`;
           ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, floorY + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
@@ -1110,7 +1159,8 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       for (const pr of S.prints || []) {
         if (t < pr[0]) continue;
         const py = pr[2] ? toY(pr[2]) : floorY;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        const fs = pr[3] != null ? pr[3] : pr[0] + 12;
+        const a = clamp((t - pr[0]) / 0.6, 0, 1) * clamp((fs + 5 - t) / 5, 0, 1);
         for (const [fx, fy] of [[-8, 4], [8, 18]]) {
           ctx.fillStyle = `rgba(150,185,200,${0.32 * a})`;
           ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, py + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
@@ -1189,11 +1239,18 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       const rg = mulberry32(97);
       const ta = 0.4 + 0.6 * (R.torchA != null ? R.torchA : 0);
       for (let i = 0; i < 46; i++) {
-        const gx = 2630 + rg() * 520;
+        let gx = 2630 + rg() * 520;
         const k = 0.34 + rg() * 0.4;
+        let al = 0.4 + 0.45 * rg();
+        const bStart = 366 + (i % 14) * 0.55;
+        const bp = clamp((t - bStart) / 6.5, 0, 1);
+        if (bp > 0) {
+          gx = gx + (3530 - gx) * easeIO(bp);
+          al *= 1 - clamp((bp - 0.88) / 0.12, 0, 1);
+        }
         const sx = toS(gx);
         if (sx < -60 || sx > W + 60) continue;
-        drawGuardFigure(ctx, sx, cf, k * cam.z, (0.4 + 0.45 * rg()) * ta, '#333b46');
+        drawGuardFigure(ctx, sx, cf, k * cam.z, al * ta, '#333b46');
       }
       // cavern elevator
       drawElevator(ctx, toS(2600), cf, cam, R.elevDoor, R, t);
@@ -1242,19 +1299,24 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
           ctx.fillRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
           ctx.strokeStyle = '#101317'; ctx.lineWidth = 3; ctx.strokeRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
           if (k === 2 || k === 5 || k === 6) {
-            const fx = sx + 56 * cam.z, fy = bodyY + 196 * cam.z;
-            ctx.strokeStyle = 'rgba(4,6,9,0.95)'; ctx.lineWidth = 11 * cam.z;
-            ctx.beginPath();
-            ctx.moveTo(fx - 10 * cam.z, fy); ctx.lineTo(fx - 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx + 10 * cam.z, fy); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx - 7 * cam.z, fy - 60 * cam.z); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
-            ctx.moveTo(fx, fy - 60 * cam.z); ctx.lineTo(fx, fy - 118 * cam.z);
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(4,6,9,0.95)';
-            ctx.beginPath(); ctx.arc(fx, fy - 142 * cam.z, 17 * cam.z, 0, TAU); ctx.fill();
-            ctx.fillStyle = 'rgba(216,228,222,0.75)';
-            ctx.beginPath(); ctx.arc(fx - 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU);
-            ctx.arc(fx + 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
+            const wL = bodyY + 98 * cam.z, wB = bodyY + 212 * cam.z;
+            const fig = (fx2, sc) => {
+              const fFoot = wB - 3 * cam.z;
+              ctx.strokeStyle = 'rgba(4,6,9,0.95)'; ctx.lineWidth = 9 * cam.z * sc;
+              ctx.beginPath();
+              ctx.moveTo(fx2 - 9 * cam.z * sc, fFoot); ctx.lineTo(fx2 - 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2 + 9 * cam.z * sc, fFoot); ctx.lineTo(fx2 + 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2 - 6 * cam.z * sc, fFoot - 44 * cam.z * sc); ctx.lineTo(fx2 + 6 * cam.z * sc, fFoot - 44 * cam.z * sc);
+              ctx.moveTo(fx2, fFoot - 44 * cam.z * sc); ctx.lineTo(fx2, fFoot - 92 * cam.z * sc);
+              ctx.stroke();
+              ctx.fillStyle = 'rgba(4,6,9,0.95)';
+              ctx.beginPath(); ctx.arc(fx2, fFoot - 105 * cam.z * sc, 12 * cam.z * sc, 0, TAU); ctx.fill();
+              ctx.fillStyle = 'rgba(216,228,222,0.8)';
+              ctx.beginPath(); ctx.arc(fx2 - 4.5 * cam.z * sc, fFoot - 107 * cam.z * sc, 3 * cam.z * sc, 0, TAU);
+              ctx.arc(fx2 + 4.5 * cam.z * sc, fFoot - 107 * cam.z * sc, 3 * cam.z * sc, 0, TAU); ctx.fill();
+            };
+            fig(sx + 56 * cam.z, 1);
+            if (k === 5) fig(sx + 84 * cam.z, 0.7);
           }
         }
         // the doors — one set, opens onto the platform
@@ -1310,6 +1372,21 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         torchA: kfValLin(c.torchA, t, 0), torchDir: kfVal(c.torchDir, t, 1),
       };
       ret[name] = drawStick(ctx, st, pal, t, name.length * 7.3);
+    }
+    // the manager's tie — falls when he vanishes, is picked up, then worn
+    {
+      const tw = kfValLin(S.tieWorn, t, 0);
+      if (t >= 352.5 && t < 354) {
+        const p = (t - 352.5) / 1.5;
+        drawTie(ctx, toS(2760), toY(760) + (toY(946) - toY(760)) * p, cam, Math.sin(p * 7) * 0.5, false);
+      } else if (t >= 354 && t < 361) {
+        drawTie(ctx, toS(2760), toY(946), cam, 0, true);
+      } else if (t >= 361 && t < 364.5 && ret.guard) {
+        drawTie(ctx, ret.guard.handR[0], ret.guard.handR[1] + 6 * cam.z, cam, 0.55, false);
+      } else if (tw > 0.01 && ret.guard) {
+        const gs = 290 * cam.z / 300;
+        drawTie(ctx, ret.guard.head[0], ret.guard.head[1] + 40 * gs, cam, 0.06, false, gs);
+      }
     }
     // the job application — from the manager's hand into the guard's
     if (t >= 320.5 && t < 350 && ret.manager && ret.guard) {

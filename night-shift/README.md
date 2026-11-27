@@ -1,10 +1,10 @@
-# THE NIGHT SHIFT — a stickman liminal horror film (6:00)
+# THE NIGHT SHIFT — a stickman liminal horror film (6:30)
 
 A stickman animated short rendered entirely in code — no footage, no images, no AI video.
 Every frame is drawn deterministically by `engine.js` from the story data in `story.js`.
 
 **Watch it:** open `player.html` in any browser and hit **PLAY WITH SOUND**.
-Full film: `night-shift.mp4` (1920×1080, 30 fps, 6:00).
+Full film: `night-shift.mp4` (1920×1080, 30 fps, 6:30).
 
 ---
 
@@ -27,7 +27,8 @@ Three rules. Memorize them.
 | 3 — THE PHONE | 2:00–3:00 | Back in the booth. The desk phone rings. One. Two. Three. His hand hovers over the receiver — four. He hits the floor and rolls under the desk. The booth door creaks open. Wet steps circle the desk, and a voice exactly like his mother's whispers: *"Where are you? I brought you dinner."* |
 | 4 — THE JANITOR | 3:00–4:00 | The maintenance hallway. Mop sloshing somewhere in the dark. His flashlight finds a figure mopping the same tile over and over. The head turns 180°. A featureless void asks: *"Got a cigarette?"* The guard swallows and answers: *"No. I quit."* Five long seconds. A nod. He runs. |
 | 5 — THE MISTAKE | 4:00–5:00 | He's done. The elevator — ground floor, please. The elevator goes down. B1. B2. B3. A basement that isn't on any blueprint: a cavern of old track, and hundreds of guards in his exact uniform, standing perfectly still, facing a wall. All dead. The door slams behind him. |
-| 6 — THE FINALE | 5:00–6:00 | A cheerful DING. The manager from the training video steps out, still smiling: *"Congratulations! You broke the most important rule. Never go to the basement."* He hands over a job application. $1,000 a night. Behind the guard, all those former employees. His hand shakes as he signs. |
+| 6 — THE NEW MANAGER | 5:00–6:18 | A cheerful DING. The manager from the training video steps out, still smiling: *"Congratulations! You broke the most important rule. Never go to the basement."* He hands over a job application. $1,000 a night. Behind the guard, all those former employees. His hand shakes as he signs. |
+| 7 — THE LAST TRAIN | 6:18–6:30 | A train comes BACK down the old track, headlights first. The manager glitch-vanishes mid-smile — leaving only his tie on the floor. The guard picks it up, puts it on, and smiles for the first time all night. The crowd of dead guards moves — every one of them glides to the train door and boards. He follows, smiling in the doorway as the doors close. The train pulls into the dark. |
 
 **YOU DIDN'T SURVIVE THE NIGHT SHIFT. YOU JUST GOT PROMOTED.**
 
@@ -65,7 +66,7 @@ Three rules. Memorize them.
 ## Rebuild
 
 ```bash
-node render.js     # night-shift.mp4 (10,800 frames, ~8 min)
+node render.js     # night-shift.mp4 (11,700 frames, ~10 min)
 node build.js      # player.html
 node preview.js '[30, 95, 224]'   # frame checks
 ```
