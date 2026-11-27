@@ -50,15 +50,16 @@
     lieBed: { lean: 1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
     sitBed: { lean: 0.02, headTilt: 0.04, headTurn: -0.1, crouch: 0.05, Ls: -4, Le: 10, Rs: 4, Re: 10, Lh: -50, Lk: 50, Rh: 50, Rk: -50, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
-    run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
+    run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
     shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
-    back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
+    back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -26, Le: -8, Rs: 26, Re: 8, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     dial: { lean: 0.02, headTilt: 0.06, headTurn: 0.2, crouch: 0.04, Ls: -6, Le: 10, Rs: 118, Re: -92, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     cower: { lean: 0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.62, Ls: 40, Le: -78, Rs: 52, Re: -84, Lh: -50, Lk: 80, Rh: 34, Rk: -72, phase: 0, cycle: 0 },
     tiltHead: { lean: 0, headTilt: 0.62, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -74, Le: 96, Rs: 8, Re: 14, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -10, Le: 16, Rs: 74, Re: -96, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    chewL: { lean: 0.04, headTilt: 0.14, headTurn: -0.4, crouch: 0.05, Ls: -74, Le: 96, Rs: 8, Re: 14, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     twist: { lean: -0.06, headTilt: -0.5, headTurn: 0.5, crouch: 0.14, Ls: -12, Le: 24, Rs: 34, Re: -62, Lh: -16, Lk: 22, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
     frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
@@ -93,7 +94,7 @@
       const isRun = cyc > 8;
       const hip = isRun ? 30 : 24;
       const kneeF = isRun ? 55 : 30;
-      const arm = isRun ? 24 : 12;
+      const arm = isRun ? 14 : 12;
       const sL = Math.sin(ph), cL = Math.cos(ph);
       Lh += sL * hip; Lk += -8 - Math.max(0, cL) * kneeF;
       Rh += -sL * hip; Rk += -8 - Math.max(0, -cL) * kneeF;
@@ -139,7 +140,7 @@
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     ctx.save();
-    ctx.translate(pose.headTurn * 10 * s, headY);
+    ctx.translate(pose.headTurn * 24 * s, headY);
     ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
     ctx.fillStyle = pal.line;
     ctx.beginPath(); ctx.arc(0, 0, 32 * s, 0, TAU); ctx.fill();
@@ -166,7 +167,7 @@
     }
     ctx.restore();
     ctx.restore();
-    return { handL: [x + handL[0], y + handL[1]], handR: [x + handR[0], y + handR[1]], head: [x + pose.headTurn * 10 * s, y + headY] };
+    return { handL: [x + handL[0], y + handL[1]], handR: [x + handR[0], y + handR[1]], head: [x + pose.headTurn * 24 * s, y + headY] };
   }
 
   const PAL = {
@@ -517,22 +518,28 @@
         ctx.fillStyle = '#3a2c20';
         ctx.beginPath(); ctx.arc(hx - 40 * cam.z + slide, toY(600), 5 * cam.z, 0, TAU); ctx.fill();
       }
-      // stairs (background, rising to the right toward the bedroom door)
+      // stairs (rising to the raised bedroom platform)
       {
         const st0 = toS(1955);
         ctx.fillStyle = '#191419';
-        for (let k = 0; k < 7; k++) {
-          const sx = st0 + k * 24 * cam.z;
-          const sy = floorY - k * 34 * cam.z;
-          ctx.fillRect(sx, sy, 26 * cam.z, floorY - sy);
+        for (let k = 0; k < 4; k++) {
+          const sx = st0 + k * 40 * cam.z;
+          const sy = floorY - (k + 1) * 26 * cam.z;
+          ctx.fillRect(sx, sy, 42 * cam.z, floorY - sy);
           ctx.fillStyle = '#221a1f';
-          ctx.fillRect(sx, sy - 6 * cam.z, 26 * cam.z, 8 * cam.z);
+          ctx.fillRect(sx, sy - 6 * cam.z, 42 * cam.z, 8 * cam.z);
           ctx.fillStyle = '#191419';
         }
         ctx.strokeStyle = '#0d0a0e'; ctx.lineWidth = 6 * cam.z;
-        ctx.beginPath(); ctx.moveTo(st0, floorY - 120 * cam.z);
-        for (let k = 0; k <= 7; k++) ctx.lineTo(st0 + k * 24 * cam.z, floorY - 120 * cam.z - k * 34 * cam.z);
+        ctx.beginPath(); ctx.moveTo(st0, floorY - 60 * cam.z);
+        for (let k = 0; k <= 4; k++) ctx.lineTo(st0 + k * 40 * cam.z, floorY - 60 * cam.z - k * 26 * cam.z);
         ctx.stroke();
+        // bedroom platform slab (floor one step-flight up)
+        const p0 = toS(2130), p1 = toS(HOUSE1), pTop = floorY - 104 * cam.z;
+        ctx.fillStyle = '#151018';
+        ctx.fillRect(p0, pTop, p1 - p0, floorY - pTop);
+        ctx.fillStyle = '#241c26';
+        ctx.fillRect(p0, pTop - 6 * cam.z, p1 - p0, 8 * cam.z);
       }
       // hallway runner
       ctx.fillStyle = '#241a20';
@@ -541,20 +548,21 @@
 
     // ── bedroom (2130-2530) ──
     {
+      const bedFloorY = toY(FLOOR - 104);
       // rug
       ctx.fillStyle = '#2c2030';
-      ctx.beginPath(); ctx.ellipse(toS(2300), floorY + 14 * cam.z, 150 * cam.z, 26 * cam.z, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(toS(2300), bedFloorY + 14 * cam.z, 150 * cam.z, 26 * cam.z, 0, 0, TAU); ctx.fill();
       // bed
-      const bx0 = toS(2210), bx1 = toS(2400), by = toY(790);
+      const bx0 = toS(2210), bx1 = toS(2400), by = toY(686);
       ctx.fillStyle = '#3a2c3a';
-      ctx.fillRect(bx0, by, bx1 - bx0, floorY - by);
+      ctx.fillRect(bx0, by, bx1 - bx0, bedFloorY - by);
       ctx.fillStyle = '#cfc4b4';
       ctx.fillRect(bx0 - 8 * cam.z, by - 18 * cam.z, bx1 - bx0 + 16 * cam.z, 26 * cam.z);
       ctx.fillStyle = '#6a4a56';
       ctx.fillRect(bx0 - 8 * cam.z, by + 8 * cam.z, bx1 - bx0 + 16 * cam.z, 46 * cam.z);
       // headboard
       ctx.fillStyle = '#4a3644';
-      ctx.fillRect(bx0 - 16 * cam.z, toY(620), 22 * cam.z, toY(820) - toY(620));
+      ctx.fillRect(bx0 - 16 * cam.z, toY(516), 22 * cam.z, toY(716) - toY(516));
       // pillow
       ctx.fillStyle = '#e6ddcc';
       ctx.beginPath(); ctx.ellipse(bx0 + 44 * cam.z, by - 8 * cam.z, 40 * cam.z, 15 * cam.z, -0.06, 0, TAU); ctx.fill();
@@ -562,13 +570,13 @@
       {
         const tx = toS(2430);
         ctx.fillStyle = '#7a5c3a';
-        ctx.beginPath(); ctx.arc(tx, floorY - 12 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.arc(tx - 9 * cam.z, floorY - 22 * cam.z, 5 * cam.z, 0, TAU); ctx.arc(tx + 9 * cam.z, floorY - 22 * cam.z, 5 * cam.z, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.arc(tx, floorY - 2 * cam.z, 9 * cam.z, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, bedFloorY - 12 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx - 9 * cam.z, bedFloorY - 22 * cam.z, 5 * cam.z, 0, TAU); ctx.arc(tx + 9 * cam.z, bedFloorY - 22 * cam.z, 5 * cam.z, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, bedFloorY - 2 * cam.z, 9 * cam.z, 0, TAU); ctx.fill();
       }
       // bear night light — the key prop. warm cyan glow.
       {
-        const nx = toS(2470), ny = floorY - 26 * cam.z;
+        const nx = toS(2470), ny = bedFloorY - 26 * cam.z;
         const nl = R.power;
         ctx.save();
         if (nl > 0.05) {
@@ -594,11 +602,11 @@
       // bedroom door
       const dx = toS(2150);
       ctx.fillStyle = '#2c2030';
-      ctx.fillRect(dx - 40 * cam.z, toY(330), 80 * cam.z, floorY - toY(330));
+      ctx.fillRect(dx - 40 * cam.z, toY(226), 80 * cam.z, bedFloorY - toY(226));
       ctx.strokeStyle = '#181020'; ctx.lineWidth = 5 * cam.z;
-      ctx.strokeRect(dx - 40 * cam.z, toY(330), 80 * cam.z, floorY - toY(330));
+      ctx.strokeRect(dx - 40 * cam.z, toY(226), 80 * cam.z, bedFloorY - toY(226));
       ctx.fillStyle = '#3c2c3c';
-      ctx.beginPath(); ctx.arc(dx + 26 * cam.z, toY(610), 5 * cam.z, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(dx + 26 * cam.z, toY(506), 5 * cam.z, 0, TAU); ctx.fill();
       // child drawings on the wall — one of them is a family of three
       for (const [dx0, dy0] of [[2330, 380], [2380, 360]]) {
         const px = toS(dx0), py = toY(dy0);
