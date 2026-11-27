@@ -521,13 +521,13 @@
       {
         const sx = toS(960);
         ctx.strokeStyle = '#2a2f2c'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(sx - 40 * cam.z, ceilY); ctx.lineTo(sx - 40 * cam.z, toY(390));
-        ctx.moveTo(sx + 40 * cam.z, ceilY); ctx.lineTo(sx + 40 * cam.z, toY(390)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx - 40 * cam.z, ceilY); ctx.lineTo(sx - 40 * cam.z, toY(328));
+        ctx.moveTo(sx + 40 * cam.z, ceilY); ctx.lineTo(sx + 40 * cam.z, toY(328)); ctx.stroke();
         ctx.fillStyle = '#1e2422';
-        ctx.fillRect(sx - 86 * cam.z, toY(390), 172 * cam.z, 52 * cam.z);
-        ctx.strokeStyle = '#343c38'; ctx.lineWidth = 2.4; ctx.strokeRect(sx - 86 * cam.z, toY(390), 172 * cam.z, 52 * cam.z);
+        ctx.fillRect(sx - 86 * cam.z, toY(328), 172 * cam.z, 50 * cam.z);
+        ctx.strokeStyle = '#343c38'; ctx.lineWidth = 2.4; ctx.strokeRect(sx - 86 * cam.z, toY(328), 172 * cam.z, 50 * cam.z);
         ctx.fillStyle = '#aebcae'; ctx.font = `bold ${Math.max(9, 26 * cam.z)}px Arial`; ctx.textAlign = 'center';
-        ctx.fillText('STATION 14', sx, toY(425));
+        ctx.fillText('STATION 14', sx, toY(362));
       }
       // trash can
       {
@@ -578,72 +578,6 @@
         ctx.fillStyle = `rgba(10,12,16,${a})`;
         ctx.beginPath(); ctx.ellipse(toS(pr[1]) - 8 * cam.z, py + 4 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
         ctx.beginPath(); ctx.ellipse(toS(pr[1]) + 8 * cam.z, py + 18 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
-      }
-    }
-
-    // ── the 2:00 AM train ──
-    {
-      const tx = R.trainX;
-      if (tx > 400 && tx < 3200) {
-        const bx = toS(tx), bedY = toY(950);
-        const bodyY = bedY - 240 * cam.z, len = 1050 * cam.z;
-        ctx.fillStyle = '#1c2126';
-        ctx.beginPath(); ctx.roundRect(bx, bodyY, len, 240 * cam.z, 18 * cam.z); ctx.fill();
-        ctx.strokeStyle = '#0e1114'; ctx.lineWidth = 4 * cam.z; ctx.stroke();
-        ctx.fillStyle = '#14181c';
-        ctx.fillRect(bx + 20 * cam.z, bedY - 34 * cam.z, len - 40 * cam.z, 22 * cam.z);
-        for (const wx2 of [70, 160, 250]) {
-          ctx.fillStyle = '#0e1114';
-          ctx.beginPath(); ctx.arc(bx + wx2 * cam.z, bedY - 12 * cam.z, 17 * cam.z, 0, TAU); ctx.fill();
-          ctx.beginPath(); ctx.arc(bx + wx2 * cam.z, bedY - 12 * cam.z, 6 * cam.z, 0, TAU); ctx.fill();
-        }
-        // cab + headlights at the leading (left) end
-        ctx.fillStyle = '#262c32';
-        ctx.fillRect(bx, bodyY, 46 * cam.z, 240 * cam.z);
-        ctx.fillStyle = '#d8e6da';
-        ctx.shadowColor = '#cfe4d4'; ctx.shadowBlur = 22;
-        ctx.beginPath(); ctx.arc(bx + 18 * cam.z, bedY - 60 * cam.z, 9 * cam.z, 0, TAU);
-        ctx.arc(bx + 18 * cam.z, bedY - 30 * cam.z, 9 * cam.z, 0, TAU); ctx.fill();
-        ctx.shadowBlur = 0;
-        const hg = ctx.createRadialGradient(bx, bedY - 45 * cam.z, 4, bx, bedY - 45 * cam.z, 220 * cam.z);
-        hg.addColorStop(0, 'rgba(220,235,225,0.4)');
-        hg.addColorStop(1, 'rgba(220,235,225,0)');
-        ctx.fillStyle = hg;
-        ctx.fillRect(bx - 230 * cam.z, bedY - 265 * cam.z, 460 * cam.z, 440 * cam.z);
-        // lit windows — two of them hold still silhouettes
-        const rndT = mulberry32(41);
-        for (let k = 0; k < 8; k++) {
-          const wx2 = 90 + k * 108;
-          const sx = bx + wx2 * cam.z;
-          ctx.fillStyle = 'rgba(126,150,148,0.34)';
-          ctx.fillRect(sx, bodyY + 44 * cam.z, 66 * cam.z, 72 * cam.z);
-          ctx.strokeStyle = '#101317'; ctx.lineWidth = 3; ctx.strokeRect(sx, bodyY + 44 * cam.z, 66 * cam.z, 72 * cam.z);
-          if (k === 2 || k === 5) {
-            const fx = sx + 33 * cam.z, fy = bodyY + 116 * cam.z;
-            ctx.strokeStyle = 'rgba(10,13,15,0.85)'; ctx.lineWidth = 5 * cam.z;
-            ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 44 * cam.z); ctx.stroke();
-            ctx.fillStyle = 'rgba(10,13,15,0.85)';
-            ctx.beginPath(); ctx.arc(fx, fy - 54 * cam.z, 9 * cam.z, 0, TAU); ctx.fill();
-          }
-        }
-        // the doors — one set, opens onto the platform
-        {
-          const dx = bx + 430 * cam.z;
-          const open = R.trainDoor;
-          ctx.fillStyle = '#262c32';
-          ctx.fillRect(dx, bodyY + 30 * cam.z, 88 * cam.z, 210 * cam.z);
-          if (open > 0.01) {
-            ctx.fillStyle = '#05070a';
-            ctx.fillRect(dx + 4 * cam.z, bodyY + 34 * cam.z, 80 * cam.z, 202 * cam.z);
-          }
-          const half = 44 * cam.z, sl = open * half;
-          ctx.fillStyle = '#2c333a';
-          ctx.fillRect(dx, bodyY + 30 * cam.z, half - sl, 210 * cam.z);
-          ctx.fillRect(dx + half + sl, bodyY + 30 * cam.z, half - sl, 210 * cam.z);
-          ctx.strokeStyle = '#101317'; ctx.lineWidth = 3;
-          ctx.strokeRect(dx, bodyY + 30 * cam.z, half - sl, 210 * cam.z);
-          ctx.strokeRect(dx + half + sl, bodyY + 30 * cam.z, half - sl, 210 * cam.z);
-        }
       }
     }
 
@@ -722,6 +656,78 @@
       }
       // cavern elevator
       drawElevator(ctx, toS(2600), cf, cam, R.elevDoor, R, t);
+    }
+
+    // ── the 2:00 AM train ── true scale: ~2× the guard's height, longer than the frame
+    {
+      const tx = R.trainX;
+      if (tx > 400 && tx < 3200) {
+        const bx = toS(tx), bedY = toY(950);
+        const BH = 560, LEN = 1800;
+        const bodyY = bedY - BH * cam.z, len = LEN * cam.z;
+        ctx.fillStyle = '#1c2126';
+        ctx.beginPath(); ctx.roundRect(bx, bodyY, len, BH * cam.z, 22 * cam.z); ctx.fill();
+        ctx.strokeStyle = '#0e1114'; ctx.lineWidth = 5 * cam.z; ctx.stroke();
+        // roof band
+        ctx.fillStyle = '#171c20';
+        ctx.fillRect(bx + 8 * cam.z, bodyY + 6 * cam.z, len - 16 * cam.z, 26 * cam.z);
+        // undercarriage + bogies
+        ctx.fillStyle = '#14181c';
+        ctx.fillRect(bx + 30 * cam.z, bedY - 64 * cam.z, len - 60 * cam.z, 46 * cam.z);
+        for (const wx2 of [90, 220, 350, 1500, 1630]) {
+          ctx.fillStyle = '#0e1114';
+          ctx.beginPath(); ctx.arc(bx + wx2 * cam.z, bedY - 26 * cam.z, 30 * cam.z, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx + wx2 * cam.z, bedY - 26 * cam.z, 11 * cam.z, 0, TAU); ctx.fill();
+        }
+        // cab + headlights at the leading (left) end
+        ctx.fillStyle = '#262c32';
+        ctx.fillRect(bx, bodyY, 78 * cam.z, BH * cam.z);
+        ctx.fillStyle = '#d8e6da';
+        ctx.shadowColor = '#cfe4d4'; ctx.shadowBlur = 26;
+        ctx.beginPath(); ctx.arc(bx + 26 * cam.z, bedY - 190 * cam.z, 14 * cam.z, 0, TAU);
+        ctx.arc(bx + 26 * cam.z, bedY - 90 * cam.z, 14 * cam.z, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+        const hg = ctx.createRadialGradient(bx, bedY - 140 * cam.z, 6, bx, bedY - 140 * cam.z, 340 * cam.z);
+        hg.addColorStop(0, 'rgba(220,235,225,0.4)');
+        hg.addColorStop(1, 'rgba(220,235,225,0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(bx - 360 * cam.z, bedY - 480 * cam.z, 720 * cam.z, 720 * cam.z);
+        // lit windows — two of them hold still silhouettes
+        const rndT = mulberry32(41);
+        for (let k = 0; k < 8; k++) {
+          const wx2 = 150 + k * 190;
+          const sx = bx + wx2 * cam.z;
+          ctx.fillStyle = 'rgba(126,150,148,0.34)';
+          ctx.fillRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
+          ctx.strokeStyle = '#101317'; ctx.lineWidth = 3; ctx.strokeRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
+          if (k === 2 || k === 5) {
+            const fx = sx + 56 * cam.z, fy = bodyY + 186 * cam.z;
+            ctx.strokeStyle = 'rgba(10,13,15,0.85)'; ctx.lineWidth = 6 * cam.z;
+            ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 76 * cam.z); ctx.stroke();
+            ctx.fillStyle = 'rgba(10,13,15,0.85)';
+            ctx.beginPath(); ctx.arc(fx, fy - 92 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
+          }
+        }
+        // the doors — one set, opens onto the platform
+        {
+          const dx = bx + 430 * cam.z;
+          const open = R.trainDoor;
+          const dTop = bodyY + 78 * cam.z, dH = 452 * cam.z;
+          ctx.fillStyle = '#262c32';
+          ctx.fillRect(dx, dTop, 130 * cam.z, dH);
+          if (open > 0.01) {
+            ctx.fillStyle = '#05070a';
+            ctx.fillRect(dx + 6 * cam.z, dTop + 6 * cam.z, 118 * cam.z, dH - 12 * cam.z);
+          }
+          const half = 65 * cam.z, sl = open * half;
+          ctx.fillStyle = '#2c333a';
+          ctx.fillRect(dx, dTop, half - sl, dH);
+          ctx.fillRect(dx + half + sl, dTop, half - sl, dH);
+          ctx.strokeStyle = '#101317'; ctx.lineWidth = 3;
+          ctx.strokeRect(dx, dTop, half - sl, dH);
+          ctx.strokeRect(dx + half + sl, dTop, half - sl, dH);
+        }
+      }
     }
 
     // ── characters ──
