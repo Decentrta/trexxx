@@ -41,6 +41,7 @@
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.43, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
+    walkBack: { lean: -0.02, headTilt: 0, headTurn: -0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
     creep: { lean: 0.12, headTilt: 0.14, headTurn: 0.15, crouch: 0.14, Ls: -14, Le: 18, Rs: 14, Re: 18, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 1, cycle: 5.5 },
     down: { lean: 0.3, headTilt: 0.95, headTurn: 0, crouch: 0.04, Ls: 4, Le: 6, Rs: -4, Re: 6, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
@@ -243,11 +244,11 @@
   }
 
   function drawElevator(ctx, hx, floorY, cam, open, R, t) {
-    const fw = 120 * cam.z, fh = toY2(280, floorY, cam);
+    const fw = 210 * cam.z, fh = toY2(400, floorY, cam);
     ctx.fillStyle = '#181b1f';
-    ctx.fillRect(hx - fw / 2 - 14 * cam.z, floorY - fh - 20 * cam.z, fw + 28 * cam.z, fh + 20 * cam.z);
+    ctx.fillRect(hx - fw / 2 - 16 * cam.z, floorY - fh - 22 * cam.z, fw + 32 * cam.z, fh + 22 * cam.z);
     ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 4 * cam.z;
-    ctx.strokeRect(hx - fw / 2 - 14 * cam.z, floorY - fh - 20 * cam.z, fw + 28 * cam.z, fh + 20 * cam.z);
+    ctx.strokeRect(hx - fw / 2 - 16 * cam.z, floorY - fh - 22 * cam.z, fw + 32 * cam.z, fh + 22 * cam.z);
     if (open > 0.01) {
       ctx.fillStyle = '#04050a';
       ctx.fillRect(hx - fw / 2, floorY - fh, fw, fh);
@@ -261,12 +262,12 @@
     ctx.strokeRect(hx + slide, floorY - fh, half - slide, fh);
     ctx.beginPath(); ctx.moveTo(hx + slide - 3 * cam.z, floorY - fh); ctx.lineTo(hx + slide - 3 * cam.z, floorY); ctx.stroke();
     ctx.fillStyle = '#14171b';
-    ctx.fillRect(hx + half + 22 * cam.z, floorY - fh * 0.62, 16 * cam.z, 40 * cam.z);
+    ctx.fillRect(hx + half + 26 * cam.z, floorY - fh * 0.58, 20 * cam.z, 48 * cam.z);
     ctx.fillStyle = '#c9a22a';
-    ctx.beginPath(); ctx.arc(hx + half + 30 * cam.z, floorY - fh * 0.62 + 12 * cam.z, 4.5 * cam.z, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx + half + 36 * cam.z, floorY - fh * 0.58 + 14 * cam.z, 5 * cam.z, 0, TAU); ctx.fill();
     ctx.fillStyle = '#1a1e23';
-    ctx.fillRect(hx - 34 * cam.z, floorY - fh - 52 * cam.z, 68 * cam.z, 26 * cam.z);
-    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 34 * cam.z, floorY - fh - 52 * cam.z, 68 * cam.z, 26 * cam.z);
+    ctx.fillRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
+    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
   }
   function toY2(wy, floorY, cam) { return floorY - (FLOOR - wy) * cam.z; }
 
@@ -726,6 +727,22 @@
           ctx.strokeStyle = '#101317'; ctx.lineWidth = 3;
           ctx.strokeRect(dx, dTop, half - sl, dH);
           ctx.strokeRect(dx + half + sl, dTop, half - sl, dH);
+          // something standing in the open doorway
+          if (open > 0.5) {
+            const fx = dx + 65 * cam.z, fy = dTop + dH;
+            ctx.strokeStyle = '#05070a'; ctx.fillStyle = '#05070a'; ctx.lineWidth = 7 * cam.z;
+            ctx.globalAlpha = Math.min(1, (open - 0.5) * 4);
+            ctx.beginPath();
+            ctx.moveTo(fx - 12 * cam.z, fy); ctx.lineTo(fx - 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx + 12 * cam.z, fy); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx - 3 * cam.z, fy - 140 * cam.z); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx, fy - 140 * cam.z); ctx.lineTo(fx, fy - 290 * cam.z); ctx.stroke();
+            ctx.beginPath(); ctx.arc(fx, fy - 322 * cam.z, 24 * cam.z, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(210,220,205,0.55)';
+            ctx.beginPath(); ctx.arc(fx - 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU);
+            ctx.arc(fx + 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
         }
       }
     }

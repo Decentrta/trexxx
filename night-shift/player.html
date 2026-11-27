@@ -245,14 +245,14 @@ const S = {
   title: 'THE NIGHT SHIFT',
   clock: [[0, 107], [78, 119], [82, 120], [240, 120], [300, 131], [360, 134]],
   crtOn: [[0, 0], [25, 0], [27, 1], [58, 1], [60, 0], [360, 0]],
-  trainX: [[0, 2450], [76, 2450], [88, 520], [102, 520], [114, 2450], [360, 2450]],
+  trainX: [[0, 2450], [76, 2450], [88, 700], [102, 700], [114, 2450], [360, 2450]],
   trainDoor: [[0, 0], [87, 0], [90, 1], [101, 1], [104, 0], [360, 0]],
   elevDoor: [[0, 0], [247, 0], [250, 1], [253, 1], [255, 0], [261, 0], [263, 1], [265.5, 0], [266, 0], [306, 0], [309, 1], [313, 1], [315, 0], [360, 0]],
   torchA: [[0, 0], [195, 0], [197, 1], [254, 1], [255, 0], [261, 0], [263, 1], [345, 1], [346, 0], [360, 0]],
   platLight: [[0, 1], [78, 1], [82, 0.55], [100, 0.55], [106, 1], [360, 1]],
   phoneShake: [[0, 0], [134, 0], [135.2, 1], [136.4, 0], [138, 0], [139.2, 1], [140.4, 0], [141, 0], [142.2, 1], [143.4, 0], [145, 0], [146.2, 1], [147.4, 0], [360, 0]],
   hudOn: [[0, 1], [253, 1], [254, 0], [262, 0], [263, 1], [360, 1]],
-  prints: [[104, 1060], [105.5, 1105], [107, 1150], [108.5, 1195], [110, 1228], [111.5, 1280, 950], [113, 1345, 950]],
+  prints: [[104, 1140], [105.5, 1185], [107, 1230], [108.5, 1290, 950], [110, 1360, 950], [111.5, 1425, 950], [113, 1480, 950]],
   boothPrints: [[151.5, 660], [153, 620], [154.5, 580], [156, 540], [157.5, 500]],
   shots: [
     { t0: 0, t1: 8, cx: 420, z: 0.95 },
@@ -285,19 +285,19 @@ const S = {
     guard: {
       x: 240, h: 290, build: { w: 1.0 }, acc: ['cap', 'badge', 'torch'],
       yk: [[0, 880], [192, 880], [193.2, 854], [194.1, 828], [194.9, 802], [195.6, 776], [254, 776], [262, 950], [360, 950]],
-      xk: [[0, 240], [4, 240], [14, 470], [62, 470], [64, 470], [76, 1100], [106, 1100], [112, 950], [114, 950], [130, 470], [131, 470], [181, 470], [192, 1500], [196, 1730], [206, 2000], [216, 2160], [238, 2160], [244, 2490], [248, 2490], [251, 2470], [254, 2470], [262, 2600], [272, 2600], [284, 2790], [292, 2790], [300, 2550], [318, 2550], [322, 2660], [360, 2660]],
+      xk: [[0, 240], [4, 240], [14, 470], [62, 470], [64, 470], [70, 640], [114, 640], [119, 560], [124, 470], [131, 470], [181, 470], [192, 1500], [196, 1730], [206, 2000], [216, 2160], [238, 2160], [244, 2490], [248, 2490], [251, 2470], [254, 2470], [262, 2600], [272, 2600], [284, 2790], [292, 2790], [300, 2550], [318, 2550], [322, 2660], [360, 2660]],
       kfs: [
         [0, 'idle'], [4, 'idle'], [5, 'walk'], [13, 'walk'], [15, 'idle'], [16, 'sit'],
-        [26, 'sit'], [60, 'sit'], [62, 'sit'], [64, 'walk'], [75, 'walk'], [77, 'idle'],
-        [84, 'down'], [105, 'down'], [110, 'stare'], [114, 'back'], [120, 'back'],
-        [122, 'walk'], [129, 'walk'], [131, 'sit'],
+        [26, 'sit'], [60, 'sit'], [62, 'sit'], [64, 'walk'], [70, 'walk'], [72, 'idle'],
+        [84, 'down'], [105, 'down'], [110, 'stare'], [116, 'walkBack'], [124, 'walkBack'], [126, 'idle'],
+        [131, 'sit'],
         [135, 'stare'], [142, 'stare'], [143, 'reach'], [144.6, 'reach'], [145, 'frozen'], [147, 'frozen'],
         [148, 'hide'], [155, 'hide'], [156, 'hide', { Rs: 116, Re: -128 }], [171, 'hide', { Rs: 116, Re: -128 }],
         [172, 'idle'], [176, 'stare'], [180, 'idle'],
         [182, 'run'], [191, 'run'], [193, 'walk'], [196, 'walk'], [205, 'walk'], [207, 'creep'], [215, 'creep'],
         [216, 'idle'], [228, 'idle'], [233, 'stare', { headTurn: 0.5 }], [237, 'idle', { headTurn: 0.5 }],
         [239, 'run'], [244, 'run'], [246, 'press'], [249, 'press'], [251, 'walk'], [253, 'idle'],
-        [262, 'idle'], [266, 'shock'], [270, 'idle'], [284, 'stare'], [292, 'stare'], [294, 'walk'], [299, 'walk'],
+        [262, 'idle'], [266, 'shock'], [270, 'idle'], [284, 'stare'], [292, 'stare'], [294, 'walkBack'], [299, 'walkBack'],
         [302, 'press'], [305, 'press'], [306, 'shock'], [310, 'idle'],
         [322, 'reach'], [324, 'reach'], [326, 'down'], [334, 'down'], [335, 'stare', { headTurn: 0.5 }], [338, 'stare', { headTurn: 0.5 }],
         [339, 'sign'], [344, 'sign'], [345, 'idle'],
@@ -543,6 +543,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.43, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
+    walkBack: { lean: -0.02, headTilt: 0, headTurn: -0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
     creep: { lean: 0.12, headTilt: 0.14, headTurn: 0.15, crouch: 0.14, Ls: -14, Le: 18, Rs: 14, Re: 18, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 1, cycle: 5.5 },
     down: { lean: 0.3, headTilt: 0.95, headTurn: 0, crouch: 0.04, Ls: 4, Le: 6, Rs: -4, Re: 6, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
@@ -745,11 +746,11 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
   }
 
   function drawElevator(ctx, hx, floorY, cam, open, R, t) {
-    const fw = 120 * cam.z, fh = toY2(280, floorY, cam);
+    const fw = 210 * cam.z, fh = toY2(400, floorY, cam);
     ctx.fillStyle = '#181b1f';
-    ctx.fillRect(hx - fw / 2 - 14 * cam.z, floorY - fh - 20 * cam.z, fw + 28 * cam.z, fh + 20 * cam.z);
+    ctx.fillRect(hx - fw / 2 - 16 * cam.z, floorY - fh - 22 * cam.z, fw + 32 * cam.z, fh + 22 * cam.z);
     ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 4 * cam.z;
-    ctx.strokeRect(hx - fw / 2 - 14 * cam.z, floorY - fh - 20 * cam.z, fw + 28 * cam.z, fh + 20 * cam.z);
+    ctx.strokeRect(hx - fw / 2 - 16 * cam.z, floorY - fh - 22 * cam.z, fw + 32 * cam.z, fh + 22 * cam.z);
     if (open > 0.01) {
       ctx.fillStyle = '#04050a';
       ctx.fillRect(hx - fw / 2, floorY - fh, fw, fh);
@@ -763,12 +764,12 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.strokeRect(hx + slide, floorY - fh, half - slide, fh);
     ctx.beginPath(); ctx.moveTo(hx + slide - 3 * cam.z, floorY - fh); ctx.lineTo(hx + slide - 3 * cam.z, floorY); ctx.stroke();
     ctx.fillStyle = '#14171b';
-    ctx.fillRect(hx + half + 22 * cam.z, floorY - fh * 0.62, 16 * cam.z, 40 * cam.z);
+    ctx.fillRect(hx + half + 26 * cam.z, floorY - fh * 0.58, 20 * cam.z, 48 * cam.z);
     ctx.fillStyle = '#c9a22a';
-    ctx.beginPath(); ctx.arc(hx + half + 30 * cam.z, floorY - fh * 0.62 + 12 * cam.z, 4.5 * cam.z, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(hx + half + 36 * cam.z, floorY - fh * 0.58 + 14 * cam.z, 5 * cam.z, 0, TAU); ctx.fill();
     ctx.fillStyle = '#1a1e23';
-    ctx.fillRect(hx - 34 * cam.z, floorY - fh - 52 * cam.z, 68 * cam.z, 26 * cam.z);
-    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 34 * cam.z, floorY - fh - 52 * cam.z, 68 * cam.z, 26 * cam.z);
+    ctx.fillRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
+    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 2; ctx.strokeRect(hx - 48 * cam.z, floorY - fh - 58 * cam.z, 96 * cam.z, 32 * cam.z);
   }
   function toY2(wy, floorY, cam) { return floorY - (FLOOR - wy) * cam.z; }
 
@@ -1228,6 +1229,22 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
           ctx.strokeStyle = '#101317'; ctx.lineWidth = 3;
           ctx.strokeRect(dx, dTop, half - sl, dH);
           ctx.strokeRect(dx + half + sl, dTop, half - sl, dH);
+          // something standing in the open doorway
+          if (open > 0.5) {
+            const fx = dx + 65 * cam.z, fy = dTop + dH;
+            ctx.strokeStyle = '#05070a'; ctx.fillStyle = '#05070a'; ctx.lineWidth = 7 * cam.z;
+            ctx.globalAlpha = Math.min(1, (open - 0.5) * 4);
+            ctx.beginPath();
+            ctx.moveTo(fx - 12 * cam.z, fy); ctx.lineTo(fx - 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx + 12 * cam.z, fy); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx - 3 * cam.z, fy - 140 * cam.z); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
+            ctx.moveTo(fx, fy - 140 * cam.z); ctx.lineTo(fx, fy - 290 * cam.z); ctx.stroke();
+            ctx.beginPath(); ctx.arc(fx, fy - 322 * cam.z, 24 * cam.z, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(210,220,205,0.55)';
+            ctx.beginPath(); ctx.arc(fx - 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU);
+            ctx.arc(fx + 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
         }
       }
     }
