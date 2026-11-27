@@ -46,22 +46,22 @@
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     down: { lean: 1.32, headTilt: 0.3, headTurn: 0, crouch: 0, Ls: 12, Le: 10, Rs: -10, Re: 6, Lh: 6, Lk: 3, Rh: -6, Rk: -2, phase: 0, cycle: 0 },
     kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
-    sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.31, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
+    sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.43, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
     lieBed: { lean: 1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
-    sitBed: { lean: 0.02, headTilt: 0.04, headTurn: -0.1, crouch: 0.2, Ls: -4, Le: 10, Rs: 4, Re: 10, Lh: -50, Lk: 50, Rh: 50, Rk: -50, phase: 0, cycle: 0 },
+    sitBed: { lean: 0.02, headTilt: 0.04, headTurn: -0.1, crouch: 0.05, Ls: -4, Le: 10, Rs: 4, Re: 10, Lh: -50, Lk: 50, Rh: 50, Rk: -50, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
-    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 116, Le: -44, Rs: 124, Re: -48, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     dial: { lean: 0.02, headTilt: 0.06, headTurn: 0.2, crouch: 0.04, Ls: -6, Le: 10, Rs: 118, Re: -92, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     cower: { lean: 0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.62, Ls: 40, Le: -78, Rs: 52, Re: -84, Lh: -50, Lk: 80, Rh: 34, Rk: -72, phase: 0, cycle: 0 },
     tiltHead: { lean: 0, headTilt: 0.62, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -10, Le: 16, Rs: 74, Re: -96, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    twist: { lean: -0.06, headTilt: -0.5, headTurn: 0.5, crouch: 0.14, Ls: 70, Le: -30, Rs: -46, Re: 22, Lh: -16, Lk: 22, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -74, Le: 96, Rs: 8, Re: 14, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    twist: { lean: -0.06, headTilt: -0.5, headTurn: 0.5, crouch: 0.14, Ls: -12, Le: 24, Rs: 34, Re: -62, Lh: -16, Lk: 22, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
-    frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
+    frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
   };
   function poseAt(kfs, t) {
     if (!kfs || !kfs.length) return { ...P.idle };
@@ -87,7 +87,7 @@
     const speed = Math.abs(st.speed || 0);
     const bw = (st.build && st.build.w) || 1;
     const cyc = pose.cycle || (speed > 18 && !st.noStep ? 5.5 : 0);
-    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.075 : 0.055) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
     if (cyc) {
       const isRun = cyc > 8;
@@ -106,7 +106,7 @@
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
-    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
+    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -4 * s * clamp(speed / 120, 0, 1) : 0));
     ctx.rotate(pose.lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.lineWidth = lw;
@@ -442,8 +442,8 @@
         ctx.moveTo(sx + 26 * cam.z, toY(760)); ctx.lineTo(sx + 26 * cam.z, floorY);
         ctx.stroke();
         ctx.fillStyle = '#3a2c20';
-        ctx.fillRect(sx - 30 * cam.z, toY(748), 60 * cam.z, 12 * cam.z);
-        ctx.fillRect(sx + (chx === 1210 ? 18 : -30) * cam.z, toY(620), 12 * cam.z, toY(748) - toY(620));
+        ctx.fillRect(sx - 30 * cam.z, toY(762), 60 * cam.z, 12 * cam.z);
+        ctx.fillRect(sx + (chx === 1210 ? 18 : -30) * cam.z, toY(620), 12 * cam.z, toY(762) - toY(620));
       }
     }
 

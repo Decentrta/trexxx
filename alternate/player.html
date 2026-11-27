@@ -233,11 +233,13 @@ const S = {
     wife: {
       x: 560, h: 285, build: { w: 0.95 }, acc: ['hair'],
       yk: [[0, 880], [400, 880]],
-      xk: [[0, 560], [112, 560], [118, 560], [124, 1240], [152, 1240], [158, 1240], [166, 1560], [180, 1620], [186, 1700], [200, 1700], [206, 1700], [214, 1700], [216, 1720], [228, 1900], [240, 1900], [246, 1900], [254, 2160], [262, 2160], [266, 2240], [282, 2240], [284, 2290], [300, 2310], [400, 2310]],
+      xk: [[0, 560], [112, 560], [118, 560], [126, 1400], [158, 1400], [166, 1560], [180, 1620], [186, 1700], [200, 1700], [206, 1700], [214, 1700], [216, 1720], [228, 1900], [240, 1900], [246, 1900], [254, 2160], [262, 2160], [266, 2240], [282, 2240], [284, 2290], [300, 2310], [400, 2310]],
       kfs: [
         [0, 'sit'], [62, 'sit'], [66, 'idle'], [70, 'stare'], [76, 'stare'],
-        [84, 'frozen'], [92, 'frozen'], [93, 'shock'], [110, 'shock'], [112, 'walk'], [122, 'walk'], [124, 'sit'],
-        [152, 'sit'], [156, 'idle'], [158, 'stare'], [162, 'back'], [180, 'back'],
+        [84, 'frozen'], [92, 'frozen'], [93, 'shock'], [110, 'shock'], [112, 'walk'], [125, 'walk'], [127, 'sit'],
+        [131, 'chew', { headTurn: -0.3 }], [135, 'sit', { headTurn: -0.3 }], [139, 'chew', { headTurn: -0.3 }],
+        [143, 'sit', { headTurn: -0.3 }], [147, 'chew', { headTurn: -0.3 }], [151, 'sit', { headTurn: -0.3 }],
+        [156, 'idle'], [158, 'stare', { headTurn: -0.3 }], [162, 'back'], [180, 'back'],
         [184, 'reach'], [188, 'dial'], [196, 'dial'], [198, 'back'], [202, 'back'],
         [204, 'reach'], [210, 'reach'], [212, 'shock'], [222, 'shock'], [224, 'back'], [240, 'back'],
         [242, 'frozen'], [246, 'run'], [252, 'run'], [256, 'press'], [261, 'press'], [262, 'idle'],
@@ -257,14 +259,15 @@ const S = {
       x: 620, h: 320, build: { w: 1.15 }, acc: ['coat', 'grin'],
       coatA: [[0, 1], [12, 1], [14, 0], [400, 0]],
       smileKf: [[0, 0], [8, 1], [154, 1], [157, 0], [400, 0]],
-      xk: [[0, 300], [8, 300], [13, 345], [14, 345], [15, 380], [24, 620], [62, 620], [120, 620], [126, 1400], [152, 1400], [158, 1400], [166, 1420], [186, 1780], [249, 1780], [249.1, 1860], [250, 1860], [250.1, 1935], [251, 1935], [251.1, 2010], [252, 2010], [252.1, 2080], [253, 2080], [253.1, 2140], [254, 2140], [400, 2140]],
+      xk: [[0, 300], [8, 300], [13, 345], [14, 345], [15, 380], [24, 620], [62, 620], [118, 620], [130, 1210], [158, 1210], [166, 1240], [186, 1580], [249, 1580], [249.1, 1655], [250, 1655], [250.1, 1730], [251, 1730], [251.1, 1805], [252, 1805], [252.1, 1880], [253, 1880], [253.1, 1955], [254, 1955], [400, 1955]],
       kfs: [
         [0, 'idle'], [8, 'walk'], [12, 'walk'], [13, 'reach'], [14, 'reach'], [15, 'walk'], [23, 'walk'], [24, 'idle'],
         [62, 'idle'], [66, 'tiltHead'], [70, 'idle'], [76, 'stare'], [84, 'frozen'], [92, 'frozen'],
-        [93, 'idle'], [118, 'stare'], [120, 'walk'], [125, 'walk'], [126, 'sit'], [130, 'chew', { headTurn: -0.35 }],
-        [134, 'sit', { headTurn: 0.1 }], [136, 'chew', { headTurn: -0.35 }], [140, 'sit', { headTurn: 0.1 }],
-        [142, 'chew', { headTurn: -0.35 }], [146, 'sit', { headTurn: 0.1 }], [148, 'chew', { headTurn: -0.35 }],
-        [152, 'chew', { headTurn: -0.35 }], [156, 'sit', { headTurn: 0.1 }], [158, 'idle'], [162, 'walk'], [185, 'walk'], [186, 'idle'],
+        [93, 'idle'], [118, 'stare'], [121, 'walk'], [129, 'walk'], [131, 'sit', { crouch: 0.656, headTurn: 0.3 }],
+        [134, 'chew', { crouch: 0.656, headTurn: 0.35 }], [138, 'sit', { crouch: 0.656, headTurn: 0.3 }],
+        [141, 'chew', { crouch: 0.656, headTurn: 0.35 }], [145, 'sit', { crouch: 0.656, headTurn: 0.3 }],
+        [148, 'chew', { crouch: 0.656, headTurn: 0.35 }], [152, 'chew', { crouch: 0.656, headTurn: 0.35 }],
+        [156, 'sit', { crouch: 0.656, headTurn: 0.3 }], [158, 'idle'], [162, 'walk'], [184, 'walk'], [186, 'idle'],
         [218, 'tiltHead'], [222, 'tiltHead'], [223, 'idle'],
         [240, 'idle'], [248, 'idle'], [249, 'shock'], [253, 'shock'], [254, 'idle'],
       ],
@@ -292,10 +295,10 @@ const S = {
     { t: 97, txt: 'LILY IS TERRIFIED OF BEARS.', d: 2.6 },
     { t: 101, txt: 'THE BEAR NIGHT LIGHT KEEPS THE MONSTERS AWAY.', d: 3 },
     { t: 106, txt: 'THE REAL HIM KNEW THAT.', d: 2.6 },
-    { t: 130, txt: 'HE WASN\'T EATING.', d: 2.4 },
-    { t: 136, txt: 'HE CHEWED WHEN SHE CHEWED.', d: 2.6 },
-    { t: 142, txt: 'HE DRANK WHEN SHE DRANK.', d: 2.4 },
-    { t: 148, txt: 'HE WATCHED HER MOUTH, NOT HIS PLATE.', d: 3 },
+    { t: 133, txt: 'HE WASN\'T EATING.', d: 2.4 },
+    { t: 137, txt: 'HE CHEWED WHEN SHE CHEWED.', d: 2.6 },
+    { t: 141, txt: 'HE DRANK WHEN SHE DRANK.', d: 2.4 },
+    { t: 146, txt: 'HE WATCHED HER MOUTH, NOT HIS PLATE.', d: 3 },
     { t: 154, txt: '"YOU\'RE NOT HIM."', d: 2.4, col: '#e8e2d4' },
     { t: 159, txt: 'THE SMILE DROPPED.', d: 2.4 },
     { t: 170, txt: 'HE DIDN\'T MOVE.', d: 2.4 },
@@ -356,7 +359,7 @@ const S = {
       [6, 'keys'], [8, 'doorCreak'], [12, 'coatHang'],
       [15, 'stepH'], [18, 'stepH'], [21, 'stepH'], [24, 'stepH'],
       [85, 'silenceIn'], [93, 'silenceOut'],
-      [126, 'plateSet'], [136, 'chewA'], [142, 'chewA'], [148, 'chewA'],
+      [130, 'plateSet'], [137, 'chewA'], [141, 'chewA'], [146, 'chewA'],
       [154, 'staticLow'], [159, 'staticLow'],
       [186, 'phoneDial'], [202, 'phoneRing'], [206, 'phoneRing'], [210, 'phoneRing'],
       [220, 'voiceG'],
@@ -421,22 +424,22 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     idle: { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     down: { lean: 1.32, headTilt: 0.3, headTurn: 0, crouch: 0, Ls: 12, Le: 10, Rs: -10, Re: 6, Lh: 6, Lk: 3, Rh: -6, Rk: -2, phase: 0, cycle: 0 },
     kneel: { lean: 0.14, headTilt: 0.24, headTurn: -0.2, crouch: 0.5, Ls: -14, Le: 8, Rs: 10, Re: 8, Lh: -30, Lk: 80, Rh: 6, Rk: -10, phase: 0, cycle: 0 },
-    sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.31, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
+    sit: { lean: 0.06, headTilt: 0.02, headTurn: 0.1, crouch: 0.43, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
     lieBed: { lean: 1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
-    sitBed: { lean: 0.02, headTilt: 0.04, headTurn: -0.1, crouch: 0.2, Ls: -4, Le: 10, Rs: 4, Re: 10, Lh: -50, Lk: 50, Rh: 50, Rk: -50, phase: 0, cycle: 0 },
+    sitBed: { lean: 0.02, headTilt: 0.04, headTurn: -0.1, crouch: 0.05, Ls: -4, Le: 10, Rs: 4, Re: 10, Lh: -50, Lk: 50, Rh: 50, Rk: -50, phase: 0, cycle: 0 },
     walk: { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 55, Rs: 20, Re: 55, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
-    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 116, Le: -44, Rs: 124, Re: -48, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -44, Le: -24, Rs: 44, Re: 24, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     dial: { lean: 0.02, headTilt: 0.06, headTurn: 0.2, crouch: 0.04, Ls: -6, Le: 10, Rs: 118, Re: -92, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     cower: { lean: 0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.62, Ls: 40, Le: -78, Rs: 52, Re: -84, Lh: -50, Lk: 80, Rh: 34, Rk: -72, phase: 0, cycle: 0 },
     tiltHead: { lean: 0, headTilt: 0.62, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -10, Le: 16, Rs: 74, Re: -96, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    twist: { lean: -0.06, headTilt: -0.5, headTurn: 0.5, crouch: 0.14, Ls: 70, Le: -30, Rs: -46, Re: 22, Lh: -16, Lk: 22, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    chew: { lean: 0.04, headTilt: 0.14, headTurn: 0.4, crouch: 0.05, Ls: -74, Le: 96, Rs: 8, Re: 14, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    twist: { lean: -0.06, headTilt: -0.5, headTurn: 0.5, crouch: 0.14, Ls: -12, Le: 24, Rs: 34, Re: -62, Lh: -16, Lk: 22, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
-    frozen: { lean: 0.26, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 74, Le: -30, Rs: 96, Re: -10, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
+    frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
   };
   function poseAt(kfs, t) {
     if (!kfs || !kfs.length) return { ...P.idle };
@@ -462,7 +465,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     const speed = Math.abs(st.speed || 0);
     const bw = (st.build && st.build.w) || 1;
     const cyc = pose.cycle || (speed > 18 && !st.noStep ? 5.5 : 0);
-    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.018 : 0.0245) + (seed || 0) : 0;
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.075 : 0.055) + (seed || 0) : 0;
     let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
     if (cyc) {
       const isRun = cyc > 8;
@@ -481,7 +484,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
-    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -8 * s * clamp(speed / 120, 0, 1) : 0));
+    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -4 * s * clamp(speed / 120, 0, 1) : 0));
     ctx.rotate(pose.lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.lineWidth = lw;
@@ -817,8 +820,8 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         ctx.moveTo(sx + 26 * cam.z, toY(760)); ctx.lineTo(sx + 26 * cam.z, floorY);
         ctx.stroke();
         ctx.fillStyle = '#3a2c20';
-        ctx.fillRect(sx - 30 * cam.z, toY(748), 60 * cam.z, 12 * cam.z);
-        ctx.fillRect(sx + (chx === 1210 ? 18 : -30) * cam.z, toY(620), 12 * cam.z, toY(748) - toY(620));
+        ctx.fillRect(sx - 30 * cam.z, toY(762), 60 * cam.z, 12 * cam.z);
+        ctx.fillRect(sx + (chx === 1210 ? 18 : -30) * cam.z, toY(620), 12 * cam.z, toY(762) - toY(620));
       }
     }
 
