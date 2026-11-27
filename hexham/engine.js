@@ -50,7 +50,7 @@
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     reachL: { lean: 0.12, headTilt: 0.04, headTurn: -0.3, crouch: 0, Ls: -84, Le: 6, Rs: -8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     kneel: { lean: 0.16, headTilt: 0.55, headTurn: 0.2, crouch: 0.74, Ls: 34, Le: 26, Rs: 42, Re: 22, Lh: 58, Lk: -72, Rh: -30, Rk: 74, phase: 0, cycle: 0 },
-    dig: { lean: 0.2, headTilt: 0.5, headTurn: 0.2, crouch: 0.12, Ls: -18, Le: 16, Rs: 66, Re: -26, Lh: -8, Lk: 8, Rh: 8, Rk: -8, phase: 0, cycle: 0 },
+    dig: { lean: 0.24, headTilt: 0.5, headTurn: 0.2, crouch: 0.14, Ls: -18, Le: 16, Rs: 66, Re: -26, Lh: -14, Lk: 6, Rh: 12, Rk: -6, phase: 0, cycle: 0 },
     carry: { lean: 0.04, headTilt: 0.02, headTurn: 0.12, crouch: 0, Ls: 38, Le: 34, Rs: 44, Re: 30, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     carryBack: { lean: -0.02, headTilt: 0, headTurn: -0.15, crouch: 0, Ls: 38, Le: 34, Rs: 44, Re: 30, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     type: { lean: 0.16, headTilt: 0.12, headTurn: 0.12, crouch: 0.4, Ls: 46, Le: 22, Rs: 54, Re: 26, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
@@ -100,6 +100,10 @@
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
     const lw = 14 * s * bw;
+    if (!pose.cycle && speed < 6) {
+      const br = Math.sin(t * 1.6 + (seed || 0) * 2.7);
+      Ls += 1.6 * br; Rs += 1.6 * br; Le += 1.1 * br; Re += 1.1 * br;
+    }
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
@@ -124,7 +128,7 @@
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
     if (st.acc && st.acc.includes('shovel') && st.shovelA != null && st.shovelA > 0.02) {
-      const a = -0.55 - 1.15 * (st.shovelA != null ? st.shovelA : 0.35);
+      const a = -0.35 - 1.15 * ((st.shovelA != null ? st.shovelA : 0.35) - 0.35);
       const hx2 = handR[0], hy2 = handR[1];
       ctx.save(); ctx.translate(hx2, hy2); ctx.rotate(a);
       ctx.strokeStyle = '#7a6a4e'; ctx.lineWidth = 5 * s;
@@ -136,11 +140,15 @@
     }
     if (st.acc && st.acc.includes('bat') && (st.batA == null || st.batA > 0.02)) {
       const hx2 = handR[0], hy2 = handR[1];
-      ctx.save(); ctx.translate(hx2, hy2); ctx.rotate(-0.9);
-      ctx.strokeStyle = '#a08a62'; ctx.lineWidth = 7 * s;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 150 * s); ctx.stroke();
-      ctx.lineWidth = 10 * s;
-      ctx.beginPath(); ctx.moveTo(0, 90 * s); ctx.lineTo(0, 150 * s); ctx.stroke();
+      ctx.save(); ctx.translate(hx2, hy2); ctx.rotate(-0.24);
+      ctx.strokeStyle = '#8a7350'; ctx.lineWidth = 6 * s;
+      ctx.beginPath(); ctx.moveTo(0, 8 * s); ctx.lineTo(0, 96 * s); ctx.stroke();
+      ctx.fillStyle = '#6b5a40';
+      ctx.beginPath(); ctx.arc(0, 8 * s, 5 * s, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#a08a62'; ctx.lineWidth = 9 * s;
+      ctx.beginPath(); ctx.moveTo(0, 96 * s); ctx.lineTo(0, 158 * s); ctx.stroke();
+      ctx.strokeStyle = '#b59a6e'; ctx.lineWidth = 4 * s;
+      ctx.beginPath(); ctx.moveTo(0, 100 * s); ctx.lineTo(0, 154 * s); ctx.stroke();
       ctx.restore();
     }
     if (st.acc && st.acc.includes('torch') && st.torchA > 0.02) {
@@ -148,30 +156,48 @@
       const ta = st.torchA != null ? st.torchA : 0;
       ctx.save();
       ctx.translate(tx, ty); ctx.rotate(0.06);
-      ctx.fillStyle = '#20242a';
-      ctx.fillRect(-6 * s, -7 * s, 26 * s, 14 * s);
       if (ta > 0.02) {
-        ctx.fillStyle = `rgba(250,240,205,${0.14 * ta})`;
+        ctx.fillStyle = `rgba(250,240,205,${0.34 * ta})`;
         ctx.beginPath();
         ctx.moveTo(20 * s, 0);
-        ctx.lineTo(620 * s, -170 * s); ctx.lineTo(620 * s, 100 * s);
+        ctx.lineTo(640 * s, -190 * s); ctx.lineTo(640 * s, 120 * s);
         ctx.closePath(); ctx.fill();
-        const gl = ctx.createRadialGradient(24 * s, 0, 2, 24 * s, 0, 56 * s);
-        gl.addColorStop(0, `rgba(255,246,214,${0.5 * ta})`);
+        ctx.fillStyle = `rgba(255,250,228,${0.42 * ta})`;
+        ctx.beginPath();
+        ctx.moveTo(20 * s, 0);
+        ctx.lineTo(640 * s, -70 * s); ctx.lineTo(640 * s, 46 * s);
+        ctx.closePath(); ctx.fill();
+        const pool = ctx.createRadialGradient(430 * s, 130 * s, 8, 430 * s, 130 * s, 300 * s);
+        pool.addColorStop(0, `rgba(255,246,214,${0.3 * ta})`);
+        pool.addColorStop(1, 'rgba(255,246,214,0)');
+        ctx.fillStyle = pool;
+        ctx.fillRect(120 * s, -40 * s, 640 * s, 340 * s);
+      }
+      ctx.fillStyle = '#454b54';
+      ctx.fillRect(-6 * s, -7 * s, 26 * s, 14 * s);
+      ctx.strokeStyle = '#767d88'; ctx.lineWidth = 1.6 * s;
+      ctx.strokeRect(-6 * s, -7 * s, 26 * s, 14 * s);
+      if (ta > 0.02) {
+        const gl = ctx.createRadialGradient(24 * s, 0, 2, 24 * s, 0, 72 * s);
+        gl.addColorStop(0, `rgba(255,250,224,${0.85 * ta})`);
+        gl.addColorStop(0.4, `rgba(255,246,214,${0.32 * ta})`);
         gl.addColorStop(1, 'rgba(255,246,214,0)');
         ctx.fillStyle = gl;
-        ctx.fillRect(-30 * s, -56 * s, 110 * s, 110 * s);
+        ctx.fillRect(-48 * s, -72 * s, 150 * s, 144 * s);
       }
       ctx.restore();
     }
     ctx.save();
     if (st.acc && st.acc.includes('hair')) {
+      ctx.save();
       ctx.translate(pose.headTurn * 18 * s - 10 * s, headY - 6 * s);
       ctx.fillStyle = pal.line;
       ctx.globalAlpha *= 0.9;
       ctx.beginPath(); ctx.arc(0, -4 * s, 34 * s, Math.PI * 0.86, Math.PI * 2.14); ctx.fill();
       ctx.beginPath(); ctx.ellipse(-18 * s, 16 * s, 12 * s, 26 * s, 0.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14 * s, 8 * s, 9 * s, 22 * s, -0.35, 0, TAU); ctx.fill();
       ctx.globalAlpha /= 0.9;
+      ctx.restore();
     }
     ctx.translate(pose.headTurn * 24 * s, headY);
     ctx.rotate(pose.headTilt * 0.8 + pose.headTurn * 0.06);
@@ -215,34 +241,70 @@
     ctx.fillRect(x0, floorY - 14 * cam.z, x1 - x0, 14 * cam.z);
   }
 
-  // a stone head — fist-sized: ~11cm on a 1.8m figure, so ~20px world diameter
+  // a stone head — fist-sized: ~11cm on a 1.8m figure, so ~20px world diameter.
+  // Weathered, skull-like: brow ridge, hollow sockets, open mouth, cracks, moss.
   function drawStoneHead(ctx, sx, sy, k, face, cracked, glow) {
     ctx.save();
     ctx.translate(sx, sy);
     if (glow > 0.02) {
-      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 46 * k);
-      g.addColorStop(0, `rgba(217,52,52,${0.16 * glow})`);
+      const g = ctx.createRadialGradient(0, -2 * k, 1, 0, -2 * k, 52 * k);
+      g.addColorStop(0, `rgba(217,52,52,${0.28 * glow})`);
       g.addColorStop(1, 'rgba(217,52,52,0)');
       ctx.fillStyle = g;
-      ctx.fillRect(-46 * k, -46 * k, 92 * k, 92 * k);
+      ctx.fillRect(-52 * k, -52 * k, 104 * k, 104 * k);
     }
-    ctx.fillStyle = '#6a675e';
-    ctx.beginPath(); ctx.ellipse(0, 0, 10 * k, 12 * k, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#4a4841'; ctx.lineWidth = 1.6 * k; ctx.stroke();
-    ctx.fillStyle = '#54524a';
-    ctx.beginPath(); ctx.ellipse(-3 * k, -5 * k, 6 * k, 5 * k, -0.4, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#1c1a16';
-    ctx.beginPath(); ctx.arc((-4 + 4 * face) * k, -3 * k, 2.2 * k, 0, TAU); ctx.arc((4 + 4 * face) * k, -3 * k, 2.2 * k, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#2e2c26'; ctx.lineWidth = 1.4 * k;
-    ctx.beginPath(); ctx.moveTo((-3 + 3 * face) * k, 4 * k); ctx.lineTo((3 + 3 * face) * k, 4.6 * k); ctx.stroke();
+    ctx.fillStyle = '#66635a';
+    ctx.beginPath(); ctx.ellipse(0, 0, 10 * k, 12 * k, 0.06 * face, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#44423b'; ctx.lineWidth = 1.6 * k; ctx.stroke();
+    // weathered crown patch
+    ctx.fillStyle = '#54514a';
+    ctx.beginPath(); ctx.ellipse(-2 * k, -6 * k, 6.5 * k, 4.5 * k, -0.35, 0, TAU); ctx.fill();
+    // moss
+    ctx.fillStyle = 'rgba(86,96,66,0.55)';
+    ctx.beginPath(); ctx.ellipse((5 - 2 * face) * k, 5 * k, 3.4 * k, 2.6 * k, 0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse((-6 + 2 * face) * k, -7 * k, 2.6 * k, 1.8 * k, -0.2, 0, TAU); ctx.fill();
+    // brow ridge shadow
+    ctx.strokeStyle = 'rgba(24,22,18,0.8)'; ctx.lineWidth = 2.2 * k;
+    ctx.beginPath(); ctx.moveTo((-8 + 3 * face) * k, -6.5 * k); ctx.lineTo((-1 + 4 * face) * k, -5.5 * k); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo((1 + 3 * face) * k, -5.5 * k); ctx.lineTo((8 + 3 * face) * k, -6.8 * k); ctx.stroke();
+    // hollowed sockets — deep, rough-rimmed, swallow the light
+    for (const ex of [-4.4, 4.2]) {
+      const so = ctx.createRadialGradient((ex + 3.5 * face) * k, -2.6 * k, 0.4, (ex + 3.5 * face) * k, -2.6 * k, 3.4 * k);
+      so.addColorStop(0, '#000000');
+      so.addColorStop(0.75, '#12100c');
+      so.addColorStop(1, 'rgba(18,16,12,0)');
+      ctx.fillStyle = so;
+      ctx.beginPath(); ctx.ellipse((ex + 3.5 * face) * k, -2.6 * k, 3.1 * k, 3.6 * k, 0, 0, TAU); ctx.fill();
+      if (glow > 0.02) {
+        ctx.fillStyle = `rgba(217,52,52,${0.75 * glow})`;
+        ctx.shadowColor = '#d93434'; ctx.shadowBlur = 6 * glow;
+        ctx.beginPath(); ctx.arc((ex + 3.5 * face) * k, -2.6 * k, 1.15 * k, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+    // nose hole
+    ctx.fillStyle = '#14120e';
+    ctx.beginPath(); ctx.moveTo((1 + 3.5 * face) * k, 0.4 * k); ctx.lineTo((3.6 + 3.5 * face) * k, 2.6 * k); ctx.lineTo((-0.4 + 3.5 * face) * k, 2.6 * k); ctx.closePath(); ctx.fill();
+    // open sagging mouth
+    ctx.fillStyle = '#100e0a';
+    ctx.beginPath(); ctx.ellipse((1.5 + 3 * face) * k, 6.2 * k, 2.6 * k, 2 * k, 0.1 * face, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2a2822'; ctx.lineWidth = 1.2 * k;
+    ctx.beginPath(); ctx.moveTo((-1.2 + 3 * face) * k, 5 * k); ctx.quadraticCurveTo((1.5 + 3 * face) * k, 3.9 * k, (4.2 + 3 * face) * k, 5.2 * k); ctx.stroke();
+    // cracks
+    ctx.strokeStyle = '#191712'; ctx.lineWidth = 1.3 * k;
+    ctx.beginPath(); ctx.moveTo((-7 + face) * k, -8 * k); ctx.lineTo((-3 + face) * k, -2 * k); ctx.lineTo((-6 + face) * k, 3 * k); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo((7 - face) * k, -4 * k); ctx.lineTo((5 - face) * k, 1 * k); ctx.stroke();
     if (cracked) {
-      ctx.strokeStyle = '#14130f'; ctx.lineWidth = 1.6 * k;
-      ctx.beginPath(); ctx.moveTo(-6 * k, -9 * k); ctx.lineTo(-2 * k, -1 * k); ctx.lineTo(-5 * k, 8 * k); ctx.stroke();
+      ctx.strokeStyle = '#0d0c09'; ctx.lineWidth = 1.8 * k;
+      ctx.beginPath(); ctx.moveTo(-8 * k, -10 * k); ctx.lineTo(-2 * k, -2 * k); ctx.lineTo(-7 * k, 4 * k); ctx.lineTo(-3 * k, 10 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2 * k, -11 * k); ctx.lineTo(5 * k, -3 * k); ctx.lineTo(1 * k, 6 * k); ctx.stroke();
     }
     ctx.restore();
   }
 
-  // the Wolf-Man — 3.1m standing, crouches to ~2.05m through doors
+  // the Wolf-Man — 3.1m standing, crouches to ~2.05m through doors.
+  // Full silhouette: hunched spiked back, snouted head, pinned ears, long
+  // clawed arms, digitigrade legs, low tail.
   function drawWolf(ctx, sx, fy, k, crouch, o) {
     o = o || {};
     const a = o.alpha != null ? o.alpha : 1;
@@ -252,47 +314,111 @@
     ctx.translate(sx, fy);
     const cr = 1 - 0.42 * clamp(crouch, 0, 1);
     const col = o.smoke ? '#161820' : '#080a0f';
-    ctx.fillStyle = col;
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 3 * k;
+    const hk = (v) => v * k * cr;
     if (o.eyesGlow > 0.02) {
       const eg = ctx.createRadialGradient(0, -300 * k * cr, 10, 0, -300 * k * cr, 130 * k);
       eg.addColorStop(0, `rgba(217,52,52,${0.42 * o.eyesGlow})`);
       eg.addColorStop(1, 'rgba(217,52,52,0)');
       ctx.fillStyle = eg;
       ctx.fillRect(-140 * k, -440 * k * cr, 280 * k, 460 * k * cr);
-      ctx.fillStyle = col;
     }
+    ctx.fillStyle = col;
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3 * k;
+    // tail — low, thick at the base, curling back
     ctx.beginPath();
-    ctx.ellipse(0, -180 * k * cr, 92 * k, 150 * k * cr, 0, 0, TAU);
-    ctx.fill(); ctx.stroke();
+    ctx.moveTo(70 * k, -150 * k * cr);
+    ctx.bezierCurveTo(150 * k, -120 * k * cr, 185 * k, -40 * k, 150 * k, 8 * k);
+    ctx.bezierCurveTo(135 * k, -18 * k, 110 * k, -80 * k * cr, 62 * k, -96 * k * cr);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // hunched torso with a spiked ridge along the spine
     ctx.beginPath();
-    ctx.ellipse(10 * k, -300 * k * cr, 62 * k, 60 * k * cr, -0.1, 0, TAU);
-    ctx.fill(); ctx.stroke();
+    ctx.moveTo(-70 * k, -60 * k);
+    ctx.bezierCurveTo(-105 * k, -190 * k * cr, -70 * k, -290 * k * cr, -6 * k, -318 * k * cr);
+    ctx.bezierCurveTo(60 * k, -300 * k * cr, 96 * k, -210 * k * cr, 78 * k, -80 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(-62 * k, -318 * k * cr, 34 * k, 26 * k, -0.35, 0, TAU);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-88 * k, -322 * k * cr); ctx.lineTo(-116 * k, -312 * k * cr); ctx.lineTo(-88 * k, -300 * k * cr);
+    for (const [sx2, sy2, sr] of [[-84, -190, 15], [-58, -262, 13], [-22, -302, 11]]) {
+      ctx.moveTo(sx2 * k, sy2 * k * cr);
+      ctx.lineTo((sx2 - 12) * k, (sy2 - 20) * k * cr);
+      ctx.lineTo((sx2 + 10) * k, (sy2 + 4) * k * cr);
+    }
     ctx.closePath(); ctx.fill();
+    // shaggy chest fur notches
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const fx2 = -78 + i * 22, fy2 = -74 - Math.abs(2 - i) * 10;
+      ctx.moveTo(fx2 * k, fy2 * k * cr);
+      ctx.lineTo((fx2 + 8) * k, (fy2 + 16) * k * cr);
+      ctx.lineTo((fx2 + 16) * k, fy2 * k * cr);
+    }
+    ctx.closePath(); ctx.fill();
+    // head — skull dome, snout, open jaw
+    const hx = -34 * k, hy = hk(-332);
+    ctx.beginPath();
+    ctx.ellipse(hx + 6 * k, hy, 40 * k, 36 * k, -0.08, 0, TAU);
+    ctx.fill(); ctx.stroke();
+    // snout upper
+    ctx.beginPath();
+    ctx.moveTo(hx - 12 * k, hy - 16 * k);
+    ctx.quadraticCurveTo(hx - 66 * k, hy - 14 * k, hx - 84 * k, hy + 4 * k);
+    ctx.quadraticCurveTo(hx - 50 * k, hy + 10 * k, hx - 8 * k, hy + 12 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // jaw lower, hanging open
+    ctx.beginPath();
+    ctx.moveTo(hx - 8 * k, hy + 12 * k);
+    ctx.quadraticCurveTo(hx - 46 * k, hy + 16 * k, hx - 66 * k, hy + 34 * k);
+    ctx.quadraticCurveTo(hx - 34 * k, hy + 30 * k, hx - 2 * k, hy + 22 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // teeth notches along the gap
+    ctx.fillStyle = o.smoke ? '#3a3e48' : '#b8b2a2';
+    for (let i = 0; i < 4; i++) {
+      const tx2 = hx - 18 * k - i * 15 * k, ty2 = hy + 8 * k + i * 3 * k;
+      ctx.beginPath();
+      ctx.moveTo(tx2, ty2); ctx.lineTo(tx2 + 4 * k, ty2 + 9 * k); ctx.lineTo(tx2 + 8 * k, ty2);
+      ctx.closePath(); ctx.fill();
+    }
+    // pinned ears
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(hx + 22 * k, hy - 22 * k); ctx.lineTo(hx + 46 * k, hy - 62 * k); ctx.lineTo(hx + 48 * k, hy - 12 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hx + 2 * k, hy - 30 * k); ctx.lineTo(hx + 6 * k, hy - 72 * k); ctx.lineTo(hx + 26 * k, hy - 30 * k);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     if (o.eyesGlow > 0.02) {
       ctx.fillStyle = '#ff4040';
       ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 24;
-      ctx.beginPath(); ctx.arc(-74 * k, -330 * k * cr, 7 * k, 0, TAU); ctx.arc(-56 * k, -334 * k * cr, 7 * k, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx - 26 * k, hy - 8 * k, 6.4 * k, 0, TAU); ctx.arc(hx - 6 * k, hy - 10 * k, 6.4 * k, 0, TAU); ctx.fill();
       ctx.shadowBlur = 0;
     }
-    ctx.strokeStyle = col; ctx.lineWidth = 26 * k; ctx.lineCap = 'round';
+    // long arms — shoulder, elbow, knuckle-walking hands with claw fingers
+    ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 24 * k;
     ctx.beginPath();
-    ctx.moveTo(-40 * k, -240 * k * cr); ctx.lineTo(-96 * k, -120 * k * cr); ctx.lineTo(-88 * k, 0);
-    ctx.moveTo(44 * k, -240 * k * cr); ctx.lineTo(102 * k, -130 * k * cr); ctx.lineTo(96 * k, 0);
+    ctx.moveTo(-30 * k, -252 * k * cr); ctx.quadraticCurveTo(-104 * k, -190 * k * cr, -118 * k, -78 * k * cr); ctx.lineTo(-122 * k, -8 * k);
+    ctx.moveTo(50 * k, -244 * k * cr); ctx.quadraticCurveTo(116 * k, -190 * k * cr, 128 * k, -86 * k * cr); ctx.lineTo(132 * k, -10 * k);
     ctx.stroke();
-    ctx.strokeStyle = '#0d0f14'; ctx.lineWidth = 8 * k;
-    for (const cx3 of [-88 * k, -78 * k, 96 * k, 106 * k]) {
-      ctx.beginPath(); ctx.moveTo(cx3, -6 * k); ctx.lineTo(cx3 - 6 * k, 14 * k); ctx.stroke();
+    ctx.fillStyle = col;
+    for (const [ax2, dir] of [[-122, -1], [132, 1]]) {
+      for (let i = 0; i < 3; i++) {
+        const sp = (i - 1) * 12 * k;
+        ctx.beginPath();
+        ctx.moveTo(ax2 * k + sp * 0.4, -10 * k);
+        ctx.quadraticCurveTo((ax2 + dir * 10) * k + sp, 4 * k, (ax2 + dir * 6) * k + sp, 26 * k + (i === 1 ? 6 : 0) * k);
+        ctx.lineWidth = 4.6 * k; ctx.strokeStyle = col; ctx.stroke();
+      }
     }
-    ctx.strokeStyle = col; ctx.lineWidth = 30 * k;
+    // digitigrade legs — thigh back, shin forward, long foot
+    ctx.lineWidth = 30 * k;
     ctx.beginPath();
-    ctx.moveTo(-34 * k, -70 * k * cr); ctx.lineTo(-52 * k, 0);
-    ctx.moveTo(38 * k, -70 * k * cr); ctx.lineTo(56 * k, 0);
+    ctx.moveTo(-38 * k, -84 * k); ctx.quadraticCurveTo(-64 * k, -44 * k, -46 * k, -20 * k); ctx.lineTo(-74 * k, 0);
+    ctx.moveTo(42 * k, -84 * k); ctx.quadraticCurveTo(66 * k, -46 * k, 50 * k, -20 * k); ctx.lineTo(80 * k, 0);
+    ctx.stroke();
+    // paw claws at the heels
+    ctx.lineWidth = 5 * k;
+    ctx.beginPath();
+    ctx.moveTo(-76 * k, -2 * k); ctx.lineTo(-92 * k, 2 * k);
+    ctx.moveTo(82 * k, -2 * k); ctx.lineTo(98 * k, 2 * k);
     ctx.stroke();
     if (o.smoke > 0.01) {
       const rg = mulberry32(53);
@@ -361,14 +487,47 @@
       ctx.fillRect(toS(200), toY(650), toS(740) - toS(200), 12 * cam.z);
       // the hole + dirt pile + stuck shovel (he leaves it in the dirt at t=35)
       ctx.fillStyle = '#050604';
-      ctx.beginPath(); ctx.ellipse(toS(470), groundY + 6 * cam.z, 95 * cam.z, 22 * cam.z, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(toS(560), groundY + 6 * cam.z, 95 * cam.z, 22 * cam.z, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#1a1d15';
-      ctx.beginPath(); ctx.ellipse(toS(590), groundY - 8 * cam.z, 70 * cam.z, 24 * cam.z, 0, Math.PI, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(toS(665), groundY - 8 * cam.z, 70 * cam.z, 24 * cam.z, 0, Math.PI, TAU); ctx.fill();
       if (R.stuckShovel > 0.5) {
         ctx.strokeStyle = '#7a6a4e'; ctx.lineWidth = 5 * cam.z;
-        ctx.beginPath(); ctx.moveTo(toS(652), groundY); ctx.lineTo(toS(664), groundY - 190 * cam.z); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(toS(540), groundY); ctx.lineTo(toS(552), groundY - 190 * cam.z); ctx.stroke();
         ctx.fillStyle = '#5c6066';
-        ctx.beginPath(); ctx.ellipse(toS(649), groundY - 4 * cam.z, 12 * cam.z, 7 * cam.z, 0.3, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(toS(537), groundY - 4 * cam.z, 12 * cam.z, 7 * cam.z, 0.3, 0, TAU); ctx.fill();
+      }
+      // dirt crumbs keep falling around the hole while he digs; a burst when the shovel strikes something
+      if (t > 9 && t < 34.5) {
+        const dg = mulberry32(Math.floor(t * 3) * 37 + 5);
+        const nSh = 4 + Math.floor(4 * Math.abs(Math.sin(t * 2.1)));
+        ctx.fillStyle = 'rgba(38,36,26,0.85)';
+        for (let i = 0; i < nSh; i++) {
+          const life = (t * (1.4 + dg() * 1.6) + dg()) % 1;
+          const px = toS(505 + dg() * 120), py = groundY - (10 + dg() * 130) * cam.z + life * (140 + dg() * 90) * cam.z;
+          ctx.fillRect(px, py, (2 + dg() * 3) * cam.z, (2 + dg() * 3) * cam.z);
+        }
+      }
+      if (t > 33.9 && t < 36.2) {
+        const p2 = clamp((t - 33.9) / 2.3, 0, 1);
+        const bg = mulberry32(88);
+        for (let i = 0; i < 26; i++) {
+          const an = bg() * Math.PI - Math.PI, sp = (20 + bg() * 110) * cam.z * Math.min(1, p2 * 2.4);
+          ctx.fillStyle = `rgba(40,38,28,${clamp(1 - p2, 0, 1) * 0.85})`;
+          ctx.fillRect(toS(560) + Math.cos(an) * sp, groundY - Math.abs(Math.sin(an)) * sp * 0.8, 3 * cam.z, 3 * cam.z);
+        }
+      }
+      // a crow on the fence post — it bolts when the shovel strikes
+      {
+        const crowT = t < 34.2 ? 0 : clamp((t - 34.2) / 2.6, 0, 1);
+        const cx5 = toS(704) - crowT * 340 * cam.z, cy5 = toY(626) - crowT * crowT * 300 * cam.z;
+        if (crowT < 1) {
+          const flap = crowT > 0 ? Math.sin(t * 26) * 0.9 : 0.25;
+          ctx.strokeStyle = '#0a0c0a'; ctx.lineWidth = 3.4 * cam.z; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx5 - 13 * cam.z, cy5 - flap * 9 * cam.z); ctx.lineTo(cx5, cy5); ctx.lineTo(cx5 + 13 * cam.z, cy5 - flap * 9 * cam.z);
+          ctx.stroke();
+          if (crowT < 0.02) { ctx.fillStyle = '#0a0c0a'; ctx.beginPath(); ctx.arc(cx5, cy5 - 4 * cam.z, 4.4 * cam.z, 0, TAU); ctx.fill(); }
+        }
       }
       // grass tufts
       ctx.strokeStyle = '#232a1e'; ctx.lineWidth = 2 * cam.z;
@@ -429,6 +588,13 @@
           ctx.beginPath(); ctx.moveTo(sxp, dty + 20 * cam.z); ctx.lineTo(sxp + 14 * cam.z, groundY); ctx.lineTo(sxp + 30 * cam.z, groundY); ctx.lineTo(sxp + 10 * cam.z, dty + 30 * cam.z); ctx.closePath(); ctx.fill();
         }
       }
+      // door frame — jamb + lintel so the doorway always reads
+      ctx.strokeStyle = '#4a4034'; ctx.lineWidth = 7 * cam.z;
+      ctx.beginPath();
+      ctx.moveTo(dtx - 5 * cam.z, groundY); ctx.lineTo(dtx - 5 * cam.z, dty - 5 * cam.z); ctx.lineTo(dbx + 5 * cam.z, dty - 5 * cam.z); ctx.lineTo(dbx + 5 * cam.z, groundY);
+      ctx.stroke();
+      ctx.fillStyle = '#57503f';
+      ctx.fillRect(dtx - 9 * cam.z, dty - 12 * cam.z, (dbx - dtx) + 18 * cam.z, 8 * cam.z);
       // hall coat hooks
       ctx.strokeStyle = '#2a2e2a'; ctx.lineWidth = 3 * cam.z;
       ctx.beginPath(); ctx.moveTo(toS(955), toY(660)); ctx.lineTo(toS(955), toY(720)); ctx.stroke();
@@ -508,8 +674,8 @@
       // the two heads on the mantel
       if (R.headsSpot === 1) {
         const fy2 = toY(660);
-        drawStoneHead(ctx, toS(1322), fy2 - 12 * cam.z, cam.z, R.headsFace, 0, 0);
-        drawStoneHead(ctx, toS(1378), fy2 - 12 * cam.z, cam.z, R.headsFace, 0, 0);
+        drawStoneHead(ctx, toS(1322), fy2 - 12 * cam.z, cam.z, R.headsFace, 0, R.headsGlow);
+        drawStoneHead(ctx, toS(1378), fy2 - 12 * cam.z, cam.z, R.headsFace, 0, R.headsGlow);
       }
       // family photo frame knocked face-down on the mantel
       ctx.fillStyle = '#2a2622';
@@ -644,6 +810,13 @@
           ctx.beginPath(); ctx.moveTo(sxp, bty + 24 * cam.z); ctx.lineTo(sxp - 14 * cam.z, bfly); ctx.lineTo(sxp - 30 * cam.z, bfly); ctx.lineTo(sxp - 12 * cam.z, bty + 34 * cam.z); ctx.closePath(); ctx.fill();
         }
       }
+      // bedroom door frame — jamb + lintel
+      ctx.strokeStyle = '#4a4034'; ctx.lineWidth = 7 * cam.z;
+      ctx.beginPath();
+      ctx.moveTo(bx0 - 5 * cam.z, bfly); ctx.lineTo(bx0 - 5 * cam.z, bty - 5 * cam.z); ctx.lineTo(bx1 + 5 * cam.z, bty - 5 * cam.z); ctx.lineTo(bx1 + 5 * cam.z, bfly);
+      ctx.stroke();
+      ctx.fillStyle = '#57503f';
+      ctx.fillRect(bx0 - 9 * cam.z, bty - 12 * cam.z, (bx1 - bx0) + 18 * cam.z, 8 * cam.z);
       // nightstand + lamp
       ctx.fillStyle = '#2a2620';
       ctx.fillRect(toS(2088), toY(390), toS(2128) - toS(2088), toY(UY) - toY(390));
@@ -783,6 +956,7 @@
       headsX: kfValLin(S.headsX, t, 450),
       headsY: kfValLin(S.headsY, t, 905),
       headsFace: kfVal(S.headsFace, t, 0),
+      headsGlow: kfVal(S.headsGlow, t, 0),
       wolfWindow: kfVal(S.wolfWindow, t, 0),
       wolfIn: kfVal(S.wolfIn, t, 0),
       wolfX: kfValLin(S.wolfX, t, 800),
@@ -872,7 +1046,7 @@
       const em = (a, sx, fy, k, cr) => {
         ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.translate(sx, fy);
         ctx.fillStyle = '#ff4040'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 26;
-        ctx.beginPath(); ctx.arc(-74 * k, -330 * k * cr, 7 * k, 0, TAU); ctx.arc(-56 * k, -334 * k * cr, 7 * k, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(-60 * k, -340 * k * cr, 6.4 * k, 0, TAU); ctx.arc(-40 * k, -342 * k * cr, 6.4 * k, 0, TAU); ctx.fill();
         ctx.shadowBlur = 0; ctx.restore();
       };
       if (R.wolfWindow > 0.01) em(R.wolfWindow, (tsx(1020) + tsx(1180)) / 2, tsy(714) + 40 * cam.z, 0.83 * cam.z, 0.698);
@@ -904,11 +1078,17 @@
         ctx.fillStyle = '#8a9a6f'; ctx.font = 'bold 30px Arial';
         ctx.fillText(S.title || 'THE HEXHAM HEADS', W / 2, H / 2 - 70);
       }
-      ctx.fillStyle = c.red ? '#d93434' : '#ece7d8'; ctx.font = 'bold 84px Arial';
+      let fs2 = 84;
+      ctx.font = `bold ${fs2}px Arial`;
+      while (fs2 > 30 && ctx.measureText(c.txt).width > W * 0.86) { fs2 -= 3; ctx.font = `bold ${fs2}px Arial`; }
+      ctx.fillStyle = c.red ? '#d93434' : '#ece7d8';
       ctx.shadowColor = c.red ? '#300a0a' : '#000'; ctx.shadowBlur = 24;
       ctx.fillText(c.txt, W / 2, H / 2 + 30);
       ctx.shadowBlur = 0;
-      ctx.fillStyle = c.red ? '#7c4a4a' : '#6d7f8c'; ctx.font = '24px Arial';
+      let ss2 = 24;
+      ctx.font = `${ss2}px Arial`;
+      if (c.sub) while (ss2 > 14 && ctx.measureText(c.sub).width > W * 0.86) { ss2 -= 2; ctx.font = `${ss2}px Arial`; }
+      ctx.fillStyle = c.red ? '#7c4a4a' : '#6d7f8c';
       ctx.fillText(c.sub || '', W / 2, H / 2 + 100);
       ctx.restore();
     }
