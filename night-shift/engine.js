@@ -44,15 +44,15 @@
     walkBack: { lean: -0.02, headTilt: 0, headTurn: -0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
     run: { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
     creep: { lean: 0.12, headTilt: 0.14, headTurn: 0.15, crouch: 0.14, Ls: -14, Le: 18, Rs: 14, Re: 18, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 1, cycle: 5.5 },
-    down: { lean: 0.3, headTilt: 0.95, headTurn: 0, crouch: 0.04, Ls: 4, Le: 6, Rs: -4, Re: 6, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
-    hide: { lean: 0.42, headTilt: 0.4, headTurn: 0, crouch: 0.95, Ls: -30, Le: -60, Rs: 26, Re: -58, Lh: -70, Lk: 100, Rh: 62, Rk: -96, phase: 0, cycle: 0 },
+    down: { lean: 0.13, headTilt: 0.5, headTurn: 0, crouch: 0.08, Ls: 4, Le: 6, Rs: -4, Re: 6, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    hide: { lean: 0.1, headTilt: 0.35, headTurn: 0.2, crouch: 0.97, Ls: 20, Le: 55, Rs: 28, Re: 50, Lh: 10, Lk: -18, Rh: -8, Rk: 16, phase: 0, cycle: 0 },
     shock: { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
     back: { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -26, Le: -8, Rs: 26, Re: 8, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
     reach: { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     reachL: { lean: 0.12, headTilt: 0.04, headTurn: -0.3, crouch: 0, Ls: -84, Le: 6, Rs: -8, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
     press: { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
-    sign: { lean: 0.32, headTilt: 0.3, headTurn: 0.15, crouch: 0.2, Ls: -14, Le: 18, Rs: 98, Re: -46, Lh: -8, Lk: 10, Rh: 8, Rk: -10, phase: 0, cycle: 0 },
-    mop: { lean: 0.2, headTilt: 0.12, headTurn: 0.2, crouch: 0.06, Ls: 36, Le: -18, Rs: 52, Re: -20, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    sign: { lean: 0.15, headTilt: 0.18, headTurn: 0.15, crouch: 0.12, Ls: -14, Le: 18, Rs: 70, Re: -30, Lh: -8, Lk: 10, Rh: 8, Rk: -10, phase: 0, cycle: 0 },
+    mop: { lean: 0.06, headTilt: 0.05, headTurn: 0.2, crouch: 0.06, Ls: 30, Le: -14, Rs: 44, Re: -16, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
     stare: { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
     frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
     tiltHead: { lean: 0, headTilt: 0.62, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
@@ -370,6 +370,33 @@
       ctx.strokeStyle = '#333b34'; ctx.lineWidth = 2; ctx.strokeRect(toS(300), toY(430), 84 * cam.z, 108 * cam.z);
       ctx.fillStyle = 'rgba(160,175,160,0.5)';
       for (let k = 0; k < 5; k++) ctx.fillRect(toS(312), toY(452) + k * 16 * cam.z, 60 * cam.z, 3.4 * cam.z);
+      // the booth door — visible frame + sliding panel (world x 610-672, 2m tall)
+      {
+        const dL = 610, dR = 672, dTop = 520;
+        const open = R.boothDoor;
+        const ox0 = toS(dL), ox1 = toS(dR), oy0 = toY(dTop), oy1 = floorY;
+        ctx.fillStyle = open > 0.02 ? '#0a0d0f' : '#0d1012';
+        ctx.fillRect(ox0, oy0, ox1 - ox0, oy1 - oy0);
+        const pw = ox1 - ox0, slide = open * (pw + 6 * cam.z);
+        ctx.fillStyle = '#39413b';
+        ctx.fillRect(ox0 + slide, oy0, pw, oy1 - oy0);
+        ctx.strokeStyle = '#20261f'; ctx.lineWidth = 3 * cam.z;
+        ctx.strokeRect(ox0 + slide, oy0, pw, oy1 - oy0);
+        ctx.fillStyle = '#151a17';
+        ctx.fillRect(ox0 + slide + pw * 0.3, oy0 + 26 * cam.z, pw * 0.4, 52 * cam.z);
+        ctx.strokeStyle = '#2c332d'; ctx.lineWidth = 2;
+        ctx.strokeRect(ox0 + slide + pw * 0.3, oy0 + 26 * cam.z, pw * 0.4, 52 * cam.z);
+        ctx.strokeStyle = '#4a524a'; ctx.lineWidth = 5 * cam.z;
+        ctx.beginPath(); ctx.moveTo(ox0 + slide + 8 * cam.z, oy1 - 60 * cam.z); ctx.lineTo(ox0 + slide + pw - 8 * cam.z, oy1 - 60 * cam.z); ctx.stroke();
+        ctx.strokeStyle = '#2e3531'; ctx.lineWidth = 6 * cam.z;
+        ctx.beginPath(); ctx.moveTo(ox0 - 3 * cam.z, oy0 - 6 * cam.z); ctx.lineTo(ox0 - 3 * cam.z, oy1); ctx.moveTo(ox1 + 3 * cam.z, oy0 - 6 * cam.z); ctx.lineTo(ox1 + 3 * cam.z, oy1); ctx.stroke();
+        ctx.fillStyle = '#2e3531';
+        ctx.fillRect(ox0 - 6 * cam.z, oy0 - 10 * cam.z, ox1 - ox0 + 12 * cam.z, 10 * cam.z);
+        if (open > 0.02) {
+          ctx.fillStyle = `rgba(201,162,39,${0.25 * open})`;
+          ctx.fillRect(ox0, oy1 - 4 * cam.z, ox1 - ox0, 4 * cam.z);
+        }
+      }
       // analog clock
       {
         const kx = toS(430), ky = toY(320), kr = 40 * cam.z;
@@ -480,10 +507,15 @@
       // wet prints the shadow leaves in the booth
       for (const pr of S.boothPrints || []) {
         if (t < pr[0]) continue;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1) * 0.5;
-        ctx.fillStyle = `rgba(16,20,26,${a})`;
-        ctx.beginPath(); ctx.ellipse(toS(pr[1]) - 8 * cam.z, floorY + 5 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(toS(pr[1]) + 8 * cam.z, floorY + 20 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
+        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        for (const [fx, fy] of [[-8, 5], [8, 20]]) {
+          ctx.fillStyle = `rgba(150,185,200,${0.3 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, floorY + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = `rgba(8,11,16,${0.85 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, floorY + fy * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = `rgba(190,225,240,${0.28 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z - 3 * cam.z, floorY + fy * cam.z - 2 * cam.z, 6 * cam.z, 2.2 * cam.z, -0.3, 0, TAU); ctx.fill();
+        }
       }
     }
 
@@ -575,10 +607,15 @@
       for (const pr of S.prints || []) {
         if (t < pr[0]) continue;
         const py = pr[2] ? toY(pr[2]) : floorY;
-        const a = clamp((t - pr[0]) / 0.6, 0, 1) * 0.6;
-        ctx.fillStyle = `rgba(10,12,16,${a})`;
-        ctx.beginPath(); ctx.ellipse(toS(pr[1]) - 8 * cam.z, py + 4 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(toS(pr[1]) + 8 * cam.z, py + 18 * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
+        const a = clamp((t - pr[0]) / 0.6, 0, 1);
+        for (const [fx, fy] of [[-8, 4], [8, 18]]) {
+          ctx.fillStyle = `rgba(150,185,200,${0.32 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, py + fy * cam.z + 2 * cam.z, 16 * cam.z, 8 * cam.z, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = `rgba(7,10,14,${0.85 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z, py + fy * cam.z, 13 * cam.z, 6 * cam.z, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = `rgba(190,225,240,${0.3 * a})`;
+          ctx.beginPath(); ctx.ellipse(toS(pr[1]) + fx * cam.z - 3 * cam.z, py + fy * cam.z - 2 * cam.z, 6 * cam.z, 2.2 * cam.z, -0.3, 0, TAU); ctx.fill();
+        }
       }
     }
 
@@ -701,12 +738,20 @@
           ctx.fillStyle = 'rgba(126,150,148,0.34)';
           ctx.fillRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
           ctx.strokeStyle = '#101317'; ctx.lineWidth = 3; ctx.strokeRect(sx, bodyY + 96 * cam.z, 112 * cam.z, 118 * cam.z);
-          if (k === 2 || k === 5) {
-            const fx = sx + 56 * cam.z, fy = bodyY + 186 * cam.z;
-            ctx.strokeStyle = 'rgba(10,13,15,0.85)'; ctx.lineWidth = 6 * cam.z;
-            ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 76 * cam.z); ctx.stroke();
-            ctx.fillStyle = 'rgba(10,13,15,0.85)';
-            ctx.beginPath(); ctx.arc(fx, fy - 92 * cam.z, 12 * cam.z, 0, TAU); ctx.fill();
+          if (k === 2 || k === 5 || k === 6) {
+            const fx = sx + 56 * cam.z, fy = bodyY + 196 * cam.z;
+            ctx.strokeStyle = 'rgba(4,6,9,0.95)'; ctx.lineWidth = 11 * cam.z;
+            ctx.beginPath();
+            ctx.moveTo(fx - 10 * cam.z, fy); ctx.lineTo(fx - 7 * cam.z, fy - 60 * cam.z);
+            ctx.moveTo(fx + 10 * cam.z, fy); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
+            ctx.moveTo(fx - 7 * cam.z, fy - 60 * cam.z); ctx.lineTo(fx + 7 * cam.z, fy - 60 * cam.z);
+            ctx.moveTo(fx, fy - 60 * cam.z); ctx.lineTo(fx, fy - 118 * cam.z);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(4,6,9,0.95)';
+            ctx.beginPath(); ctx.arc(fx, fy - 142 * cam.z, 17 * cam.z, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(216,228,222,0.75)';
+            ctx.beginPath(); ctx.arc(fx - 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU);
+            ctx.arc(fx + 6 * cam.z, fy - 145 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
           }
         }
         // the doors — one set, opens onto the platform
@@ -730,17 +775,19 @@
           // something standing in the open doorway
           if (open > 0.5) {
             const fx = dx + 65 * cam.z, fy = dTop + dH;
-            ctx.strokeStyle = '#05070a'; ctx.fillStyle = '#05070a'; ctx.lineWidth = 7 * cam.z;
+            ctx.strokeStyle = '#04060a'; ctx.fillStyle = '#04060a';
             ctx.globalAlpha = Math.min(1, (open - 0.5) * 4);
+            ctx.lineWidth = 13 * cam.z;
             ctx.beginPath();
-            ctx.moveTo(fx - 12 * cam.z, fy); ctx.lineTo(fx - 3 * cam.z, fy - 140 * cam.z);
-            ctx.moveTo(fx + 12 * cam.z, fy); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
-            ctx.moveTo(fx - 3 * cam.z, fy - 140 * cam.z); ctx.lineTo(fx + 3 * cam.z, fy - 140 * cam.z);
-            ctx.moveTo(fx, fy - 140 * cam.z); ctx.lineTo(fx, fy - 290 * cam.z); ctx.stroke();
-            ctx.beginPath(); ctx.arc(fx, fy - 322 * cam.z, 24 * cam.z, 0, TAU); ctx.fill();
-            ctx.fillStyle = 'rgba(210,220,205,0.55)';
-            ctx.beginPath(); ctx.arc(fx - 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU);
-            ctx.arc(fx + 8 * cam.z, fy - 326 * cam.z, 3 * cam.z, 0, TAU); ctx.fill();
+            ctx.moveTo(fx - 26 * cam.z, fy); ctx.lineTo(fx - 10 * cam.z, fy - 150 * cam.z);
+            ctx.moveTo(fx + 26 * cam.z, fy); ctx.lineTo(fx + 10 * cam.z, fy - 150 * cam.z);
+            ctx.moveTo(fx - 20 * cam.z, fy - 150 * cam.z); ctx.lineTo(fx + 20 * cam.z, fy - 150 * cam.z);
+            ctx.moveTo(fx, fy - 150 * cam.z); ctx.lineTo(fx, fy - 300 * cam.z);
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(fx, fy - 335 * cam.z, 32 * cam.z, 0, TAU); ctx.fill();
+            ctx.fillStyle = 'rgba(216,230,224,0.85)';
+            ctx.beginPath(); ctx.arc(fx - 11 * cam.z, fy - 340 * cam.z, 4.6 * cam.z, 0, TAU);
+            ctx.arc(fx + 11 * cam.z, fy - 340 * cam.z, 4.6 * cam.z, 0, TAU); ctx.fill();
             ctx.globalAlpha = 1;
           }
         }
@@ -748,6 +795,7 @@
     }
 
     // ── characters ──
+    const ret = {};
     for (const name of Object.keys(S._chars)) {
       const c = S._chars[name];
       if (!c) continue;
@@ -758,7 +806,27 @@
         build: c.build, acc: c.acc, noStep: c.noStep, smile: c.smile,
         torchA: kfValLin(c.torchA, t, 0), torchDir: kfVal(c.torchDir, t, 1),
       };
-      drawStick(ctx, st, pal, t, name.length * 7.3);
+      ret[name] = drawStick(ctx, st, pal, t, name.length * 7.3);
+    }
+    // the job application — from the manager's hand into the guard's
+    if (t >= 320.5 && t < 350 && ret.manager && ret.guard) {
+      const gp = easeIO(clamp((t - 321) / 3, 0, 1));
+      const from = ret.manager.handL, to = ret.guard.handR;
+      const px = t < 324 ? from[0] + (to[0] - from[0]) * gp : to[0];
+      const py = t < 324 ? from[1] + (to[1] - from[1]) * gp : to[1];
+      const j = t > 336.5 && t < 343.5 ? Math.sin(t * 41) * 1.6 * cam.z : 0;
+      ctx.save();
+      ctx.translate(px - 5 * cam.z, py - 24 * cam.z + j);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = '#d8d2c2';
+      ctx.fillRect(0, 0, 30 * cam.z, 40 * cam.z);
+      ctx.strokeStyle = '#8a8676'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(0, 0, 30 * cam.z, 40 * cam.z);
+      ctx.strokeStyle = 'rgba(60,64,72,0.7)'; ctx.lineWidth = 1.6 * cam.z;
+      for (let k = 1; k <= 4; k++) {
+        ctx.beginPath(); ctx.moveTo(5 * cam.z, 9 * k * cam.z); ctx.lineTo(25 * cam.z, 9 * k * cam.z); ctx.stroke();
+      }
+      ctx.restore();
     }
     return { toS, toY };
   }
@@ -786,6 +854,7 @@
       crtOn: kfVal(S.crtOn, t, 0),
       trainX: kfValLin(S.trainX, t, 2450),
       trainDoor: kfVal(S.trainDoor, t, 0),
+      boothDoor: kfVal(S.boothDoor, t, 0),
       elevDoor: kfVal(S.elevDoor, t, 0),
       torchA: kfValLin(S.torchA, t, 0),
       platLight: kfVal(S.platLight, t, 1),
