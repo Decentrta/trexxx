@@ -243,13 +243,13 @@ function banner(file) {
   ctx.font = 'bold 32px Arial';
   ctx.fillText('S T I C K M A N   T H R I L L E R S   ·   E V E R Y   T A P E   I S   T R U E', CX, CY + 82);
 
-  // corner mark: the channel's time
+  // corner mark: the channel's time (kept well inside the mobile safe band)
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(226,232,240,0.75)';
   ctx.font = 'bold 30px Arial';
-  ctx.fillText('3:14 AM', CX + 736, CY - 168);
+  ctx.fillText('3:14 AM', CX + 660, CY - 168);
   ctx.fillStyle = '#ff4040';
-  ctx.beginPath(); ctx.arc(CX + 560, CY - 178, 7, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(CX + 496, CY - 178, 7, 0, TAU); ctx.fill();
 
   vignette(ctx, W, H, 380, 0.72);
   grainAndScan(ctx, W, H, 4441, 0.14, 0.022);
