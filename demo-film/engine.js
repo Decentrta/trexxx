@@ -70,7 +70,7 @@
   }
 
   const PAL = {
-    line: '#1c232e', skin: '#1c232e', shadow: 'rgba(10,14,18,0.55)', blur: 18,
+    line: '#e9edf2', skin: '#e9edf2', shadow: 'rgba(16,22,30,0.65)', blur: 18,
     cap: '#2c3a4e', capBand: '#c9a44a', badge: '#7d8a6a', torch: '#4a4f58',
   };
   const FIG_PAL = { line: '#0a0d14', shadow: 'rgba(0,0,0,0.8)', blur: 26, rim: '#46516b' };
@@ -97,11 +97,13 @@
     const cr = 1 - 0.4 * pose.crouch;
     const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
     const lw = 14 * s * bw;
+    const bob = cyc ? Math.abs(Math.sin(ph)) * -4 * s * clamp(speed / 120, 0, 1) : 0;
+    const lean = pose.lean || 0;
     ctx.save();
     ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
     if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
-    ctx.translate(x, y + (cyc ? Math.abs(Math.sin(ph)) * -4 * s * clamp(speed / 120, 0, 1) : 0));
-    ctx.rotate(pose.lean);
+    ctx.translate(x, y + bob);
+    ctx.rotate(lean);
     ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.lineWidth = lw;
     if (pal.rim) { ctx.shadowColor = pal.rim; ctx.shadowBlur = 14; }
@@ -120,7 +122,7 @@
     ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
     const shW = 20 * s * bw;
     if (st.acc && st.acc.includes('vest')) {
-      ctx.fillStyle = '#3e4d63';
+      ctx.fillStyle = '#55647d';
       ctx.beginPath();
       ctx.moveTo(-shW - 3 * s, neckY + 4 * s);
       ctx.lineTo(shW + 3 * s, neckY + 4 * s);
@@ -144,11 +146,17 @@
       ctx.fillStyle = '#dfe6ea';
       ctx.beginPath(); ctx.arc(torchPt[0], torchPt[1], 5.5 * s, 0, TAU); ctx.fill();
     }
+    // exact screen position of the torch tip (lean rotation + step bob applied)
+    const cl = Math.cos(lean), sl = Math.sin(lean);
+    const tipW = torchPt
+      ? [cl * torchPt[0] - sl * torchPt[1] + x, sl * torchPt[0] + cl * torchPt[1] + y + bob]
+      : null;
     // head + cap
     const hr = 25 * s;
     ctx.fillStyle = pal.fill || pal.line;
     ctx.beginPath(); ctx.arc(0, headY, hr, 0, TAU); ctx.fill();
     if (pal.face) {
+      ctx.strokeStyle = pal.line;
       ctx.fillStyle = pal.face;
       ctx.beginPath(); ctx.arc(0, headY, hr, 0, TAU); ctx.fill();
     }
@@ -162,7 +170,7 @@
       ctx.fillRect(-hr, headY - hr * 0.34, hr * 2, 3.6 * s);
     }
     ctx.restore();
-    return { torchPt, torchDir, s };
+    return { torchPt, torchDir, s, tipW };
   }
 
   // ── world ──
@@ -329,10 +337,10 @@
       const pal = name === 'figure' ? FIG_PAL : PAL;
       const sc = c.h / 300;
       const sx = toX(c.x, cam), sy = toY(c.y, cam);
-      drawStick(ctx, { ...c, x: sx, y: sy, torchDir: c.facing || 1 }, pal, t, name === 'guard' ? 5 : 11);
-      if (name === 'guard' && R.torchA > 0.02) {
-        const dir = c.facing || 1;
-        const px = sx + dir * 46 * sc, py = sy - 200 * sc;
+      const info = drawStick(ctx, { ...c, x: sx, y: sy, torchDir: c.facing || 1 }, pal, t, name === 'guard' ? 5 : 11);
+      if (name === 'guard' && R.torchA > 0.02 && info && info.tipW) {
+        const dir = info.torchDir || 1;
+        const px = info.tipW[0], py = info.tipW[1];
         const L = 760 * sc * cam.z;
         ctx.save();
         ctx.globalAlpha = 0.85 * R.torchA;
@@ -466,6 +474,12 @@
       ctx.beginPath(); ctx.arc(ex - sp, ey, 5.4 * (fig.h / 300), 0, TAU); ctx.fill();
       ctx.beginPath(); ctx.arc(ex + sp, ey, 5.4 * (fig.h / 300), 0, TAU); ctx.fill();
       ctx.restore();
+    }
+    // torch spill — the guard holding the light is picked out of the darkness by it
+    const g2 = S._chars.guard;
+    if (g2 && g2.visible > 0.01 && R.torchA > 0.02 && dark > 0.25 && R.blink <= 0.5) {
+      drawStick(ctx, { ...g2, x: toX(g2.x, cam), y: toY(g2.y, cam), torchDir: g2.facing || 1, alpha: 0.30 * R.torchA * dark },
+        { line: '#dfe5ec', blur: 0 }, t, 5);
     }
     if (flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${clamp(flash, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
 
