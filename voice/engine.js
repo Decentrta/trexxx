@@ -851,7 +851,7 @@ function renderFrame(ctx, t, S) {
     const speed = Math.hypot(x - px, y - py) / 0.05;
     if (!c._gp) c._gp = gaitPhase(c, S.duration, S.fps || 30);
     chars[name] = {
-      x, y, speed, h: c.h, visible,
+      x, y, speed, vx: (x - px) / 0.05, h: c.h, visible,
       alpha: clamp(kfVal(c.al, t, 1), 0, 1),
       gaitPh: gaitPhAt(c._gp, t),
       pose: poseAt(c.kfs, t),

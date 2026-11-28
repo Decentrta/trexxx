@@ -69,15 +69,17 @@ const P = {
   idle:    { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 4, Le: 8, Rs: 6, Re: 10, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
   stand:   { lean: 0.02, headTilt: 0.03, headTurn: 0.08, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
   walk:    { lean: 0.06, headTilt: 0.05, headTurn: 0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 18, Le: 22, Rs: -14, Re: 18, Lh: 20, Lk: -16, Rh: -16, Rk: 12, phase: 0, cycle: 5.5 },
-  run:     { lean: 0.3, headTilt: 0.1, headTurn: 0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -40, Le: 60, Rs: 45, Re: 70, Lh: 34, Lk: -30, Rh: -26, Rk: 20, phase: 0, cycle: 9 },
+  run:     { lean: 0.22, headTilt: 0.1, headTurn: 0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -40, Le: 60, Rs: 45, Re: 70, Lh: 34, Lk: -30, Rh: -26, Rk: 20, phase: 0, cycle: 9 },
+  walkL:   { lean: -0.06, headTilt: 0.05, headTurn: -0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 18, Rs: 18, Re: 22, Lh: -16, Lk: 12, Rh: 20, Rk: -16, phase: 0, cycle: 5.5 },
+  runL:    { lean: -0.22, headTilt: 0.1, headTurn: -0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -45, Le: 70, Rs: 40, Re: 60, Lh: -26, Lk: 20, Rh: 34, Rk: -30, phase: 0, cycle: 9 },
   lieBed:  { lean: -1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
-  sitUp:   { lean: 0.02, headTilt: 0.06, headTurn: 0.12, crouch: 0, hipDrop: 40, thighL: 55, shinL: 45, Ls: -30, Le: -46, Rs: 34, Re: -40, Lh: 50, Lk: -20, Rh: 42, Rk: -16, phase: 0, cycle: 0 },
-  sitBed:  { lean: 0.1, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 94, thighL: 72, shinL: 76, Ls: 18, Le: 26, Rs: 22, Re: 24, Lh: 14, Lk: -10, Rh: 8, Rk: -8, phase: 0, cycle: 0 },
-  sitFloor:{ lean: -0.08, headTilt: 0.05, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 62, shinL: 58, Ls: -30, Le: -14, Rs: 34, Re: 20, Lh: 55, Lk: -8, Rh: 46, Rk: -6, phase: 0, cycle: 0 },
+  sitUp:   { lean: 0.02, headTilt: 0.06, headTurn: 0.12, crouch: 0, hipDrop: 40, thighL: 55, shinL: 45, Ls: -30, Le: -46, Rs: 34, Re: -40, Lh: 130, Lk: -20, Rh: 118, Rk: -16, phase: 0, cycle: 0 },
+  sitBed:  { lean: 0.1, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 94, thighL: 72, shinL: 76, Ls: 18, Le: 26, Rs: 22, Re: 24, Lh: 34, Lk: -10, Rh: 30, Rk: -8, phase: 0, cycle: 0 },
+  sitFloor:{ lean: -0.08, headTilt: 0.05, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 62, shinL: 58, Ls: -30, Le: -14, Rs: 34, Re: 20, Lh: 130, Lk: -8, Rh: 118, Rk: -6, phase: 0, cycle: 0 },
   kneel:   { lean: 0.18, headTilt: 0.16, headTurn: 0.3, crouch: 0.55, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: 6, Rs: 16, Re: 10, Lh: -16, Lk: -6, Rh: -8, Rk: -4, phase: 0, cycle: 0 },
   press:   { lean: 0.26, headTilt: 0.1, headTurn: 0.35, crouch: 0.42, hipDrop: 0, thighL: 80, shinL: 76, Ls: 52, Le: 18, Rs: 148, Re: -34, Lh: -8, Lk: -4, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
   back:    { lean: -0.24, headTilt: -0.08, headTurn: -0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: -38, Le: 16, Rs: 30, Re: -12, Lh: -26, Lk: 14, Rh: 22, Rk: -18, phase: 0, cycle: 0 },
-  cower:   { lean: 0.1, headTilt: 0.3, headTurn: 0.1, crouch: 0.3, hipDrop: 74, thighL: 66, shinL: 70, Ls: -118, Le: -86, Rs: -110, Re: -92, Lh: 36, Lk: -30, Rh: 30, Rk: -26, phase: 0, cycle: 0 },
+  cower:   { lean: 0.1, headTilt: 0.3, headTurn: 0.1, crouch: 0.3, hipDrop: 74, thighL: 66, shinL: 70, Ls: -118, Le: -86, Rs: -110, Re: -92, Lh: 90, Lk: -30, Rh: 82, Rk: -26, phase: 0, cycle: 0 },
   shock:   { lean: -0.18, headTilt: -0.12, headTurn: 0.05, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 70, Le: 30, Rs: 66, Re: 26, Lh: 10, Lk: -14, Rh: -8, Rk: 10, phase: 0, cycle: 0 },
   stare:   { lean: 0.04, headTilt: 0.04, headTurn: 0.35, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
   frozen:  { lean: -0.06, headTilt: 0.02, headTurn: 0.2, crouch: 0.03, hipDrop: 0, thighL: 80, shinL: 76, Ls: 28, Le: -92, Rs: 24, Re: -88, Lh: 4, Lk: 6, Rh: -4, Rk: -6, phase: 0, cycle: 0 },
@@ -151,11 +153,15 @@ function drawStick(ctx, st, pose, pal, t) {
   // the walk solver assumes a standing hip, so it must never run while seated,
   // cowering or lying — and it blends in/out instead of popping at a threshold.
   const spd = st.speed || 0;
+  // walking direction: the gait model always strides toward +x local, so mirror
+  // the swing when the body actually moves left, or planted feet would sweep
+  // forward at twice the body speed (moonwalk)
+  const gdir = st.vx != null && st.vx < 0 ? -1 : 1;
   const stance = clamp(1 - pose.hipDrop / 20, 0, 1)
     * clamp(1 - Math.max(0, Math.abs(pose.lean) - 0.5) / 0.4, 0, 1);
   const gaitW = st.noStep ? 0 : clamp((spd - 8) / 10, 0, 1) * stance;
   const gaitOn = gaitW > 0.01;
-  const gaitSwing = gaitOn ? 19 + clamp((spd - 150) * 0.04, 0, 9) : 0;
+  const gaitSwing = gaitOn ? 23 + clamp((spd - 150) * 0.04, 0, 7) : 0;
   // cadence: no-slip at the full swing angle, but at low speed keep a natural
   // step rate (~1.2 rad/s) and shrink the stride instead of giant slow steps
   const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
@@ -200,10 +206,14 @@ function drawStick(ctx, st, pose, pal, t) {
     let knee, foot;
     // IK solution: foot pinned to its stance point on the floor line.
     // When the hip rides low (sitting down) the stance point is pushed ahead
-    // of the hip so the knee folds forward-up, never down into the floor.
-    const fxRaw = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
+    // so hip->foot distance never falls below ~2/3 of the leg: a shorter
+    // reach would fold the knee up past the hip (legs tangling at the joint).
+    const base = (side > 0 ? pose.Rh : pose.Lh) * 0.9;
     const loGate = clamp((hipY + 100) / 30, 0, 1);
-    const fx = loGate > 0 ? lerp(fxRaw, Math.max(fxRaw, 26), loGate) : fxRaw;
+    const minD = (TH + SH) * 0.67;
+    const need = hipY * hipY < minD * minD ? Math.sqrt(minD * minD - hipY * hipY) : 0;
+    const pushed = Math.max(base, need) + side * 7;
+    const fx = loGate > 0 ? lerp(base + side * 7, pushed, loGate) : base + side * 7;
     const target = [fx, floorAt(fx)];
     let dx = target[0] - hp[0], dy = target[1] - hp[1];
     let d = Math.hypot(dx, dy);
@@ -217,13 +227,13 @@ function drawStick(ctx, st, pose, pal, t) {
     foot = [hp[0] + dx, hp[1] + dy];
     if (gaitOn) {
       const g = ph + (side > 0 ? 0 : Math.PI);
-      const a = Math.sin(g);
-      const lift = Math.max(0, Math.cos(g)); // lift on the FORWARD swing only
+      const a = Math.sin(g) * gdir;
+      const lift = Math.max(0, Math.cos(g)); // lift while the foot is carried (window shared by both directions)
       const thA = d2r(swA * a);
-      const kneeBend = (16 + clamp(spd * 0.04, 0, 10)) * lift + 5;
+      const kneeBend = (20 + clamp(spd * 0.05, 0, 14)) * lift + 6;
       const kA = thA;
       const gk = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
-      const shA = kA - d2r(kneeBend);
+      const shA = kA - gdir * d2r(kneeBend);
       let gf = [gk[0] + Math.sin(shA) * SH, gk[1] + Math.cos(shA) * SH + lift * -liftH];
       const maxY = floorAt(gf[0]); // stay on/above the floor line
       if (gf[1] > maxY) gf[1] = maxY;
@@ -314,9 +324,9 @@ function drawStick(ctx, st, pose, pal, t) {
   };
   // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
   const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) * gaitW : 0;
-  let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) : 0) + jA;
+  let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) * gdir : 0) + jA;
   let Le = pose.Le + jB;
-  let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) : 0) + jC;
+  let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) * gdir : 0) + jC;
   let Re = pose.Re + jD;
   const armB = armDraw(-1, Ls, Le, pal.dark);
   const armF = armDraw(1, Rs, Re, pal.line);

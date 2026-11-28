@@ -25,7 +25,7 @@ const checks = [
   { t: 88, who: 'hero', what: 'press: head at wall', hand: 'head', target: [1532, 682], tol: 60 },
   { t: 112, who: 'hero', what: 'cower on cushion: feet on floor', hand: 'plant', target: [910, 880], tolY: 8 },
   { t: 120, who: 'hero', what: 'pickL: hand at phone (nightstand)', hand: 'handL', target: [1000, 800], tol: 60 },
-  { t: 190, who: 'hero', what: 'running: feet near floor', hand: 'plant', target: [1560, 880], tolY: 26 },
+  { t: 190, who: 'hero', what: 'running: feet near floor', hand: 'plant', target: [2050, 880], tolY: 26 },
   { t: 220, who: 'hero', what: 'booth sit: feet on floor', hand: 'plant', target: [2900, 880], tolY: 8 },
   { t: 228, who: 'hero', what: 'write: hand on table', hand: 'handR', target: [3002, 755], tol: 60 },
   { t: 243, who: 'waitress', what: 'waitress reach: hand at phone', hand: 'handL', target: [2988, 705], tol: 60 },
