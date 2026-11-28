@@ -90,12 +90,12 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   ctx.lineTo(hx + 128 * s, hy + 20 * s);
   ctx.lineTo(hx + 62 * s, hy + 20 * s);
   ctx.closePath(); ctx.fill();
-  // neck — solidly joins the head to the torso
+  // neck — short, just bridges head to torso
   ctx.strokeStyle = WHITE; ctx.lineWidth = 13 * s; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(hx + 8 * s, hy - 6 * s); ctx.lineTo(hx + 40 * s, hy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 16 * s, hy - 5 * s); ctx.lineTo(hx + 27 * s, hy - 1 * s); ctx.stroke();
   // torso + arms
   ctx.strokeStyle = WHITE; ctx.lineWidth = 14 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 34 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 24 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
   ctx.lineWidth = 8 * s;
   ctx.beginPath(); ctx.moveTo(hx + 70 * s, hy + 2 * s); ctx.lineTo(hx + 52 * s, hy + 38 * s);
   ctx.moveTo(hx + 118 * s, hy + 2 * s); ctx.lineTo(hx + 142 * s, hy + 36 * s); ctx.stroke();
