@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE PLAGUE DOCTOR DVD</title>
+<style>
+  html,body{margin:0;background:#04050a;color:#ece7d8;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  canvas{max-width:100vw;max-height:calc(100vh - 64px);aspect-ratio:16/9;display:block;background:#000}
+  #bar{height:64px;display:flex;align-items:center;gap:18px}
+  #btn{background:#d93434;color:#fff;border:0;padding:10px 22px;font:bold 15px Arial;border-radius:6px;cursor:pointer}
+  #btn.playing{background:#3a3f47}
+  span{color:#8a94a3;font-size:13px;letter-spacing:2px}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="bar"><button id="btn">▶ PLAY WITH SOUND</button><span>6:00 · 30 shots · 25 captions · no dialogue</span></div>
+<script>// ═══ THE CHIP-CHAN LIVESTREAM — stickman film engine ═══
+'use strict';
+const TAU = Math.PI * 2;
+const W = 1920, H = 1080;
+const GY = 880;            // floor line (world px)
+const CEIL = 464;          // ceiling line
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeIO = (p) => p * p * (3 - 2 * p);
+const d2r = (d) => (d * Math.PI) / 180;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// keyframes: [[t, v], ...] — step (held) value
+function kfVal(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  let v = def;
+  for (let i = 0; i < kf.length; i++) { if (t >= kf[i][0]) v = kf[i][1]; else break; }
+  return v;
+}
+// keyframes: [[t, v], ...] — linear interpolated value
+function kfValLin(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  if (t <= kf[0][0]) return kf[0][1];
+  for (let i = 1; i < kf.length; i++) {
+    if (t <= kf[i][0]) {
+      const a = kf[i - 1], b = kf[i];
+      const p = clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+      return lerp(a[1], b[1], p);
+    }
+  }
+  return kf[kf.length - 1][1];
+}
+function kfStep(kf, t, def) { return kfVal(kf, t, def); }
+
+// keyframes: [[t, v], ...] — monotone cubic Hermite: continuous velocity,
+// eases in/out around plateaus, never overshoots the keyframe values
+function kfValSmooth(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  const n = kf.length;
+  if (n === 1 || t <= kf[0][0]) return kf[0][1];
+  if (t >= kf[n - 1][0]) return kf[n - 1][1];
+  const sec = [];
+  for (let j = 1; j < n; j++) sec.push((kf[j][1] - kf[j - 1][1]) / Math.max(1e-6, kf[j][0] - kf[j - 1][0]));
+  const m = new Array(n);
+  m[0] = sec[0]; m[n - 1] = sec[n - 2];
+  for (let j = 1; j < n - 1; j++) {
+    if (sec[j - 1] * sec[j] <= 0) m[j] = 0;
+    else m[j] = 2 / (1 / sec[j - 1] + 1 / sec[j]);
+  }
+  let i = 1;
+  while (i < n - 1 && t > kf[i][0]) i++;
+  const a = kf[i - 1], b = kf[i], h = Math.max(1e-6, b[0] - a[0]);
+  const p = clamp((t - a[0]) / h, 0, 1), p2 = p * p, p3 = p2 * p;
+  return (2 * p3 - 3 * p2 + 1) * a[1] + (p3 - 2 * p2 + p) * h * m[i - 1] + (-2 * p3 + 3 * p2) * b[1] + (p3 - p2) * h * m[i];
+}
+
+// ── pose table ──────────────────────────────────────────────────────────
+const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'hipDrop', 'thighL', 'shinL',
+  'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle'];
+const P = {
+  idle:    { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 4, Le: 8, Rs: 6, Re: 10, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  stand:   { lean: 0.02, headTilt: 0.03, headTurn: 0.08, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  walk:    { lean: 0.06, headTilt: 0.05, headTurn: 0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 18, Le: 22, Rs: -14, Re: 18, Lh: 20, Lk: -16, Rh: -16, Rk: 12, phase: 0, cycle: 5.5 },
+  run:     { lean: 0.22, headTilt: 0.1, headTurn: 0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -40, Le: 60, Rs: 45, Re: 70, Lh: 34, Lk: -30, Rh: -26, Rk: 20, phase: 0, cycle: 9 },
+  walkL:   { lean: -0.06, headTilt: 0.05, headTurn: -0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 18, Rs: 18, Re: 22, Lh: -16, Lk: 12, Rh: 20, Rk: -16, phase: 0, cycle: 5.5 },
+  runL:    { lean: -0.22, headTilt: 0.1, headTurn: -0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -45, Le: 70, Rs: 40, Re: 60, Lh: -26, Lk: 20, Rh: 34, Rk: -30, phase: 0, cycle: 9 },
+  lieBed:  { lean: -1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
+  sitUp:   { lean: 0.02, headTilt: 0.06, headTurn: 0.12, crouch: 0, hipDrop: 40, thighL: 55, shinL: 45, Ls: -30, Le: -46, Rs: 34, Re: -40, Lh: 130, Lk: -20, Rh: 118, Rk: -16, phase: 0, cycle: 0 },
+  sitBed:  { lean: 0.1, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 94, thighL: 72, shinL: 76, Ls: 18, Le: 26, Rs: 22, Re: 24, Lh: 34, Lk: -10, Rh: 30, Rk: -8, phase: 0, cycle: 0 },
+  sitFloor:{ lean: -0.08, headTilt: 0.05, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 62, shinL: 58, Ls: -30, Le: -14, Rs: 34, Re: 20, Lh: 130, Lk: -8, Rh: 118, Rk: -6, phase: 0, cycle: 0 },
+  kneel:   { lean: 0.18, headTilt: 0.16, headTurn: 0.3, crouch: 0.55, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: 6, Rs: 16, Re: 10, Lh: -16, Lk: -6, Rh: -8, Rk: -4, phase: 0, cycle: 0 },
+  press:   { lean: 0.26, headTilt: 0.1, headTurn: 0.35, crouch: 0.42, hipDrop: 0, thighL: 80, shinL: 76, Ls: 52, Le: 18, Rs: 148, Re: -34, Lh: -8, Lk: -4, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  back:    { lean: -0.24, headTilt: -0.08, headTurn: -0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: -38, Le: 16, Rs: 30, Re: -12, Lh: -26, Lk: 14, Rh: 22, Rk: -18, phase: 0, cycle: 0 },
+  cower:   { lean: 0.1, headTilt: 0.3, headTurn: 0.1, crouch: 0.3, hipDrop: 74, thighL: 66, shinL: 70, Ls: -118, Le: -86, Rs: -110, Re: -92, Lh: 90, Lk: -30, Rh: 82, Rk: -26, phase: 0, cycle: 0 },
+  shock:   { lean: -0.18, headTilt: -0.12, headTurn: 0.05, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 70, Le: 30, Rs: 66, Re: 26, Lh: 10, Lk: -14, Rh: -8, Rk: 10, phase: 0, cycle: 0 },
+  stare:   { lean: 0.04, headTilt: 0.04, headTurn: 0.35, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  frozen:  { lean: -0.06, headTilt: 0.02, headTurn: 0.2, crouch: 0.03, hipDrop: 0, thighL: 80, shinL: 76, Ls: 28, Le: -92, Rs: 24, Re: -88, Lh: 4, Lk: 6, Rh: -4, Rk: -6, phase: 0, cycle: 0 },
+  chair:   { lean: 0.06, headTilt: 0.04, headTurn: 0.14, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 14, Le: 26, Rs: 34, Re: 44, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  sit:     { lean: 0.06, headTilt: 0.04, headTurn: 0.12, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 16, Le: 28, Rs: 20, Re: 26, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  write:   { lean: 0.18, headTilt: 0.26, headTurn: 0.3, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 12, Le: 24, Rs: 70, Re: 39, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  listen:  { lean: 0.04, headTilt: -0.06, headTurn: 0.2, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 10, Le: 20, Rs: 90, Re: 146, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  pick:    { lean: 0.35, headTilt: 0.34, headTurn: 0.3, crouch: 0.45, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 6, Rs: 24, Re: 8, Lh: -6, Lk: -4, Rh: -2, Rk: -2, phase: 0, cycle: 0 },
+  pickL:   { lean: -0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.35, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: -6, Rs: 14, Re: 10, Lh: -10, Lk: -6, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  reachL:  { lean: -0.08, headTilt: 0.06, headTurn: -0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -78, Le: -4, Rs: 10, Re: 16, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  reachR:  { lean: -0.06, headTilt: 0.06, headTurn: 0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 10, Le: 16, Rs: 96, Re: -14, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  strike:  { lean: 0.42, headTilt: 0.12, headTurn: 0.3, crouch: 0.12, hipDrop: 0, thighL: 80, shinL: 76, Ls: -50, Le: 30, Rs: 120, Re: -40, Lh: 24, Lk: -20, Rh: -20, Rk: 16, phase: 0, cycle: 0 },
+  hands:   { lean: 0.02, headTilt: 0.3, headTurn: 0, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 38, Le: -128, Rs: -38, Re: 128, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  lever:   { lean: 0.18, headTilt: 0.1, headTurn: 0.3, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: -16, Le: 12, Rs: 100, Re: 46, Lh: 8, Lk: -10, Rh: -6, Rk: 8, phase: 0, cycle: 0 },
+  pound:   { lean: 0.3, headTilt: 0.24, headTurn: 0.35, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: 105, Le: -75, Rs: 112, Re: -80, Lh: 14, Lk: -12, Rh: -10, Rk: 10, phase: 0, cycle: 0 },
+  poundL:  { lean: -0.3, headTilt: 0.24, headTurn: -0.35, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: -105, Le: 75, Rs: -112, Re: 80, Lh: -14, Lk: 12, Rh: 10, Rk: -10, phase: 0, cycle: 0 },
+};
+function normPose(name, ov) {
+  const base = P[name] || P.idle;
+  const p = Object.assign({}, base);
+  if (ov) for (const k in ov) p[k] = ov[k];
+  for (const k of POSE_KEYS) if (p[k] == null) p[k] = P.idle[k];
+  return p;
+}
+function poseAt(kfs, t) {
+  let name = kfs[0][1], ov = kfs[0][2];
+  if (t <= kfs[0][0]) return Object.assign(normPose(name, ov), { name });
+  for (let i = 1; i < kfs.length; i++) {
+    if (t <= kfs[i][0]) {
+      const a = normPose(kfs[i - 1][1], kfs[i - 1][2]);
+      const b = normPose(kfs[i][1], kfs[i][2]);
+      const p = easeIO(clamp((t - kfs[i - 1][0]) / Math.max(1e-6, kfs[i][0] - kfs[i - 1][0]), 0, 1));
+      const out = {};
+      for (const k of POSE_KEYS) out[k] = lerp(a[k], b[k], p);
+      out.name = p < 0.5 ? kfs[i - 1][1] : kfs[i][1];
+      return out;
+    }
+  }
+  const last = kfs[kfs.length - 1];
+  return Object.assign(normPose(last[1], last[2]), { name: last[1] });
+}
+
+// ── palettes ────────────────────────────────────────────────────────────
+const PAL = {
+  hero:     { line: '#d6d2c4', dark: '#8f8c80', face: '#15171d', blush: null },
+  keeper:   { line: '#cfc8b4', dark: '#8a8474', face: '#15171d', blush: null },
+  chan:     { line: '#b9b4ac', dark: '#7d786f', face: '#15171d', blush: null },
+  chan2:    { line: '#c8cdd2', dark: '#8b949c', face: '#15171d', blush: null },
+  drowned:  { line: '#57646f', dark: '#454f59', face: '#57646f', blush: null },
+};
+
+// ── stick figure ────────────────────────────────────────────────────────
+// ctx is pre-translated to the character's (x,y) baseline point and scaled by cam zoom.
+// All units: world px. Returns debug points in LOCAL units.
+function drawStick(ctx, st, pose, pal, t) {
+  const rnd = mulberry32(Math.floor(t * 30) * 977 + (st.seed || 5));
+  const s = (st.h || 280) / 300;
+  const cr = 1 - 0.45 * pose.crouch;
+  const sitW = clamp(pose.hipDrop / 40, 0, 1);
+  const still = (st.speed == null || st.speed < 6) && !pose.cycle && pose.crouch < 0.1;
+  const breathe = still ? Math.sin(t * 1.5) * 1.3 : 0;
+  const hipY = lerp(-(150 * s) * cr, -pose.hipDrop * s, sitW);
+  const neckY = hipY - 80 * s * cr + breathe;
+  const headY = neckY - 44 * s * cr;
+  const r = 32 * s;
+  const shW = 10 * s, hipW = 10 * s;
+  const UL = 56 * s, FA = 52 * s, TH = 78 * s, SH = 70 * s;
+
+  // tremble jitter (deterministic per frame)
+  let jA = 0, jB = 0, jC = 0, jD = 0;
+  if (st.tremble > 0.02) {
+    jA = (rnd() - 0.5) * 6 * st.tremble; jB = (rnd() - 0.5) * 8 * st.tremble;
+    jC = (rnd() - 0.5) * 6 * st.tremble; jD = (rnd() - 0.5) * 8 * st.tremble;
+  }
+
+  // gait — no-slip cadence: cyc = π·spd / (2L·sin(swing)) so a planted foot
+  // sweeps backward at exactly the body speed; lift only on the forward swing.
+  // Gait weight ramps in with speed and dies with stance height/extreme lean:
+  // the walk solver assumes a standing hip, so it must never run while seated,
+  // cowering or lying — and it blends in/out instead of popping at a threshold.
+  const spd = st.speed || 0;
+  // walking direction: the gait model always strides toward +x local, so mirror
+  // the swing when the body actually moves left, or planted feet would sweep
+  // forward at twice the body speed (moonwalk)
+  const gdir = st.vx != null && st.vx < 0 ? -1 : 1;
+  const stance = clamp(1 - pose.hipDrop / 20, 0, 1)
+    * clamp(1 - Math.max(0, Math.abs(pose.lean) - 0.5) / 0.4, 0, 1);
+  const gaitW = st.noStep ? 0 : clamp((spd - 8) / 10, 0, 1) * stance;
+  const gaitOn = gaitW > 0.01;
+  const gaitSwing = gaitOn ? 23 + clamp((spd - 150) * 0.04, 0, 7) : 0;
+  // cadence: no-slip at the full swing angle, but at low speed keep a natural
+  // step rate (~1.2 rad/s) and shrink the stride instead of giant slow steps
+  const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
+  let cyc = 0, swA = gaitSwing;
+  if (gaitOn) {
+    if (cycRaw < 1.2) {
+      cyc = 1.2;
+      swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
+    } else cyc = Math.min(cycRaw, 11);
+  }
+  const ph = (st.gaitPh || 0) + (pose.phase || 0);
+  const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
+  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) * gaitW : 0;
+
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // rotate about hip pivot for seated poses
+  const pv = hipY * sitW;
+  ctx.translate(0, pv); ctx.rotate(pose.lean); ctx.translate(0, -pv);
+  ctx.translate(0, bob);
+
+  const pt = (lx, ly) => {
+    // account for the same transforms to report local->world offsets
+    let px = lx, py = ly - pv;
+    const c = Math.cos(pose.lean), sn = Math.sin(pose.lean);
+    return [px * c - py * sn, px * sn + py * c + pv + bob];
+  };
+
+  // floor line in the rotated local frame: a point at local (px, floorAt(px))
+  // lands exactly on the world floor (accounts for hip pivot + bob). Fades out
+  // for extreme lean (lying down) so the target never explodes.
+  const floorAt = (px) => {
+    const cL = Math.cos(pose.lean), sL = Math.sin(pose.lean);
+    if (cL < 0.6) return 0;
+    const g = clamp((0.75 - Math.abs(pose.lean)) / 0.15, 0, 1);
+    return g * (pv - (px * sL + pv + bob) / cL);
+  };
+
+  // legs
+  const legDraw = (side) => { // side: -1 left(back), +1 right(front)
+    const hp = [side * hipW, hipY];
+    let knee, foot;
+    // IK solution: foot pinned to its stance point on the floor line.
+    // When the hip rides low (sitting down) the stance point is pushed ahead
+    // so hip->foot distance never falls below ~2/3 of the leg: a shorter
+    // reach would fold the knee up past the hip (legs tangling at the joint).
+    const base = (side > 0 ? pose.Rh : pose.Lh) * 0.9;
+    const loGate = clamp((hipY + 100) / 30, 0, 1);
+    const minD = (TH + SH) * 0.67;
+    const need = hipY * hipY < minD * minD ? Math.sqrt(minD * minD - hipY * hipY) : 0;
+    const pushed = Math.max(base, need) + side * 7;
+    const fx = loGate > 0 ? lerp(base + side * 7, pushed, loGate) : base + side * 7;
+    const target = [fx, floorAt(fx)];
+    let dx = target[0] - hp[0], dy = target[1] - hp[1];
+    let d = Math.hypot(dx, dy);
+    const dM = (TH + SH) * 0.995;
+    if (d > dM) { dx *= dM / d; dy *= dM / d; d = dM; }
+    const cosA = clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1);
+    const A = Math.acos(cosA);
+    const ang = Math.atan2(dy, dx);
+    const tA = ang - A; // knee bends toward +x (forward)
+    knee = [hp[0] + Math.cos(tA) * TH, hp[1] + Math.sin(tA) * TH];
+    foot = [hp[0] + dx, hp[1] + dy];
+    if (gaitOn) {
+      const g = ph + (side > 0 ? 0 : Math.PI);
+      const a = Math.sin(g) * gdir;
+      const lift = Math.max(0, Math.cos(g)); // lift while the foot is carried (window shared by both directions)
+      const thA = d2r(swA * a);
+      const kneeBend = (20 + clamp(spd * 0.05, 0, 14)) * lift + 6;
+      const kA = thA;
+      const gk = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
+      const shA = kA - gdir * d2r(kneeBend);
+      let gf = [gk[0] + Math.sin(shA) * SH, gk[1] + Math.cos(shA) * SH + lift * -liftH];
+      const maxY = floorAt(gf[0]); // stay on/above the floor line
+      if (gf[1] > maxY) gf[1] = maxY;
+      if (lift < 0.12) gf[1] = Math.min(gf[1], floorAt(gf[0])); // planted — flat contact
+      knee = [lerp(knee[0], gk[0], gaitW), lerp(knee[1], gk[1], gaitW)];
+      foot = [lerp(foot[0], gf[0], gaitW), lerp(foot[1], gf[1], gaitW)];
+    }
+    ctx.strokeStyle = side > 0 ? pal.line : pal.dark;
+    ctx.lineWidth = 7 * s;
+    ctx.beginPath();
+    ctx.moveTo(hp[0], hp[1]); ctx.lineTo(knee[0], knee[1]); ctx.lineTo(foot[0], foot[1]);
+    ctx.stroke();
+    return { foot, knee };
+  };
+  const legB = legDraw(-1);
+  const legF = legDraw(1);
+
+  // torso
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 8.5 * s;
+  ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+  // shoulders hint
+  ctx.lineWidth = 6 * s;
+  ctx.beginPath(); ctx.moveTo(-shW, neckY + 8 * s); ctx.lineTo(shW, neckY + 8 * s); ctx.stroke();
+
+  // raincoat (keeper) — heavy oilskin hung from the shoulders
+  if (st.acc && st.acc.includes('coat')) {
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath();
+    ctx.moveTo(-shW * 1.15, neckY + 10 * s);
+    ctx.lineTo(shW * 1.15, neckY + 10 * s);
+    ctx.lineTo(shW * 1.7, hipY + 26 * s);
+    ctx.lineTo(-shW * 1.7, hipY + 26 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // apron (waitress)
+  if (st.acc && st.acc.includes('apron')) {
+    ctx.fillStyle = '#d9d5cb';
+    ctx.beginPath();
+    ctx.moveTo(-shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 1.5, hipY + 10 * s);
+    ctx.lineTo(-shW * 1.5, hipY + 10 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#b9b4a8'; ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // head
+  const hx = pose.headTurn * 26 * s + (still ? Math.sin(t * 0.6 + (st.seed || 5)) * 1.4 * s : 0), hy = headY;
+  ctx.fillStyle = pal.line;
+  ctx.beginPath(); ctx.arc(hx, hy, r, 0, TAU); ctx.fill();
+  // hair
+  if (st.acc && st.acc.includes('hair')) {
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath();
+    ctx.arc(hx - pose.headTurn * 6 * s, hy - 4 * s, r * 1.02, Math.PI * 1.02, Math.PI * 2.02);
+    ctx.lineTo(hx - r * 0.4, hy - r * 0.15);
+    ctx.closePath(); ctx.fill();
+  }
+  // face
+  const fx0 = hx + pose.headTurn * r * 0.42;
+  ctx.fillStyle = pal.face;
+  if (pose.headTurn > 0.22) {
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else if (pose.headTurn < -0.22) {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  }
+  // worried brows + mouth
+  ctx.strokeStyle = pal.face; ctx.lineWidth = 2 * s;
+  const bt = pose.headTilt;
+  ctx.beginPath();
+  ctx.moveTo(fx0 - r * 0.5, hy - r * 0.42 + bt * 6);
+  ctx.lineTo(fx0 - r * 0.1, hy - r * 0.48 - bt * 4);
+  if (pose.headTurn <= 0.22 && pose.headTurn >= -0.22) {
+    ctx.moveTo(fx0 + r * 0.1, hy - r * 0.48 - bt * 4);
+    ctx.lineTo(fx0 + r * 0.5, hy - r * 0.42 + bt * 6);
+  }
+  ctx.stroke();
+  if (pose.lean < -0.14) { // open-mouth dread
+    ctx.beginPath(); ctx.arc(fx0, hy + r * 0.34, 3.4 * s, 0, TAU);
+    ctx.fillStyle = pal.face; ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(fx0 - r * 0.2, hy + r * 0.38);
+    ctx.quadraticCurveTo(fx0, hy + r * 0.5, fx0 + r * 0.2, hy + r * 0.38); ctx.stroke();
+  }
+
+  // arms — left (back, darker) then right (front)
+  const armDraw = (side, aS, aE, col) => {
+    const sh = [side * shW, neckY + 8 * s];
+    const el = [sh[0] + Math.sin(d2r(aS)) * UL, sh[1] + Math.cos(d2r(aS)) * UL];
+    const ha = [el[0] + Math.sin(d2r(aS + aE)) * FA, el[1] + Math.cos(d2r(aS + aE)) * FA];
+    ctx.strokeStyle = col; ctx.lineWidth = 6.5 * s;
+    ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.lineTo(ha[0], ha[1]); ctx.stroke();
+    return { sh, el, ha };
+  };
+  // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
+  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) * gaitW : 0;
+  let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) * gdir : 0) + jA;
+  let Le = pose.Le + jB;
+  let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) * gdir : 0) + jC;
+  let Re = pose.Re + jD;
+  const armB = armDraw(-1, Ls, Le, pal.dark);
+  const armF = armDraw(1, Rs, Re, pal.line);
+
+  // sweat
+  if (st.sweat > 0.05) {
+    ctx.fillStyle = 'rgba(190,220,240,0.85)';
+    for (let i = 0; i < 3; i++) {
+      const a = rnd() * TAU, d = r * (1.1 + rnd() * 0.5);
+      ctx.beginPath();
+      ctx.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d - 4, 2.2 * s, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  const footPt = (f) => f;
+  return {
+    head: pt(hx, hy), neck: pt(0, neckY), hip: pt(0, hipY),
+    handL: pt(armB.ha[0], armB.ha[1]), handR: pt(armF.ha[0], armF.ha[1]),
+    footL: pt(legB.foot[0], legB.foot[1]), footR: pt(legF.foot[0], legF.foot[1]),
+    kneeL: pt(legB.knee[0], legB.knee[1]), kneeR: pt(legF.knee[0], legF.knee[1]),
+  };
+}
+
+// gait phase track: ph(t) = ∫ cadence dt so phase is continuous even as
+// speed (and therefore cadence) changes — precomputed once per character
+function gaitPhase(c, dur, fps) {
+  const dt = 1 / (fps || 30);
+  const n = Math.ceil((dur || 360) / dt) + 2;
+  const arr = new Float64Array(n);
+  const L = (78 + 70) * ((c.h || 280) / 300);
+  let acc = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const x = kfValSmooth(c.xk, t, 0), y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const xp = kfValSmooth(c.xk, t - dt, x), yp = kfValSmooth(c.yk, t - dt, y);
+    const spd = Math.hypot(x - xp, y - yp) / dt;
+    if (spd > 8) {
+      const swing = 19 + clamp((spd - 150) * 0.04, 0, 9);
+      const cycRaw = (Math.PI * spd) / Math.max(1, 2 * L * Math.sin(d2r(swing)));
+      acc += Math.max(1.2, Math.min(cycRaw, 11)) * dt;
+    }
+    arr[i] = acc;
+  }
+  return { dt, arr };
+}
+function gaitPhAt(gp, t) {
+  if (!gp) return 0;
+  const i = clamp(t / gp.dt, 0, gp.arr.length - 1.001);
+  const i0 = Math.floor(i), p = i - i0;
+  return gp.arr[i0] * (1 - p) + gp.arr[i0 + 1] * p;
+}
+
+const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick, gaitPhase, gaitPhAt };
+if (typeof module !== 'undefined' && module.exports) module.exports = RIG_API;
+if (typeof window !== 'undefined') window.__RIG__ = RIG_API;
+</script>
+<script>window.require = () => window.__RIG__;</script>
+<script>window.__STORY__ = {"title":"THE PLAGUE DOCTOR DVD","duration":360,"fps":30,"chars":{"hero":{"h":280,"pal":"hero","acc":["hair"],"seed":5,"xk":[[0,900],[2.5,900],[11.5,1500],[15.5,1500],[22,1100],[25,1100],[31,700],[101,700],[107,1150],[171,1150],[178,1560],[188,1560],[194,1000],[213,1150],[360,1150]],"yk":[[0,880],[360,880]],"kfs":[[0,"stand"],[2.5,"walk"],[12,"kneel"],[14.5,"kneel"],[15,"stand"],[15.5,"walk"],[21.5,"reachR"],[23.5,"stand"],[25,"walk"],[31,"stand"],[32,"sit"],[68,"listen"],[74,"sit"],[92,"shock"],[96,"stand"],[102,"walk"],[108,"stare"],[128,"back"],[132,"stand"],[136,"stare"],[150,"stare"],[168,"back"],[170,"stand"],[171,"walk"],[178,"reachL"],[181,"stand"],[182,"frozen"],[188,"walkL"],[194.5,"cower"],[210,"stand"],[214,"walk"],[218,"stare"],[228,"back"],[234,"stand"],[240,"stare"],[248,"kneel"],[258,"kneel",{"Rs":110,"Re":-20}],[266,"kneel"],[284,"shock"],[290,"cower"],[304,"stand"],[312,"frozen"],[360,"frozen"]],"vis":[[0,1]],"sweat":[[0,0],[60,0.15],[90,0.6],[150,0.8],[180,1],[240,1],[300,1],[340,1]],"tremble":[[0,0],[66,0.15],[92,0.6],[150,0.7],[176,1],[226,1],[300,1],[340,1]]},"doctor":{"h":300,"pal":"drowned","acc":[],"seed":9,"noStep":false,"xk":[[0,3820],[126,3820],[129,3660],[184,3660],[187,3480],[360,3480]],"yk":[[0,880],[360,880]],"kfs":[[0,"stand"],[126,"walkL"],[130,"stand"],[184,"walkL"],[188,"stand"],[360,"stand"]],"vis":[[0,0],[19.5,0],[20,1],[128,1],[128.5,0],[360,0]],"sweat":[[0,0]],"tremble":[[0,0]]}},"shots":[[0,900,640,0.9],[9,1450,650,1.15],[13,1450,620,1.3],[22.5,1100,600,1.55],[25,950,640,1],[32,720,610,1.25],[44,720,600,1.35],[64,3780,620,0.95],[70,3830,600,1.5],[84,3800,610,1.2],[96,3810,610,1.3],[126,3660,620,1.05],[136,3660,600,1.5],[150,3000,620,0.95],[158,3020,600,1.4],[166,900,620,1.15],[172,1400,620,1.2],[178,1520,610,1.5],[188,1000,620,1.2],[196,1050,610,1.3],[206,1180,590,1.5],[228,1180,590,1.55],[244,1150,600,1.4],[258,1170,580,1.75],[284,1000,620,1.2],[292,750,620,1.3],[306,1100,600,1.3],[316,1150,590,1.4],[330,1150,590,1.35],[346,1150,590,1.3]],"flags":{"tvOn":[[0,0],[19.5,0],[20,1],[318,1],[320,0],[360,0]],"footageFull":[[0,0],[66,0],[66.5,1],[74,1],[74.5,0],[86,0],[86.5,1],[94,1],[94.5,0],[120,0],[120.5,1],[128,1],[128.5,0],[150,0],[150.2,1],[166,1],[166.5,0],[226,0],[226.5,1],[240,1],[240.5,0],[360,0]],"streetCut":[[0,0],[150,0],[150.2,1],[166,1],[166.5,0],[360,0]],"selfie":[[0,0],[226,0],[226.5,1],[240,1],[240.5,0],[360,0]],"tvSelfie":[[0,0],[242,0],[244,1],[318,1],[320,0],[360,0]],"photo":[[0,0],[66,0],[66.5,1],[74,1],[74.5,0],[86,0],[86.5,2],[94,2],[94.5,0],[120,0],[120.5,3],[128,3],[128.5,0],[360,0]],"envelope":[[0,1],[15.5,1],[16,0],[360,0]],"black":[[0,0],[321,0],[322,1],[360,1]]},"scene":[[0,0]],"captions":[[2,"No return address.",3.5],[10,"One disc. Hand-written label: PLAY ME.",3.5],[22,"Footage. An abandoned psychiatric hospital.",4],[32,"A figure in a plague doctor mask. It does not move.",4.5],[46,"He should have stopped there.",3.5],[68,"Then the audio spikes —",3],[73,"— hidden under the sound: photographs.",4,"#d93434"],[88,"A missing-person report. 2019.",3.5],[106,"Every peak in the waveform is a photograph.",4],[124,"Three photos. Three cold cases. Three people nobody found.",4.5],[136,"And the doctor is closer in every shot.",4,"#d93434"],[152,"The next clip is not the hospital.",3.5],[158,"It is his building. His floor. His door.",4,"#d93434"],[174,"Then — knocking.",3,"#d93434"],[192,"It is not a recording anymore.",4,"#d93434"],[216,"The TV turns itself back on.",3.5],[230,"The last photo is a selfie.",4,"#d93434"],[246,"He kneels. Closer. Closer.",3.5],[262,"In the curvature of the lens —",3.5],[268,"— a small figure. Watching. Moving when he moves.",4.5,"#d93434"],[278,"He raises a hand.",3,"#d93434"],[306,"The mask was never showing the hospital.",4.5],[312,"It was showing the viewer.",4,"#d93434"],[334,"The DVD was never addressed to you.",4.5,"#d93434"],[340,"It was made for you.",4,"#d93434"]],"chapters":[{"t":0.5,"txt":"THE PLAGUE DOCTOR DVD","sub":"a procedural stickman thriller","d":4.5,"noHead":true},{"t":60,"txt":"ACT TWO","sub":"the frequencies","d":3},{"t":120,"txt":"ACT THREE","sub":"the pattern","d":3},{"t":180,"txt":"ACT FOUR","sub":"it leaks","d":3},{"t":240,"txt":"ACT FIVE","sub":"the selfie","d":3},{"t":300,"txt":"ACT SIX","sub":"the viewer","d":3,"noHead":true},{"t":316,"txt":"THE FINAL PHOTO WAS A SELFIE.","sub":"the mask was looking back","d":5,"noHead":true}],"fx":[{"type":"glitch","t":19.5,"d":1.2},{"type":"glitch","t":64,"d":1.2},{"type":"glitch","t":148,"d":1.5},{"type":"glitch","t":166,"d":1.2},{"type":"glitch","t":224,"d":1.5},{"type":"shake","t":172,"d":0.4,"amp":8},{"type":"shake","t":174.5,"d":0.45,"amp":11},{"type":"shake","t":340,"d":0.5,"amp":9},{"type":"flash","t":320,"d":0.3,"a":0.4},{"type":"iris","t":344,"d":3,"close":true}],"audio":{"beds":{"hum":[[0,0.4],[318,0.35],[320,0],[360,0]],"static":[[0,0],[19.5,0],[20,0.3],[318,0.28],[320,0],[360,0]],"drone":[[0,0],[60,0],[64,0.35],[150,0.45],[226,0.6],[300,0.65],[320,0.5],[344,0.55],[358,0],[360,0]],"wind":[[0,0],[64,0],[66,0.3],[74,0.25],[86,0.3],[128,0.25],[150,0.35],[166,0],[360,0]]},"cues":[{"t":20,"kind":"burst"},{"t":66,"kind":"shutter"},{"t":86,"kind":"shutter"},{"t":106,"kind":"ping"},{"t":120,"kind":"shutter"},{"t":148,"kind":"burst"},{"t":166,"kind":"burst"},{"t":172,"kind":"knock"},{"t":174.5,"kind":"knock"},{"t":224,"kind":"burst"},{"t":226,"kind":"shutter"},{"t":300,"kind":"sting"},{"t":320,"kind":"thud"},{"t":338,"kind":"whisper"},{"t":344,"kind":"sting"},{"t":356,"kind":"thud"}]}};</script>
+<script>// ═══════════════════════════════════════════════════════════════════════
+// FILMKIT — audio synthesis skeleton
+//
+// Beds: looping/continuous layers, mixed by S.audio.beds envs (gain 0..1
+// over time at 100 ms resolution). Cues: one-shot sounds at S.audio.cues
+// times. Add your own beds + cue kinds below, following the examples.
+// API (used by render.js, DO NOT CHANGE): synth(S) → {data, SR},
+// writeWav(path, {data, SR}), SR.
+// ═══════════════════════════════════════════════════════════════════════
+'use strict';
+const fs = typeof require === 'function' && require('fs');
+const TAU = Math.PI * 2;
+const SR = 44100;
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function envArray(kf, n, def) {
+  const out = new Float32Array(n);
+  let v = def, ki = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / 100;
+    while (ki < kf.length && t >= kf[ki][0]) { v = kf[ki][1]; ki++; }
+    out[i] = v;
+  }
+  return out;
+}
+
+function synth(S) {
+  const dur = S.duration;
+  const N = Math.ceil(dur * SR);
+  const mixL = new Float32Array(N), mixR = new Float32Array(N);
+  const rnd = mulberry32(1234);
+  const noise = () => rnd() * 2 - 1;
+
+  const add = (t0, len, fn, gain = 1, pan = 0) => {
+    const i0 = Math.max(0, Math.floor(t0 * SR));
+    const i1 = Math.min(N, Math.ceil((t0 + len) * SR));
+    for (let i = i0; i < i1; i++) {
+      const tt = (i - t0 * SR) / SR;
+      const p = tt / len;
+      const v = fn(tt, p) * gain;
+      if (v) {
+        mixL[i] += v * (1 - Math.max(0, pan));
+        mixR[i] += v * (1 + Math.min(0, pan));
+      }
+    }
+  };
+
+  // ── beds ──────────────────────────────────────────────────────────
+  const beds = {};
+  const bed = (name, len, fn) => {
+    const b = new Float32Array(Math.ceil(len * SR));
+    let st = 0;
+    for (let i = 0; i < b.length; i++) {
+      const tt = i / SR;
+      const r = fn(tt, () => { const n = noise(); const o = st + 0.02 * (n - st); st = o; return o; });
+      b[i] = r;
+    }
+    beds[name] = b;
+  };
+
+  bed('hum', dur, (tt, lp) =>                       // room tone / electrical hum
+    Math.sin(TAU * 60 * tt) * 0.02 + Math.sin(TAU * 120 * tt) * 0.008 + lp() * 0.03);
+  bed('wind', dur, (tt, lp) => {                    // low howling wind
+    const slow = 0.5 + 0.5 * Math.sin(TAU * 0.13 * tt) * Math.sin(TAU * 0.07 * tt + 1);
+    return lp() * (0.05 + 0.16 * slow) + Math.sin(TAU * 55 * tt) * 0.02 * slow;
+  });
+  bed('pad', dur, (tt, lp) =>                       // dread chord pad
+    (Math.sin(TAU * 220 * tt) * 0.3 + Math.sin(TAU * 261.6 * tt) * 0.2 + Math.sin(TAU * 329.6 * tt) * 0.13)
+      * 0.055 * (0.75 + 0.25 * Math.sin(TAU * 0.05 * tt)) + lp() * 0.02);
+  bed('static', dur, (tt, lp) => {                   // TV hiss / tape noise
+    const s1 = lp() * 0.35, s2 = lp() * 0.2;
+    return (s1 - s2) * (0.5 + 0.5 * Math.sin(TAU * 0.31 * tt)) * 0.14;
+  });
+  bed('wind', dur, (tt, lp) => {                     // asylum draft
+    const slow = 0.5 + 0.5 * Math.sin(TAU * 0.11 * tt + 2) * Math.sin(TAU * 0.05 * tt);
+    return lp() * (0.06 + 0.1 * slow) * 0.6;
+  });
+
+  // mix beds by env
+  if (S.audio && S.audio.beds) {
+    for (const key of Object.keys(S.audio.beds)) {
+      if (!beds[key]) continue;
+      const e = envArray(S.audio.beds[key], Math.ceil(dur * 100), 0);
+      const b = beds[key];
+      const step = SR / 100;
+      for (let i = 0; i < N; i++) {
+        const g = e[Math.min(e.length - 1, Math.floor(i / step))];
+        const v = b[i] * g;
+        mixL[i] += v; mixR[i] += v;
+      }
+    }
+  }
+
+  // ── cue kinds ─────────────────────────────────────────────────────
+  // Each kind: (ct) => add(ct, len, (tt, p) => sample, gain, pan)
+  const kinds = {
+    ping: (ct) => {   // soft UI/notification ping
+      add(ct, 0.09, (tt, p) => Math.sin(TAU * 1568 * tt) * Math.exp(-p * 16) * 0.5, 0.11, 0.12);
+    },
+    thud: (ct) => {   // heavy impact / body fall / door
+      add(ct, 0.32, (tt, p) => (Math.sin(TAU * (62 - 30 * p) * tt) * 0.9 + noise() * 0.25) * Math.exp(-p * 9), 0.5);
+    },
+    sting: (ct) => {  // horror sting — rising dissonant cluster
+      add(ct, 1.6, (tt, p) => {
+        const env = Math.min(1, p * 6) * Math.exp(-Math.max(0, p - 0.7) * 3);
+        return (Math.sin(TAU * 466 * tt) + 0.7 * Math.sin(TAU * 622 * tt) + 0.4 * noise()) * env * 0.06;
+      }, 1, -0.1);
+    },
+    knock: (ct) => {  // dull wood knock from the other side of a door
+      add(ct, 0.14, (tt, p) => {
+        const env = Math.exp(-p * 14);
+        return (Math.sin(TAU * (110 - 40 * p) * tt) * 0.8 + noise() * 0.3) * env * 0.4;
+      }, 0.42, 0.08);
+      add(ct + 0.02, 0.2, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 8; k++) { const n = noise(); st += 0.3 * (n - st); v += st; }
+        return v * 0.1 * Math.exp(-p * 18);
+      }, 0.3, 0.08);
+    },
+    whisper: (ct) => {  // close, breathy — bandpassed noise + slow LFO, no tail
+      add(ct, 2.2, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 10; k++) { const n = noise(); st += 0.45 * (n - st); v += st; }
+        const lfo = 0.55 + 0.45 * Math.sin(TAU * 1.7 * tt) * Math.sin(TAU * 0.6 * tt + 2);
+        const syll = 0.6 + 0.4 * Math.sin(TAU * 3.1 * tt);
+        return v * lfo * syll * Math.min(1, p * 8) * Math.exp(-Math.max(0, p - 0.75) * 5) * 0.1;
+      }, 0.13, -0.06);
+    },
+    pop: (ct) => {  // electrical pop at a dying bulb
+      add(ct, 0.06, (tt, p) => (noise() * 0.7 + Math.sin(TAU * 900 * tt) * 0.3) * Math.exp(-p * 30) * 0.5, 0.28, 0.1);
+    },
+    shutter: (ct) => {  // camera shutter — a photo surfaces from the audio
+      add(ct, 0.05, (tt, p) => (noise() * 0.8) * Math.exp(-p * 40) * 0.6, 0.3, 0.05);
+      add(ct + 0.06, 0.08, (tt, p) => (noise() * 0.5) * Math.exp(-p * 30) * 0.4, 0.2, -0.05);
+    },
+    burst: (ct) => {  // tape hiss spike / signal break
+      add(ct, 0.5, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 6; k++) { const n = noise(); st += 0.5 * (n - st); v += st; }
+        return v * Math.min(1, p * 12) * Math.exp(-p * 6) * 0.16;
+      }, 0.5, 0);
+    },
+  };
+
+  if (S.audio && S.audio.cues) {
+    for (const c of S.audio.cues) {
+      if (kinds[c.kind]) kinds[c.kind](c.t);
+      else console.warn('unknown cue kind:', c.kind, 'at t=' + c.t);
+    }
+  }
+
+  // master: soft clip + fade out
+  for (let i = 0; i < N; i++) {
+    const fade = Math.min(1, (dur - i / SR) / 1.5);
+    mixL[i] = Math.tanh(mixL[i] * 1.1) * fade;
+    mixR[i] = Math.tanh(mixR[i] * 1.1) * fade;
+  }
+  return { data: { L: mixL, R: mixR, N }, SR };
+}
+
+function writeWav(path, { data }) {
+  const { L, R, N } = data;
+  const buf = Buffer.alloc(44 + N * 4);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVE', 8);
+  buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28);
+  buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
+  for (let i = 0; i < N; i++) {
+    buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(L[i] * 32767))), 44 + i * 4);
+    buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(R[i] * 32767))), 46 + i * 4);
+  }
+  fs.writeFileSync(path, buf);
+}
+
+module.exports = { synth, writeWav, SR };
+
+if (typeof window !== 'undefined') {
+  let actx = null, node = null;
+  window.__PDVaudio = {
+    get playing() { return !!node; },
+    start(S) {
+      this.stop();
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const out = synth(S);
+      const buf = actx.createBuffer(2, out.data.N, out.SR);
+      buf.getChannelData(0).set(out.data.L);
+      buf.getChannelData(1).set(out.data.R);
+      node = actx.createBufferSource(); node.buffer = buf;
+      const g = actx.createGain(); g.gain.value = 0.9;
+      node.connect(g); g.connect(actx.destination); node.start();
+    },
+    stop() { if (node) { try { node.stop(); } catch (e) {} node = null; } },
+  };
+}
+</script>
+<script>// ═══════════════════════════════════════════════════════════════════════════
+// THE PLAGUE DOCTOR DVD — engine (FILMKIT composer contract unchanged)
+//   renderFrame(ctx, t, S) · exports { renderFrame, W, H }
+//   S._dbg = { t, cam, hands } · S._chars — read by probe1.js
+//
+// Worlds (one camera axis via S.shots):
+//   apartment x 300-1800 — couch 560-900 (seat 792), TV 1150-1420 (screen
+//   620-780), mail mat 1500, door 1620-1690, dim hanging bulb at 900.
+//   asylum footage x 2200-4200 — corridor, doors, wheelchair, the doctor.
+//   street ~3000 — his own building door (the footage leaks).
+// The TV is the light source and the trap: full-frame footage flashes for the
+// hidden photographs, the street cut, and the final selfie.
+// ═══════════════════════════════════════════════════════════════════════════
+'use strict';
+const {
+  TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep,
+  poseAt, drawStick, PAL,
+} = require('./rig.js');
+
+const TV = { x: 1150, y: 608, w: 290, h: 184 };
+
+// ── the plague doctor mask; watcher pose drawn inside the left lens ──
+function drawMask(ctx, cx, cy, s, watcher, t) {
+  ctx.save();
+  ctx.fillStyle = '#191b20';
+  ctx.beginPath(); ctx.ellipse(cx, cy - s * 0.44, s * 0.62, s * 0.1, 0, 0, TAU); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.34, cy - s * 0.46);
+  ctx.quadraticCurveTo(cx - s * 0.3, cy - s * 1.04, cx, cy - s * 1.06);
+  ctx.quadraticCurveTo(cx + s * 0.3, cy - s * 1.04, cx + s * 0.34, cy - s * 0.46);
+  ctx.closePath(); ctx.fill();
+  const mg = ctx.createLinearGradient(cx - s * 0.4, cy, cx + s * 0.4, cy);
+  mg.addColorStop(0, '#948d7d'); mg.addColorStop(0.45, '#c2bcac'); mg.addColorStop(1, '#6f6a5d');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.02, s * 0.4, s * 0.52, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#111318'; ctx.lineWidth = Math.max(1.5, s * 0.012); ctx.stroke();
+  ctx.fillStyle = '#a49d8d';
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.16, cy + s * 0.2);
+  ctx.quadraticCurveTo(cx + s * 0.04, cy + s * 0.66, cx + s * 0.34, cy + s * 0.84);
+  ctx.quadraticCurveTo(cx + s * 0.16, cy + s * 0.42, cx + s * 0.2, cy + s * 0.18);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#111318'; ctx.stroke();
+  for (const ex of [cx - s * 0.17, cx + s * 0.13]) {
+    ctx.fillStyle = '#07090c';
+    ctx.beginPath(); ctx.arc(ex, cy - s * 0.12, s * 0.115, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#23262c'; ctx.lineWidth = Math.max(1, s * 0.008); ctx.stroke();
+    ctx.strokeStyle = 'rgba(190,210,235,0.22)';
+    ctx.beginPath(); ctx.arc(ex, cy - s * 0.12, s * 0.075, -2.4, -1.1); ctx.stroke();
+  }
+  if (watcher) {
+    const lx = cx - s * 0.17, ly = cy - s * 0.12, lr = s * 0.115;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 0.96, 0, TAU); ctx.clip();
+    ctx.fillStyle = 'rgba(16,20,26,0.9)'; ctx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
+    ctx.translate(lx, ly + lr * 0.9);
+    const sc = (lr * 1.8) / 300;
+    ctx.scale(sc, sc);
+    drawStick(ctx, watcher.st, watcher.pose, PAL.hero, t);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(190,210,235,0.18)';
+    ctx.lineWidth = Math.max(1, s * 0.006);
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 0.96, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ── plague doctor head overlay (hat + bone beaked mask, glued to rig head) ──
+function drawDoctorHead(ctx, hx, hy, dir, s) {
+  ctx.fillStyle = '#14161b';
+  ctx.beginPath(); ctx.ellipse(hx, hy - 24 * s, 46 * s, 7 * s, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(hx, hy - 36 * s, 24 * s, 15 * s, 0, 0, TAU); ctx.fill();
+  const mg = ctx.createLinearGradient(hx - 26 * s, hy, hx + 26 * s, hy);
+  mg.addColorStop(0, '#8f8a7b'); mg.addColorStop(0.45, '#b5af9f'); mg.addColorStop(1, '#6c675a');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.ellipse(hx, hy + 4 * s, 24 * s, 28 * s, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#0d0f13'; ctx.lineWidth = 2 * s; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(hx - dir * 12 * s, hy + 8 * s);
+  ctx.quadraticCurveTo(hx - dir * 40 * s, hy + 14 * s, hx - dir * 58 * s, hy + 34 * s);
+  ctx.quadraticCurveTo(hx - dir * 30 * s, hy + 22 * s, hx - dir * 8 * s, hy + 22 * s);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const ex of [hx - dir * 11 * s, hx + dir * 11 * s]) {
+    ctx.fillStyle = '#06080b';
+    ctx.beginPath(); ctx.arc(ex, hy - 6 * s, 7 * s, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(190,210,235,0.25)'; ctx.lineWidth = 1.2 * s;
+    ctx.beginPath(); ctx.arc(ex, hy - 6 * s, 4.5 * s, -2.4, -1.1); ctx.stroke();
+  }
+}
+
+// ── asylum corridor (drawn full-frame or inside the TV via transform) ──
+function drawCorridor(ctx, t, toS, toY, z, docVis, doctor) {
+  ctx.fillStyle = '#0d1016'; ctx.fillRect(toS(2200), toY(CEIL), 2000 * z, (GY - CEIL) * z);
+  ctx.fillStyle = '#07090c'; ctx.fillRect(toS(2200), toY(GY), 2000 * z, 600 * z);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 2 * z;
+  ctx.beginPath(); ctx.moveTo(toS(2200), toY(GY)); ctx.lineTo(toS(4200), toY(GY)); ctx.stroke();
+  ctx.fillStyle = '#0a0d12';
+  for (const dx of [2500, 2760, 3020, 3350, 3900]) ctx.fillRect(toS(dx), toY(880), 130 * z, (GY - 570) * z);
+  ctx.strokeStyle = '#161b22'; ctx.lineWidth = 2 * z;
+  for (const dx of [2500, 2760, 3020, 3350, 3900]) ctx.strokeRect(toS(dx), toY(880), 130 * z, (GY - 570) * z);
+  const fl = 0.75 + 0.25 * Math.sin(t * 31) * Math.sin(t * 7.3);
+  ctx.fillStyle = `rgba(210,225,235,${0.5 * fl})`;
+  ctx.fillRect(toS(3500), toY(500), 220 * z, 6 * z);
+  const tg = ctx.createRadialGradient(toS(3610), toY(560), 4, toS(3610), toY(560), 420 * z);
+  tg.addColorStop(0, `rgba(200,215,230,${0.12 * fl})`); tg.addColorStop(1, 'rgba(200,215,230,0)');
+  ctx.fillStyle = tg; ctx.fillRect(toS(2200), toY(CEIL), 2000 * z, 600 * z);
+  ctx.strokeStyle = '#181d24'; ctx.lineWidth = 3.5 * z;
+  ctx.beginPath(); ctx.arc(toS(2660), toY(806), 36 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(toS(2740), toY(812), 24 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(2660), toY(842)); ctx.lineTo(toS(2688), toY(760));
+  ctx.lineTo(toS(2748), toY(756)); ctx.stroke();
+  if (docVis && doctor) {
+    ctx.save();
+    ctx.translate(toS(doctor.x), toY(doctor.y));
+    ctx.scale(z, z);
+    const dbg = drawStick(ctx, doctor, doctor.pose, PAL.drowned, t);
+    if (dbg && dbg.head) {
+      const dir = doctor.vx != null && doctor.vx < 0 ? -1 : 1;
+      drawDoctorHead(ctx, dbg.head[0], dbg.head[1], dir, (doctor.h || 300) / 300);
+    }
+    ctx.restore();
+  }
+}
+
+// ── street clip: his own building door ──
+function drawStreet(ctx, t, toS, toY, z) {
+  ctx.fillStyle = '#1e242e'; ctx.fillRect(toS(2400), toY(CEIL), 1400 * z, (GY - CEIL) * z);
+  ctx.fillStyle = '#10141a'; ctx.fillRect(toS(2400), toY(GY), 1400 * z, 600 * z);
+  ctx.strokeStyle = 'rgba(200,215,235,0.08)'; ctx.lineWidth = 2 * z;
+  for (const bx of [2500, 3300]) {
+    ctx.beginPath(); ctx.moveTo(toS(bx), toY(CEIL)); ctx.lineTo(toS(bx), toY(GY)); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(200,215,235,0.08)';
+  for (const wy of [640, 700, 760]) {
+    ctx.fillRect(toS(2560), toY(wy), 60 * z, 44 * z);
+    ctx.fillRect(toS(3360), toY(wy), 60 * z, 44 * z);
+  }
+  const dx = toS(2980), dw = 68 * z, dy = toY(880), dh = toY(570) - toY(880);
+  ctx.fillStyle = '#3a2e1c'; ctx.fillRect(dx, dy, dw, dh);
+  ctx.strokeStyle = '#1c1610'; ctx.lineWidth = 2.4;
+  ctx.strokeRect(dx, dy, dw, dh);
+  ctx.fillStyle = '#5a4a2c'; ctx.fillRect(dx + dw * 0.78, dy + dh * 0.48, dw * 0.1, 7 * z);
+  ctx.strokeStyle = '#241d16'; ctx.lineWidth = 4 * z;
+  ctx.strokeRect(dx - 4 * z, dy - 4 * z, dw + 8 * z, dh + 4 * z);
+  const lg = ctx.createRadialGradient(toS(3120), toY(500), 4, toS(3120), toY(500), 320 * z);
+  lg.addColorStop(0, 'rgba(210,218,196,0.32)'); lg.addColorStop(1, 'rgba(210,218,196,0)');
+  ctx.fillStyle = lg; ctx.fillRect(toS(2400), toY(CEIL), 1400 * z, 700 * z);
+  ctx.fillStyle = 'rgba(235,238,222,0.85)';
+  ctx.beginPath(); ctx.ellipse(toS(3120), toY(505), 9 * z, 5 * z, 0, 0, TAU); ctx.fill();
+  const pg = ctx.createRadialGradient(toS(3120), toY(880), 4, toS(3120), toY(880), 150 * z);
+  pg.addColorStop(0, 'rgba(205,212,190,0.12)'); pg.addColorStop(1, 'rgba(205,212,190,0)');
+  ctx.fillStyle = pg; ctx.fillRect(toS(2900), toY(880), 440 * z, 120 * z);
+}
+
+// ── hidden photograph panel (full-frame) ──
+const PHOTOS = [
+  { name: 'D. HOLT', year: 'MISSING · 2019', hgt: 1.0 },
+  { name: 'M. VANCE', year: 'MISSING · 2021', hgt: 0.92 },
+  { name: 'K. OYELARAN', year: 'MISSING · 2023', hgt: 0.78 },
+];
+function drawPhotoPanel(ctx, t, idx) {
+  const p = PHOTOS[idx - 1] || PHOTOS[0];
+  const rnd = mulberry32(Math.floor(t * 30) * 71 + idx * 13);
+  ctx.fillStyle = '#0a0c0f'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 240; i++) {
+    ctx.fillStyle = `rgba(180,190,200,${0.015 + rnd() * 0.02})`;
+    ctx.fillRect(rnd() * W, rnd() * H, 3, 3);
+  }
+  const cx = 960, baseY = 800, hgt = 430 * p.hgt;
+  ctx.fillStyle = '#2e353d';
+  ctx.beginPath(); ctx.arc(cx, baseY - hgt * 0.82, hgt * 0.13, 0, TAU); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - hgt * 0.3, baseY);
+  ctx.quadraticCurveTo(cx - hgt * 0.26, baseY - hgt * 0.6, cx - hgt * 0.12, baseY - hgt * 0.66);
+  ctx.lineTo(cx + hgt * 0.12, baseY - hgt * 0.66);
+  ctx.quadraticCurveTo(cx + hgt * 0.26, baseY - hgt * 0.6, cx + hgt * 0.3, baseY);
+  ctx.closePath(); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 30px Arial'; ctx.fillStyle = '#d93434';
+  ctx.fillText('MISSING', 960, 200);
+  ctx.font = 'bold 44px Arial'; ctx.fillStyle = '#cfc9b8';
+  ctx.fillText(p.name, 960, 260);
+  ctx.font = '26px Arial'; ctx.fillStyle = '#79828d';
+  ctx.fillText(p.year, 960, 300);
+  ctx.font = '20px Arial'; ctx.fillStyle = '#5a626d';
+  ctx.fillText('photograph recovered from the audio track', 960, 1006);
+}
+
+// ── apartment ──
+function drawApartment(ctx, t, S, R, toS, toY, z) {
+  ctx.fillStyle = '#0c0f15'; ctx.fillRect(0, toY(CEIL), W, toY(GY) - toY(CEIL));
+  ctx.fillStyle = '#07090c'; ctx.fillRect(0, toY(GY), W, H - toY(GY));
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 2;
+  for (const sx of [500, 1100, 1550]) {
+    ctx.beginPath(); ctx.moveTo(toS(sx), toY(CEIL)); ctx.lineTo(toS(sx), toY(GY)); ctx.stroke();
+  }
+  ctx.strokeStyle = '#0a0d11'; ctx.lineWidth = 2.5 * z;
+  ctx.beginPath(); ctx.moveTo(toS(900), toY(CEIL)); ctx.lineTo(toS(900), toY(585)); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,244,218,0.85)';
+  ctx.beginPath(); ctx.arc(toS(900), toY(595), 6 * z, 0, TAU); ctx.fill();
+  const bg = ctx.createRadialGradient(toS(900), toY(600), 4, toS(900), toY(600), 260 * z);
+  bg.addColorStop(0, 'rgba(255,240,210,0.16)'); bg.addColorStop(1, 'rgba(255,240,210,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#10141b'; ctx.fillRect(toS(1440), toY(878), 200 * z, 6 * z);
+  if (R.envelope > 0.5) {
+    ctx.fillStyle = 'rgba(210,204,186,0.75)';
+    ctx.fillRect(toS(1500), toY(874), 54 * z, 34 * z);
+    ctx.strokeStyle = '#0a0906'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(toS(1500), toY(874), 54 * z, 34 * z);
+  }
+
+  ctx.fillStyle = '#131920';
+  ctx.fillRect(toS(560), toY(806), 340 * z, 74 * z);
+  ctx.fillRect(toS(560), toY(700), 26 * z, 180 * z);
+  ctx.fillRect(toS(540), toY(806), 360 * z, 14 * z);
+  ctx.fillRect(toS(884), toY(712), 16 * z, 168 * z);
+
+  ctx.fillStyle = '#0f1319'; ctx.fillRect(toS(1120), toY(792), 330 * z, 88 * z);
+  ctx.fillStyle = '#161b22'; ctx.fillRect(toS(TV.x - 12), toY(TV.y - 12), (TV.w + 24) * z, (TV.h + 24) * z);
+  ctx.fillStyle = '#020304'; ctx.fillRect(toS(TV.x), toY(TV.y), TV.w * z, TV.h * z);
+  ctx.strokeStyle = '#0a0d12'; ctx.lineWidth = 2;
+  ctx.strokeRect(toS(TV.x), toY(TV.y), TV.w * z, TV.h * z);
+
+  const dx = toS(1620), dw = 70 * z, dy = toY(880), dh = toY(560) - toY(880);
+  ctx.fillStyle = '#100d09'; ctx.fillRect(dx, dy, dw, dh);
+  ctx.strokeStyle = '#060504'; ctx.lineWidth = 2.4;
+  ctx.strokeRect(dx, dy, dw, dh);
+  ctx.fillStyle = '#1c1710'; ctx.fillRect(dx + dw * 0.76, dy + dh * 0.48, dw * 0.1, 7 * z);
+}
+
+// ── content inside the TV screen (clip + mini camera on the asylum) ──
+function drawTVContent(ctx, t, S, R, toS, toY, z) {
+  const sx = toS(TV.x), sy = toY(TV.y), sw = TV.w * z, sh = TV.h * z;
+  if (R.tvOn < 0.5) {
+    ctx.fillStyle = '#050608'; ctx.fillRect(sx, sy, sw, sh);
+    return;
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip();
+  if (R.tvSelfie > 0.5) {
+    const rnd = mulberry32(Math.floor(t * 30) * 83 + 5);
+    ctx.fillStyle = '#050608'; ctx.fillRect(sx, sy, sw, sh);
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = `rgba(170,185,200,${0.02 + rnd() * 0.03})`;
+      ctx.fillRect(sx + rnd() * sw, sy + rnd() * sh, 2, 2);
+    }
+    if (S._chars && S._chars.hero) {
+      const h = S._chars.hero;
+      drawMask(ctx, sx + sw * 0.5, sy + sh * 0.56, sh * 1.06,
+        { st: { h: 280, speed: h.speed, gaitPh: h.gaitPh, tremble: h.tremble, seed: h.seed }, pose: h.pose }, t);
+    }
+  } else if (R.streetCut > 0.5) {
+    const mz = sh / 560;
+    const mcx = 3020;
+    const toM = (wx) => (wx - mcx) * mz + sx + sw * 0.5;
+    const toMY = (wy) => (wy - 680) * mz + sy + sh * 0.5;
+    drawStreet(ctx, t, toM, toMY, mz);
+  } else {
+    const doc = S._chars ? S._chars.doctor : null;
+    const docX = doc ? doc.x : 3820;
+    const mz = sh / 620;
+    const mcx = docX + 190;
+    const toM = (wx) => (wx - mcx) * mz + sx + sw * 0.5;
+    const toMY = (wy) => (wy - 690) * mz + sy + sh * 0.52;
+    drawCorridor(ctx, t, toM, toMY, mz, !!doc, doc);
+  }
+  const rnd2 = mulberry32(Math.floor(t * 30) * 97 + 3);
+  for (let i = 0; i < 26; i++) {
+    ctx.fillStyle = `rgba(190,205,220,${0.02 + rnd2() * 0.035})`;
+    ctx.fillRect(sx + rnd2() * sw, sy + rnd2() * sh, 2 + rnd2() * 14, 2);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let yy = sy; yy < sy + sh; yy += 4) ctx.fillRect(sx, yy, sw, 1.5);
+  ctx.font = `${Math.max(9, 12 * z)}px Arial`;
+  ctx.fillStyle = 'rgba(200,210,220,0.75)';
+  ctx.textAlign = 'left';
+  const secs = Math.floor(t * 7) % 60, mins = Math.floor(t * 7 / 60) % 60;
+  ctx.fillText(`PLAY ▶ 00:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`, sx + 8 * z, sy + 16 * z);
+  ctx.restore();
+}
+
+// ── full-frame footage moments ──
+function drawFootageFull(ctx, t, S, R, toS, toY, z, doctor) {
+  const rnd = mulberry32(Math.floor(t * 30) * 41 + 7);
+  ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = `rgba(170,185,200,${0.015 + rnd() * 0.025})`;
+    ctx.fillRect(rnd() * W, rnd() * H, 3, 3);
+  }
+  if (R.selfie > 0.5) {
+    if (S._chars && S._chars.hero) {
+      const h = S._chars.hero;
+      drawMask(ctx, 960, 570, 620,
+        { st: { h: 280, speed: h.speed, gaitPh: h.gaitPh, tremble: h.tremble, seed: h.seed }, pose: h.pose }, t);
+    }
+    ctx.textAlign = 'center';
+    ctx.font = '20px Arial'; ctx.fillStyle = '#5a626d';
+    ctx.fillText('final frame · photograph recovered from the audio track', 960, 1006);
+  } else if (R.streetCut > 0.5) {
+    drawStreet(ctx, t, toS, toY, z);
+    ctx.fillStyle = 'rgba(160,175,195,0.05)';
+    ctx.fillRect(0, 0, W, H);
+  } else if (R.photo > 0.5) {
+    drawPhotoPanel(ctx, t, Math.round(R.photo));
+  } else if (doctor) {
+    drawCorridor(ctx, t, toS, toY, z, false, null);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let yy = 0; yy < H; yy += 5) ctx.fillRect(0, yy, W, 1.6);
+  ctx.strokeStyle = '#0a0c10'; ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, W - 6, H - 6);
+}
+
+// ── props glue to the rig's hand debug points ──
+function drawProps(ctx, t, S, R, toS, toY, z) {
+  const v = S._chars ? S._chars.hero : null;
+  const hv = S._dbg && S._dbg.hands ? S._dbg.hands.hero : null;
+  if (v && hv && t > 21.7 && t < 24.5 && v.pose.name === 'reachR') {
+    const rx = toS(v.x + hv.handR[0]), ry = toY(v.y + hv.handR[1]);
+    ctx.fillStyle = 'rgba(190,200,215,0.8)';
+    ctx.beginPath(); ctx.ellipse(rx, ry, 13 * z, 13 * z, 0.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0a0c10';
+    ctx.beginPath(); ctx.ellipse(rx, ry, 4 * z, 4 * z, 0.4, 0, TAU); ctx.fill();
+  }
+}
+
+// ── world switch + camera + character drawing ──
+function drawWorld(ctx, t, S, R) {
+  const shots = S.shots;
+  let cam = { cx: shots[0][1], cy: shots[0][2], z: shots[0][3] };
+  for (let i = 0; i < shots.length; i++) {
+    if (t >= shots[i][0]) {
+      const drift = 8 * i, zg = 1 + 0.012 * i;
+      cam = { cx: shots[i][1] + drift, cy: shots[i][2], z: shots[i][3] * zg };
+    }
+  }
+  S._dbg.cam = cam;
+  const toS = (wx) => (wx - cam.cx) * cam.z + 960;
+  const toY = (wy) => (wy - cam.cy) * cam.z + 580;
+
+  const inFootage = cam.cx > 2000 || R.footageFull > 0.5;
+  if (!inFootage) {
+    drawApartment(ctx, t, S, R, toS, toY, cam.z);
+    drawTVContent(ctx, t, S, R, toS, toY, cam.z);
+  } else {
+    drawFootageFull(ctx, t, S, R, toS, toY, cam.z, S._chars.doctor);
+  }
+
+  const names = Object.keys(S.chars);
+  for (const name of names) {
+    const c = S._chars[name];
+    if (!c) continue;
+    const pal = PAL[c.pal] || PAL.hero;
+    if (name === 'hero' && inFootage) continue;
+    if (name === 'doctor' && (!inFootage || R.streetCut > 0.5 || R.photo > 0.5 || R.selfie > 0.5)) continue;
+    ctx.save();
+    ctx.globalAlpha = c.alpha;
+    ctx.translate(toS(c.x), toY(c.y));
+    ctx.scale(cam.z, cam.z);
+    const dbg = drawStick(ctx, c, c.pose, pal, t);
+    if (name === 'doctor' && dbg && dbg.head) {
+      const dir = c.vx != null && c.vx < 0 ? -1 : 1;
+      drawDoctorHead(ctx, dbg.head[0], dbg.head[1], dir, (c.h || 300) / 300);
+    }
+    ctx.restore();
+    S._dbg.hands[name] = dbg;
+  }
+  drawProps(ctx, t, S, R, toS, toY, cam.z);
+}
+
+// ── frame composer ──
+function renderFrame(ctx, t, S) {
+  const rnd = mulberry32(Math.floor(t * 30) * 131 + 17);
+  const R = { scene: kfStep(S.scene, t, 0) };
+  for (const key of Object.keys(S.flags || {})) R[key] = kfVal(S.flags[key], t, 0);
+
+  const chars = {};
+  for (const name of Object.keys(S.chars)) {
+    const c = S.chars[name];
+    const visible = kfValLin(c.vis, t, 1);
+    if (visible <= 0.01) continue;
+    const x = kfValSmooth(c.xk, t, c.x0 || 0);
+    const y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const px = kfValSmooth(c.xk, t - 0.05, x), py = kfValSmooth(c.yk, t - 0.05, y);
+    const speed = Math.hypot(x - px, y - py) / 0.05;
+    if (!c._gp) c._gp = require('./rig.js').gaitPhase(c, S.duration, S.fps || 30);
+    chars[name] = {
+      x, y, speed, vx: (x - px) / 0.05, h: c.h, visible,
+      alpha: clamp(kfVal(c.al, t, 1), 0, 1),
+      gaitPh: require('./rig.js').gaitPhAt(c._gp, t),
+      pose: poseAt(c.kfs, t),
+      acc: c.acc, pal: c.pal || 'hero',
+      noStep: !!c.noStep,
+      tremble: kfVal(c.tremble, t, 0),
+      sweat: kfVal(c.sweat, t, 0),
+      seed: c.seed || 5,
+    };
+  }
+  S._chars = chars;
+  S._dbg = { t, cam: null, hands: {} };
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#020304'; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  let shake = 0;
+  for (const f of S.fx || []) {
+    if (f.type === 'shake' && t >= f.t && t < f.t + f.d) shake = Math.max(shake, f.amp * Math.sin(Math.PI * (t - f.t) / f.d));
+  }
+  if (shake > 0.2) ctx.translate((rnd() - 0.5) * shake * 2, (rnd() - 0.5) * shake * 1.5);
+
+  drawWorld(ctx, t, S, R);
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(5,8,14,0.16)'; ctx.fillRect(0, 0, W, H);
+  const gm2 = mulberry32(Math.floor(t * 30) * 53 + 11);
+  ctx.fillStyle = 'rgba(210,225,235,0.04)';
+  for (let i = 0; i < 110; i++) ctx.fillRect(gm2() * W, gm2() * H, 2, 2);
+  const vg = ctx.createRadialGradient(960, 540, 430, 960, 540, 1160);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,3,6,0.52)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+  for (const f of S.fx || []) {
+    if (f.type === 'glitch' && t >= f.t && t < f.t + f.d) {
+      const p = (t - f.t) / f.d, amt = Math.sin(Math.PI * p);
+      const g2 = mulberry32(Math.floor(t * 60) * 17 + 3);
+      const n = Math.round(4 + 8 * amt);
+      for (let i = 0; i < n; i++) {
+        const sy = g2() * H, sh2 = 8 + g2() * 42, off = (g2() - 0.5) * 90 * amt;
+        try {
+          const img = ctx.getImageData(0, sy, W, Math.min(sh2, H - sy));
+          ctx.putImageData(img, off, sy);
+        } catch (e) {}
+      }
+      ctx.fillStyle = `rgba(150,200,160,${0.05 * amt})`; ctx.fillRect(0, 0, W, H);
+    }
+    if (f.type === 'flash' && t >= f.t && t < f.t + f.d) {
+      const p = (t - f.t) / f.d;
+      ctx.fillStyle = `rgba(255,255,250,${clamp(f.a * (1 - p), 0, 1)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  ctx.textAlign = 'center';
+  for (const c0 of S.captions || []) {
+    const c = Array.isArray(c0) ? { t: c0[0], txt: c0[1], d: c0[2], col: c0[3] } : c0;
+    if (t >= c.t && t < c.t + c.d) {
+      const a = clamp(Math.min((t - c.t) / 0.35, (c.t + c.d - t) / 0.35), 0, 1);
+      ctx.font = '26px Arial';
+      ctx.fillStyle = c.col || '#cfd4c9';
+      ctx.globalAlpha = a * 0.92;
+      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
+      ctx.fillText(c.txt, 960, 1006);
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+  }
+  for (const ch0 of S.chapters || []) {
+    const ch = Array.isArray(ch0) ? { t: ch0[0], txt: ch0[1], sub: ch0[2], d: ch0[3], red: ch0[4], noHead: ch0[5] } : ch0;
+    if (t >= ch.t && t < ch.t + (ch.d || 3.4)) {
+      const p = clamp((t - ch.t) / 0.5, 0, 1);
+      const out = clamp(((ch.t + (ch.d || 3.4)) - t) / 0.4, 0, 1);
+      ctx.fillStyle = ch.noHead ? `rgba(2,3,4,${0.94 * Math.min(1, p * 1.6) * out})` : `rgba(2,3,4,${0.55 * p * out})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = p;
+      let fs = ch.noHead ? 62 : 46;
+      ctx.font = `bold ${fs}px Arial`;
+      while (fs > 24 && ctx.measureText(ch.txt).width > W * 0.86) { fs -= 3; ctx.font = `bold ${fs}px Arial`; }
+      ctx.fillStyle = ch.red ? '#d93434' : '#e5e0d1';
+      ctx.fillText(ch.txt, 960, ch.noHead ? 512 : 470);
+      if (ch.sub) {
+        let fs2 = 27;
+        ctx.font = `${fs2}px Arial`;
+        while (fs2 > 15 && ctx.measureText(ch.sub).width > W * 0.86) { fs2 -= 2; ctx.font = `${fs2}px Arial`; }
+        ctx.fillStyle = '#8d968f';
+        ctx.fillText(ch.sub, 960, ch.noHead ? 568 : 522);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  if (R.black > 0.5) { ctx.fillStyle = '#020304'; ctx.fillRect(0, 0, W, H); }
+  for (const f of S.fx || []) {
+    if (f.type === 'iris' && t >= f.t && t < f.t + f.d) {
+      const p = f.close ? clamp((t - f.t) / f.d, 0, 1) : 1 - clamp((t - f.t) / f.d, 0, 1);
+      const rr2 = p * 1300;
+      ctx.fillStyle = '#020304';
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(960, 540, Math.max(1, rr2), 0, TAU, true);
+      ctx.fill('evenodd');
+    }
+  }
+}
+
+const API = { renderFrame, W, H };
+if (typeof module !== 'undefined') module.exports = API;
+</script>
+<script>
+(function () {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const btn = document.getElementById('btn');
+  const S = window.__STORY__;
+  let playing = false, t0 = 0, raf = 0;
+  function stop() {
+    playing = false;
+    btn.textContent = '▶ PLAY WITH SOUND';
+    btn.classList.remove('playing');
+    cancelAnimationFrame(raf);
+    if (window.__PDVaudio) window.__PDVaudio.stop();
+  }
+  function frame() {
+    const t = (performance.now() - t0) / 1000;
+    if (t >= S.duration) { stop(); renderFrame(ctx, 0, S); return; }
+    renderFrame(ctx, t, S);
+    raf = requestAnimationFrame(frame);
+  }
+  btn.addEventListener('click', () => {
+    if (playing) { stop(); return; }
+    playing = true;
+    btn.textContent = '■ STOP';
+    btn.classList.add('playing');
+    if (window.__PDVaudio) window.__PDVaudio.start(S);
+    t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  });
+  renderFrame(ctx, 0, S);
+})();
+</script>
+</body></html>
