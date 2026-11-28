@@ -79,3 +79,26 @@ knocks, whisper), grain/vignette grade, chapter card, iris-out.
 - `demo/demo.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 60.00 s
 - `demo/index.html` — MP4 player page · `demo/preview.html` — silent canvas player
 - QA: `node demo/sweep.js` → 0 errors · `node demo/probe1.js` → 5/5 PASS
+
+## plaguedoc/ — THE PLAGUE DOCTOR DVD
+
+A 6:00 procedural stickman thriller built from `filmkit/` — a blank DVD
+arrives with asylum footage of a plague doctor; photographs of missing people
+hide in the audio frequencies; the final photo is a selfie and the mask's
+lens reflects the person currently watching. See `plaguedoc/README.md`.
+
+- `plaguedoc/plaguedoc.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
+- `plaguedoc/player.html` — self-contained player (canvas + `__PDVaudio`)
+- QA: sweep 0 errors · probe1 8/8 PASS · thumb probe PASS
+
+## u85/ — U-85: THE PASSENGER
+
+A 6:00 procedural stickman thriller built from `filmkit/` — a WWII U-boat
+crew reports a "sea monster" and is dismissed as hysteria; decades later a
+salvage crew finds the hull intact, 45 skeletons at their posts, and a 46th
+in the captain's chair wearing a modern diving suit. Grounded in the real
+loss of U-85 off Cape Hatteras, April 14, 1942. See `u85/README.md`.
+
+- `u85/u85.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
+- `u85/player.html` — self-contained player (canvas + `__U85audio`)
+- QA: sweep 0 errors · probe1 13/13 PASS · thumb probe PASS
