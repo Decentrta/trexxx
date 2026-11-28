@@ -197,6 +197,13 @@ function synth(S) {
         return (Math.sin(TAU * f * tt) + Math.sin(TAU * f * 2 * tt) * 0.3 + noise() * 0.05) * syl * 0.6;
       }, 0.24, 0.05);
     },
+    whisper: (ct) => {
+      add(ct, 1.6, (tt, p) => {
+        const syl = p < 0.25 ? Math.sin(Math.PI * p / 0.25) : p < 0.35 ? 0.1 : p < 0.62 ? Math.sin(Math.PI * (p - 0.35) / 0.27) : Math.max(0, 1 - (p - 0.62) / 0.38);
+        const f = 148 + 9 * Math.sin(TAU * 2.2 * tt);
+        return (Math.sin(TAU * f * tt) * 0.7 + noise() * 0.16) * syl * 0.5;
+      }, 0.3, 0.04);
+    },
     receiverSlam: (ct) => {
       add(ct, 0.35, (tt, p) => (Math.exp(-p * 11) * Math.sin(TAU * (260 - 170 * p) * tt) + Math.exp(-p * 9) * noise() * 0.7) * Math.min(1, p * 50), 0.6);
       add(ct, 0.2, (tt, p) => Math.exp(-p * 18) * Math.sin(TAU * 60 * tt) * 0.5, 0.5);

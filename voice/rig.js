@@ -40,6 +40,28 @@ function kfValLin(kf, t, def) {
 }
 function kfStep(kf, t, def) { return kfVal(kf, t, def); }
 
+// keyframes: [[t, v], ...] — monotone cubic Hermite: continuous velocity,
+// eases in/out around plateaus, never overshoots the keyframe values
+function kfValSmooth(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  const n = kf.length;
+  if (n === 1 || t <= kf[0][0]) return kf[0][1];
+  if (t >= kf[n - 1][0]) return kf[n - 1][1];
+  const sec = [];
+  for (let j = 1; j < n; j++) sec.push((kf[j][1] - kf[j - 1][1]) / Math.max(1e-6, kf[j][0] - kf[j - 1][0]));
+  const m = new Array(n);
+  m[0] = sec[0]; m[n - 1] = sec[n - 2];
+  for (let j = 1; j < n - 1; j++) {
+    if (sec[j - 1] * sec[j] <= 0) m[j] = 0;
+    else m[j] = 2 / (1 / sec[j - 1] + 1 / sec[j]);
+  }
+  let i = 1;
+  while (i < n - 1 && t > kf[i][0]) i++;
+  const a = kf[i - 1], b = kf[i], h = Math.max(1e-6, b[0] - a[0]);
+  const p = clamp((t - a[0]) / h, 0, 1), p2 = p * p, p3 = p2 * p;
+  return (2 * p3 - 3 * p2 + 1) * a[1] + (p3 - 2 * p2 + p) * h * m[i - 1] + (-2 * p3 + 3 * p2) * b[1] + (p3 - p2) * h * m[i];
+}
+
 // ── pose table ──────────────────────────────────────────────────────────
 const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'hipDrop', 'thighL', 'shinL',
   'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle'];
@@ -123,12 +145,15 @@ function drawStick(ctx, st, pose, pal, t) {
     jC = (rnd() - 0.5) * 6 * st.tremble; jD = (rnd() - 0.5) * 8 * st.tremble;
   }
 
-  // gait
-  const cyc = pose.cycle || ((st.speed || 0) > 18 && !st.noStep ? 6.5 : 0);
+  // gait — cadence and stride scale with actual travel speed
+  const spd = st.speed || 0;
+  let cyc = pose.cycle || ((spd > 18 && !st.noStep) ? 6.5 : 0);
+  if (cyc) cyc *= clamp(spd / 110, 0.55, 1.5);
   const ph = t * cyc + (pose.phase || 0);
   const gaitOn = cyc > 0;
-  const gaitSwing = gaitOn ? 24 : 0;
-  const bob = gaitOn ? -2.6 * Math.abs(Math.sin(ph)) : 0;
+  const gaitSwing = gaitOn ? clamp(14 + spd * 0.2, 22, 42) : 0;
+  const liftH = gaitOn ? clamp(9 + spd * 0.04, 10, 19) : 0;
+  const bob = gaitOn ? -3 * Math.abs(Math.sin(ph)) : 0;
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -153,11 +178,11 @@ function drawStick(ctx, st, pose, pal, t) {
       const a = Math.sin(g);
       const lift = Math.max(0, -Math.cos(g));
       const thA = d2r(gaitSwing * a * side * 0 + gaitSwing * a);
-      const kneeBend = 34 * lift + 8;
+      const kneeBend = (28 + clamp(spd * 0.06, 0, 14)) * lift + 8;
       const kA = thA; // thigh angle from down
       knee = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
       const shA = kA - d2r(kneeBend);
-      foot = [knee[0] + Math.sin(shA) * SH, knee[1] + Math.cos(shA) * SH + lift * -14];
+      foot = [knee[0] + Math.sin(shA) * SH, knee[1] + Math.cos(shA) * SH + lift * -liftH];
     } else {
       const hint = d2r(side > 0 ? pose.Rh : pose.Lh);
       const fx = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
@@ -204,7 +229,7 @@ function drawStick(ctx, st, pose, pal, t) {
   }
 
   // head
-  const hx = pose.headTurn * 26 * s, hy = headY;
+  const hx = pose.headTurn * 26 * s + (still ? Math.sin(t * 0.6 + (st.seed || 5)) * 1.4 * s : 0), hy = headY;
   ctx.fillStyle = pal.line;
   ctx.beginPath(); ctx.arc(hx, hy, r, 0, TAU); ctx.fill();
   // hair
@@ -254,9 +279,11 @@ function drawStick(ctx, st, pose, pal, t) {
     ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.lineTo(ha[0], ha[1]); ctx.stroke();
     return { sh, el, ha };
   };
-  let Ls = pose.Ls + (gaitOn ? 16 * Math.sin(ph + Math.PI) : 0) + jA;
+  // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
+  const armAmp = gaitOn ? clamp(10 + spd * 0.11, 13, 26) : 0;
+  let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) : 0) + jA;
   let Le = pose.Le + jB;
-  let Rs = pose.Rs + (gaitOn ? 16 * Math.sin(ph) : 0) + jC;
+  let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) : 0) + jC;
   let Re = pose.Re + jD;
   const armB = armDraw(-1, Ls, Le, pal.dark);
   const armF = armDraw(1, Rs, Re, pal.line);
@@ -280,6 +307,6 @@ function drawStick(ctx, st, pose, pal, t) {
   };
 }
 
-const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick };
+const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick };
 if (typeof module !== 'undefined' && module.exports) module.exports = RIG_API;
 if (typeof window !== 'undefined') window.__RIG__ = RIG_API;

@@ -14,7 +14,7 @@ const STORY_DATA = {
         [0, 'lieBed'], [19, 'lieBed'], [21.5, 'sitUp'], [23, 'sitBed'], [27, 'sitBed'],
         [29, 'stand'], [33, 'reachL'], [38, 'stand'], [44, 'stand', { headTurn: 0.6 }],
         [46, 'reachL'], [48, 'stand'], [50, 'walk'], [52, 'sitBed'], [54, 'lieBed'],
-        [58, 'lieBed'], [60, 'sitFloor'], [74, 'sitFloor'], [78, 'walk'], [82, 'kneel'],
+        [58, 'lieBed'], [60, 'sitFloor'], [74, 'sitFloor'], [78, 'walk'], [83.5, 'walk'], [84.5, 'kneel'],
         [85, 'press'], [96, 'press'], [98, 'press', { headTurn: -0.2, lean: -0.05 }],
         [100, 'back'], [106, 'back'], [108, 'cower'], [112, 'cower', { hipDrop: 40 }],
         [116, 'stand'], [118, 'pickL'], [121, 'pickL'], [124, 'sitBed'], [131, 'sitBed'],
@@ -71,6 +71,9 @@ const STORY_DATA = {
   stool: [[304, 0], [305, 1], [360, 1]],
   pickUp: [[322, 0], [324, 1], [360, 1]],
   memoTimer: [[330, 0], [331, 1], [344, 1], [345, 0]],
+  memoPlay: [[334, 0], [334.5, 1], [344, 1], [345, 0]],
+  refurnish: [[348, 0], [352, 1], [360, 1]],
+  handprint: [[41, 0], [41.3, 1], [43.2, 1], [43.6, 0]],
 
   // camera cuts: [t, cx, cy, z]
   shots: [
@@ -93,6 +96,7 @@ const STORY_DATA = {
     [15, 'Scrape. Scrape. Scrape.', 3.5, '#b7c0c9'],
     [24, 'It stops the moment he moves.', 3.5],
     [36, 'No crack. No hole. Just beige drywall.', 4],
+    [41.5, 'For one moment — a handprint.', 2.6, '#d93434'],
     [44, "I'm losing my mind.", 3, '#9fb4c4'],
     [52, 'The moment the light goes out —', 3.5],
     [58, '— it starts again.', 3],
@@ -132,8 +136,12 @@ const STORY_DATA = {
     [318, 'In the middle of the empty floor:', 3],
     [323, 'a tiny wooden stool. His phone on top of it.', 3.5],
     [331, 'Recording. Three hours.', 3.5, '#d93434'],
-    [336, 'It has been listening the whole time.', 3.5, '#d93434'],
-    [353, 'Welcome home.', 3, '#d93434'],
+    [334, 'He presses play.', 2.2],
+    [336.5, 'His own whisper. From the first night.', 3.1],
+    [339.7, '"I\u2019m losing my mind."', 2.4, '#9fb4c4'],
+    [342.3, 'And it answered. Every time.', 3.2, '#d93434'],
+    [350.6, 'The room comes back. 3:00 AM.', 2.6],
+    [353.8, 'Welcome home.', 2.6, '#d93434'],
   ],
 
   chapters: [
@@ -143,8 +151,8 @@ const STORY_DATA = {
     [177, 'ACT IV — THE FLIGHT', 'anywhere but here', 3.2],
     [269, 'ACT V — THE FOLLOW', 'nothing on this street is yours', 3.2],
     [301, 'ACT VI — THE FINALE', '', 3],
-    [345, "YOU DIDN'T LEAVE THE APARTMENT.", 'the apartment left you.', 5, true, true],
-    [356, 'WELCOME HOME.', '', 4, true, true],
+    [345.6, "YOU DIDN'T LEAVE THE APARTMENT.", 'the apartment left you.', 4.4, true, true],
+    [356.5, 'WELCOME HOME.', '', 3.5, true, true],
   ],
 
   fx: [
@@ -163,8 +171,9 @@ const STORY_DATA = {
     { type: 'shake', t: 284, d: 1, amp: 5 },
     { type: 'shake', t: 331, d: 0.8, amp: 6 },
     { type: 'glitch', t: 331, d: 0.5 },
-    { type: 'glitch', t: 353.2, d: 0.7 },
-    { type: 'iris', t: 356, d: 4, close: true },
+    { type: 'glitch', t: 41.1, d: 0.3 },
+    { type: 'glitch', t: 353.9, d: 0.5 },
+    { type: 'iris', t: 357, d: 3, close: true },
   ],
 
   audio: {
@@ -178,7 +187,7 @@ const STORY_DATA = {
 
   cues: [
     [8.2, 'scrape'], [17.2, 'scrape'],
-    [28.5, 'switchClick'], [47, 'switchClick'],
+    [28.5, 'switchClick'], [41.1, 'scrape'], [47, 'switchClick'],
     [50.2, 'scrape'],
     [57.5, 'whoosh'],
     [78, 'scrape'],
@@ -201,7 +210,11 @@ const STORY_DATA = {
     [296, 'whoosh'], [299, 'doorCreak'],
     [324, 'memoBeep'],
     [331, 'stinger'],
-    [353.2, 'wetVoice'],
+    [334.2, 'memoBeep'],
+    [339.8, 'whisper'],
+    [342.5, 'wetVoice'],
+    [354, 'wetVoice'],
+    [358.4, 'scrape'],
   ],
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = STORY_DATA;

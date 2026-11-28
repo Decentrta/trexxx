@@ -1,7 +1,7 @@
 // ═══ THE VOICE IN THE WALLS — worlds + frame composer ═══
 'use strict';
 const RIG = typeof require !== 'undefined' && typeof window === 'undefined' ? require('./rig.js') : (typeof window !== 'undefined' ? window.__RIG__ : null);
-const { TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfStep, PAL, poseAt, drawStick } = RIG;
+const { TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, PAL, poseAt, drawStick } = RIG;
 
 // ── scene worlds ────────────────────────────────────────────────────────
 function drawBedroom(ctx, t, S, R, toS, toY, z) {
@@ -112,6 +112,22 @@ function drawBedroom(ctx, t, S, R, toS, toY, z) {
   ctx.beginPath(); ctx.ellipse(toS(950), toY(848), 52 * z, 12 * z, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#6a6152';
   ctx.beginPath(); ctx.ellipse(toS(950), toY(846), 44 * z, 8 * z, 0, 0, TAU); ctx.fill();
+
+  // subliminal handprint — one glance, then gone
+  if (R.handprint > 0.05) {
+    const fl = 0.55 + 0.45 * mulberry32(Math.floor(t * 30) * 13 + 5)();
+    ctx.save();
+    ctx.translate(toS(1622), toY(642)); ctx.rotate(-0.14); ctx.scale(z, z);
+    ctx.fillStyle = `rgba(96,42,32,${0.36 * R.handprint * fl})`;
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 19, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(-10 + i * 6.6, -20 - (i === 0 ? 2 : i === 3 ? -3 : 0), 3.2, 8.5 - Math.abs(i - 1.5) * 1.3, (i - 1.5) * 0.1, 0, TAU);
+      ctx.fill();
+    }
+    ctx.beginPath(); ctx.ellipse(9, 14, 3.4, 7.5, 0.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
 
   // nightstand phone + keys props (until taken)
   if (R.phoneHold < 0.5 && t > 110 && t < 180) {
@@ -469,6 +485,39 @@ function drawEmpty(ctx, t, S, R, toS, toY, z) {
     ctx.lineTo(toS(5888), toY(880)); ctx.lineTo(toS(5840), toY(GY));
     ctx.closePath(); ctx.fill();
   }
+  // the apartment refurnishes itself around him — pale memory-shades
+  if (R.refurnish > 0.02) {
+    const ga = R.refurnish;
+    const cgl = ctx.createRadialGradient(toS(6426), toY(788), 4, toS(6426), toY(788), 380 * z);
+    cgl.addColorStop(0, `rgba(255,70,55,${0.17 * ga})`);
+    cgl.addColorStop(1, 'rgba(255,70,55,0)');
+    ctx.fillStyle = cgl; ctx.fillRect(toS(6140), toY(560), 700 * z, 480 * z);
+    ctx.save();
+    ctx.globalAlpha = ga * 0.9;
+    ctx.fillStyle = '#9a9082'; ctx.fillRect(toS(5790), toY(792), toS(6340) - toS(5790), 38 * z);
+    ctx.fillStyle = '#c3bbaa'; ctx.fillRect(toS(5790), toY(792), toS(6340) - toS(5790), 6 * z);
+    ctx.fillStyle = '#6e655a'; ctx.fillRect(toS(5790), toY(830), toS(6340) - toS(5790), 12 * z);
+    ctx.fillStyle = '#5c554b';
+    ctx.fillRect(toS(5798), toY(840), 7 * z, toY(GY) - toY(840));
+    ctx.fillRect(toS(6326), toY(840), 7 * z, toY(GY) - toY(840));
+    ctx.fillRect(toS(5740), toY(688), toS(5800) - toS(5740), toY(GY) - toY(688));
+    ctx.fillStyle = '#d8d2c4';
+    ctx.beginPath(); ctx.ellipse(toS(5888), toY(806), 84 * z, 14 * z, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a8172'; ctx.fillRect(toS(6380), toY(806), toS(6490) - toS(6380), toY(GY) - toY(806));
+    ctx.fillStyle = '#a29884'; ctx.fillRect(toS(6374), toY(800), toS(6496) - toS(6374), 6 * z);
+    ctx.fillStyle = '#14161c'; ctx.fillRect(toS(6398), toY(776), toS(6454) - toS(6398), toY(800) - toY(776));
+    ctx.font = `bold ${Math.max(7, 15 * z)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(255,60,48,0.95)'; ctx.shadowBlur = 12;
+    ctx.fillStyle = '#ff453a';
+    ctx.fillText('3:00', toS(6426), toY(793.5));
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#93866f'; ctx.fillRect(toS(6530), toY(753), toS(6700) - toS(6530), 8 * z);
+    ctx.fillStyle = '#746853';
+    ctx.fillRect(toS(6535), toY(761), 7 * z, toY(GY) - toY(761));
+    ctx.fillRect(toS(6691), toY(761), 7 * z, toY(GY) - toY(761));
+    ctx.restore();
+  }
   // stool
   ctx.strokeStyle = '#3a2d1e'; ctx.lineWidth = 5 * z;
   ctx.beginPath(); ctx.moveTo(toS(6082), toY(GY)); ctx.lineTo(toS(6094), toY(822)); ctx.stroke();
@@ -598,7 +647,7 @@ function fmtClock(sec) {
   const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
   return h > 0 ? `${h}:${mm}:${ss}` : `00:${mm}:${ss}`;
 }
-function drawPhoneUI(ctx, t, mode, alpha) {
+function drawPhoneUI(ctx, t, mode, alpha, R) {
   ctx.save();
   ctx.globalAlpha = clamp(alpha, 0, 1);
   const cx0 = 960, cy0 = 552;
@@ -690,15 +739,22 @@ function drawPhoneUI(ctx, t, mode, alpha) {
   } else if (mode === 'memo3') {
     ctx.fillStyle = '#8f98a2'; ctx.font = '17px Arial';
     ctx.fillText('VOICE MEMO', cx0, cy0 - 250);
-    ctx.fillStyle = '#e0392e'; ctx.font = 'bold 62px Arial';
+    ctx.fillStyle = R && R.memoPlay > 0.5 ? '#dfe8ee' : '#e0392e'; ctx.font = 'bold 62px Arial';
     ctx.fillText('03:00:00', cx0, cy0 - 150);
-    const pulse = 0.5 + 0.5 * Math.sin(t * 4);
-    ctx.globalAlpha = alpha * (0.5 + 0.5 * pulse);
-    ctx.fillStyle = '#e0392e';
-    ctx.beginPath(); ctx.arc(cx0, cy0 - 100, 9, 0, TAU); ctx.fill();
+    if (R && R.memoPlay > 0.5) {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#dfe8ee'; ctx.font = '22px Arial';
+      ctx.fillText('▶ Playing…', cx0, cy0 - 60);
+    } else {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+      ctx.globalAlpha = alpha * (0.5 + 0.5 * pulse);
+      ctx.fillStyle = '#e0392e';
+      ctx.beginPath(); ctx.arc(cx0, cy0 - 100, 9, 0, TAU); ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#dfe8ee'; ctx.font = '22px Arial';
+      ctx.fillText('Recording…', cx0, cy0 - 60);
+    }
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#dfe8ee'; ctx.font = '22px Arial';
-    ctx.fillText('Recording…', cx0, cy0 - 60);
     const g = mulberry32(3001);
     const n = 52, bw = sw / n;
     for (let i = 0; i < n; i++) {
@@ -780,15 +836,18 @@ function renderFrame(ctx, t, S) {
     stool: kfVal(S.stool, t, 0),
     pickUp: kfVal(S.pickUp, t, 0),
     memoTimer: kfVal(S.memoTimer, t, 0),
+    memoPlay: kfVal(S.memoPlay, t, 0),
+    refurnish: kfValLin(S.refurnish, t, 0),
+    handprint: kfVal(S.handprint, t, 0),
   };
   const chars = {};
   for (const name of Object.keys(S.chars)) {
     const c = S.chars[name];
     const visible = kfValLin(c.vis, t, 1);
     if (visible <= 0.01) continue;
-    const x = kfValLin(c.xk, t, c.x0 || 0);
-    const y = kfValLin(c.yk, t, c.yk ? c.yk[0][1] : GY);
-    const px = kfValLin(c.xk, t - 0.05, x), py = kfValLin(c.yk, t - 0.05, y);
+    const x = kfValSmooth(c.xk, t, c.x0 || 0);
+    const y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const px = kfValSmooth(c.xk, t - 0.05, x), py = kfValSmooth(c.yk, t - 0.05, y);
     const speed = Math.hypot(x - px, y - py) / 0.05;
     chars[name] = {
       x, y, speed, h: c.h, visible,
@@ -829,7 +888,7 @@ function renderFrame(ctx, t, S) {
     ctx.fillStyle = `rgba(200,140,50,${0.05 * on})`; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = `rgba(2,3,6,${0.36 * (1 - on * 0.85)})`; ctx.fillRect(0, 0, W, H);
   } else {
-    ctx.fillStyle = 'rgba(2,3,6,0.30)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(2,3,6,${0.30 - 0.13 * (R.refurnish || 0)})`; ctx.fillRect(0, 0, W, H);
   }
   if (R.hearsIt > 0.02) {
     const pulse = 0.55 + 0.45 * Math.sin(t * 5.2);
@@ -874,7 +933,7 @@ function renderFrame(ctx, t, S) {
   else if (R.spike > 0.02) drawPhoneUI(ctx, t, 'spike', R.spike);
   else if (R.waveScroll > 0.02) drawPhoneUI(ctx, t, 'scroll', R.waveScroll);
   else if (R.playback > 0.02) drawPhoneUI(ctx, t, 'play', R.playback);
-  else if (R.memoTimer > 0.02) drawPhoneUI(ctx, t, 'memo3', R.memoTimer);
+  else if (R.memoTimer > 0.02) drawPhoneUI(ctx, t, 'memo3', R.memoTimer, R);
   // captions
   ctx.textAlign = 'center';
   for (const c0 of S.captions) {
