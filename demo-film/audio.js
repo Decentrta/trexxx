@@ -1,0 +1,139 @@
+'use strict';
+// 12 AM — procedural audio. Same synth works in Node (WAV render) and browser (AudioBuffer preview).
+// Grammar from the 4:17-film audio.js: automated beds + one-shot cues, all synthesized.
+(function () {
+  const TAU = Math.PI * 2;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function limit(v) { return Math.max(-1, Math.min(1, v)); }
+
+  function synth(cfg, sr, dur) {
+    sr = sr || 44100; dur = dur || (cfg.dur || 112);
+    const N = Math.floor(sr * dur);
+    const out = new Float32Array(N);
+    const bed = cfg.bed || cfg.audio || {};
+    const rnd = mulberry32((cfg.num || 12) * 7919 + 3);
+    const beds = { hum: 0.16, drone: 0.2, tick: 0.3, rumble: 0, heartbeat: null, ...bed };
+
+    let lp = 0, brown = 0;
+    let nextTick = 0.25, tickEnv = 0;
+    const heart = beds.heartbeat;
+    let nextBeat = heart ? heart[0][0] + 0.2 : Infinity, beatEnv = 0, hbRate = heart ? heart[0][2] || heart[0][1] : 0;
+    let humPh = 0;
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      brown = (brown + 0.02 * w) * 0.998;
+      lp += 0.012 * (brown * 8 - lp);
+      const lfo = 0.75 + 0.25 * Math.sin(t * 0.9);
+      const rum = lp * 2.2 * lfo * (beds.rumble || 0);
+      const ph = t * 55, ph2 = t * 55.7;
+      const saw = 2 * (ph % 1) - 1, saw2 = 2 * (ph2 % 1) - 1;
+      const dro = (saw * 0.5 + saw2 * 0.5) * 0.05 * (beds.drone || 0) * (0.8 + 0.2 * Math.sin(t * 0.4));
+      humPh += TAU * 100 / sr;
+      const hum = (Math.sin(humPh) + 0.35 * Math.sin(humPh * 2) + 0.12 * Math.sin(humPh * 3)) * 0.045 * (beds.hum || 0);
+      if (t >= nextTick) { tickEnv = 1; nextTick += 0.5; }
+      tickEnv *= 0.9995;
+      const tick = tickEnv * tickEnv * w * 0.24 * (beds.tick || 0);
+      if (heart) {
+        for (const h of heart) if (t >= h[0]) hbRate = h[2] != null ? h[2] : h[1];
+        if (t >= nextBeat) { beatEnv = 1; nextBeat += 60 / (42 + hbRate * 60); }
+      }
+      beatEnv *= Math.pow(0.0001, 1 / sr);
+      const beat = beatEnv * beatEnv * Math.sin(t * TAU * 52) * (heart ? 0.5 * Math.min(1, hbRate * 2) : 0);
+      out[i] = rum + dro + hum + tick + beat;
+    }
+
+    const add = (start, len, fn) => {
+      const s0 = Math.floor(start * sr), n = Math.floor(len * sr);
+      for (let i = 0; i < n; i++) {
+        const idx = s0 + i; if (idx < 0 || idx >= N) continue;
+        out[idx] += fn(i / sr, i / n);
+      }
+    };
+    const noise = () => rnd() * 2 - 1;
+    for (const [ct, kind] of cfg.audio && cfg.audio.cues ? cfg.audio.cues : (cfg.cues || [])) {
+      if (kind === 'step') {
+        add(ct, 0.14, (tt) => limit(noise() * Math.exp(-tt * 34) * 0.34 + Math.sin(TAU * 95 * tt) * Math.exp(-tt * 30) * 0.22));
+      } else if (kind === 'chair') {
+        add(ct, 0.5, (tt, p) => limit((2 * ((tt * 210) % 1) - 1) * Math.sin(Math.PI * p) * 0.1 + noise() * Math.exp(-tt * 9) * 0.16));
+      } else if (kind === 'paper') {
+        add(ct, 0.4, (tt) => limit(noise() * Math.exp(-tt * 7) * 0.1));
+      } else if (kind === 'blinkCue') {
+        add(ct, 0.3, (tt) => limit(Math.sin(TAU * 42 * tt) * Math.exp(-tt * 16) * 0.5 + noise() * Math.exp(-tt * 40) * 0.2));
+      } else if (kind === 'doorCreak') {
+        add(ct, 1.1, (tt, p) => {
+          const f = 84 - 26 * p + Math.sin(TAU * 3.3 * tt) * 7;
+          return limit((2 * ((tt * f) % 1) - 1) * Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.11);
+        });
+      } else if (kind === 'whisper') {
+        add(ct, 2.0, (tt, p) => {
+          const env = Math.sin(Math.PI * p);
+          const wob = 0.5 + 0.5 * Math.sin(TAU * 7 * tt + Math.sin(TAU * 0.7 * tt) * 3);
+          return limit(env * wob * noise() * 0.16);
+        });
+      } else if (kind === 'clank') {
+        add(ct, 0.7, (tt) => {
+          const bp = Math.sin(TAU * 2400 * tt) * Math.exp(-tt * 14) + Math.sin(TAU * 3170 * tt) * Math.exp(-tt * 18);
+          const body = Math.sin(TAU * 190 * tt) * Math.exp(-tt * 7);
+          return limit((bp * 0.5 + body * 0.55 + noise() * 0.22 * Math.exp(-tt * 26)) * 0.9);
+        });
+      } else if (kind === 'mech') {
+        add(ct, 2.2, (tt) => {
+          const env = Math.min(1, tt / 0.3) * Math.exp(-Math.max(0, tt - 1.4) * 3);
+          return limit(env * (Math.sin(TAU * 30 * tt) * 0.8 + noise() * 0.3) * 0.9);
+        });
+      } else if (kind === 'boomSoft') {
+        add(ct, 1.6, (tt) => Math.sin(TAU * 40 * tt) * Math.exp(-tt * 2.4) * 0.7);
+      } else if (kind === 'screech') {
+        add(ct, 1.6, (tt, p) => {
+          const f = 950 - 380 * p;
+          return limit(((2 * ((tt * f) % 1) - 1) * 0.12 + noise() * 0.1) * Math.sin(Math.PI * p));
+        });
+      } else if (kind === 'sting') {
+        add(ct, 2.0, (tt, p) => limit((Math.sin(TAU * 660 * tt) + 0.7 * Math.sin(TAU * 991 * tt)) * Math.exp(-tt * 3.2) * 0.2));
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const fade = Math.min(1, t / 0.15) * Math.min(1, (dur - t) / 0.5);
+      out[i] = Math.tanh(out[i] * 1.25) * 0.9 * fade;
+    }
+    return out;
+  }
+
+  function toWav(samples, sr) {
+    const n = samples.length;
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, clamp16(samples[i] * 32767), true);
+    return Buffer.from(buf);
+    function clamp16(v) { return v > 32767 ? 32767 : v < -32768 ? -32768 : v; }
+  }
+
+  const API = { synth, toWav };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (typeof window !== 'undefined') {
+    let ctx = null, node = null;
+    window.__NIGHTAUDIO = {
+      get playing() { return !!node; },
+      start(cfg) {
+        this.stop();
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        const raw = synth(cfg, 44100, cfg.duration || 112);
+        const buf = ctx.createBuffer(1, raw.length, 44100);
+        buf.getChannelData(0).set(raw);
+        node = ctx.createBufferSource(); node.buffer = buf;
+        const g = ctx.createGain(); g.gain.value = 0.9;
+        node.connect(g); g.connect(ctx.destination); node.start();
+      },
+      stop() { if (node) { try { node.stop(); } catch (e) {} node = null; } },
+      synth: (cfg) => synth(cfg, 44100, cfg.duration || 112),
+    };
+  }
+})();
