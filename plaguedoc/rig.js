@@ -352,17 +352,6 @@ function drawStick(ctx, st, pose, pal, t) {
   const armB = armDraw(-1, Ls, Le, pal.dark);
   const armF = armDraw(1, Rs, Re, pal.line);
 
-  // sweat
-  if (st.sweat > 0.05) {
-    ctx.fillStyle = 'rgba(190,220,240,0.85)';
-    for (let i = 0; i < 3; i++) {
-      const a = rnd() * TAU, d = r * (1.1 + rnd() * 0.5);
-      ctx.beginPath();
-      ctx.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d - 4, 2.2 * s, 0, TAU);
-      ctx.fill();
-    }
-  }
-
   const footPt = (f) => f;
   return {
     head: pt(hx, hy), neck: pt(0, neckY), hip: pt(0, hipY),
