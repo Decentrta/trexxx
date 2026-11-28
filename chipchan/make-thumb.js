@@ -97,13 +97,15 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   ctx.strokeStyle = WHITE; ctx.lineWidth = 14 * s;
   ctx.beginPath(); ctx.moveTo(hx + 24 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
   ctx.lineWidth = 8 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 70 * s, hy + 2 * s); ctx.lineTo(hx + 52 * s, hy + 38 * s);
-  ctx.moveTo(hx + 118 * s, hy + 2 * s); ctx.lineTo(hx + 142 * s, hy + 36 * s); ctx.stroke();
-  // hands — visible at thumbnail size
+  ctx.beginPath();
+  ctx.moveTo(hx + 62 * s, hy + 2 * s); ctx.quadraticCurveTo(hx + 72 * s, hy + 22 * s, hx + 88 * s, hy + 30 * s);
+  ctx.moveTo(hx + 104 * s, hy + 2 * s); ctx.quadraticCurveTo(hx + 114 * s, hy + 18 * s, hx + 128 * s, hy + 26 * s);
+  ctx.stroke();
+  // hands — visible at thumbnail size, resting beside the hips
   ctx.fillStyle = WHITE;
   ctx.beginPath();
-  ctx.arc(hx + 50 * s, hy + 41 * s, 8 * s, 0, TAU);
-  ctx.arc(hx + 144 * s, hy + 38 * s, 8 * s, 0, TAU);
+  ctx.arc(hx + 92 * s, hy + 33 * s, 8 * s, 0, TAU);
+  ctx.arc(hx + 131 * s, hy + 29 * s, 8 * s, 0, TAU);
   ctx.fill();
   // head, overlapping the neck so nothing can detach
   ctx.fillStyle = WHITE;
