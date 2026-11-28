@@ -67,3 +67,41 @@ idle/pointDoor/hesitate/weapon/strike/shock/smash/reach/push/unmask/kneel/…),
 Days 1–5: Mon–Fri (Season One arc per the original blueprint).
 Days 6–15: the follow-on drop (2/day or daily to stretch the run).
 `season1-full-16x9.mp4`: the Saturday long-form for the main channel.
+
+## THE VOICE IN THE WALLS
+
+A standalone 6-minute stickman horror film in `voice/` — six acts: the scraping,
+the whisper, the voice memo, the flight, the follow, the finale. One protagonist,
+five worlds (bedroom → stairwell → diner → street → empty apartment) laid out on
+a single continuous world axis.
+
+Files:
+
+- `voice/voice.mp4` — final render, 1920×1080, 30 fps, 6:00, H.264 + AAC (~34 MB)
+- `voice/thumbnail.jpg` — poster frame (t=98, red "I HEAR YOU." caption)
+- `voice/index.html` — player page for the MP4
+- `voice/preview.html` — interactive canvas preview (play/pause + scrub, no audio)
+- `voice/rig.js` — stickman rig: pose table, IK leg planting, gait
+- `voice/engine.js` — five worlds, frame composer, phone UI overlays, captions
+- `voice/story.js` — full 360 s timeline (chars, shots, flags, captions, cues)
+- `voice/audio.js` — procedural soundtrack synthesis (all sound is generated, no samples)
+- `voice/render.js` — audio synthesis + ffmpeg rawvideo pipe → voice.mp4
+- `voice/sweep.js` / `probe1.js` / `crop.js` / `thumb.js` — QA sweep, 14 geometry
+  probes, JPEG crops, thumbnail
+- `voice/build.js` — probe/sweep/thumb driver
+
+`voice/voice.wav` is intentionally not committed — it is regenerable and large
+(~64 MB). `node voice/render.js` resynthesizes it before encoding.
+
+Commands (run from the repo root; deps already in root `package.json`):
+
+```bash
+node voice/sweep.js     # 206-frame render sweep, expects 0 errors
+node voice/probe1.js    # 14 geometry probes (feet planting, hand reaches)
+node voice/thumb.js     # regenerate thumbnail.jpg
+node voice/render.js    # full re-render: audio.wav + voice.mp4 (needs ffmpeg)
+```
+
+Edit `voice/story.js` (keyframe arrays for chars/flags/shots/captions), then
+re-render. Poses live in `voice/rig.js`; worlds and overlays in `voice/engine.js`.
+

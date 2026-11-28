@@ -1,0 +1,285 @@
+// ═══ THE VOICE IN THE WALLS — stickman film engine ═══
+'use strict';
+const TAU = Math.PI * 2;
+const W = 1920, H = 1080;
+const GY = 880;            // floor line (world px)
+const CEIL = 464;          // ceiling line
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeIO = (p) => p * p * (3 - 2 * p);
+const d2r = (d) => (d * Math.PI) / 180;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// keyframes: [[t, v], ...] — step (held) value
+function kfVal(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  let v = def;
+  for (let i = 0; i < kf.length; i++) { if (t >= kf[i][0]) v = kf[i][1]; else break; }
+  return v;
+}
+// keyframes: [[t, v], ...] — linear interpolated value
+function kfValLin(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  if (t <= kf[0][0]) return kf[0][1];
+  for (let i = 1; i < kf.length; i++) {
+    if (t <= kf[i][0]) {
+      const a = kf[i - 1], b = kf[i];
+      const p = clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+      return lerp(a[1], b[1], p);
+    }
+  }
+  return kf[kf.length - 1][1];
+}
+function kfStep(kf, t, def) { return kfVal(kf, t, def); }
+
+// ── pose table ──────────────────────────────────────────────────────────
+const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'hipDrop', 'thighL', 'shinL',
+  'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle'];
+const P = {
+  idle:    { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 4, Le: 8, Rs: 6, Re: 10, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  stand:   { lean: 0.02, headTilt: 0.03, headTurn: 0.08, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  walk:    { lean: 0.06, headTilt: 0.05, headTurn: 0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 18, Le: 22, Rs: -14, Re: 18, Lh: 20, Lk: -16, Rh: -16, Rk: 12, phase: 0, cycle: 5.5 },
+  run:     { lean: 0.3, headTilt: 0.1, headTurn: 0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -40, Le: 60, Rs: 45, Re: 70, Lh: 34, Lk: -30, Rh: -26, Rk: 20, phase: 0, cycle: 9 },
+  lieBed:  { lean: -1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
+  sitUp:   { lean: 0.02, headTilt: 0.06, headTurn: 0.12, crouch: 0, hipDrop: 40, thighL: 55, shinL: 45, Ls: -30, Le: -46, Rs: 34, Re: -40, Lh: 50, Lk: -20, Rh: 42, Rk: -16, phase: 0, cycle: 0 },
+  sitBed:  { lean: 0.1, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 94, thighL: 72, shinL: 76, Ls: 18, Le: 26, Rs: 22, Re: 24, Lh: 14, Lk: -10, Rh: 8, Rk: -8, phase: 0, cycle: 0 },
+  sitFloor:{ lean: -0.08, headTilt: 0.05, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 62, shinL: 58, Ls: -30, Le: -14, Rs: 34, Re: 20, Lh: 55, Lk: -8, Rh: 46, Rk: -6, phase: 0, cycle: 0 },
+  kneel:   { lean: 0.18, headTilt: 0.16, headTurn: 0.3, crouch: 0.55, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: 6, Rs: 16, Re: 10, Lh: -16, Lk: -6, Rh: -8, Rk: -4, phase: 0, cycle: 0 },
+  press:   { lean: 0.26, headTilt: 0.1, headTurn: 0.35, crouch: 0.42, hipDrop: 0, thighL: 80, shinL: 76, Ls: 52, Le: 18, Rs: 148, Re: -34, Lh: -8, Lk: -4, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  back:    { lean: -0.24, headTilt: -0.08, headTurn: -0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: -38, Le: 16, Rs: 30, Re: -12, Lh: -26, Lk: 14, Rh: 22, Rk: -18, phase: 0, cycle: 0 },
+  cower:   { lean: 0.1, headTilt: 0.3, headTurn: 0.1, crouch: 0.3, hipDrop: 74, thighL: 66, shinL: 70, Ls: -118, Le: -86, Rs: -110, Re: -92, Lh: 36, Lk: -30, Rh: 30, Rk: -26, phase: 0, cycle: 0 },
+  shock:   { lean: -0.18, headTilt: -0.12, headTurn: 0.05, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 70, Le: 30, Rs: 66, Re: 26, Lh: 10, Lk: -14, Rh: -8, Rk: 10, phase: 0, cycle: 0 },
+  stare:   { lean: 0.04, headTilt: 0.04, headTurn: 0.35, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  frozen:  { lean: -0.06, headTilt: 0.02, headTurn: 0.2, crouch: 0.03, hipDrop: 0, thighL: 80, shinL: 76, Ls: 28, Le: -92, Rs: 24, Re: -88, Lh: 4, Lk: 6, Rh: -4, Rk: -6, phase: 0, cycle: 0 },
+  sit:     { lean: 0.06, headTilt: 0.04, headTurn: 0.12, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 16, Le: 28, Rs: 20, Re: 26, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  write:   { lean: 0.18, headTilt: 0.26, headTurn: 0.3, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 12, Le: 24, Rs: 70, Re: 39, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  listen:  { lean: 0.04, headTilt: -0.06, headTurn: 0.2, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 10, Le: 20, Rs: 90, Re: 146, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  pick:    { lean: 0.35, headTilt: 0.34, headTurn: 0.3, crouch: 0.45, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 6, Rs: 24, Re: 8, Lh: -6, Lk: -4, Rh: -2, Rk: -2, phase: 0, cycle: 0 },
+  pickL:   { lean: -0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.35, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: -6, Rs: 14, Re: 10, Lh: -10, Lk: -6, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  reachL:  { lean: -0.08, headTilt: 0.06, headTurn: -0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -78, Le: -4, Rs: 10, Re: 16, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  reachR:  { lean: -0.06, headTilt: 0.06, headTurn: 0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 10, Le: 16, Rs: 96, Re: -14, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  strike:  { lean: 0.42, headTilt: 0.12, headTurn: 0.3, crouch: 0.12, hipDrop: 0, thighL: 80, shinL: 76, Ls: -50, Le: 30, Rs: 120, Re: -40, Lh: 24, Lk: -20, Rh: -20, Rk: 16, phase: 0, cycle: 0 },
+};
+function normPose(name, ov) {
+  const base = P[name] || P.idle;
+  const p = Object.assign({}, base);
+  if (ov) for (const k in ov) p[k] = ov[k];
+  for (const k of POSE_KEYS) if (p[k] == null) p[k] = P.idle[k];
+  return p;
+}
+function poseAt(kfs, t) {
+  let name = kfs[0][1], ov = kfs[0][2];
+  if (t <= kfs[0][0]) return Object.assign(normPose(name, ov), { name });
+  for (let i = 1; i < kfs.length; i++) {
+    if (t <= kfs[i][0]) {
+      const a = normPose(kfs[i - 1][1], kfs[i - 1][2]);
+      const b = normPose(kfs[i][1], kfs[i][2]);
+      const p = easeIO(clamp((t - kfs[i - 1][0]) / Math.max(1e-6, kfs[i][0] - kfs[i - 1][0]), 0, 1));
+      const out = {};
+      for (const k of POSE_KEYS) out[k] = lerp(a[k], b[k], p);
+      out.name = p < 0.5 ? kfs[i - 1][1] : kfs[i][1];
+      return out;
+    }
+  }
+  const last = kfs[kfs.length - 1];
+  return Object.assign(normPose(last[1], last[2]), { name: last[1] });
+}
+
+// ── palettes ────────────────────────────────────────────────────────────
+const PAL = {
+  hero:     { line: '#d6d2c4', dark: '#8f8c80', face: '#15171d', blush: null },
+  waitress: { line: '#cfc6b2', dark: '#97907e', face: '#15171d', blush: null },
+};
+
+// ── stick figure ────────────────────────────────────────────────────────
+// ctx is pre-translated to the character's (x,y) baseline point and scaled by cam zoom.
+// All units: world px. Returns debug points in LOCAL units.
+function drawStick(ctx, st, pose, pal, t) {
+  const rnd = mulberry32(Math.floor(t * 30) * 977 + (st.seed || 5));
+  const s = (st.h || 280) / 300;
+  const cr = 1 - 0.45 * pose.crouch;
+  const sitW = clamp(pose.hipDrop / 40, 0, 1);
+  const still = (st.speed == null || st.speed < 6) && !pose.cycle && pose.crouch < 0.1;
+  const breathe = still ? Math.sin(t * 1.5) * 1.3 : 0;
+  const hipY = lerp(-(150 * s) * cr, -pose.hipDrop * s, sitW);
+  const neckY = hipY - 80 * s * cr + breathe;
+  const headY = neckY - 44 * s * cr;
+  const r = 32 * s;
+  const shW = 10 * s, hipW = 10 * s;
+  const UL = 56 * s, FA = 52 * s, TH = 78 * s, SH = 70 * s;
+
+  // tremble jitter (deterministic per frame)
+  let jA = 0, jB = 0, jC = 0, jD = 0;
+  if (st.tremble > 0.02) {
+    jA = (rnd() - 0.5) * 6 * st.tremble; jB = (rnd() - 0.5) * 8 * st.tremble;
+    jC = (rnd() - 0.5) * 6 * st.tremble; jD = (rnd() - 0.5) * 8 * st.tremble;
+  }
+
+  // gait
+  const cyc = pose.cycle || ((st.speed || 0) > 18 && !st.noStep ? 6.5 : 0);
+  const ph = t * cyc + (pose.phase || 0);
+  const gaitOn = cyc > 0;
+  const gaitSwing = gaitOn ? 24 : 0;
+  const bob = gaitOn ? -2.6 * Math.abs(Math.sin(ph)) : 0;
+
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // rotate about hip pivot for seated poses
+  const pv = hipY * sitW;
+  ctx.translate(0, pv); ctx.rotate(pose.lean); ctx.translate(0, -pv);
+  ctx.translate(0, bob);
+
+  const pt = (lx, ly) => {
+    // account for the same transforms to report local->world offsets
+    let px = lx, py = ly - pv;
+    const c = Math.cos(pose.lean), sn = Math.sin(pose.lean);
+    return [px * c - py * sn, px * sn + py * c + pv + bob];
+  };
+
+  // legs
+  const legDraw = (side) => { // side: -1 left(back), +1 right(front)
+    const hp = [side * hipW, hipY];
+    let knee, foot;
+    if (gaitOn) {
+      const g = ph + (side > 0 ? 0 : Math.PI);
+      const a = Math.sin(g);
+      const lift = Math.max(0, -Math.cos(g));
+      const thA = d2r(gaitSwing * a * side * 0 + gaitSwing * a);
+      const kneeBend = 34 * lift + 8;
+      const kA = thA; // thigh angle from down
+      knee = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
+      const shA = kA - d2r(kneeBend);
+      foot = [knee[0] + Math.sin(shA) * SH, knee[1] + Math.cos(shA) * SH + lift * -14];
+    } else {
+      const hint = d2r(side > 0 ? pose.Rh : pose.Lh);
+      const fx = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
+      const target = [fx, 0];
+      let dx = target[0] - hp[0], dy = target[1] - hp[1];
+      let d = Math.hypot(dx, dy);
+      const dM = (TH + SH) * 0.995;
+      if (d > dM) { dx *= dM / d; dy *= dM / d; d = dM; }
+      const cosA = clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1);
+      const A = Math.acos(cosA);
+      const ang = Math.atan2(dy, dx);
+      const tA = ang - A; // knee bends toward +x (forward)
+      knee = [hp[0] + Math.cos(tA) * TH, hp[1] + Math.sin(tA) * TH];
+      foot = [hp[0] + dx, hp[1] + dy];
+    }
+    ctx.strokeStyle = side > 0 ? pal.line : pal.dark;
+    ctx.lineWidth = 7 * s;
+    ctx.beginPath();
+    ctx.moveTo(hp[0], hp[1]); ctx.lineTo(knee[0], knee[1]); ctx.lineTo(foot[0], foot[1]);
+    ctx.stroke();
+    return { foot, knee };
+  };
+  const legB = legDraw(-1);
+  const legF = legDraw(1);
+
+  // torso
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 8.5 * s;
+  ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+  // shoulders hint
+  ctx.lineWidth = 6 * s;
+  ctx.beginPath(); ctx.moveTo(-shW, neckY + 8 * s); ctx.lineTo(shW, neckY + 8 * s); ctx.stroke();
+
+  // apron (waitress)
+  if (st.acc && st.acc.includes('apron')) {
+    ctx.fillStyle = '#d9d5cb';
+    ctx.beginPath();
+    ctx.moveTo(-shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 1.5, hipY + 10 * s);
+    ctx.lineTo(-shW * 1.5, hipY + 10 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#b9b4a8'; ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // head
+  const hx = pose.headTurn * 26 * s, hy = headY;
+  ctx.fillStyle = pal.line;
+  ctx.beginPath(); ctx.arc(hx, hy, r, 0, TAU); ctx.fill();
+  // hair
+  if (st.acc && st.acc.includes('hair')) {
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath();
+    ctx.arc(hx - pose.headTurn * 6 * s, hy - 4 * s, r * 1.02, Math.PI * 1.02, Math.PI * 2.02);
+    ctx.lineTo(hx - r * 0.4, hy - r * 0.15);
+    ctx.closePath(); ctx.fill();
+  }
+  // face
+  const fx0 = hx + pose.headTurn * r * 0.42;
+  ctx.fillStyle = pal.face;
+  if (pose.headTurn > 0.22) {
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else if (pose.headTurn < -0.22) {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  }
+  // worried brows + mouth
+  ctx.strokeStyle = pal.face; ctx.lineWidth = 2 * s;
+  const bt = pose.headTilt;
+  ctx.beginPath();
+  ctx.moveTo(fx0 - r * 0.5, hy - r * 0.42 + bt * 6);
+  ctx.lineTo(fx0 - r * 0.1, hy - r * 0.48 - bt * 4);
+  if (pose.headTurn <= 0.22 && pose.headTurn >= -0.22) {
+    ctx.moveTo(fx0 + r * 0.1, hy - r * 0.48 - bt * 4);
+    ctx.lineTo(fx0 + r * 0.5, hy - r * 0.42 + bt * 6);
+  }
+  ctx.stroke();
+  if (pose.lean < -0.14) { // open-mouth dread
+    ctx.beginPath(); ctx.arc(fx0, hy + r * 0.34, 3.4 * s, 0, TAU);
+    ctx.fillStyle = pal.face; ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(fx0 - r * 0.2, hy + r * 0.38);
+    ctx.quadraticCurveTo(fx0, hy + r * 0.5, fx0 + r * 0.2, hy + r * 0.38); ctx.stroke();
+  }
+
+  // arms — left (back, darker) then right (front)
+  const armDraw = (side, aS, aE, col) => {
+    const sh = [side * shW, neckY + 8 * s];
+    const el = [sh[0] + Math.sin(d2r(aS)) * UL, sh[1] + Math.cos(d2r(aS)) * UL];
+    const ha = [el[0] + Math.sin(d2r(aS + aE)) * FA, el[1] + Math.cos(d2r(aS + aE)) * FA];
+    ctx.strokeStyle = col; ctx.lineWidth = 6.5 * s;
+    ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.lineTo(ha[0], ha[1]); ctx.stroke();
+    return { sh, el, ha };
+  };
+  let Ls = pose.Ls + (gaitOn ? 16 * Math.sin(ph + Math.PI) : 0) + jA;
+  let Le = pose.Le + jB;
+  let Rs = pose.Rs + (gaitOn ? 16 * Math.sin(ph) : 0) + jC;
+  let Re = pose.Re + jD;
+  const armB = armDraw(-1, Ls, Le, pal.dark);
+  const armF = armDraw(1, Rs, Re, pal.line);
+
+  // sweat
+  if (st.sweat > 0.05) {
+    ctx.fillStyle = 'rgba(190,220,240,0.85)';
+    for (let i = 0; i < 3; i++) {
+      const a = rnd() * TAU, d = r * (1.1 + rnd() * 0.5);
+      ctx.beginPath();
+      ctx.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d - 4, 2.2 * s, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  const footPt = (f) => f;
+  return {
+    head: pt(hx, hy), neck: pt(0, neckY), hip: pt(0, hipY),
+    handL: pt(armB.ha[0], armB.ha[1]), handR: pt(armF.ha[0], armF.ha[1]),
+    footL: pt(legB.foot[0], legB.foot[1]), footR: pt(legF.foot[0], legF.foot[1]),
+  };
+}
+
+const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick };
+if (typeof module !== 'undefined' && module.exports) module.exports = RIG_API;
+if (typeof window !== 'undefined') window.__RIG__ = RIG_API;
