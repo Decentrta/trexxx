@@ -146,16 +146,29 @@ function drawStick(ctx, st, pose, pal, t) {
   }
 
   // gait — no-slip cadence: cyc = π·spd / (2L·sin(swing)) so a planted foot
-  // sweeps backward at exactly the body speed; lift only on the forward swing
+  // sweeps backward at exactly the body speed; lift only on the forward swing.
+  // Gait weight ramps in with speed and dies with stance height/extreme lean:
+  // the walk solver assumes a standing hip, so it must never run while seated,
+  // cowering or lying — and it blends in/out instead of popping at a threshold.
   const spd = st.speed || 0;
-  const gaitOn = !st.noStep && spd > 14;
+  const stance = clamp(1 - pose.hipDrop / 20, 0, 1)
+    * clamp(1 - Math.max(0, Math.abs(pose.lean) - 0.5) / 0.4, 0, 1);
+  const gaitW = st.noStep ? 0 : clamp((spd - 8) / 10, 0, 1) * stance;
+  const gaitOn = gaitW > 0.01;
   const gaitSwing = gaitOn ? 19 + clamp((spd - 150) * 0.04, 0, 9) : 0;
-  const cyc = gaitOn
-    ? clamp((Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))), 0.6, 11)
-    : 0;
+  // cadence: no-slip at the full swing angle, but at low speed keep a natural
+  // step rate (~1.2 rad/s) and shrink the stride instead of giant slow steps
+  const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
+  let cyc = 0, swA = gaitSwing;
+  if (gaitOn) {
+    if (cycRaw < 1.2) {
+      cyc = 1.2;
+      swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
+    } else cyc = Math.min(cycRaw, 11);
+  }
   const ph = (st.gaitPh || 0) + (pose.phase || 0);
   const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
-  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) : 0;
+  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) * gaitW : 0;
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -171,37 +184,52 @@ function drawStick(ctx, st, pose, pal, t) {
     return [px * c - py * sn, px * sn + py * c + pv + bob];
   };
 
+  // floor line in the rotated local frame: a point at local (px, floorAt(px))
+  // lands exactly on the world floor (accounts for hip pivot + bob). Fades out
+  // for extreme lean (lying down) so the target never explodes.
+  const floorAt = (px) => {
+    const cL = Math.cos(pose.lean), sL = Math.sin(pose.lean);
+    if (cL < 0.6) return 0;
+    const g = clamp((0.75 - Math.abs(pose.lean)) / 0.15, 0, 1);
+    return g * (pv - (px * sL + pv + bob) / cL);
+  };
+
   // legs
   const legDraw = (side) => { // side: -1 left(back), +1 right(front)
     const hp = [side * hipW, hipY];
     let knee, foot;
+    // IK solution: foot pinned to its stance point on the floor line.
+    // When the hip rides low (sitting down) the stance point is pushed ahead
+    // of the hip so the knee folds forward-up, never down into the floor.
+    const fxRaw = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
+    const loGate = clamp((hipY + 100) / 30, 0, 1);
+    const fx = loGate > 0 ? lerp(fxRaw, Math.max(fxRaw, 26), loGate) : fxRaw;
+    const target = [fx, floorAt(fx)];
+    let dx = target[0] - hp[0], dy = target[1] - hp[1];
+    let d = Math.hypot(dx, dy);
+    const dM = (TH + SH) * 0.995;
+    if (d > dM) { dx *= dM / d; dy *= dM / d; d = dM; }
+    const cosA = clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1);
+    const A = Math.acos(cosA);
+    const ang = Math.atan2(dy, dx);
+    const tA = ang - A; // knee bends toward +x (forward)
+    knee = [hp[0] + Math.cos(tA) * TH, hp[1] + Math.sin(tA) * TH];
+    foot = [hp[0] + dx, hp[1] + dy];
     if (gaitOn) {
       const g = ph + (side > 0 ? 0 : Math.PI);
       const a = Math.sin(g);
       const lift = Math.max(0, Math.cos(g)); // lift on the FORWARD swing only
-      const thA = d2r(gaitSwing * a);
+      const thA = d2r(swA * a);
       const kneeBend = (16 + clamp(spd * 0.04, 0, 10)) * lift + 5;
       const kA = thA;
-      knee = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
+      const gk = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
       const shA = kA - d2r(kneeBend);
-      foot = [knee[0] + Math.sin(shA) * SH, knee[1] + Math.cos(shA) * SH + lift * -liftH];
-      const maxY = -foot[0] * Math.tan(pose.lean); // stay on/above the floor after lean rotation
-      if (foot[1] > maxY) foot[1] = maxY;
-      if (lift < 0.12) foot[1] = Math.min(foot[1], 0); // planted — flat contact
-    } else {
-      const hint = d2r(side > 0 ? pose.Rh : pose.Lh);
-      const fx = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
-      const target = [fx, 0];
-      let dx = target[0] - hp[0], dy = target[1] - hp[1];
-      let d = Math.hypot(dx, dy);
-      const dM = (TH + SH) * 0.995;
-      if (d > dM) { dx *= dM / d; dy *= dM / d; d = dM; }
-      const cosA = clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1);
-      const A = Math.acos(cosA);
-      const ang = Math.atan2(dy, dx);
-      const tA = ang - A; // knee bends toward +x (forward)
-      knee = [hp[0] + Math.cos(tA) * TH, hp[1] + Math.sin(tA) * TH];
-      foot = [hp[0] + dx, hp[1] + dy];
+      let gf = [gk[0] + Math.sin(shA) * SH, gk[1] + Math.cos(shA) * SH + lift * -liftH];
+      const maxY = floorAt(gf[0]); // stay on/above the floor line
+      if (gf[1] > maxY) gf[1] = maxY;
+      if (lift < 0.12) gf[1] = Math.min(gf[1], floorAt(gf[0])); // planted — flat contact
+      knee = [lerp(knee[0], gk[0], gaitW), lerp(knee[1], gk[1], gaitW)];
+      foot = [lerp(foot[0], gf[0], gaitW), lerp(foot[1], gf[1], gaitW)];
     }
     ctx.strokeStyle = side > 0 ? pal.line : pal.dark;
     ctx.lineWidth = 7 * s;
@@ -285,7 +313,7 @@ function drawStick(ctx, st, pose, pal, t) {
     return { sh, el, ha };
   };
   // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
-  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) : 0;
+  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) * gaitW : 0;
   let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) : 0) + jA;
   let Le = pose.Le + jB;
   let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) : 0) + jC;
@@ -309,6 +337,7 @@ function drawStick(ctx, st, pose, pal, t) {
     head: pt(hx, hy), neck: pt(0, neckY), hip: pt(0, hipY),
     handL: pt(armB.ha[0], armB.ha[1]), handR: pt(armF.ha[0], armF.ha[1]),
     footL: pt(legB.foot[0], legB.foot[1]), footR: pt(legF.foot[0], legF.foot[1]),
+    kneeL: pt(legB.knee[0], legB.knee[1]), kneeR: pt(legF.knee[0], legF.knee[1]),
   };
 }
 
@@ -325,10 +354,10 @@ function gaitPhase(c, dur, fps) {
     const x = kfValSmooth(c.xk, t, 0), y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
     const xp = kfValSmooth(c.xk, t - dt, x), yp = kfValSmooth(c.yk, t - dt, y);
     const spd = Math.hypot(x - xp, y - yp) / dt;
-    if (spd > 14) {
+    if (spd > 8) {
       const swing = 19 + clamp((spd - 150) * 0.04, 0, 9);
-      const cyc = clamp((Math.PI * spd) / Math.max(1, 2 * L * Math.sin(d2r(swing))), 0.6, 11);
-      acc += cyc * dt;
+      const cycRaw = (Math.PI * spd) / Math.max(1, 2 * L * Math.sin(d2r(swing)));
+      acc += Math.max(1.2, Math.min(cycRaw, 11)) * dt;
     }
     arr[i] = acc;
   }
