@@ -125,24 +125,25 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
     ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
     ctx.stroke();
   }
-  // long hair — pools at the upper back of the head, kept on the bed and
-  // reaching back only to the neck. Drawn before the head so its inner edge
-  // stays hidden behind it.
-  ctx.fillStyle = '#d4dae3';
+  // long dark hair — a clearly visible sweep from the crown down the back of
+  // the head, tapering at the neck/shoulder. Drawn before the head so its
+  // inner edge stays hidden behind it.
+  ctx.fillStyle = '#99a3b1';
   ctx.beginPath();
-  ctx.moveTo(hx - 0 * s, hy - 24 * s);
-  ctx.quadraticCurveTo(hx - 14 * s, hy - 29 * s, hx - 26 * s, hy - 22 * s);
-  ctx.quadraticCurveTo(hx - 36 * s, hy - 13 * s, hx - 37 * s, hy + 2 * s);
-  ctx.quadraticCurveTo(hx - 34 * s, hy + 13 * s, hx - 22 * s, hy + 12 * s);
-  ctx.quadraticCurveTo(hx - 12 * s, hy + 8 * s, hx - 10 * s, hy - 6 * s);
+  ctx.moveTo(hx + 2 * s, hy - 23 * s);
+  ctx.quadraticCurveTo(hx - 16 * s, hy - 31 * s, hx - 32 * s, hy - 22 * s);
+  ctx.quadraticCurveTo(hx - 46 * s, hy - 11 * s, hx - 48 * s, hy + 4 * s);
+  ctx.quadraticCurveTo(hx - 44 * s, hy + 20 * s, hx - 28 * s, hy + 24 * s);
+  ctx.quadraticCurveTo(hx - 16 * s, hy + 25 * s, hx - 10 * s, hy + 8 * s);
+  ctx.quadraticCurveTo(hx - 12 * s, hy - 8 * s, hx - 6 * s, hy - 16 * s);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#c6cdd8'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#7e8896'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
     const off = i * 5 * s;
     ctx.beginPath();
-    ctx.moveTo(hx - 4 * s, hy - 22 * s + off * 0.5);
-    ctx.quadraticCurveTo(hx - 18 * s, hy - 22 * s + off * 0.7, hx - 28 * s, hy - 10 * s + off);
-    ctx.quadraticCurveTo(hx - 33 * s, hy - 2 * s + off, hx - 32 * s, hy + 4 * s + off * 0.5);
+    ctx.moveTo(hx - 4 * s, hy - 20 * s + off * 0.4);
+    ctx.quadraticCurveTo(hx - 22 * s, hy - 20 * s + off * 0.6, hx - 32 * s, hy - 8 * s + off);
+    ctx.quadraticCurveTo(hx - 40 * s, hy + 2 * s + off * 0.8, hx - 34 * s, hy + 14 * s + off * 0.4);
     ctx.stroke();
   }
   // head, overlapping the neck so nothing can detach
@@ -274,8 +275,8 @@ function thumbShort(file) {
   bg(ctx, W, H);
   // centered composition — safe band is roughly y 225..1695
   mattress(ctx, 70, 1010, 1030, 1250, 3.2, { px: 96, pw: 250, bx0: 640, bt: 920 });
-  girlLying(ctx, 170, 978, 2.6, true);
-  ankleCuff(ctx, 170 + 250 * 2.6, 978 + 8 * 2.6, 2.6, 1.6);
+  girlLying(ctx, 212, 978, 2.6, true);
+  ankleCuff(ctx, 212 + 250 * 2.6, 978 + 8 * 2.6, 2.6, 1.6);
   const spill = ctx.createRadialGradient(760, 950, 20, 760, 950, 340);
   spill.addColorStop(0, 'rgba(224,35,35,0.11)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
   ctx.fillStyle = spill; ctx.fillRect(240, 520, 640, 900);
