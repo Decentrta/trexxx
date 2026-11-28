@@ -39,7 +39,8 @@ function scanlines(ctx, W, H, step, alpha) {
 }
 
 // dirty stained mattress lying on a concrete floor, drawn in slight perspective
-function mattress(ctx, x0, x1, top, floor, z) {
+function mattress(ctx, x0, x1, top, floor, z, opts) {
+  opts = opts || {};
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, floor + 10 * z, (x1 - x0) * 0.58, 16 * z, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#6a7280';
@@ -60,19 +61,25 @@ function mattress(ctx, x0, x1, top, floor, z) {
     ctx.fillStyle = i % 3 ? 'rgba(110,86,50,0.45)' : 'rgba(64,52,34,0.55)';
     ctx.beginPath(); ctx.ellipse(sx, sy, rw, rh, sg() * 1.2, 0, TAU); ctx.fill();
   }
-  // flat pillow + crumpled blanket
+  // flat pillow + crumpled blanket — positionable so they hug the figure
+  const pw = opts.pw || 120 * z;
+  const px0 = opts.px != null ? opts.px : x0 + 8 * z;
+  const b0 = opts.bx0 != null ? opts.bx0 : x1 - 110 * z;
+  const bt = opts.bt != null ? opts.bt : top - 24 * z;
   ctx.fillStyle = '#6d7580';
-  ctx.fillRect(x0 + 8 * z, top - 16 * z, 120 * z, 18 * z);
+  ctx.fillRect(px0, top - 16 * z, pw, 18 * z);
   ctx.fillStyle = '#4a5468';
   ctx.beginPath();
-  ctx.moveTo(x1 - 150 * z, top - 6 * z);
-  ctx.lineTo(x1 - 4 * z, top - 20 * z);
+  ctx.moveTo(b0, top - 6 * z);
+  ctx.lineTo(x1 - 4 * z, bt);
   ctx.lineTo(x1 - 4 * z, top + 26 * z);
-  ctx.lineTo(x1 - 130 * z, top + 18 * z);
+  ctx.lineTo(b0 + 20 * z, top + 18 * z);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(20,24,32,0.6)'; ctx.lineWidth = 2 * z;
-  ctx.beginPath(); ctx.moveTo(x1 - 120 * z, top + 2 * z); ctx.lineTo(x1 - 60 * z, top - 8 * z);
-  ctx.moveTo(x1 - 100 * z, top + 14 * z); ctx.lineTo(x1 - 40 * z, top + 4 * z); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(b0 + 12 * z, top + 2 * z); ctx.lineTo(b0 + 70 * z, bt + 14 * z);
+  ctx.moveTo(b0 + 30 * z, top + 14 * z); ctx.lineTo(b0 + 90 * z, top + 4 * z);
+  ctx.stroke();
 }
 
 // female stick figure lying on her back: long hair spilled left, A-line dress, white body
@@ -263,7 +270,7 @@ function thumbShort(file) {
   const c = new Canvas(W, H), ctx = c.getContext('2d');
   bg(ctx, W, H);
   // centered composition — safe band is roughly y 225..1695
-  mattress(ctx, 70, 1010, 1030, 1250, 3.2);
+  mattress(ctx, 70, 1010, 1030, 1250, 3.2, { px: 96, pw: 250, bx0: 640, bt: 920 });
   girlLying(ctx, 170, 930, 2.6, true);
   ankleCuff(ctx, 170 + 250 * 2.6, 930 + 8 * 2.6, 2.6, 1.6);
   const spill = ctx.createRadialGradient(760, 950, 20, 760, 950, 340);
