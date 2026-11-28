@@ -125,22 +125,24 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
     ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
     ctx.stroke();
   }
-  // long hair — pooling BEHIND the head (away from the face), drawn first so
-  // the head always covers its inner edge
+  // long hair — she lies on her right side, so the hair pools at the upper
+  // back of the head on the pillow, never under the chin. Drawn before the
+  // head so its inner edge stays hidden behind it.
   ctx.fillStyle = '#d4dae3';
   ctx.beginPath();
-  ctx.moveTo(hx - 12 * s, hy - 20 * s);
-  ctx.quadraticCurveTo(hx - 34 * s, hy - 24 * s, hx - 48 * s, hy - 12 * s);
-  ctx.quadraticCurveTo(hx - 60 * s, hy + 2 * s, hx - 56 * s, hy + 22 * s);
-  ctx.quadraticCurveTo(hx - 42 * s, hy + 34 * s, hx - 24 * s, hy + 30 * s);
-  ctx.quadraticCurveTo(hx - 14 * s, hy + 22 * s, hx - 16 * s, hy + 4 * s);
+  ctx.moveTo(hx - 2 * s, hy - 24 * s);
+  ctx.quadraticCurveTo(hx - 20 * s, hy - 31 * s, hx - 38 * s, hy - 23 * s);
+  ctx.quadraticCurveTo(hx - 55 * s, hy - 13 * s, hx - 58 * s, hy + 3 * s);
+  ctx.quadraticCurveTo(hx - 54 * s, hy + 16 * s, hx - 38 * s, hy + 15 * s);
+  ctx.quadraticCurveTo(hx - 20 * s, hy + 10 * s, hx - 12 * s, hy - 6 * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#c6cdd8'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
-    const off = i * 6 * s;
+    const off = i * 5 * s;
     ctx.beginPath();
-    ctx.moveTo(hx - 20 * s, hy - 16 * s + off * 0.6);
-    ctx.quadraticCurveTo(hx - 38 * s, hy - 4 * s + off, hx - 48 * s, hy + 14 * s + off * 0.8);
+    ctx.moveTo(hx - 6 * s, hy - 22 * s + off * 0.5);
+    ctx.quadraticCurveTo(hx - 26 * s, hy - 24 * s + off * 0.7, hx - 44 * s, hy - 10 * s + off);
+    ctx.quadraticCurveTo(hx - 52 * s, hy - 2 * s + off, hx - 50 * s, hy + 6 * s + off * 0.6);
     ctx.stroke();
   }
   // head, overlapping the neck so nothing can detach
