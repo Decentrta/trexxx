@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset="utf-8"><title>THE CHIP-CHAN LIVESTREAM</title>
+<style>body{margin:0;background:#000;display:flex;flex-direction:column;align-items:center;font-family:Arial;color:#888}
+canvas{max-width:100vw;max-height:92vh}p{margin:6px;font-size:12px;letter-spacing:2px}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<p>THE CHIP-CHAN LIVESTREAM &middot; 6:00 &middot; no dialogue</p>
+<script src="rig.js"></script>
+<script>window.__RENDER__ = false;</script>
+<script src="engine.js"></script>
+<script>window.__STORY__ = // ─── THE CHIP-CHAN LIVESTREAM — timeline ───
+module.exports = {
+  duration: 360,
+  fps: 30,
+
+  chars: {
+    viewer: {
+      h: 280, pal: 'hero', acc: ['hair'], seed: 3, noStep: false,
+      xk: [[0, 700], [58, 700], [90, 700], [96, 700], [118, 700], [158, 700], [162, 760], [166, 760], [178, 760], [182, 2350], [196, 2790], [204, 2810], [208, 2810], [212, 2900], [216, 3160], [228, 3160], [236, 3160], [250, 3160], [256, 2990], [272, 2990], [290, 2920], [298, 2920], [302, 2920], [306, 3450], [360, 3450]],
+      yk: [[0, 880], [302, 880], [306, 830], [360, 830]],
+      kfs: [
+        [0, 'write'], [56, 'write'], [58, 'write', { lean: 0.4, headTilt: 0.3 }],
+        [64, 'write'], [74, 'write', { Rs: 100, Re: 45 }], [78, 'write'],
+        [84, 'frozen'], [92, 'frozen'], [94, 'write'], [130, 'write'],
+        [152, 'frozen'], [160, 'frozen'],
+        [162, 'stand'], [164, 'pick'], [168, 'stand'], [176, 'walk'], [180, 'stand'],
+        [182, 'walk'], [196, 'walk'], [200, 'reachR'], [204, 'stand'],
+        [208, 'walk'], [216, 'stare'], [226, 'stare'],
+        [228, 'shock'], [234, 'shock'],
+        [236, 'reachL'], [244, 'reachL'],
+        [246, 'run'], [254, 'run'],
+        [256, 'shock'], [258, 'shock'],
+        [259, 'poundL'], [260.5, 'poundL', { Ls: -44, Le: 12, Rs: -48, Re: 16, lean: -0.42 }],
+        [262, 'poundL'], [263.5, 'poundL', { Ls: -44, Le: 12, Rs: -48, Re: 16, lean: -0.42 }],
+        [265, 'poundL'], [266.5, 'poundL', { Ls: -44, Le: 12, Rs: -48, Re: 16, lean: -0.42 }],
+        [268, 'poundL'], [269.5, 'poundL', { Ls: -44, Le: 12, Rs: -48, Re: 16, lean: -0.42 }],
+        [271, 'poundL'],
+        [272, 'stare', { headTurn: 0.5, Ls: 55, Le: -40, Rs: 60, Re: -46 }], [280, 'stare', { headTurn: 0.5, Ls: 55, Le: -40, Rs: 60, Re: -46 }],
+        [282, 'frozen'], [290, 'frozen'],
+        [292, 'back'], [296, 'sitFloor'], [300, 'sitFloor'],
+        [302, 'walk'], [306, 'lieBed'], [356, 'lieBed'],
+      ],
+      vis: [[0, 1]],
+      sweat: [[0, 0], [56, 0.4], [66, 0.6], [84, 0.7], [120, 0.6], [152, 0.9], [196, 0.4], [228, 1], [256, 1], [290, 0.7], [302, 0.5], [320, 0.2], [352, 0]],
+      tremble: [[0, 0], [56, 0.3], [66, 0.5], [84, 0.8], [94, 0.7], [120, 0.9], [152, 0.6], [196, 0.2], [228, 0.9], [246, 1], [256, 1], [272, 0.9], [290, 0.4], [306, 0.3], [330, 0.6], [352, 0.1]],
+    },
+    chipchan: {
+      h: 268, pal: 'chan2', acc: ['hair'], seed: 9, noStep: true,
+      xk: [[0, 3860], [360, 3860]],
+      yk: [[0, 880]],
+      kfs: [[0, 'hands'], [352, 'hands'], [354, 'hands', { headTilt: -0.08, headTurn: 0.18 }], [360, 'hands', { headTilt: -0.08, headTurn: 0.18 }]],
+      vis: [[0, 0], [344, 0], [346, 1]],
+      sweat: [[0, 0]],
+      tremble: [[0, 0]],
+    },
+  },
+
+  // scene: 0 = viewer's desk room, 1 = hallway + apartment
+  scene: [[0, 0], [181, 0], [182, 1], [360, 1]],
+
+  // flags
+  screenMode: [[0, 0], [130, 0], [131, 1], [150, 1], [151, 2], [178, 2], [179, 0]],
+  volUp: [[74, 0], [75, 1], [96, 1], [97, 0]],
+  whisper: [[83.5, 0], [84, 1], [90, 1], [90.5, 0]],
+  dox: [[118, 0], [119, 1], [178, 1], [179, 0]],
+  gear: [[164, 0], [166, 1], [182, 1], [212, 1], [213, 0]],
+  flicker: [[182, 0], [183, 1], [206, 1], [207, 0]],
+  doorAjar: [[196, 0], [197, 1], [210, 1], [256, 1], [256.4, 0]],
+  doorShut: [[256, 0], [256.4, 1], [360, 1]],
+  phoneUp: [[238, 0], [239, 1], [250, 1], [251, 0]],
+  recLight: [[210, 1], [360, 1]],
+  spot: [[257, 0], [258, 1], [300, 1], [301, 0.4], [360, 0.4]],
+  speaker: [[281, 0], [282, 1], [290, 1], [291, 0]],
+  newTitle: [[284, 0], [285, 1], [296, 1], [297, 0]],
+  trap: [[288, 0], [289, 1], [360, 1]],
+  timelapse: [[300, 0], [301, 1], [344, 1], [345, 0]],
+  tabletGlow: [[346, 0], [347, 1], [360, 1]],
+
+  // shots: [t, cx, cy, z] — camera drifts +8px and +1.2% zoom per shot
+  shots: [
+    [0, 720, 620, 0.9], [8, 740, 640, 1.0], [18, 730, 660, 1.15], [30, 720, 640, 1.0],
+    [44, 715, 645, 1.05], [50, 800, 680, 1.5], [54, 810, 690, 1.8], [58, 810, 690, 1.85],
+    [60, 730, 650, 1.2], [66, 810, 690, 1.85], [74, 760, 660, 1.3], [84, 810, 690, 1.9],
+    [92, 735, 655, 1.1], [104, 730, 650, 1.05], [118, 725, 645, 1.0], [126, 780, 670, 1.45],
+    [134, 800, 680, 1.7], [146, 800, 680, 1.7], [152, 790, 670, 1.6], [158, 745, 655, 1.15],
+    [163, 740, 640, 0.95], [172, 760, 620, 0.9], [180, 2600, 640, 0.85], [188, 2650, 650, 1.0],
+    [196, 2800, 660, 1.2], [204, 2820, 665, 1.35], [210, 3150, 640, 0.85], [218, 3300, 680, 1.1],
+    [228, 3420, 690, 1.3], [234, 3400, 660, 1.1], [238, 3350, 680, 1.4], [246, 3300, 670, 1.2],
+    [250, 3200, 660, 1.0], [256, 2960, 660, 1.3], [258, 2950, 650, 1.45], [266, 2955, 650, 1.5],
+    [272, 3300, 640, 1.0], [280, 3200, 640, 1.15], [284, 3150, 630, 1.3], [290, 3000, 660, 1.25],
+    [296, 2980, 680, 1.35], [300, 3400, 660, 0.95], [312, 3420, 650, 1.0], [330, 3420, 650, 1.0],
+    [342, 3600, 620, 0.9], [348, 3800, 600, 1.05], [354, 3840, 590, 1.3], [358.5, 3840, 590, 1.3],
+  ],
+
+  // captions: [t, txt, d, col]
+  captions: [
+    [9, '24/7 SLEEP STREAM — DAY 412', 4, '#9fb6c9'],
+    [20, '«she\'s faking it for donations»', 3, '#7f8fa0'],
+    [24, '«why is she so skinny?»', 3, '#7f8fa0'],
+    [28, '«<3 <3 <3»', 2.5, '#7f8fa0'],
+    [44, 'day 412. she hasn\'t spoken in weeks.', 4.5, '#8a94a3'],
+    [55, '«LOOK AT HER ANKLE»', 3.5, '#d9b13c'],
+    [67, 'her eyes — she\'s looking at the corner', 4, '#cfd4c9'],
+    [75, 'he turns the volume up.', 3, '#8a94a3'],
+    [84, '«the door… it\'s locked. help.»', 5, '#d8c9a0'],
+    [90, 'the chat spams hearts. no one hears it.', 4.5, '#7f8fa0'],
+    [96, 'this is not an art project.', 3.5, '#cfd4c9'],
+    [112, 'she is a prisoner.', 4, '#d93434'],
+    [122, 'the angle of the light. the train. the mirror crack.', 5, '#8a94a3'],
+    [136, 'cross-referencing street view…', 4, '#8a94a3'],
+    [148, 'the derelict block. east side.', 3.5, '#9fb6c9'],
+    [154, 'missing persons: "CHIP-CHAN" — dismissed.', 5, '#d9b13c'],
+    [164, 'they dismissed her.', 3, '#d93434'],
+    [174, 'i\'m coming.', 2.5, '#cfd4c9'],
+    [186, 'every footstep echoes.', 3.5, '#8a94a3'],
+    [198, 'room 3C. the door is already open.', 4.5, '#9fb6c9'],
+    [216, 'the mattress. the graffiti. the camera.', 4.5, '#9fb6c9'],
+    [228, 'the mattress is empty.', 4, '#d93434'],
+    [233, 'the red light is still recording.', 4, '#d93434'],
+    [240, '«who is that?»', 3, '#7f8fa0'],
+    [244, '«is that the guy from the comments?»', 4, '#7f8fa0'],
+    [250, 'the stream is still playing.', 3.5, '#d93434'],
+    [253, 'he is the one on camera.', 3.5, '#d93434'],
+    [257, 'CLUNK.', 2, '#d93434'],
+    [262, 'HELP! SOMEBODY!', 3, '#d93434'],
+    [274, 'please… i came to help you.', 4, '#cfd4c9'],
+    [282, '«welcome to the stream.»', 4, '#d8c9a0'],
+    [286, '«the audience loves a new character.»', 4.5, '#d8c9a0'],
+    [291, 'the device was never a prison.', 3.5, '#8a94a3'],
+    [295, 'it was a lure.', 3, '#d93434'],
+    [307, 'DAY 2', 3, '#7f8fa0'],
+    [319, 'DAY 4', 3, '#7f8fa0'],
+    [331, '«he looks so tired»', 3, '#7f8fa0'],
+    [335, '«is this fake?»', 3, '#7f8fa0'],
+    [344, 'DAY 9', 3, '#7f8fa0'],
+    [350, 'she smiles at the camera.', 3.5, '#d8c9a0'],
+  ],
+
+  // chapter cards: [t, txt, sub, d, red, noHead]
+  chapters: [
+    [0.8, 'THE CHIP-CHAN LIVESTREAM', 'a stickman thriller', 3.6, false, true],
+    [62, 'THE CLUES', 'act two', 2.8, false, false],
+    [120.5, 'THE DOX', 'act three', 2.8, false, false],
+    [180.5, 'THE APARTMENT', 'act four', 2.8, false, false],
+    [240.5, 'THE PRISON', 'act five', 2.8, true, false],
+    [300.5, 'THE FINALE', 'act six', 2.8, false, false],
+    [352.5, 'THE AUDIENCE NEVER ASKS WHO IS BEHIND THE CAMERA.', '', 5.2, true, true],
+  ],
+
+  // fx
+  fx: [
+    { type: 'iris', t: 0, d: 1.2, close: false },
+    { type: 'glitch', t: 20.2, d: 0.3 },
+    { type: 'glitch', t: 56.5, d: 0.4 },
+    { type: 'glitch', t: 84.5, d: 0.5 },
+    { type: 'glitch', t: 112.4, d: 0.35 },
+    { type: 'glitch', t: 233.4, d: 0.4 },
+    { type: 'shake', t: 256.4, d: 0.9, amp: 14 },
+    { type: 'shake', t: 259, d: 13, amp: 6 },
+    { type: 'glitch', t: 284.2, d: 0.5 },
+    { type: 'flash', t: 352.6, d: 0.5, a: 0.35 },
+    { type: 'glitch', t: 352.2, d: 0.4 },
+    { type: 'iris', t: 357.8, d: 2.2, close: true },
+  ],
+
+  // audio bed envelopes
+  audio: {
+    fan: [[0, 0.5], [178, 0.5], [182, 0], [360, 0]],
+    stream: [[0, 0.42], [178, 0.42], [182, 0], [232, 0], [233, 0.3], [250, 0.3], [251, 0], [282, 0], [283, 0.34], [300, 0.34], [302, 0.22], [360, 0.22]],
+    typing: [[94, 0], [95, 0.4], [118, 0.4], [119, 0.75], [160, 0.75], [161, 0], [360, 0]],
+    dread: [[0, 0.12], [56, 0.2], [84, 0.34], [92, 0.42], [118, 0.3], [152, 0.4], [178, 0.35], [182, 0.3], [210, 0.38], [228, 0.5], [256, 0.62], [282, 0.55], [300, 0.34], [330, 0.3], [344, 0.42], [352, 0.5], [358, 0.3], [360, 0]],
+    heart: [[56, 0], [57, 0.25], [84, 0.4], [92, 0.3], [228, 0], [229, 0.42], [246, 0.5], [256, 0.65], [272, 0.5], [290, 0.3], [302, 0], [344, 0], [345, 0.3], [352, 0.4], [357, 0.1], [360, 0]],
+    city: [[182, 0], [183, 0.3], [210, 0.3], [211, 0.1], [300, 0.1], [360, 0.1]],
+    buzz: [[182, 0], [183, 0.4], [206, 0.4], [207, 0], [210, 0], [211, 0.3], [256, 0.3], [257, 0.35], [360, 0.35]],
+    pad: [[300, 0], [301, 0.25], [344, 0.25], [345, 0.3], [352, 0.35], [358, 0.2], [360, 0]],
+  },
+
+  // audio cues: [t, kind] (+ optional repeats encoded as kind params)
+  cues: [
+    [9, 'chatPing'], [21, 'chatPing'], [25, 'chatPing'], [29, 'chatPing'], [33, 'chatPing'],
+    [41, 'chatPing'], [45, 'chatPing'], [55, 'chatPing'],
+    [67.2, 'flutter'], [84.2, 'whisper'], [90.4, 'chatPing'],
+    [128, 'train'], [153.5, 'stamp'], [165.5, 'gearClank'],
+    [188, 'step'], [191, 'step'], [194, 'step'], [197, 'step'],
+    [205.5, 'doorCreak'], [232.5, 'recBeep'], [240.5, 'chatPing'], [244.5, 'chatPing'],
+    [256.4, 'slam'], [259.2, 'doorBang'], [262.2, 'doorBang'], [265.2, 'doorBang'], [268.2, 'doorBang'], [271.2, 'doorBang'],
+    [282.2, 'speakerVoice'], [286.2, 'speakerVoice'], [288.5, 'lockHum'],
+    [306, 'timelapseMark'], [318, 'timelapseMark'], [344, 'timelapseMark'],
+    [352.4, 'stinger'],
+  ],
+};</script>
+</body></html>

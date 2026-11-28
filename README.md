@@ -137,3 +137,37 @@ node lighthouse/thumb.js     # regenerate thumbnail.jpg
 node lighthouse/render.js    # full re-render: audio.wav + lighthouse.mp4 (needs ffmpeg)
 ```
 
+
+## THE CHIP-CHAN LIVESTREAM
+
+A standalone 6-minute stickman found-footage thriller in `chipchan/` — six acts: the
+stream, the clues, the dox, the apartment, the prison, the finale. One viewer at a
+desk, one screen world (grainy 24/7 sleep stream with a real mini rig on the mattress,
+scrolling bot chat, map/street-view dox, police report), a grimy hallway, the trap
+room with tripod camera, and the timelapse with a healthy Chip-Chan watching from the
+corner. Shares the tuned stickman rig from `voice/` (IK leg planting, no-slip gait,
+stance gating) with viewer/chan palettes, hair accessories, and crowbar/flashlight/
+tablet hand props.
+
+Files:
+
+- `chipchan/chipchan.mp4` — final render, 1920×1080, 30 fps, 6:00, H.264 + AAC (~41 MB)
+- `chipchan/thumbnail.jpg` — poster frame (t=350, the corner reveal + titles)
+- `chipchan/index.html` — player page for the MP4
+- `chipchan/preview.html` — interactive canvas preview (play/pause + scrub, no audio)
+- `chipchan/rig.js` — stickman rig (voice lineage) + viewer/chan palettes, pound/poundL poses
+- `chipchan/engine.js` — viewer desk room, stream screen UI, hallway, trap room, overlays
+- `chipchan/story.js` — full 360 s timeline (chars, shots, flags, captions, cues)
+- `chipchan/audio.js` — procedural soundtrack: fan hum/stream beds + chat blips, whisper, train, lock clunk, speaker voice, timelapse drone
+- `chipchan/render.js` — audio synthesis + ffmpeg rawvideo pipe → chipchan.mp4
+- `chipchan/sweep.js` / `probe1.js` / `crop.js` / `zoom.js` / `thumb.js` — QA sweep, 15 geometry probes, JPEG crops, zoom crops, thumbnail
+- `chipchan/build.js` — preview.html driver
+
+Commands (run from the repo root; deps already in root `package.json`):
+
+```bash
+node chipchan/sweep.js     # 206-frame render sweep, expects 0 errors
+node chipchan/probe1.js    # 15 geometry probes (plants, knob/door reaches)
+node chipchan/thumb.js     # regenerate thumbnail.jpg
+node chipchan/render.js    # full re-render: audio.wav + chipchan.mp4 (needs ffmpeg)
+```
