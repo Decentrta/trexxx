@@ -1,7 +1,7 @@
 // ═══ THE VOICE IN THE WALLS — worlds + frame composer ═══
 'use strict';
 const RIG = typeof require !== 'undefined' && typeof window === 'undefined' ? require('./rig.js') : (typeof window !== 'undefined' ? window.__RIG__ : null);
-const { TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, PAL, poseAt, drawStick } = RIG;
+const { TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, PAL, poseAt, drawStick, gaitPhase, gaitPhAt } = RIG;
 
 // ── scene worlds ────────────────────────────────────────────────────────
 function drawBedroom(ctx, t, S, R, toS, toY, z) {
@@ -849,9 +849,11 @@ function renderFrame(ctx, t, S) {
     const y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
     const px = kfValSmooth(c.xk, t - 0.05, x), py = kfValSmooth(c.yk, t - 0.05, y);
     const speed = Math.hypot(x - px, y - py) / 0.05;
+    if (!c._gp) c._gp = gaitPhase(c, S.duration, S.fps || 30);
     chars[name] = {
       x, y, speed, h: c.h, visible,
       alpha: clamp(kfVal(c.al, t, 1), 0, 1),
+      gaitPh: gaitPhAt(c._gp, t),
       pose: poseAt(c.kfs, t),
       acc: c.acc, pal: c.pal || 'hero',
       noStep: !!c.noStep,

@@ -145,15 +145,17 @@ function drawStick(ctx, st, pose, pal, t) {
     jC = (rnd() - 0.5) * 6 * st.tremble; jD = (rnd() - 0.5) * 8 * st.tremble;
   }
 
-  // gait — cadence and stride scale with actual travel speed
+  // gait — no-slip cadence: cyc = π·spd / (2L·sin(swing)) so a planted foot
+  // sweeps backward at exactly the body speed; lift only on the forward swing
   const spd = st.speed || 0;
-  let cyc = pose.cycle || ((spd > 18 && !st.noStep) ? 6.5 : 0);
-  if (cyc) cyc *= clamp(spd / 110, 0.55, 1.5);
-  const ph = t * cyc + (pose.phase || 0);
-  const gaitOn = cyc > 0;
-  const gaitSwing = gaitOn ? clamp(14 + spd * 0.2, 22, 42) : 0;
-  const liftH = gaitOn ? clamp(9 + spd * 0.04, 10, 19) : 0;
-  const bob = gaitOn ? -3 * Math.abs(Math.sin(ph)) : 0;
+  const gaitOn = !st.noStep && spd > 14;
+  const gaitSwing = gaitOn ? 19 + clamp((spd - 150) * 0.04, 0, 9) : 0;
+  const cyc = gaitOn
+    ? clamp((Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))), 0.6, 11)
+    : 0;
+  const ph = (st.gaitPh || 0) + (pose.phase || 0);
+  const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
+  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) : 0;
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -176,13 +178,16 @@ function drawStick(ctx, st, pose, pal, t) {
     if (gaitOn) {
       const g = ph + (side > 0 ? 0 : Math.PI);
       const a = Math.sin(g);
-      const lift = Math.max(0, -Math.cos(g));
-      const thA = d2r(gaitSwing * a * side * 0 + gaitSwing * a);
-      const kneeBend = (28 + clamp(spd * 0.06, 0, 14)) * lift + 8;
-      const kA = thA; // thigh angle from down
+      const lift = Math.max(0, Math.cos(g)); // lift on the FORWARD swing only
+      const thA = d2r(gaitSwing * a);
+      const kneeBend = (16 + clamp(spd * 0.04, 0, 10)) * lift + 5;
+      const kA = thA;
       knee = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
       const shA = kA - d2r(kneeBend);
       foot = [knee[0] + Math.sin(shA) * SH, knee[1] + Math.cos(shA) * SH + lift * -liftH];
+      const maxY = -foot[0] * Math.tan(pose.lean); // stay on/above the floor after lean rotation
+      if (foot[1] > maxY) foot[1] = maxY;
+      if (lift < 0.12) foot[1] = Math.min(foot[1], 0); // planted — flat contact
     } else {
       const hint = d2r(side > 0 ? pose.Rh : pose.Lh);
       const fx = (side > 0 ? pose.Rh : pose.Lh) * 0.9 + side * 7;
@@ -280,7 +285,7 @@ function drawStick(ctx, st, pose, pal, t) {
     return { sh, el, ha };
   };
   // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
-  const armAmp = gaitOn ? clamp(10 + spd * 0.11, 13, 26) : 0;
+  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) : 0;
   let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) : 0) + jA;
   let Le = pose.Le + jB;
   let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) : 0) + jC;
@@ -307,6 +312,35 @@ function drawStick(ctx, st, pose, pal, t) {
   };
 }
 
-const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick };
+// gait phase track: ph(t) = ∫ cadence dt so phase is continuous even as
+// speed (and therefore cadence) changes — precomputed once per character
+function gaitPhase(c, dur, fps) {
+  const dt = 1 / (fps || 30);
+  const n = Math.ceil((dur || 360) / dt) + 2;
+  const arr = new Float64Array(n);
+  const L = (78 + 70) * ((c.h || 280) / 300);
+  let acc = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const x = kfValSmooth(c.xk, t, 0), y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const xp = kfValSmooth(c.xk, t - dt, x), yp = kfValSmooth(c.yk, t - dt, y);
+    const spd = Math.hypot(x - xp, y - yp) / dt;
+    if (spd > 14) {
+      const swing = 19 + clamp((spd - 150) * 0.04, 0, 9);
+      const cyc = clamp((Math.PI * spd) / Math.max(1, 2 * L * Math.sin(d2r(swing))), 0.6, 11);
+      acc += cyc * dt;
+    }
+    arr[i] = acc;
+  }
+  return { dt, arr };
+}
+function gaitPhAt(gp, t) {
+  if (!gp) return 0;
+  const i = clamp(t / gp.dt, 0, gp.arr.length - 1.001);
+  const i0 = Math.floor(i), p = i - i0;
+  return gp.arr[i0] * (1 - p) + gp.arr[i0 + 1] * p;
+}
+
+const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick, gaitPhase, gaitPhAt };
 if (typeof module !== 'undefined' && module.exports) module.exports = RIG_API;
 if (typeof window !== 'undefined') window.__RIG__ = RIG_API;
