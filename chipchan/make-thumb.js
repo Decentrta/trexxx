@@ -130,11 +130,15 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(70, 26); ctx.quadraticCurveTo(84, 10, 78, -6); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(130, 30); ctx.quadraticCurveTo(146, 12, 142, -4); ctx.stroke();
-  // resting hand just above the blanket edge near the chest
+  // resting arm — visibly longer, lying across the blanket
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath();
+  P([[36, -8], [58, 0, 70, 8], [80, 16]]);
+  ctx.stroke();
   ctx.fillStyle = WHITE;
-  ctx.beginPath(); ctx.arc(34, 2, 7, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(84, 19, 7.5, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(120,132,148,0.3)';
-  ctx.beginPath(); ctx.arc(35, 4, 5, 0.4, 2.6); ctx.lineTo(35, 4); ctx.fill();
+  ctx.beginPath(); ctx.arc(85, 21, 5.5, 0.4, 2.6); ctx.lineTo(85, 21); ctx.fill();
   // neck + head in profile, chin tucked toward the chest
   ctx.strokeStyle = WHITE; ctx.lineWidth = 12; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(16, -6); ctx.lineTo(24, -10); ctx.stroke();
