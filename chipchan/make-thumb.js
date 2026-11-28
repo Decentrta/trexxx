@@ -75,64 +75,103 @@ function mattress(ctx, x0, x1, top, floor, z) {
   ctx.moveTo(x1 - 100 * z, top + 14 * z); ctx.lineTo(x1 - 40 * z, top + 4 * z); ctx.stroke();
 }
 
-// female stick figure lying on her back: long hair spilled left, A-line dress, white body
+// female figure asleep on her side — realistic read through shading + bedding:
+// shaded head in profile on the pillow, hair spill, shoulders above a quilted
+// blanket that covers the body and drops away before the ankle (cuff exposed).
+// Local units: head center (0,-8), body extends +x, blanket from shoulder to shin.
 function girlLying(ctx, hx, hy, s, eyeOpen) {
-  const headR = 22 * s;
-  // legs
-  ctx.strokeStyle = WHITE; ctx.lineWidth = 10 * s; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(hx + 130 * s, hy + 6 * s); ctx.lineTo(hx + 215 * s, hy - 2 * s);
-  ctx.lineTo(hx + 292 * s, hy + 8 * s); ctx.stroke();
-  // dress (A-line over hips)
-  ctx.fillStyle = WHITE;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.scale(s, s);
+  const P = pts => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 6) ctx.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]); else if (p.length === 4) ctx.quadraticCurveTo(p[0], p[1], p[2], p[3]); else ctx.lineTo(p[0], p[1]); } };
+  // legs under the blanket — lower legs + feet exposed past the blanket hem
+  ctx.fillStyle = '#d7dde6';
   ctx.beginPath();
-  ctx.moveTo(hx + 40 * s, hy - 12 * s);
-  ctx.lineTo(hx + 150 * s, hy - 14 * s);
-  ctx.lineTo(hx + 128 * s, hy + 20 * s);
-  ctx.lineTo(hx + 62 * s, hy + 20 * s);
+  P([[150, 14], [176, 8, 200, 4], [218, 2], [230, 2], [244, 10], [236, 18], [220, 14], [196, 16], [168, 22], [152, 24]]);
   ctx.closePath(); ctx.fill();
-  // neck — solidly joins the head to the torso
-  ctx.strokeStyle = WHITE; ctx.lineWidth = 13 * s; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(hx + 8 * s, hy - 6 * s); ctx.lineTo(hx + 40 * s, hy); ctx.stroke();
-  // torso + arms
-  ctx.strokeStyle = WHITE; ctx.lineWidth = 14 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 34 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
-  ctx.lineWidth = 8 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 70 * s, hy + 2 * s); ctx.lineTo(hx + 56 * s, hy + 30 * s);
-  ctx.moveTo(hx + 118 * s, hy + 2 * s); ctx.lineTo(hx + 134 * s, hy + 28 * s); ctx.stroke();
-  // hands — visible at thumbnail size
+  ctx.beginPath();
+  P([[156, 22], [184, 18, 206, 16], [224, 16], [236, 24], [228, 32], [210, 28], [186, 30], [162, 32]]);
+  ctx.closePath(); ctx.fill();
+  // body under the blanket: shoulder hump rising toward the head
   ctx.fillStyle = WHITE;
   ctx.beginPath();
-  ctx.arc(hx + 55 * s, hy + 32 * s, 6.5 * s, 0, TAU);
-  ctx.arc(hx + 136 * s, hy + 30 * s, 6.5 * s, 0, TAU);
-  ctx.fill();
-  // head, overlapping the neck so nothing can detach
+  P([[16, -6], [30, -22], [58, -26], [84, -18], [100, -6], [108, 8], [104, 24], [60, 26], [30, 20], [14, 8]]);
+  ctx.closePath(); ctx.fill();
+  // shading on the body — darker underside
+  ctx.fillStyle = 'rgba(120,132,148,0.35)';
+  ctx.beginPath();
+  P([[30, 20], [60, 26, 90, 24], [104, 20], [100, 8], [84, 0], [56, 2], [36, 10]]);
+  ctx.closePath(); ctx.fill();
+  // quilted blanket over torso, hips, knees — drops away before the ankle
+  const bg2 = ctx.createLinearGradient(0, -20, 0, 30);
+  bg2.addColorStop(0, '#67707f'); bg2.addColorStop(1, '#4a5261');
+  ctx.fillStyle = bg2;
+  ctx.beginPath();
+  // top edge: tucks under the chin, over the shoulder, dips at the waist, bump at the knee
+  P([[20, 4], [34, -16], [62, -22], [92, -14], [116, -2], [138, -6], [162, -14], [178, -10], [192, -2],
+    // hem falls to the shin
+    [200, 6], [198, 22], [186, 30],
+    // bottom edge back to the shoulder
+    [140, 34], [90, 34], [50, 30], [22, 18]]);
+  ctx.closePath(); ctx.fill();
+  // blanket top-edge highlight + quilt grid + folds
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  P([[24, 2], [38, -15], [64, -21], [92, -13], [116, -2], [140, -6], [162, -13], [178, -9], [192, -1]]);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(20,24,32,0.35)'; ctx.lineWidth = 1.8;
+  for (let i = 0; i < 6; i++) {
+    const qx = 40 + i * 26;
+    ctx.beginPath();
+    ctx.moveTo(qx, 26);
+    ctx.quadraticCurveTo(qx + 10, 4, qx + 6, -18);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(70, 26); ctx.quadraticCurveTo(84, 10, 78, -6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(130, 30); ctx.quadraticCurveTo(146, 12, 142, -4); ctx.stroke();
+  // resting hand just above the blanket edge near the chest
   ctx.fillStyle = WHITE;
-  ctx.beginPath(); ctx.arc(hx, hy - 4 * s, headR, 0, TAU); ctx.fill();
-  // eyes — two dark dots facing the camera
+  ctx.beginPath(); ctx.arc(34, 2, 7, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(120,132,148,0.3)';
+  ctx.beginPath(); ctx.arc(35, 4, 5, 0.4, 2.6); ctx.lineTo(35, 4); ctx.fill();
+  // neck + head in profile, chin tucked toward the chest
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(16, -6); ctx.lineTo(24, -10); ctx.stroke();
+  const hg2 = ctx.createRadialGradient(-2, -12, 4, 0, -8, 20);
+  hg2.addColorStop(0, '#f4f7fa'); hg2.addColorStop(1, '#c9d1dc');
+  ctx.fillStyle = hg2;
+  ctx.beginPath();
+  P([[-14, -8], [-14, -18, -4, -24], [4, -26, 12, -22], [17, -18, 17, -10],
+    [20, -6, 19, -2], [13, 2, 8, 3], [2, 4, -6, 3], [-12, 1, -14, -8]]);
+  ctx.closePath(); ctx.fill();
+  // ear
+  ctx.strokeStyle = 'rgba(13,16,22,0.4)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(2, -9, 3.2, -0.6, 2.2); ctx.stroke();
+  // eye (closed lash for sleep, open dot when awake)
   if (eyeOpen) {
     ctx.fillStyle = '#0d1016';
-    ctx.beginPath();
-    ctx.arc(hx - 7 * s, hy - 8 * s, 2.6 * s, 0, TAU);
-    ctx.arc(hx + 7 * s, hy - 8 * s, 2.6 * s, 0, TAU);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(9, -12, 2.4, 0, TAU); ctx.fill();
   } else {
-    ctx.strokeStyle = '#0d1016'; ctx.lineWidth = 2 * s;
+    ctx.strokeStyle = '#0d1016'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(5, -12); ctx.lineTo(13, -11); ctx.stroke();
+  }
+  // mouth
+  ctx.strokeStyle = 'rgba(13,16,22,0.5)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(13, -4); ctx.lineTo(16, -3); ctx.stroke();
+  // long hair — filled spill onto the pillow behind the head + strands
+  ctx.fillStyle = '#ccd3dd';
+  ctx.beginPath();
+  P([[-4, -26], [-20, -30], [-42, -24], [-56, -10], [-60, 8], [-48, 12], [-40, 0], [-26, -8], [-12, -12], [-4, -18]]);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#b9c2ce'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
     ctx.beginPath();
-    ctx.moveTo(hx - 11 * s, hy - 8 * s); ctx.lineTo(hx - 3 * s, hy - 8 * s);
-    ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
+    ctx.moveTo(-16, -22 + i * 6);
+    ctx.quadraticCurveTo(-36, -18 + i * 7, -52, -2 + i * 5);
     ctx.stroke();
   }
-  // long hair flowing left from the head
-  ctx.strokeStyle = '#d4dae3'; ctx.lineWidth = 6 * s; ctx.lineCap = 'round';
-  const hg = mulberry32(9);
-  for (let i = 0; i < 5; i++) {
-    const off = (i - 2) * 7 * s;
-    ctx.beginPath();
-    ctx.moveTo(hx - 4 * s, hy - 16 * s + off * 0.5);
-    ctx.quadraticCurveTo(hx - 55 * s, hy - 20 * s + off + hg() * 8 * s, hx - 100 * s - hg() * 26 * s, hy - 6 * s + off * 1.4);
-    ctx.stroke();
-  }
-  ctx.beginPath(); ctx.arc(hx, hy - 6 * s, headR * 0.96, Math.PI * 0.9, Math.PI * 1.95); ctx.stroke();
+  ctx.restore();
 }
 
 // ankle monitor with a heavily boosted glowing red LED — the one warm light
@@ -213,9 +252,9 @@ function thumbLong(file) {
   const W = 1280, H = 720;
   const c = new Canvas(W, H), ctx = c.getContext('2d');
   bg(ctx, W, H);
-  mattress(ctx, 60, 690, 520, 620, 1.5);
-  girlLying(ctx, 150, 495, 1.6, false);
-  ankleCuff(ctx, 550, 505, 1.6, 1.7);
+  mattress(ctx, 40, 700, 516, 622, 1.5);
+  girlLying(ctx, 175, 486, 1.85, false);
+  ankleCuff(ctx, 175 + 224 * 1.85, 486 + 8 * 1.85, 1.25, 1.7);
   // chat wall panel on the right
   const px = 830, pw = 380;
   ctx.fillStyle = 'rgba(6,8,12,0.88)';
@@ -260,9 +299,9 @@ function thumbShort(file) {
   const c = new Canvas(W, H), ctx = c.getContext('2d');
   bg(ctx, W, H);
   // centered composition — safe band is roughly y 225..1695
-  mattress(ctx, 70, 1010, 1030, 1250, 3.2);
-  girlLying(ctx, 170, 930, 2.6, true);
-  ankleCuff(ctx, 170 + 250 * 2.6, 930 + 8 * 2.6, 2.6, 1.6);
+  mattress(ctx, 50, 1030, 1036, 1256, 3.2);
+  girlLying(ctx, 235, 890, 3.05, true);
+  ankleCuff(ctx, 235 + 224 * 3.05, 890 + 8 * 3.05, 1.9, 1.6);
   const spill = ctx.createRadialGradient(760, 950, 20, 760, 950, 340);
   spill.addColorStop(0, 'rgba(224,35,35,0.11)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
   ctx.fillStyle = spill; ctx.fillRect(240, 520, 640, 900);
