@@ -209,6 +209,13 @@ function drawApartment(ctx, t, S, R, toS, toY, z) {
     ctx.strokeStyle = '#0a0906'; ctx.lineWidth = 1.6;
     ctx.strokeRect(toS(1500), toY(874), 54 * z, 34 * z);
   }
+  if (R.envelope2 > 0.5) {
+    const slide = clamp((t - 330) / 0.8, 0, 1);
+    ctx.fillStyle = 'rgba(214,208,190,0.82)';
+    ctx.fillRect(toS(1568 + 26 * (1 - slide)), toY(872), 54 * z, 34 * z);
+    ctx.strokeStyle = '#0a0906'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(toS(1568 + 26 * (1 - slide)), toY(872), 54 * z, 34 * z);
+  }
 
   ctx.fillStyle = '#131920';
   ctx.fillRect(toS(560), toY(806), 340 * z, 74 * z);

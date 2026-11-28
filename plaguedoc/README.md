@@ -25,7 +25,7 @@ watching the DVD.
 | 2:00–3:00 | THREE — the pattern | Third photo: K. OYELARAN (2023). The doctor in the footage is closer now — same corridor, bigger each time it cuts back. |
 | 3:00–4:00 | FOUR — it leaks | The TV cuts to a night street — his own building's door. Knocks on his real door (172s, 174.5s). The footage knows where he lives. |
 | 4:00–5:00 | FIVE — the selfie | Full-frame selfie: the plague doctor mask fills the screen. Inside the left lens: a small figure — the watcher, mid-motion, drawn from his own rig pose. Then the TV holds the same selfie for over a minute. |
-| 5:00–6:00 | SIX — the viewer | Final caption card: *THE FINAL PHOTO WAS A SELFIE. — the mask was looking back.* Sting, thud, whisper. Black. |
+| 5:00–6:00 | SIX — the viewer | Final caption card: *THE FINAL PHOTO WAS A SELFIE. — the mask was looking back.* Then the picture returns: the survivor alone in the dark apartment — until a second envelope slides under the door. *The DVD was never addressed to you. It was made for you.* He crosses to it; the iris closes; heartbeat, whisper, sub-drop; a heavy thud and the metal lock. Black. |
 
 ## Craft rules honored (from the filmkit post-mortems)
 
@@ -63,7 +63,7 @@ node build.js         # → player.html (self-contained: rig+engine+story+audio 
 
 | File | What |
 |---|---|
-| `plaguedoc.mp4` | the film — verified: `Duration 00:06:00.00`, `1920x1080 yuv420p 30fps` + `aac 44100 Hz stereo` |
+| `plaguedoc.mp4` | the film — verified: `Duration 00:06:00.00`, `1920x1080 yuv420p 30fps` + `aac 44100 Hz stereo`; 56 cues + 7 beds, continuous sound end to end |
 | `player.html` | the browser player — ▶ PLAY WITH SOUND, renders live via `renderFrame`, audio via `window.__PDVaudio` |
 | `thumbnail.jpg` | poster frame (t=232 selfie) + title/tagline, brightness-lifted |
 | `audio.wav` | synthesized soundtrack (exactly 6:00.000, length-checked against `S.duration` before muxing) |

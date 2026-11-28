@@ -67,21 +67,30 @@ function synth(S) {
   };
 
   bed('hum', dur, (tt, lp) =>                       // room tone / electrical hum
-    Math.sin(TAU * 60 * tt) * 0.02 + Math.sin(TAU * 120 * tt) * 0.008 + lp() * 0.03);
-  bed('wind', dur, (tt, lp) => {                    // low howling wind
+    Math.sin(TAU * 60 * tt) * 0.05 + Math.sin(TAU * 120 * tt) * 0.018 + lp() * 0.035);
+  bed('drone', dur, (tt, lp) =>                      // dread chord pad
+    (Math.sin(TAU * 220 * tt) * 0.3 + Math.sin(TAU * 261.6 * tt) * 0.2 + Math.sin(TAU * 329.6 * tt) * 0.13)
+      * 0.075 * (0.75 + 0.25 * Math.sin(TAU * 0.05 * tt)) + lp() * 0.02);
+  bed('static', dur, (tt, lp) => {                   // TV hiss / tape noise
+    const s1 = lp() * 0.35, s2 = lp() * 0.2;
+    return (s1 - s2) * (0.5 + 0.5 * Math.sin(TAU * 0.31 * tt)) * 0.2;
+  });
+  bed('wind', dur, (tt, lp) => {                     // low howling wind (street)
     const slow = 0.5 + 0.5 * Math.sin(TAU * 0.13 * tt) * Math.sin(TAU * 0.07 * tt + 1);
     return lp() * (0.05 + 0.16 * slow) + Math.sin(TAU * 55 * tt) * 0.02 * slow;
   });
-  bed('pad', dur, (tt, lp) =>                       // dread chord pad
-    (Math.sin(TAU * 220 * tt) * 0.3 + Math.sin(TAU * 261.6 * tt) * 0.2 + Math.sin(TAU * 329.6 * tt) * 0.13)
-      * 0.055 * (0.75 + 0.25 * Math.sin(TAU * 0.05 * tt)) + lp() * 0.02);
-  bed('static', dur, (tt, lp) => {                   // TV hiss / tape noise
-    const s1 = lp() * 0.35, s2 = lp() * 0.2;
-    return (s1 - s2) * (0.5 + 0.5 * Math.sin(TAU * 0.31 * tt)) * 0.14;
-  });
-  bed('wind', dur, (tt, lp) => {                     // asylum draft
+  bed('draft', dur, (tt, lp) => {                    // asylum draft
     const slow = 0.5 + 0.5 * Math.sin(TAU * 0.11 * tt + 2) * Math.sin(TAU * 0.05 * tt);
     return lp() * (0.06 + 0.1 * slow) * 0.6;
+  });
+  bed('heartbeat', dur, (tt) => {                    // slow double-thump, ~52 bpm
+    const ph = (tt * 52 / 60) % 1;
+    const th = (o, f) => Math.exp(-Math.max(0, (ph - o) % 1) * 16) * Math.sin(TAU * f * (ph - o));
+    return (th(0, 56) * 1.0 + th(0.2, 48) * 0.5) * 0.18;
+  });
+  bed('tape', dur, (tt) => {                         // rewind motor + squeal
+    const wob = 0.6 + 0.4 * Math.sin(TAU * 6.1 * tt) * Math.sin(TAU * 2.3 * tt + 1);
+    return (Math.sin(TAU * 3100 * tt) * 0.014 + Math.sin(TAU * 47 * tt) * 0.05) * wob;
   });
 
   // mix beds by env
@@ -148,11 +157,72 @@ function synth(S) {
         return v * Math.min(1, p * 12) * Math.exp(-p * 6) * 0.16;
       }, 0.5, 0);
     },
+    footstep: (ct, c) => {  // one planted step on hard floor
+      add(ct, 0.13, (tt, p) => {
+        const env = Math.exp(-p * 18);
+        return (Math.sin(TAU * (95 - 35 * p) * tt) * 0.5 + noise() * 0.28) * env * 0.4;
+      }, (c && c.g) || 0.28, (c && c.pan) || 0);
+    },
+    steps: (ct, c) => {  // a walk: evenly spaced steps, alternating pan
+      const rate = (c && c.rate) || 0.55, n = Math.max(1, Math.round(((c && c.d) || 1) / rate));
+      for (let k = 0; k < n; k++) {
+        kinds.footstep(ct + k * rate, { g: (c && c.g) || 0.26, pan: (k % 2 ? 1 : -1) * ((c && c.pan) || 0.1) });
+      }
+    },
+    paper: (ct) => {  // envelope / paper handling
+      add(ct, 0.45, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 8; k++) { const n2 = noise(); st += 0.4 * (n2 - st); v += st; }
+        return v * (0.4 + 0.6 * Math.abs(Math.sin(TAU * 9 * tt))) * Math.min(1, p * 10) * Math.exp(-p * 4) * 0.12;
+      }, 0.34, -0.05);
+    },
+    snap: (ct) => {  // plastic case / disc snap
+      add(ct, 0.05, (tt, p) => (noise() * 0.9 + Math.sin(TAU * 1400 * tt) * 0.2) * Math.exp(-p * 45) * 0.55, 0.3, 0.05);
+    },
+    slide: (ct) => {  // disc sliding on wood
+      add(ct, 0.3, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 7; k++) { const n2 = noise(); st += 0.35 * (n2 - st); v += st; }
+        return v * Math.min(1, p * 6) * Math.exp(-p * 7) * 0.1;
+      }, 0.3, 0.06);
+    },
+    click: (ct) => {  // mechanical click — disc into slot / deck button
+      add(ct, 0.07, (tt, p) => (Math.sin(TAU * 620 * tt) * 0.4 + noise() * 0.5) * Math.exp(-p * 38) * 0.5, 0.34, 0);
+      add(ct + 0.07, 0.05, (tt, p) => Math.sin(TAU * 320 * tt) * Math.exp(-p * 40) * 0.4, 0.25, 0);
+    },
+    creak: (ct) => {  // couch springs taking weight
+      add(ct, 0.5, (tt, p) => Math.sin(TAU * (140 + 60 * Math.sin(p * 9)) * tt)
+        * Math.min(1, p * 8) * Math.exp(-p * 5) * 0.05, 0.5, 0.04);
+    },
+    drop: (ct) => {  // sub-bass drop under a reveal
+      add(ct, 1.4, (tt, p) => Math.sin(TAU * (48 - 20 * p) * tt) * Math.exp(-p * 2.2) * 0.5, 0.6);
+    },
+    rewind: (ct, c) => {  // tape rewind squeal (pairs with the 'tape' bed)
+      const d = (c && c.d) || 2;
+      add(ct, d, (tt, p) => {
+        const wob = 0.7 + 0.3 * Math.sin(TAU * 3.1 * tt);
+        return (Math.sin(TAU * 2400 * tt) * 0.02 + noise() * 0.012) * wob * Math.sin(Math.PI * p);
+      }, 1, 0);
+    },
+    slam: (ct) => {  // heavy door slam
+      add(ct, 0.4, (tt, p) => (Math.sin(TAU * (70 - 38 * p) * tt) * 0.95 + noise() * 0.4) * Math.exp(-p * 10) * 0.6, 0.55, -0.08);
+    },
+    lock: (ct) => {  // metal lock clunk
+      add(ct, 0.09, (tt, p) => (Math.sin(TAU * 880 * tt) * 0.5 + noise() * 0.6) * Math.exp(-p * 42) * 0.5, 0.4, 0.05);
+      add(ct + 0.1, 0.06, (tt, p) => (Math.sin(TAU * 520 * tt) * 0.6 + noise() * 0.3) * Math.exp(-p * 45) * 0.4, 0.3, -0.05);
+    },
+    breath: (ct) => {  // shaky exhale close to the mic
+      add(ct, 0.9, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 9; k++) { const n2 = noise(); st += 0.5 * (n2 - st); v += st; }
+        return v * Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.09;
+      }, 0.4, 0.03);
+    },
   };
 
   if (S.audio && S.audio.cues) {
     for (const c of S.audio.cues) {
-      if (kinds[c.kind]) kinds[c.kind](c.t);
+      if (kinds[c.kind]) kinds[c.kind](c.t, c);
       else console.warn('unknown cue kind:', c.kind, 'at t=' + c.t);
     }
   }
@@ -160,8 +230,8 @@ function synth(S) {
   // master: soft clip + fade out
   for (let i = 0; i < N; i++) {
     const fade = Math.min(1, (dur - i / SR) / 1.5);
-    mixL[i] = Math.tanh(mixL[i] * 1.1) * fade;
-    mixR[i] = Math.tanh(mixR[i] * 1.1) * fade;
+    mixL[i] = Math.tanh(mixL[i] * 1.55) * fade;
+    mixR[i] = Math.tanh(mixR[i] * 1.55) * fade;
   }
   return { data: { L: mixL, R: mixR, N }, SR };
 }
