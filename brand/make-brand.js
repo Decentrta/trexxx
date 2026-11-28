@@ -1,7 +1,8 @@
 'use strict';
-// @TheMidnightError — channel branding, rendered in code. v2.
+// @TheMidnightError — channel branding v3. Anthology edition: not tied to one format.
 //   node make-brand.js  ->  avatar.png, avatar-lens.png, avatar-tme.png, banner.png
-// The brand: white stickmen in near-black rooms, one red light, VHS glitches.
+// Logo: the white stickman head, one eye displaced by a glitch — the "error" is in the face.
+// Banner: a liminal row of identical doors; one is open, and something tall is in it.
 const fs = require('fs'), path = require('path');
 const { Canvas, FontLibrary } = require('skia-canvas');
 const ttf = n => path.join(__dirname, '../node_modules/dejavu-fonts-ttf/ttf', n);
@@ -28,41 +29,39 @@ function vignette(ctx, W, H, inner, alpha) {
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 
-// blit src through horizontal slices with x offsets — the glitch
-function glitchBlit(ctx, src, slices) {
-  for (const s of slices) ctx.drawImage(src, 0, s.y0, src.width, s.y1 - s.y0, s.dx, s.y0, src.width, s.y1 - s.y0);
-}
-
-// ── avatar v2: the glitched head ──
+// ── avatar v3: the face with one wrong eye ──
 function avatar(file) {
   const S = 800;
   const cv = new Canvas(S, S), ctx = cv.getContext('2d');
   ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, S, S);
 
-  // head on an offscreen layer so slices can shift it
   const hc = new Canvas(S, S), hctx = hc.getContext('2d');
   hctx.shadowColor = 'rgba(0,0,0,0.8)'; hctx.shadowBlur = 24;
   hctx.fillStyle = '#e9edf2';
-  hctx.beginPath(); hctx.arc(S / 2, 424, 216, 0, TAU); hctx.fill();
+  hctx.beginPath(); hctx.arc(S / 2, 415, 212, 0, TAU); hctx.fill();
   hctx.shadowBlur = 0;
   hctx.fillStyle = '#0a0d12';
   for (const ex of [-62, 62]) {
-    hctx.beginPath(); hctx.ellipse(S / 2 + ex, 400, 27, 38, 0, 0, TAU); hctx.fill();
+    hctx.beginPath(); hctx.ellipse(S / 2 + ex, 392, 26, 36, 0, 0, TAU); hctx.fill();
   }
 
-  // glitch slices: calm top, displaced bottom
-  glitchBlit(ctx, hc, [
-    { y0: 0, y1: 508, dx: 0 },
-    { y0: 508, y1: 574, dx: 26 },
-    { y0: 574, y1: 668, dx: -14 },
-    { y0: 668, y1: S, dx: 8 },
-  ]);
+  // base head, intact above the eye band
+  ctx.drawImage(hc, 0, 0);
 
-  // the red scan-error line at the slice boundary
+  // the error: the eye band shifts right — then the RIGHT eye is restored,
+  // leaving only the left eye out of place (the perfect copy, slightly wrong)
+  const b0 = 352, b1 = 440;
+  ctx.drawImage(hc, 0, b0, S, b1 - b0, 64, b0, S, b1 - b0);
+  ctx.drawImage(hc, 452, b0, S - 452, b1 - b0, 452, b0, S - 452, b1 - b0);
+  // lower texture slice
+  ctx.drawImage(hc, 0, 560, S, 76, -12, 560, S, 76);
+  ctx.drawImage(hc, 0, 560, S, 76, 0, 560, S, 76);
+
+  // red scan-error line at the boundary
   ctx.save();
   ctx.shadowColor = '#e03434'; ctx.shadowBlur = 26;
   ctx.strokeStyle = '#e03434'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(178, 508); ctx.lineTo(622, 508); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(176, b0); ctx.lineTo(624, b0); ctx.stroke();
   ctx.restore();
 
   vignette(ctx, S, S, 190, 0.5);
@@ -71,7 +70,7 @@ function avatar(file) {
   console.log(file);
 }
 
-// ── avatar alt: the red lens (v1, kept) ──
+// ── avatar alt: the red lens ──
 function avatarLens(file) {
   const S = 800;
   const cv = new Canvas(S, S), ctx = cv.getContext('2d');
@@ -130,121 +129,127 @@ function avatarTME(file) {
   console.log(file);
 }
 
-// ── banner v2: the watching room ──
+// ── banner v3: the hallway of doors ──
 function banner(file) {
   const W = 2560, H = 1440, CX = W / 2, CY = H / 2;
   const cv = new Canvas(W, H), ctx = cv.getContext('2d');
   ctx.fillStyle = '#0a0c10'; ctx.fillRect(0, 0, W, H);
 
-  const FLOOR = CY + 150;
+  const FLOOR = CY + 150; // 870
 
-  // back wall paneling hints
-  ctx.strokeStyle = 'rgba(34,40,52,0.5)'; ctx.lineWidth = 3;
-  for (const wx of [300, 900, 1500, 2100]) { ctx.beginPath(); ctx.moveTo(wx, CY - 240); ctx.lineTo(wx, FLOOR); ctx.stroke(); }
+  // wall paneling
+  ctx.strokeStyle = 'rgba(32,38,48,0.5)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(W, FLOOR); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, CY - 260); ctx.lineTo(W, CY - 260); ctx.stroke();
 
-  // ── left: stickman at the glowing CRT ──
-  const crt = { x: 585, y: CY - 40, w: 190, h: 150 };
-  const glow = ctx.createRadialGradient(crt.x + crt.w / 2, crt.y + crt.h / 2, 12, crt.x + crt.w / 2, crt.y + crt.h / 2, 620);
-  glow.addColorStop(0, 'rgba(170,195,225,0.36)');
-  glow.addColorStop(1, 'rgba(170,195,225,0)');
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#1a2029'; ctx.fillRect(crt.x - 10, crt.y - 10, crt.w + 20, crt.h + 16);
-  const scr = ctx.createLinearGradient(crt.x, crt.y, crt.x + crt.w, crt.y + crt.h);
-  scr.addColorStop(0, '#3d4c66'); scr.addColorStop(1, '#2a3648');
-  ctx.fillStyle = scr; ctx.fillRect(crt.x, crt.y, crt.w, crt.h);
-  ctx.fillStyle = '#131920'; ctx.fillRect(crt.x + crt.w / 2 - 30, crt.y + crt.h + 6, 60, FLOOR - (crt.y + crt.h + 6));
-  ctx.fillStyle = '#0e1116'; ctx.fillRect(crt.x + 14, crt.y + 18, crt.w - 28, crt.h - 52);
-  ctx.fillStyle = '#c8cfd8';
-  ctx.beginPath(); ctx.arc(crt.x + 58, crt.y + 78, 11, 0, TAU); ctx.fill();
-  ctx.fillRect(crt.x + 70, crt.y + 74, 52, 7);
-  ctx.beginPath(); ctx.arc(crt.x + 138, crt.y + 84, 9, 0, TAU); ctx.fill();
-  ctx.fillRect(crt.x + 148, crt.y + 80, 36, 6);
-  // seated stickman from behind
-  ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(8,12,20,0.7)'; ctx.shadowBlur = 16;
-  const px = 470, py = FLOOR;
-  ctx.beginPath();
-  ctx.moveTo(px, py - 96); ctx.lineTo(px, py - 186);
-  ctx.moveTo(px - 5, py - 96); ctx.lineTo(px - 26, py);
-  ctx.moveTo(px + 5, py - 96); ctx.lineTo(px + 26, py);
-  ctx.moveTo(px, py - 168); ctx.lineTo(px + 54, py - 150); ctx.lineTo(px + 96, py - 158);
-  ctx.stroke();
-  ctx.fillStyle = '#e9edf2';
-  ctx.beginPath(); ctx.arc(px, py - 212, 21, 0, TAU); ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = '#20262f'; ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.moveTo(px - 34, py); ctx.lineTo(px + 34, py); ctx.stroke();
+  // the row of doors
+  const DW = 150, DTOP = CY - 330; // top 390
+  const doors = [600, 820, 1040, 1260, 1480, 1700, 1920];
+  for (const dx of doors) {
+    const open = dx === 1700;
+    if (open) {
+      // open door: dark gap, slightly swung panel
+      ctx.fillStyle = '#05070b';
+      ctx.fillRect(dx - DW / 2, DTOP, DW, FLOOR - DTOP);
+      ctx.fillStyle = '#161b24';
+      ctx.beginPath();
+      ctx.moveTo(dx + DW / 2, DTOP); ctx.lineTo(dx + DW / 2, FLOOR);
+      ctx.lineTo(dx + DW / 2 + 58, FLOOR - 4); ctx.lineTo(dx + DW / 2 + 58, DTOP + 6);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.fillStyle = '#171c26';
+      ctx.fillRect(dx - DW / 2, DTOP, DW, FLOOR - DTOP);
+    }
+    ctx.strokeStyle = '#272e3a'; ctx.lineWidth = 8;
+    ctx.strokeRect(dx - DW / 2, DTOP, DW, FLOOR - DTOP);
+    // panel lines
+    ctx.strokeStyle = 'rgba(10,13,18,0.7)'; ctx.lineWidth = 3;
+    ctx.strokeRect(dx - DW / 2 + 26, DTOP + 30, DW - 52, 110);
+    ctx.strokeRect(dx - DW / 2 + 26, DTOP + 170, DW - 52, 150);
+    if (!open) {
+      ctx.fillStyle = '#3a4250';
+      ctx.beginPath(); ctx.arc(dx + DW / 2 - 22, (DTOP + FLOOR) / 2 + 30, 7, 0, TAU); ctx.fill();
+    }
+  }
 
-  // ── right: the doorway, and the figure standing in it ──
-  const D = { x0: 1830, x1: 2010, top: CY - 236 };
-  ctx.fillStyle = '#171c25';
-  ctx.fillRect(D.x0, D.top, D.x1 - D.x0, FLOOR - D.top);
-  ctx.strokeStyle = '#2a303c'; ctx.lineWidth = 10;
-  ctx.strokeRect(D.x0, D.top, D.x1 - D.x0, FLOOR - D.top);
-  const fx = (D.x0 + D.x1) / 2, fy = FLOOR;
+  // the figure in the open door
+  const fx = 1700, fy = FLOOR;
   ctx.save();
-  ctx.strokeStyle = '#07080c'; ctx.lineWidth = 16;
+  ctx.strokeStyle = '#07080c'; ctx.lineWidth = 15; ctx.lineCap = 'round';
   ctx.shadowColor = '#76839a'; ctx.shadowBlur = 22;
   ctx.beginPath();
-  ctx.moveTo(fx, fy - 150); ctx.lineTo(fx, fy - 300);
-  ctx.moveTo(fx - 8, fy - 150); ctx.lineTo(fx - 38, fy);
-  ctx.moveTo(fx + 8, fy - 150); ctx.lineTo(fx + 38, fy);
-  ctx.moveTo(fx - 19, fy - 274); ctx.lineTo(fx - 34, fy - 170);
-  ctx.moveTo(fx + 19, fy - 274); ctx.lineTo(fx + 34, fy - 170);
+  ctx.moveTo(fx, fy - 140); ctx.lineTo(fx, fy - 270);
+  ctx.moveTo(fx - 7, fy - 140); ctx.lineTo(fx - 34, fy);
+  ctx.moveTo(fx + 7, fy - 140); ctx.lineTo(fx + 34, fy);
+  ctx.moveTo(fx - 17, fy - 246); ctx.lineTo(fx - 32, fy - 152);
+  ctx.moveTo(fx + 17, fy - 246); ctx.lineTo(fx + 32, fy - 152);
   ctx.stroke();
   ctx.fillStyle = '#07080c';
-  ctx.beginPath(); ctx.arc(fx, fy - 332, 28, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(fx, fy - 298, 27, 0, TAU); ctx.fill();
   ctx.restore();
 
-  // ── title with a glitch slice through it ──
+  // the protagonist, small, staring at the open door
+  const px = 710, py = FLOOR;
+  ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(8,12,20,0.7)'; ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.moveTo(px, py - 96); ctx.lineTo(px, py - 178);
+  ctx.moveTo(px - 5, py - 96); ctx.lineTo(px - 24, py);
+  ctx.moveTo(px + 5, py - 96); ctx.lineTo(px + 26, py - 2);
+  ctx.moveTo(px, py - 162); ctx.lineTo(px + 44, py - 148);
+  ctx.moveTo(px, py - 162); ctx.lineTo(px - 30, py - 142);
+  ctx.stroke();
+  ctx.fillStyle = '#e9edf2';
+  ctx.beginPath(); ctx.arc(px, py - 200, 18, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // ── title with the glitch, auto-fitted into the safe area ──
   const tc = new Canvas(W, H), tctx = tc.getContext('2d');
+  let size = 132;
+  tctx.font = `bold ${size}px Arial`;
+  while (tctx.measureText('THE MIDNIGHT ERROR').width > 1360 && size > 60) {
+    size -= 4; tctx.font = `bold ${size}px Arial`;
+  }
   tctx.textAlign = 'center';
   tctx.fillStyle = '#e9edf2';
   tctx.shadowColor = '#000'; tctx.shadowBlur = 26;
-  tctx.font = 'bold 148px Arial';
-  tctx.fillText('THE MIDNIGHT ERROR', CX, CY - 34);
-  const ty0 = CY - 150, ty1 = CY + 6;
-  glitchBlit(ctx, tc, [
-    { y0: ty0, y1: ty0 + (ty1 - ty0) * 0.72, dx: 0 },
-    { y0: ty0 + (ty1 - ty0) * 0.72, y1: ty0 + (ty1 - ty0) * 0.86, dx: 16 },
-    { y0: ty0 + (ty1 - ty0) * 0.86, y1: ty1, dx: -8 },
-  ]);
-  // red scan line through the title glitch
+  tctx.fillText('THE MIDNIGHT ERROR', CX, CY - 60);
+  const tTop = CY - 60 - size, tBot = CY - 60 + 8;
+  const g1 = tTop + (tBot - tTop) * 0.66, g2 = tTop + (tBot - tTop) * 0.82;
+  ctx.drawImage(tc, 0, tTop, W, g1 - tTop, 0, tTop, W, g1 - tTop);
+  ctx.drawImage(tc, 0, g1, W, g2 - g1, 14, g1, W, g2 - g1);
+  ctx.drawImage(tc, 0, g2, W, tBot - g2, -8, g2, W, tBot - g2);
   ctx.save();
   ctx.globalAlpha = 0.9;
-  ctx.shadowColor = '#e03434'; ctx.shadowBlur = 18;
+  ctx.shadowColor = '#e03434'; ctx.shadowBlur = 16;
   ctx.fillStyle = 'rgba(224,52,52,0.85)';
-  ctx.fillRect(CX - 500, ty0 + (ty1 - ty0) * 0.72, 1000, 3);
+  ctx.fillRect(CX - 700, g1, 1400, 3);
   ctx.restore();
 
-  // red line motif under the title
+  // red line + rec dot under the title
   ctx.save();
-  ctx.shadowColor = '#e03434'; ctx.shadowBlur = 24;
+  ctx.shadowColor = '#e03434'; ctx.shadowBlur = 22;
   ctx.strokeStyle = '#e03434'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(CX - 340, CY + 40); ctx.lineTo(CX + 340, CY + 40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX - 330, CY + 6); ctx.lineTo(CX + 330, CY + 6); ctx.stroke();
   ctx.restore();
   ctx.save();
   ctx.shadowColor = '#ff2020'; ctx.shadowBlur = 16;
   ctx.fillStyle = '#ff4040';
-  ctx.beginPath(); ctx.arc(CX + 340, CY + 40, 8, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(CX + 330, CY + 6, 8, 0, TAU); ctx.fill();
   ctx.restore();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7d8a96';
-  ctx.font = 'bold 34px Arial';
-  ctx.fillText('S T I C K M A N   T H R I L L E R S   ·   E V E R Y   T A P E   I S   T R U E', CX, CY + 100);
+  ctx.font = 'bold 32px Arial';
+  ctx.fillText('S T I C K M A N   T H R I L L E R S   ·   E V E R Y   T A P E   I S   T R U E', CX, CY + 82);
 
-  // vhs corner marks
+  // corner mark: the channel's time
   ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(226,232,240,0.8)';
+  ctx.fillStyle = 'rgba(226,232,240,0.75)';
   ctx.font = 'bold 30px Arial';
-  ctx.fillText('3:14 AM', CX + 736, CY - 148);
+  ctx.fillText('3:14 AM', CX + 736, CY - 168);
   ctx.fillStyle = '#ff4040';
-  ctx.beginPath(); ctx.arc(CX + 560, CY - 158, 7, 0, TAU); ctx.fill();
-  ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(226,232,240,0.55)';
-  ctx.fillText('PLAY', CX - 736, CY + 178);
+  ctx.beginPath(); ctx.arc(CX + 560, CY - 178, 7, 0, TAU); ctx.fill();
 
   vignette(ctx, W, H, 380, 0.72);
   grainAndScan(ctx, W, H, 4441, 0.14, 0.022);
