@@ -118,14 +118,21 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
     ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
     ctx.stroke();
   }
-  // long hair flowing left from the head
-  ctx.strokeStyle = '#d4dae3'; ctx.lineWidth = 6 * s; ctx.lineCap = 'round';
-  const hg = mulberry32(9);
-  for (let i = 0; i < 5; i++) {
-    const off = (i - 2) * 7 * s;
+  // long hair draping down from the head and pooling on the pillow
+  ctx.fillStyle = '#d4dae3';
+  ctx.beginPath();
+  ctx.moveTo(hx - 6 * s, hy - 20 * s);
+  ctx.quadraticCurveTo(hx - 28 * s, hy - 24 * s, hx - 42 * s, hy - 12 * s);
+  ctx.quadraticCurveTo(hx - 54 * s, hy + 2 * s, hx - 50 * s, hy + 22 * s);
+  ctx.quadraticCurveTo(hx - 34 * s, hy + 34 * s, hx - 14 * s, hy + 30 * s);
+  ctx.quadraticCurveTo(hx - 2 * s, hy + 22 * s, hx - 4 * s, hy + 4 * s);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c6cdd8'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    const off = i * 6 * s;
     ctx.beginPath();
-    ctx.moveTo(hx - 4 * s, hy - 16 * s + off * 0.5);
-    ctx.quadraticCurveTo(hx - 55 * s, hy - 20 * s + off + hg() * 8 * s, hx - 100 * s - hg() * 26 * s, hy - 6 * s + off * 1.4);
+    ctx.moveTo(hx - 10 * s, hy - 16 * s + off * 0.6);
+    ctx.quadraticCurveTo(hx - 30 * s, hy - 4 * s + off, hx - 40 * s, hy + 14 * s + off * 0.8);
     ctx.stroke();
   }
   ctx.beginPath(); ctx.arc(hx, hy - 6 * s, headR * 0.96, Math.PI * 0.9, Math.PI * 1.95); ctx.stroke();
