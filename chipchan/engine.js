@@ -204,11 +204,11 @@
     return { tipW, torchDir, s, footRW: [cl * footR[0] - sl * footR[1] + x, sl * footR[0] + cl * footR[1] + y + bob] };
   }
 
-  // ── chat wall ──
+  // ── chat wall (word-wrapped so comments stay readable) ──
   function drawChat(ctx, t, box, lines, opts) {
     opts = opts || {};
     const lh = opts.lh || 30, maxShow = opts.maxShow || 11;
-    const bot = box.y + box.h - 14, right = box.x + box.w - 12;
+    const bot = box.y + box.h - 14;
     ctx.save();
     ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
     ctx.font = (opts.font || '20px Arial');
@@ -217,14 +217,27 @@
     for (const c of lines) {
       if (t >= c.t && t <= c.t + (opts.keep || 46)) shown.push(c);
     }
-    const tail = shown.slice(-maxShow);
+    const segs = [];
+    for (const c of shown) {
+      const words = c.txt.split(' ');
+      const wr = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width > box.w - 30 && cur) { wr.push(cur); cur = w; }
+        else cur = test;
+      }
+      if (cur) wr.push(cur);
+      for (let i = 0; i < wr.length; i++) segs.push({ txt: wr[i], t: c.t, col: c.col || (opts.col || '#5b6675'), cont: i > 0 });
+    }
+    const tail = segs.slice(-maxShow);
     for (let i = 0; i < tail.length; i++) {
-      const c = tail[i];
+      const s = tail[i];
       const y = bot - (tail.length - 1 - i) * lh;
-      const a = clamp((t - c.t) / 0.3, 0, 1) * 0.92;
+      const a = clamp((t - s.t) / 0.3, 0, 1) * 0.95;
       ctx.globalAlpha = a;
-      ctx.fillStyle = c.col || (opts.col || '#5b6675');
-      ctx.fillText(c.txt, box.x + 14, y);
+      ctx.fillStyle = s.col;
+      ctx.fillText((s.cont ? '\u00a0\u00a0\u00a0' : '') + s.txt, box.x + 14, y);
     }
     ctx.restore();
   }
@@ -367,49 +380,54 @@
   }
 
   // ── the viewer's dark bedroom ──
-  const DESK = { x0: 240, x1: 640, top: 700 };
-  const MON = { x: 360, y: 350, w: 300, h: 230 };
-  const MON2 = { x: 700, y: 420, w: 210, h: 160 };
-  const CHAIRX = 470;
+  const DESK = { x0: 180, x1: 1060, top: 700 };
+  const MON = { x: 620, y: 400, w: 380, h: 280 };
+  const MON2 = { x: 210, y: 505, w: 250, h: 185 };
+  const CHAIRX = 520;
   const RDOOR = { x0: 1180, x1: 1290, top: 440 };
   const BED = { x0: 1420, x1: 1800 };
 
-  function drawBedroom(ctx, t, R, monRect, mon2Rect) {
+  function drawBedroom(ctx, t, R, cam, monRect, mon2Rect) {
+    const tx = wx => (wx - cam.cx) * cam.z + W / 2;
+    const ty = wy => FLOOR - (FLOOR - wy) * cam.z;
+    const z = cam.z;
     ctx.fillStyle = '#14171d';
     ctx.fillRect(0, 0, W, H);
     // monitor glow pool
     if (monRect && R.monOn > 0.02) {
-      const g = ctx.createRadialGradient(monRect.x + monRect.w / 2, monRect.y + monRect.h / 2, 40, monRect.x + monRect.w / 2, monRect.y + monRect.h / 2, 1150);
+      const g = ctx.createRadialGradient(monRect.x + monRect.w / 2, monRect.y + monRect.h / 2, 40 * z, monRect.x + monRect.w / 2, monRect.y + monRect.h / 2, 1150 * z);
       g.addColorStop(0, `rgba(120,170,220,${0.16 * R.monOn})`);
       g.addColorStop(1, 'rgba(120,170,220,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
+    const dt = ty(DESK.top), fl = ty(FLOOR);
     // desk
     ctx.fillStyle = '#2e3540';
-    ctx.fillRect(DESK.x0, DESK.top, DESK.x1 - DESK.x0, 16);
+    ctx.fillRect(tx(DESK.x0), dt, (DESK.x1 - DESK.x0) * z, 16 * z);
     ctx.fillStyle = '#232932';
-    ctx.fillRect(DESK.x0 + 10, DESK.top, 16, FLOOR - DESK.top);
-    ctx.fillRect(DESK.x1 - 26, DESK.top, 16, FLOOR - DESK.top);
-    // keyboard
+    ctx.fillRect(tx(DESK.x0) + 10 * z, dt, 16 * z, fl - dt);
+    ctx.fillRect(tx(DESK.x1) - 26 * z, dt, 16 * z, fl - dt);
+    // keyboard, in front of the main screen
     ctx.fillStyle = '#1d232c';
-    ctx.fillRect(DESK.x0 + 60, DESK.top - 8, 150, 8);
+    ctx.fillRect(tx(MON.x + 40), dt - 8 * z, 160 * z, 8 * z);
     // chair
-    ctx.strokeStyle = '#20262f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#20262f'; ctx.lineWidth = 8 * z; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(CHAIRX - 20, DESK.top + 4); ctx.lineTo(CHAIRX - 20, 560);
-    ctx.moveTo(CHAIRX - 20, DESK.top + 30); ctx.lineTo(CHAIRX + 24, DESK.top + 30);
-    ctx.moveTo(CHAIRX + 24, DESK.top + 30); ctx.lineTo(CHAIRX + 24, FLOOR);
+    ctx.moveTo(tx(CHAIRX - 20), dt + 4 * z); ctx.lineTo(tx(CHAIRX - 20), ty(560));
+    ctx.moveTo(tx(CHAIRX - 20), ty(DESK.top + 30)); ctx.lineTo(tx(CHAIRX + 24), ty(DESK.top + 30));
+    ctx.moveTo(tx(CHAIRX + 24), ty(DESK.top + 30)); ctx.lineTo(tx(CHAIRX + 24), fl);
     ctx.stroke();
-    // monitors (bezels)
+    // monitors: bezel + stand that reaches the desk
     for (const m of [monRect, mon2Rect]) {
       if (!m) continue;
       ctx.fillStyle = '#0c0f14';
-      ctx.fillRect(m.x - 8, m.y - 8, m.w + 16, m.h + 16);
-      ctx.strokeStyle = '#2a313c'; ctx.lineWidth = 3;
-      ctx.strokeRect(m.x - 8, m.y - 8, m.w + 16, m.h + 16);
+      ctx.fillRect(m.x - 8 * z, m.y - 8 * z, m.w + 16 * z, m.h + 16 * z);
+      ctx.strokeStyle = '#2a313c'; ctx.lineWidth = 3 * z;
+      ctx.strokeRect(m.x - 8 * z, m.y - 8 * z, m.w + 16 * z, m.h + 16 * z);
       ctx.fillStyle = '#1d232c';
-      ctx.fillRect(m.x + m.w / 2 - 14, m.y + m.h + 8, 28, 14);
+      ctx.fillRect(m.x + m.w / 2 - 12 * z, m.y + m.h, 24 * z, dt - (m.y + m.h) + 2 * z);
+      ctx.fillRect(m.x + m.w / 2 - 34 * z, dt - 4 * z, 68 * z, 6 * z);
     }
     // main monitor content
     if (monRect && R.monOn > 0.02) drawMonitorFeed(ctx, t, R, monRect);
@@ -417,25 +435,27 @@
     if (mon2Rect && R.mon2On > 0.02) drawSecondScreen(ctx, t, R, mon2Rect);
     // door
     ctx.fillStyle = '#1b2027';
-    ctx.fillRect(RDOOR.x0, RDOOR.top, RDOOR.x1 - RDOOR.x0, FLOOR - RDOOR.top);
+    ctx.fillRect(tx(RDOOR.x0), ty(RDOOR.top), (RDOOR.x1 - RDOOR.x0) * z, fl - ty(RDOOR.top));
     // bed (unmade, dark)
     ctx.fillStyle = '#232833';
-    ctx.fillRect(BED.x0, FLOOR - 60, BED.x1 - BED.x0, 60);
+    ctx.fillRect(tx(BED.x0), ty(FLOOR - 60), (BED.x1 - BED.x0) * z, 60 * z);
     ctx.fillStyle = '#2c3240';
-    ctx.fillRect(BED.x0, FLOOR - 78, (BED.x1 - BED.x0) * 0.3, 20);
+    ctx.fillRect(tx(BED.x0), ty(FLOOR - 78), (BED.x1 - BED.x0) * 0.3 * z, 20 * z);
     // wall clock
+    const ck = tx(150), cyk = ty(300), cr2 = 40 * z;
     ctx.fillStyle = '#d8dcdf';
-    ctx.beginPath(); ctx.arc(150, 300, 40, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ck, cyk, cr2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2a2f36'; ctx.lineWidth = 5 * z; ctx.stroke();
     const mins = R.clock, ang = (mins / 60) * TAU - Math.PI / 2;
-    ctx.strokeStyle = '#20242a'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(150, 300); ctx.lineTo(150 + Math.cos(ang) * 20, 300 + Math.sin(ang) * 20); ctx.stroke();
+    ctx.strokeStyle = '#20242a'; ctx.lineWidth = 4 * z;
+    ctx.beginPath(); ctx.moveTo(ck, cyk); ctx.lineTo(ck + Math.cos(ang) * 20 * z, cyk + Math.sin(ang) * 20 * z); ctx.stroke();
     const mang = ((mins % 60) / 60) * TAU - Math.PI / 2;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(150, 300); ctx.lineTo(150 + Math.cos(mang) * 32, 300 + Math.sin(mang) * 32); ctx.stroke();
+    ctx.lineWidth = 2.4 * z;
+    ctx.beginPath(); ctx.moveTo(ck, cyk); ctx.lineTo(ck + Math.cos(mang) * 32 * z, cyk + Math.sin(mang) * 32 * z); ctx.stroke();
   }
 
-  function drawMonitorFeed(ctx, t, R, m) {
+  function drawMonitorFeed(ctx, t, R, m, opts) {
+    opts = opts || {};
     ctx.save();
     ctx.beginPath(); ctx.rect(m.x, m.y, m.w, m.h); ctx.clip();
     const z = m.w / 1500;
@@ -459,7 +479,7 @@
     ctx.fillStyle = '#7d8a96'; ctx.font = '22px Arial'; ctx.textAlign = 'right';
     ctx.fillText(R.viewers + ' watching', cam.cx + 730, cam.cy - 505);
     // chat column inside the stream page
-    drawChat(ctx, t, { x: cam.cx + 430, y: cam.cy - 480, w: 310, h: 990 }, STORY.chat, { col: '#5f6b7a', lh: 30, maxShow: 16, font: '19px Arial' });
+    if (!opts.hideChat) drawChat(ctx, t, { x: cam.cx + 340, y: cam.cy - 470, w: 390, h: 920 }, STORY.chat, { col: '#6b7787', lh: 30, maxShow: 18, font: '22px Arial' });
     // the grainy feed look
     const rnd = mulberry32(Math.floor(t * 30) * 71 + 5);
     ctx.fillStyle = 'rgba(200,215,225,0.05)';
@@ -473,8 +493,9 @@
   function drawSecondScreen(ctx, t, R, m) {
     ctx.save();
     ctx.beginPath(); ctx.rect(m.x, m.y, m.w, m.h); ctx.clip();
-    ctx.fillStyle = '#0d1116';
+    ctx.fillStyle = R.mon2On > 0.5 ? '#0d1116' : '#0a0d11';
     ctx.fillRect(m.x, m.y, m.w, m.h);
+    if (R.mon2On <= 0.5) { ctx.restore(); return; }
     ctx.strokeStyle = '#2c3a4c'; ctx.lineWidth = 1.2;
     const rnd = mulberry32(31);
     for (let i = 0; i < 7; i++) {
@@ -520,7 +541,7 @@
     ctx.fillRect(px, py, pw, ph2);
     ctx.strokeStyle = '#39424e'; ctx.lineWidth = 3;
     ctx.strokeRect(px, py, pw, ph2);
-    drawChat(ctx, t, { x: px + 6, y: py + 12, w: pw - 12, h: ph2 - 24 }, STORY.chat, { col: '#4d5866', lh: 24, maxShow: 9, font: '15px Arial', keep: 8 });
+    drawChat(ctx, t, { x: px + 6, y: py + 12, w: pw - 12, h: ph2 - 24 }, STORY.chat, { col: '#6b7787', lh: 26, maxShow: 10, font: '17px Arial', keep: 8 });
     ctx.restore();
   }
 
@@ -617,16 +638,15 @@
     if (shake > 0.2) ctx.translate((rnd() - 0.5) * shake * 2, (rnd() - 0.5) * shake * 1.5);
 
     if (cam.world === 'room') {
-      // monitor rect in screen space under the room camera
-      const mRect = {
-        x: (MON.x - cam.cx) * cam.z + W / 2, y: FLOOR - (FLOOR - MON.y) * cam.z - (MON.h * cam.z - MON.h) / 2,
-        w: MON.w * cam.z, h: MON.h * cam.z,
-      };
-      const m2Rect = R.mon2On > 0.02 ? {
-        x: (MON2.x - cam.cx) * cam.z + W / 2, y: FLOOR - (FLOOR - MON2.y) * cam.z - (MON2.h * cam.z - MON2.h) / 2,
-        w: MON2.w * cam.z, h: MON2.h * cam.z,
-      } : null;
-      drawBedroom(ctx, t, R, mRect, m2Rect);
+      // monitor rects in screen space, bottom-anchored to the desk under the room camera
+      const monRectAt = M => ({
+        x: (M.x - cam.cx) * cam.z + W / 2,
+        y: FLOOR - (FLOOR - M.y - M.h) * cam.z - M.h * cam.z,
+        w: M.w * cam.z, h: M.h * cam.z,
+      });
+      const mRect = monRectAt(MON);
+      const m2Rect = monRectAt(MON2);
+      drawBedroom(ctx, t, R, cam, mRect, m2Rect);
       // characters in the bedroom
       for (const name of ['viewer']) {
         const c = chars[name];
@@ -638,6 +658,14 @@
           c._beam = { x: info.tipW[0] + (c.facing || 1) * 560 * (c.h / 300) * cam.z, y: info.tipW[1] };
         }
       }
+    } else if (cam.world === 'feed') {
+      // fullscreen theater-mode stream: video left, big readable live chat right
+      const fz = 0.9, fw = 1500 * fz, fh = 1080 * fz, band = (H - fh) / 2;
+      drawMonitorFeed(ctx, t, R, { x: 0, y: band, w: fw, h: fh }, { hideChat: true });
+      ctx.fillStyle = '#08090d';
+      ctx.fillRect(fw, 0, W - fw, H);
+      ctx.fillRect(0, 0, W, band);
+      ctx.fillRect(0, H - band, W, band);
     } else {
       // the stream room, full screen — the feed is the world now
       drawStreamRoom(ctx, cam, t, R, {});
@@ -670,7 +698,6 @@
           ctx.restore();
         }
       }
-      drawChat(ctx, t, { x: W - 360, y: 120, w: 330, h: 800 }, S.chat, { col: '#4d5866', lh: 30, maxShow: 16, keep: 14 });
       // LIVE frame
       ctx.fillStyle = 'rgba(6,8,12,0.85)';
       ctx.fillRect(60, 40, 900, 54);
@@ -683,8 +710,6 @@
       ctx.fillText(R.viewers + ' watching', 940, 76);
     }
     ctx.restore();
-
-    drawPhone(ctx, t, R);
 
     if (dark > 0.01) {
       ctx.fillStyle = `rgba(1,2,4,${dark})`;
@@ -753,6 +778,21 @@
     vg.addColorStop(0, 'rgba(0,0,0,0)');
     vg.addColorStop(1, 'rgba(0,0,0,0.62)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    // UI overlays drawn above the vignette so comments stay readable
+    drawPhone(ctx, t, R);
+    if (cam.world === 'feed') {
+      const fw = 1350, band = (H - 972) / 2;
+      ctx.fillStyle = '#08090d';
+      ctx.fillRect(fw, 0, W - fw, H);
+      ctx.fillRect(0, 0, W, band);
+      ctx.fillRect(0, H - band, W, band);
+      ctx.fillStyle = '#7d8a96'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'left';
+      ctx.fillText('LIVE CHAT', fw + 20, band + 58);
+      drawChat(ctx, t, { x: fw + 20, y: band + 80, w: W - fw - 40, h: H - band * 2 - 120 }, S.chat, { col: '#93a1b3', lh: 38, maxShow: 22, font: '24px Arial', keep: 14 });
+    } else if (cam.world === 'apt') {
+      drawChat(ctx, t, { x: W - 400, y: 120, w: 380, h: 800 }, S.chat, { col: '#93a1b3', lh: 36, maxShow: 20, keep: 14, font: '24px Arial' });
+    }
   }
 
   function beam(ctx, px, py, dir, sc, amp) {

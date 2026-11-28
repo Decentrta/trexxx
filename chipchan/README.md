@@ -35,7 +35,7 @@ a tablet, stands Chip-Chan. The device was never a prison. It was a lure.
 ## Grammar notes (what was learned from night-shift / hexham)
 
 - One `renderFrame(ctx, t, S)` per frame, deterministic via seeded `mulberry32` — any frame re-renders identically.
-- Continuous worlds + a `shots` list (`{t0,t1,cx,z,cx2,z2,world}`) with eased interpolation; character speed read from the keyframe derivative, gait phase from accumulated distance.
+- Continuous worlds + a `shots` list (`{t0,t1,cx,z,cx2,z2,world}`) with eased interpolation; character speed read from the keyframe derivative, gait phase from accumulated distance. Acts 1–3 hold static, realistic desk framings (monitors standing on the desk under the same camera transform as the characters) and cut to fullscreen theater-mode stream shots with a big word-wrapped LIVE CHAT column — usernames, trolls, mods, a $5 donation — so every comment is readable.
 - Poses are 14-key tables lerped per key with per-keyframe overrides; special branches (`lie`) swap the whole rig.
 - Light is anchored to the rig: the torch beam starts at the exact on-screen torch tip (lean rotation + step bob applied), and dark scenes re-pass lit characters at low alpha so strokes never drown in the background.
 - Everything ships as a browser-playable single file: the same engine/story/audio modules run in Node (render) and in the page (player).
