@@ -241,7 +241,7 @@ function banner(file) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7d8a96';
   ctx.font = 'bold 32px Arial';
-  ctx.fillText('S T I C K M A N   T H R I L L E R S   ·   E V E R Y   T A P E   I S   T R U E', CX, CY + 82);
+  ctx.fillText('S T I C K M A N   T H R I L L E R S   ·   E V E R Y   D O O R   I S   T R U E', CX, CY + 82);
 
   // corner mark: the channel's time (kept well inside the mobile safe band)
   ctx.textAlign = 'right';
