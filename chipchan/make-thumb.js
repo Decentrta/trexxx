@@ -125,24 +125,24 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
     ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
     ctx.stroke();
   }
-  // long hair — she lies on her right side, so the hair pools at the upper
-  // back of the head on the pillow, never under the chin. Drawn before the
-  // head so its inner edge stays hidden behind it.
+  // long hair — pools at the upper back of the head, kept on the bed and
+  // reaching back only to the neck. Drawn before the head so its inner edge
+  // stays hidden behind it.
   ctx.fillStyle = '#d4dae3';
   ctx.beginPath();
-  ctx.moveTo(hx - 2 * s, hy - 24 * s);
-  ctx.quadraticCurveTo(hx - 20 * s, hy - 31 * s, hx - 38 * s, hy - 23 * s);
-  ctx.quadraticCurveTo(hx - 55 * s, hy - 13 * s, hx - 58 * s, hy + 3 * s);
-  ctx.quadraticCurveTo(hx - 54 * s, hy + 16 * s, hx - 38 * s, hy + 15 * s);
-  ctx.quadraticCurveTo(hx - 20 * s, hy + 10 * s, hx - 12 * s, hy - 6 * s);
+  ctx.moveTo(hx - 0 * s, hy - 24 * s);
+  ctx.quadraticCurveTo(hx - 14 * s, hy - 29 * s, hx - 26 * s, hy - 22 * s);
+  ctx.quadraticCurveTo(hx - 36 * s, hy - 13 * s, hx - 37 * s, hy + 2 * s);
+  ctx.quadraticCurveTo(hx - 34 * s, hy + 13 * s, hx - 22 * s, hy + 12 * s);
+  ctx.quadraticCurveTo(hx - 12 * s, hy + 8 * s, hx - 10 * s, hy - 6 * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#c6cdd8'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
     const off = i * 5 * s;
     ctx.beginPath();
-    ctx.moveTo(hx - 6 * s, hy - 22 * s + off * 0.5);
-    ctx.quadraticCurveTo(hx - 26 * s, hy - 24 * s + off * 0.7, hx - 44 * s, hy - 10 * s + off);
-    ctx.quadraticCurveTo(hx - 52 * s, hy - 2 * s + off, hx - 50 * s, hy + 6 * s + off * 0.6);
+    ctx.moveTo(hx - 4 * s, hy - 22 * s + off * 0.5);
+    ctx.quadraticCurveTo(hx - 18 * s, hy - 22 * s + off * 0.7, hx - 28 * s, hy - 10 * s + off);
+    ctx.quadraticCurveTo(hx - 33 * s, hy - 2 * s + off, hx - 32 * s, hy + 4 * s + off * 0.5);
     ctx.stroke();
   }
   // head, overlapping the neck so nothing can detach
