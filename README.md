@@ -171,3 +171,14 @@ node chipchan/probe1.js    # 15 geometry probes (plants, knob/door reaches)
 node chipchan/thumb.js     # regenerate thumbnail.jpg
 node chipchan/render.js    # full re-render: audio.wav + chipchan.mp4 (needs ffmpeg)
 ```
+
+## FILMKIT — the recipe as a starter kit
+
+`filmkit/` is a complete, working starter kit that reproduces this exact film
+style: the tuned stickman rig (all movement fixes), a minimal working engine
+with the frame-composer contract, an annotated story schema, an audio skeleton
+(beds + cues), the render/preview/thumb pipeline, and the mandatory QA gates
+(`sweep.js` 0 errors, `probe1.js` all PASS, visual crop review). See
+`filmkit/README.md` (full spec) and `filmkit/AGENTS.md` (short agent brief) —
+point an agent at the folder and it can build a matching film. The included
+24 s demo story renders and passes all gates out of the box.

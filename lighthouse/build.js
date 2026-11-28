@@ -8,6 +8,7 @@ canvas{max-width:100vw;max-height:92vh}p{margin:6px;font-size:12px;letter-spacin
 <body><canvas id="c" width="1920" height="1080"></canvas>
 <p>THE LONELIEST LIGHTHOUSE &middot; 6:00 &middot; no dialogue</p>
 <script src="rig.js"></script>
+<script>window.require = () => window.__RIG__;</script>
 <script>window.__RENDER__ = false;</script>
 <script src="engine.js"></script>
 <script>window.__STORY__ = ${fs.readFileSync(path.join(__dirname, 'story.js'), 'utf8').replace(/^module\.exports\s*=/, '').replace(/;\s*$/, '')};</script>
