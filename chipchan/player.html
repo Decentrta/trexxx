@@ -29,7 +29,7 @@ const S = {
   ],
   streamCamX: [[0, 700], [19, 700], [23, 610], [33, 610], [35, 700], [408, 700]],
   streamCamY: [[0, 640], [22, 640], [25, 862], [33, 862], [36, 640], [408, 640]],
-  streamCamZ: [[0, 1], [22, 1], [25, 3.4], [33, 3.4], [36, 1], [408, 1]],
+  streamCamZ: [[0, 1], [22, 1], [25, 1.9], [33, 1.9], [36, 1], [408, 1]],
   shots: [
     { t0: 0, t1: 20, world: 'room', cx: 640, z: 1.05 },
     { t0: 20, t1: 36, world: 'feed' },
@@ -81,6 +81,7 @@ const S = {
     },
     chip: {
       x: 545, h: 260, build: { w: 0.78 }, acc: ['tablet'], facing: -1,
+      hair: true, dress: true,
       palKf: [[0, 0], [376, 0], [377, 1], [408, 1]],
       hKf: [[374, 260], [378, 300], [408, 300]],
       deviceKf: [[0, 1], [374, 1], [376, 0]],
@@ -583,11 +584,24 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       // lying on their side — used for sleep / the mattress beats
       const br = st.breath != null ? st.breath : Math.sin(t * (st.breathRate || 1.6)) * 2.2 * s;
       ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw * 0.95;
-      const mx = -110 * s, my = -46 * s + br * 0.4;
-      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 130 * s, my - 8 * s - br * 0.5); ctx.stroke();
-      const hx = mx - 34 * s, hy = my - 20 * s - br;
+      const mx = -118 * s, my = -46 * s + br * 0.4;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 152 * s, my - 8 * s - br * 0.5); ctx.stroke();
+      const hx = mx - 36 * s, hy = my - 20 * s - br;
       ctx.beginPath(); ctx.moveTo(mx + 2 * s, my); ctx.lineTo(hx, hy); ctx.stroke();
-      ctx.beginPath(); ctx.arc(hx - 4 * s, hy - 6 * s, 24 * s, 0, TAU); ctx.stroke();
+      ctx.lineWidth = lw * 0.6;
+      ctx.beginPath(); ctx.arc(hx - 4 * s, hy - 6 * s, 21 * s, 0, TAU); ctx.stroke();
+      if (st.hair) {
+        ctx.lineWidth = lw * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(hx - 12 * s, hy - 22 * s);
+        ctx.quadraticCurveTo(hx - 44 * s, hy - 20 * s, hx - 62 * s, hy + 2 * s);
+        ctx.moveTo(hx - 18 * s, hy - 10 * s);
+        ctx.quadraticCurveTo(hx - 52 * s, hy, hx - 72 * s, hy + 22 * s);
+        ctx.moveTo(hx - 14 * s, hy + 2 * s);
+        ctx.quadraticCurveTo(hx - 38 * s, hy + 10 * s, hx - 54 * s, hy + 30 * s);
+        ctx.stroke();
+      }
+      ctx.lineWidth = lw * 0.95;
       if (st.eyes && st.eyes > 0.5) {
         ctx.shadowBlur = 0;
         ctx.fillStyle = '#0a0d12';
@@ -595,10 +609,10 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         ctx.fillStyle = pal.line;
         ctx.beginPath(); ctx.arc(hx - 16 * s, hy + 6 * s, 4 * s, 0.2, Math.PI - 0.4); ctx.stroke();
       }
-      const legEnd = mx + 130 * s;
-      ctx.beginPath(); ctx.moveTo(legEnd, my - 6 * s); ctx.lineTo(legEnd + 52 * s, my + 2 * s); ctx.lineTo(legEnd + 46 * s, my + 34 * s); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(legEnd + 6 * s, my + 8 * s); ctx.lineTo(legEnd + 66 * s, my + 16 * s); ctx.stroke();
-      const ankle = [legEnd + 48 * s, my + 24 * s];
+      const legEnd = mx + 152 * s;
+      ctx.beginPath(); ctx.moveTo(legEnd, my - 6 * s); ctx.lineTo(legEnd + 58 * s, my + 2 * s); ctx.lineTo(legEnd + 50 * s, my + 34 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(legEnd + 6 * s, my + 8 * s); ctx.lineTo(legEnd + 76 * s, my + 16 * s); ctx.stroke();
+      const ankle = [legEnd + 54 * s, my + 26 * s];
       // arms folded on chest
       ctx.beginPath(); ctx.moveTo(mx + 40 * s, my - 6 * s); ctx.lineTo(mx + 76 * s, my - 22 * s); ctx.stroke();
       ctx.restore();
@@ -622,6 +636,15 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     const footR = seg(hipW, hipY, Rh, legL, Rk, legS);
     ctx.lineWidth = lw * 1.05;
     ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+    if (st.dress) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-hipW - 4 * s, hipY - 6 * s);
+      ctx.lineTo(hipW + 4 * s, hipY - 6 * s);
+      ctx.lineTo(hipW + 24 * s, hipY + 92 * s * cr);
+      ctx.lineTo(-hipW - 24 * s, hipY + 92 * s * cr);
+      ctx.closePath(); ctx.fill();
+    }
     const shW = 20 * s * bw;
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
     const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
@@ -653,6 +676,19 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     const hr = 25 * s;
     ctx.strokeStyle = pal.line; ctx.fillStyle = pal.line;
     ctx.beginPath(); ctx.arc(0, headY, hr, 0, TAU); ctx.fill();
+    if (st.hair) {
+      const hd = st.facing || 1;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.85 * hd, headY - hr * 0.55);
+      ctx.quadraticCurveTo(-hr * 1.45 * hd, headY + hr * 0.5, -hr * 1.1 * hd, headY + hr * 3.3);
+      ctx.quadraticCurveTo(-hr * 0.62 * hd, headY + hr * 2.9, -hr * 0.5 * hd, headY + hr * 1.5);
+      ctx.quadraticCurveTo(-hr * 0.38 * hd, headY + hr * 0.3, -hr * 0.85 * hd, headY - hr * 0.55);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, headY - hr * 0.08, hr * 1.05, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.quadraticCurveTo(hr * 0.3 * hd, headY - hr * 1.14, -hr * 0.5 * hd, headY - hr * 1.05);
+      ctx.closePath(); ctx.fill();
+    }
     if (st.face === 'smile') {
       ctx.shadowBlur = 0;
       ctx.strokeStyle = '#0a0d12'; ctx.lineWidth = 4 * s;
@@ -755,15 +791,47 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.moveTo(m0 + 52 * cam.z, m1y + 90 * cam.z);
     ctx.lineTo(m0 + 20 * cam.z, m1y + 110 * cam.z);
     ctx.stroke();
-    // mattress
+    // mattress — dirty, stained, with a flat pillow and a thrown-off blanket
     const d0 = tx(MAT.x0), d1 = tx(MAT.x1), dt = ty(MAT.top), fl = ty(FLOOR);
-    ctx.fillStyle = opts.feed ? '#2e333b' : '#383e48';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse((d0 + d1) / 2, fl + 8 * cam.z, (d1 - d0) * 0.56, 15 * cam.z, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = opts.feed ? '#4b5058' : '#565c66';
     ctx.fillRect(d0, dt, d1 - d0, fl - dt);
-    ctx.fillStyle = 'rgba(20,24,30,0.6)';
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(d0, dt, d1 - d0, 7 * cam.z);
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 2 * cam.z;
+    for (let i = 1; i < 5; i++) {
+      const qx = d0 + (d1 - d0) * i / 5;
+      ctx.beginPath(); ctx.moveTo(qx, dt + 5 * cam.z); ctx.lineTo(qx + 6 * cam.z, fl); ctx.stroke();
+    }
     const sg = mulberry32(31);
-    for (let i = 0; i < 6; i++) {
-      const sxp = d0 + sg() * (d1 - d0), syp = dt + sg() * (fl - dt);
-      ctx.beginPath(); ctx.ellipse(sxp, syp, (14 + sg() * 26) * cam.z, (8 + sg() * 14) * cam.z, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 9; i++) {
+      const sxp = d0 + 24 * cam.z + sg() * (d1 - d0 - 48 * cam.z), syp = dt + 12 * cam.z + sg() * (fl - dt - 24 * cam.z);
+      const rw = (10 + sg() * 30) * cam.z, rh = (5 + sg() * 13) * cam.z;
+      ctx.fillStyle = i % 3 ? 'rgba(104,82,50,0.4)' : 'rgba(66,54,36,0.5)';
+      ctx.beginPath(); ctx.ellipse(sxp, syp, rw, rh, sg() * 1.2, 0, TAU); ctx.fill();
+      if (i % 3 === 0) { ctx.strokeStyle = 'rgba(56,46,30,0.55)'; ctx.lineWidth = 1.6 * cam.z; ctx.stroke(); }
+    }
+    ctx.fillStyle = opts.feed ? '#6a717c' : '#747b86';
+    ctx.beginPath();
+    ctx.moveTo(d0 + 8 * cam.z, dt + 14 * cam.z);
+    ctx.lineTo(d0 + 130 * cam.z, dt + 6 * cam.z);
+    ctx.lineTo(d0 + 136 * cam.z, dt + 34 * cam.z);
+    ctx.lineTo(d0 + 14 * cam.z, dt + 42 * cam.z);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillRect(d0 + 10 * cam.z, dt + 34 * cam.z, 126 * cam.z, 7 * cam.z);
+    ctx.fillStyle = opts.feed ? '#454e5e' : '#4d5666';
+    ctx.beginPath();
+    ctx.moveTo(d1 - 200 * cam.z, dt + 8 * cam.z);
+    ctx.quadraticCurveTo(d1 - 100 * cam.z, dt - 8 * cam.z, d1 - 4 * cam.z, dt + 6 * cam.z);
+    ctx.lineTo(d1 - 4 * cam.z, fl);
+    ctx.lineTo(d1 - 190 * cam.z, fl);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.8 * cam.z;
+    for (let i = 0; i < 3; i++) {
+      const bx = d1 - 180 * cam.z + i * 60 * cam.z;
+      ctx.beginPath(); ctx.moveTo(bx, dt + 12 * cam.z); ctx.quadraticCurveTo(bx + 14 * cam.z, dt + (22 + i * 14) * cam.z, bx, dt + (42 + i * 16) * cam.z); ctx.stroke();
     }
     ctx.fillStyle = '#22262e';
     ctx.fillRect(d0 + 10 * cam.z, fl, 14 * cam.z, 26 * cam.z);
@@ -822,37 +890,42 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     const c = STORY && STORY._chars ? STORY._chars.chip : null;
     if (!c || c.visible <= 0.01) return;
     const pal = opts.feed ? CHIP_PAL : CHIP_DARK;
-    const info = drawStick(ctx, { ...c, x: tx(c.x), y: ty(c.y), pose: c.pose, breath: Math.sin(t * (c.breathRate || 1.5)) * 2.2 * (c.h / 300) }, pal, t, 3);
-    // the ankle device — metal cuff, red LED. In Act 1 it reads as a prisoner tag.
+    const info = drawStick(ctx, { ...c, x: tx(c.x), y: ty(c.y), h: c.h * cam.z, pose: c.pose, breath: Math.sin(t * (c.breathRate || 1.5)) * 2.2 * (c.h / 300) * cam.z }, pal, t, 3);
+    // the ankle device — strap + small cuff, red LED. Scaled to the ankle, not the zoom.
     if (info && info.ankleW && c.device > 0.02) {
       const ax = info.ankleW[0], ay = info.ankleW[1];
+      ctx.fillStyle = '#3d444e';
+      ctx.fillRect(ax - 15 * cam.z, ay - 4 * cam.z, 30 * cam.z, 7 * cam.z);
       ctx.fillStyle = '#8b939e';
-      ctx.fillRect(ax - 13 * cam.z, ay - 12 * cam.z, 26 * cam.z, 20 * cam.z);
-      ctx.strokeStyle = '#4a525c'; ctx.lineWidth = 2.4 * cam.z;
-      ctx.strokeRect(ax - 13 * cam.z, ay - 12 * cam.z, 26 * cam.z, 20 * cam.z);
+      ctx.fillRect(ax - 8 * cam.z, ay - 9 * cam.z, 16 * cam.z, 12 * cam.z);
+      ctx.strokeStyle = '#4a525c'; ctx.lineWidth = 1.6 * cam.z;
+      ctx.strokeRect(ax - 8 * cam.z, ay - 9 * cam.z, 16 * cam.z, 12 * cam.z);
       const on = Math.sin(t * 2.4) > -0.2 ? 1 : 0.12;
       ctx.fillStyle = `rgba(255,58,58,${on})`;
-      ctx.shadowColor = '#ff2020'; ctx.shadowBlur = 12 * on;
-      ctx.beginPath(); ctx.arc(ax + 6 * cam.z, ay - 2 * cam.z, 4 * cam.z, 0, TAU); ctx.fill();
+      ctx.shadowColor = '#ff2020'; ctx.shadowBlur = 10 * on;
+      ctx.beginPath(); ctx.arc(ax + 4 * cam.z, ay - 3 * cam.z, 2.6 * cam.z, 0, TAU); ctx.fill();
       ctx.shadowBlur = 0;
     }
-    // her eyes, emissive in the dark
+    // her eyes, emissive in the dark (head position follows the pose)
     if (c.eyes > 0.02) {
-      const ex = tx(c.x) - 30 * (c.h / 300) * (c.facing || -1), ey = ty(c.y) - 268 * (c.h / 300);
+      const sE = (c.h / 300) * cam.z;
+      const lying = c.pose && c.pose.lie > 0.5;
+      const ex = lying ? tx(c.x) - 150 * sE : tx(c.x) - 30 * sE * (c.facing || -1);
+      const ey = lying ? ty(c.y) - 74 * sE : ty(c.y) - 268 * sE;
       ctx.save();
       ctx.globalAlpha = c.visible * c.eyes;
       ctx.fillStyle = '#cfe2ee';
       ctx.shadowColor = '#8fb8d8'; ctx.shadowBlur = 18;
-      ctx.beginPath(); ctx.arc(ex - 7 * (c.h / 300), ey, 3.6 * (c.h / 300), 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.arc(ex + 7 * (c.h / 300), ey, 3.6 * (c.h / 300), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - 7 * sE, ey, 3.6 * sE, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + 7 * sE, ey, 3.6 * sE, 0, TAU); ctx.fill();
       ctx.restore();
     }
   }
 
   // ── the viewer's dark bedroom ──
   const DESK = { x0: 180, x1: 1060, top: 700 };
-  const MON = { x: 620, y: 400, w: 380, h: 280 };
-  const MON2 = { x: 210, y: 505, w: 250, h: 185 };
+  const MON = { x: 570, y: 320, w: 520, h: 370 };
+  const MON2 = { x: 250, y: 555, w: 205, h: 132 };
   const CHAIRX = 520;
   const RDOOR = { x0: 1180, x1: 1290, top: 440 };
   const BED = { x0: 1420, x1: 1800 };
@@ -888,19 +961,53 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     ctx.moveTo(tx(CHAIRX - 20), ty(DESK.top + 30)); ctx.lineTo(tx(CHAIRX + 24), ty(DESK.top + 30));
     ctx.moveTo(tx(CHAIRX + 24), ty(DESK.top + 30)); ctx.lineTo(tx(CHAIRX + 24), fl);
     ctx.stroke();
-    // monitors: bezel + stand that reaches the desk
-    for (const m of [monRect, mon2Rect]) {
-      if (!m) continue;
+    // the research screen: a small monitor with bezel + stand on the desk
+    if (mon2Rect) {
       ctx.fillStyle = '#0c0f14';
-      ctx.fillRect(m.x - 8 * z, m.y - 8 * z, m.w + 16 * z, m.h + 16 * z);
+      ctx.fillRect(mon2Rect.x - 7 * z, mon2Rect.y - 7 * z, mon2Rect.w + 14 * z, mon2Rect.h + 14 * z);
       ctx.strokeStyle = '#2a313c'; ctx.lineWidth = 3 * z;
-      ctx.strokeRect(m.x - 8 * z, m.y - 8 * z, m.w + 16 * z, m.h + 16 * z);
+      ctx.strokeRect(mon2Rect.x - 7 * z, mon2Rect.y - 7 * z, mon2Rect.w + 14 * z, mon2Rect.h + 14 * z);
       ctx.fillStyle = '#1d232c';
-      ctx.fillRect(m.x + m.w / 2 - 12 * z, m.y + m.h, 24 * z, dt - (m.y + m.h) + 2 * z);
-      ctx.fillRect(m.x + m.w / 2 - 34 * z, dt - 4 * z, 68 * z, 6 * z);
+      ctx.fillRect(mon2Rect.x + mon2Rect.w / 2 - 10 * z, mon2Rect.y + mon2Rect.h, 20 * z, dt - (mon2Rect.y + mon2Rect.h) + 2 * z);
+      ctx.fillRect(mon2Rect.x + mon2Rect.w / 2 - 28 * z, dt - 4 * z, 56 * z, 5 * z);
     }
-    // main monitor content
-    if (monRect && R.monOn > 0.02) drawMonitorFeed(ctx, t, R, monRect);
+    // the stream: projected onto the wall by a short-throw projector on the desk
+    if (monRect && R.monOn > 0.02) {
+      drawMonitorFeed(ctx, t, R, monRect);
+      const lx = tx(985), ly = dt - 12 * z;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bg = ctx.createLinearGradient(lx, ly, monRect.x + monRect.w * 0.4, monRect.y);
+      bg.addColorStop(0, `rgba(214,230,246,${0.3 * R.monOn})`);
+      bg.addColorStop(1, 'rgba(214,230,246,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(monRect.x, monRect.y);
+      ctx.lineTo(monRect.x + monRect.w, monRect.y);
+      ctx.closePath(); ctx.fill();
+      const rg2 = mulberry32(9);
+      ctx.fillStyle = `rgba(220,232,244,${0.35 * R.monOn})`;
+      for (let i = 0; i < 14; i++) {
+        const bp = 0.15 + rg2() * 0.85;
+        const bx2 = lx + (monRect.x + monRect.w * rg2() - lx) * bp;
+        const by2 = ly + (monRect.y - ly) * bp + Math.sin(t * 1.7 + i * 2.1) * 4 * z;
+        ctx.fillRect(bx2, by2, 2.4 * z, 2.4 * z);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = 'rgba(190,215,240,0.8)'; ctx.shadowBlur = 18 * z;
+      ctx.strokeStyle = 'rgba(214,226,240,0.3)'; ctx.lineWidth = 2 * z;
+      ctx.strokeRect(monRect.x, monRect.y, monRect.w, monRect.h);
+      ctx.restore();
+    }
+    // projector body on the desk
+    ctx.fillStyle = '#22272f';
+    ctx.fillRect(tx(962), dt - 20 * z, 72 * z, 20 * z);
+    ctx.fillStyle = '#39424e';
+    ctx.fillRect(tx(972), dt - 24 * z, 26 * z, 4 * z);
+    ctx.fillStyle = '#c8d4de';
+    ctx.beginPath(); ctx.arc(tx(972), dt - 10 * z, 5 * z, 0, TAU); ctx.fill();
     // second monitor (research: map / police report)
     if (mon2Rect && R.mon2On > 0.02) drawSecondScreen(ctx, t, R, mon2Rect);
     // door
@@ -958,6 +1065,19 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     // phosphor scanlines over the monitor
     ctx.fillStyle = 'rgba(0,0,0,0.16)';
     for (let y = m.y; y < m.y + m.h; y += 3) ctx.fillRect(m.x, y, m.w, 1);
+    // stream UI pinned to the display in screen space — clipped, so it can never spill outside
+    ctx.save();
+    ctx.beginPath(); ctx.rect(m.x, m.y, m.w, m.h); ctx.clip();
+    const bh = Math.min(54, Math.max(24, m.h * 0.085));
+    ctx.fillStyle = 'rgba(6,8,12,0.85)';
+    ctx.fillRect(m.x, m.y, m.w, bh);
+    ctx.fillStyle = '#ff4040';
+    ctx.beginPath(); ctx.arc(m.x + bh * 0.55, m.y + bh / 2, Math.max(3, bh * 0.18), 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e8e8e8'; ctx.font = `bold ${Math.round(bh * 0.46)}px Arial`; ctx.textAlign = 'left';
+    ctx.fillText(R.streamTitle, m.x + bh, m.y + bh * 0.67);
+    ctx.fillStyle = '#7d8a96'; ctx.font = `${Math.round(bh * 0.4)}px Arial`; ctx.textAlign = 'right';
+    ctx.fillText(R.viewers + ' watching', m.x + m.w - 12, m.y + bh * 0.67);
+    ctx.restore();
   }
 
   function drawSecondScreen(ctx, t, R, m) {
@@ -979,25 +1099,25 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
     if (R.mon2Mode > 0.5 && R.mon2Mode < 1.5) {
       // street view: a grim building block + pin
       ctx.fillStyle = '#1a2029';
-      ctx.fillRect(m.x + 30, m.y + 60, 120, m.h - 90);
-      ctx.fillRect(m.x + 165, m.y + 90, 90, m.h - 120);
+      ctx.fillRect(m.x + 22, m.y + 50, 84, m.h - 72);
+      ctx.fillRect(m.x + 118, m.y + 72, 62, m.h - 94);
       ctx.fillStyle = '#10141a';
-      for (let i = 0; i < 8; i++) ctx.fillRect(m.x + 44, m.y + 74 + i * 22, 16, 10);
+      for (let i = 0; i < 4; i++) ctx.fillRect(m.x + 32, m.y + 60 + i * 16, 14, 8);
       ctx.fillStyle = '#d93434';
-      ctx.beginPath(); ctx.arc(m.x + 210, m.y + 110, 9, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#9fb2c4'; ctx.font = '13px Arial'; ctx.textAlign = 'left';
+      ctx.beginPath(); ctx.arc(m.x + 150, m.y + 86, 8, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#9fb2c4'; ctx.font = '12px Arial'; ctx.textAlign = 'left';
       ctx.fillText('37 CARROW RD', m.x + 12, m.y + 18);
     } else if (R.mon2Mode >= 1.5) {
       // police report
       ctx.fillStyle = '#d8d5cc';
-      ctx.fillRect(m.x + 26, m.y + 22, m.w - 52, m.h - 44);
-      ctx.fillStyle = '#3a4048'; ctx.font = 'bold 14px Arial'; ctx.textAlign = 'left';
-      ctx.fillText('MISSING PERSONS — CASE DISMISSED', m.x + 40, m.y + 52);
-      ctx.fillStyle = '#6a707a'; ctx.font = '11px Arial';
-      ctx.fillText('"no evidence of abduction"', m.x + 40, m.y + 76);
-      ctx.fillText('"file closed 3 months ago"', m.x + 40, m.y + 94);
-      ctx.strokeStyle = '#b03030'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(m.x + 40, m.y + 108); ctx.lineTo(m.x + 150, m.y + 96); ctx.stroke();
+      ctx.fillRect(m.x + 14, m.y + 14, m.w - 28, m.h - 28);
+      ctx.fillStyle = '#3a4048'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'left';
+      ctx.fillText('MISSING — CASE DISMISSED', m.x + 22, m.y + 38);
+      ctx.fillStyle = '#6a707a'; ctx.font = '9px Arial';
+      ctx.fillText('"no evidence of abduction"', m.x + 22, m.y + 60);
+      ctx.fillText('"file closed 3 months ago"', m.x + 22, m.y + 76);
+      ctx.strokeStyle = '#b03030'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(m.x + 22, m.y + 88); ctx.lineTo(m.x + 118, m.y + 78); ctx.stroke();
     }
     ctx.restore();
   }
@@ -1099,6 +1219,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         })(),
         device: c.deviceKf ? kfVal(c.deviceKf, t, 0) : 0,
         breathRate: c.breathRate || 1.5,
+        hair: c.hair, dress: c.dress,
       };
     }
     S._chars = chars;
@@ -1122,7 +1243,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
         const c = chars[name];
         if (!c || c.visible <= 0.01) continue;
         const sx = (c.x - cam.cx) * cam.z + W / 2, sy = FLOOR - (FLOOR - c.y) * cam.z;
-        const info = drawStick(ctx, { ...c, x: sx, y: sy, torchDir: c.facing || 1 }, VIEWER_PAL, t, 5);
+        const info = drawStick(ctx, { ...c, x: sx, y: sy, h: c.h * cam.z, torchDir: c.facing || 1 }, VIEWER_PAL, t, 5);
         if (c.acc.includes('torch') && info && info.tipW && R.torchA > 0.02) {
           beam(ctx, info.tipW[0], info.tipW[1], c.facing || 1, c.h / 300 * cam.z, R.torchA);
           c._beam = { x: info.tipW[0] + (c.facing || 1) * 560 * (c.h / 300) * cam.z, y: info.tipW[1] };
@@ -1142,7 +1263,7 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       const c = chars.viewer;
       if (c && c.visible > 0.01) {
         const sx = (c.x - cam.cx) * cam.z + W / 2, sy = FLOOR - (FLOOR - c.y) * cam.z;
-        const info = drawStick(ctx, { ...c, x: sx, y: sy, torchDir: c.facing || 1 }, VIEWER_PAL, t, 5);
+        const info = drawStick(ctx, { ...c, x: sx, y: sy, h: c.h * cam.z, torchDir: c.facing || 1 }, VIEWER_PAL, t, 5);
         if (c.acc.includes('torch') && info && info.tipW && R.torchA > 0.02) {
           beam(ctx, info.tipW[0], info.tipW[1], c.facing || 1, c.h / 300 * cam.z, R.torchA);
           c._beam = { x: info.tipW[0] + (c.facing || 1) * 560 * (c.h / 300) * cam.z, y: info.tipW[1] };
@@ -1152,10 +1273,12 @@ if (typeof window !== 'undefined') window.__STORY__ = S;
       if (chip && chip.visible > 0.01) {
         const sx = (chip.x - cam.cx) * cam.z + W / 2, sy = FLOOR - (FLOOR - chip.y) * cam.z;
         const cpal = chip.palKf ? (kfVal(chip.palKf, t, 0) > 0.5 ? CHIP_PAL : CHIP_DARK) : CHIP_DARK;
-        const info = drawStick(ctx, { ...chip, x: sx, y: sy, torchDir: chip.facing || 1 }, cpal, t, 3);
+        const info = drawStick(ctx, { ...chip, x: sx, y: sy, h: chip.h * cam.z, torchDir: chip.facing || 1 }, cpal, t, 3);
         if (info && info.ankleW && chip.device > 0.02) {
+          ctx.fillStyle = '#3d444e';
+          ctx.fillRect(info.ankleW[0] - 15 * cam.z, info.ankleW[1] - 4 * cam.z, 30 * cam.z, 7 * cam.z);
           ctx.fillStyle = '#8b939e';
-          ctx.fillRect(info.ankleW[0] - 13 * cam.z, info.ankleW[1] - 12 * cam.z, 26 * cam.z, 20 * cam.z);
+          ctx.fillRect(info.ankleW[0] - 8 * cam.z, info.ankleW[1] - 9 * cam.z, 16 * cam.z, 12 * cam.z);
         }
         if (chip.eyes > 0.02 && chip.face !== 'smile') {
           ctx.save();
