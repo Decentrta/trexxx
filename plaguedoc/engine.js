@@ -19,6 +19,23 @@ const {
 
 const TV = { x: 1150, y: 608, w: 290, h: 184 };
 
+// ── type system: uppercase + letter-tracking (suspense captions/cards) ──
+function trackedWidth(ctx, txt, tr) {
+  const chars = [...txt];
+  return chars.reduce((s, ch) => s + ctx.measureText(ch).width, 0) + tr * Math.max(0, chars.length - 1);
+}
+function tracked(ctx, txt, x, y, tr) {
+  const chars = [...txt];
+  let cx = x - trackedWidth(ctx, txt, tr) / 2;
+  const prev = ctx.textAlign;
+  ctx.textAlign = 'left';
+  for (const ch of chars) {
+    ctx.fillText(ch, cx, y);
+    cx += ctx.measureText(ch).width + tr;
+  }
+  ctx.textAlign = prev;
+}
+
 // ── the plague doctor mask; watcher pose drawn inside the left lens ──
 function drawMask(ctx, cx, cy, s, watcher, t) {
   ctx.save();
@@ -176,14 +193,20 @@ function drawPhotoPanel(ctx, t, idx) {
   ctx.quadraticCurveTo(cx + hgt * 0.26, baseY - hgt * 0.6, cx + hgt * 0.3, baseY);
   ctx.closePath(); ctx.fill();
   ctx.textAlign = 'center';
-  ctx.font = 'bold 30px Arial'; ctx.fillStyle = '#d93434';
-  ctx.fillText('MISSING', 960, 200);
-  ctx.font = 'bold 44px Arial'; ctx.fillStyle = '#cfc9b8';
-  ctx.fillText(p.name, 960, 260);
-  ctx.font = '26px Arial'; ctx.fillStyle = '#79828d';
-  ctx.fillText(p.year, 960, 300);
-  ctx.font = '20px Arial'; ctx.fillStyle = '#5a626d';
-  ctx.fillText('photograph recovered from the audio track', 960, 1006);
+  ctx.font = 'bold 54px Arial';
+  ctx.shadowColor = '#d93434'; ctx.shadowBlur = 22;
+  ctx.fillStyle = '#d93434';
+  tracked(ctx, 'MISSING', 960, 210, 12);
+  ctx.shadowBlur = 0;
+  ctx.font = 'bold 62px Arial';
+  ctx.fillStyle = '#cfc9b8';
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 10;
+  tracked(ctx, p.name, 960, 282, 3);
+  ctx.font = '28px Arial'; ctx.fillStyle = '#79828d';
+  tracked(ctx, p.year, 960, 330, 5);
+  ctx.shadowBlur = 0;
+  ctx.font = '19px Arial'; ctx.fillStyle = '#5a626d';
+  tracked(ctx, 'PHOTOGRAPH RECOVERED FROM THE AUDIO TRACK', 960, 1006, 2);
 }
 
 // ── apartment ──
@@ -452,11 +475,25 @@ function renderFrame(ctx, t, S) {
     const c = Array.isArray(c0) ? { t: c0[0], txt: c0[1], d: c0[2], col: c0[3] } : c0;
     if (t >= c.t && t < c.t + c.d) {
       const a = clamp(Math.min((t - c.t) / 0.35, (c.t + c.d - t) / 0.35), 0, 1);
-      ctx.font = '26px Arial';
-      ctx.fillStyle = c.col || '#cfd4c9';
-      ctx.globalAlpha = a * 0.92;
-      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
-      ctx.fillText(c.txt, 960, 1006);
+      const red = c.col === '#d93434';
+      const col = c.col || '#cfd4c9';
+      const up = c.txt.toUpperCase();
+      const fs = 40, tr = 4, rise = (1 - clamp((t - c.t) / 0.4, 0, 1)) * 14;
+      ctx.font = `bold ${fs}px Arial`;
+      const tw = trackedWidth(ctx, up, tr);
+      const by = 1006 + rise;
+      ctx.globalAlpha = a * 0.55;
+      ctx.fillStyle = '#010203';
+      ctx.fillRect(960 - tw / 2 - 34, by - fs + 8, tw + 68, fs + 26);
+      if (red) {
+        ctx.fillStyle = '#d93434';
+        ctx.fillRect(960 - tw / 2 - 34, by + fs + 20, 56, 3);
+      }
+      ctx.globalAlpha = a;
+      ctx.shadowColor = red ? 'rgba(217,52,52,0.8)' : 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = red ? 20 : 12;
+      ctx.fillStyle = col;
+      tracked(ctx, up, 960, by, tr);
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
   }
@@ -468,17 +505,28 @@ function renderFrame(ctx, t, S) {
       ctx.fillStyle = ch.noHead ? `rgba(2,3,4,${0.94 * Math.min(1, p * 1.6) * out})` : `rgba(2,3,4,${0.55 * p * out})`;
       ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = p;
-      let fs = ch.noHead ? 62 : 46;
+      const red = !!ch.red;
+      let fs = ch.noHead ? 74 : 58;
+      const tr = 6;
       ctx.font = `bold ${fs}px Arial`;
-      while (fs > 24 && ctx.measureText(ch.txt).width > W * 0.86) { fs -= 3; ctx.font = `bold ${fs}px Arial`; }
-      ctx.fillStyle = ch.red ? '#d93434' : '#e5e0d1';
-      ctx.fillText(ch.txt, 960, ch.noHead ? 512 : 470);
+      const up = ch.txt.toUpperCase();
+      while (fs > 30 && trackedWidth(ctx, up, tr) > W * 0.88) { fs -= 3; ctx.font = `bold ${fs}px Arial`; }
+      ctx.shadowColor = red ? 'rgba(217,52,52,0.85)' : 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = red ? 26 : 14;
+      ctx.fillStyle = red ? '#d93434' : '#e5e0d1';
+      tracked(ctx, up, 960, ch.noHead ? 512 : 462, tr);
+      ctx.shadowBlur = 0;
+      if (red) {
+        ctx.fillStyle = '#d93434';
+        ctx.fillRect(930, (ch.noHead ? 540 : 490), 60, 4);
+      }
       if (ch.sub) {
-        let fs2 = 27;
+        let fs2 = 30, tr2 = 5;
         ctx.font = `${fs2}px Arial`;
-        while (fs2 > 15 && ctx.measureText(ch.sub).width > W * 0.86) { fs2 -= 2; ctx.font = `${fs2}px Arial`; }
+        const up2 = ch.sub.toUpperCase();
+        while (fs2 > 18 && trackedWidth(ctx, up2, tr2) > W * 0.88) { fs2 -= 2; ctx.font = `${fs2}px Arial`; }
         ctx.fillStyle = '#8d968f';
-        ctx.fillText(ch.sub, 960, ch.noHead ? 568 : 522);
+        tracked(ctx, up2, 960, ch.noHead ? 580 : 528, tr2);
       }
       ctx.globalAlpha = 1;
     }
