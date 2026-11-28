@@ -90,13 +90,22 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   ctx.lineTo(hx + 128 * s, hy + 20 * s);
   ctx.lineTo(hx + 62 * s, hy + 20 * s);
   ctx.closePath(); ctx.fill();
+  // neck — solidly joins the head to the torso
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 13 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx + 8 * s, hy - 6 * s); ctx.lineTo(hx + 40 * s, hy); ctx.stroke();
   // torso + arms
   ctx.strokeStyle = WHITE; ctx.lineWidth = 14 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 44 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 34 * s, hy); ctx.lineTo(hx + 140 * s, hy + 2 * s); ctx.stroke();
   ctx.lineWidth = 8 * s;
-  ctx.beginPath(); ctx.moveTo(hx + 70 * s, hy + 2 * s); ctx.lineTo(hx + 58 * s, hy + 30 * s);
-  ctx.moveTo(hx + 118 * s, hy + 2 * s); ctx.lineTo(hx + 132 * s, hy + 28 * s); ctx.stroke();
-  // head, tilted toward viewer so the face reads at small size
+  ctx.beginPath(); ctx.moveTo(hx + 70 * s, hy + 2 * s); ctx.lineTo(hx + 56 * s, hy + 30 * s);
+  ctx.moveTo(hx + 118 * s, hy + 2 * s); ctx.lineTo(hx + 134 * s, hy + 28 * s); ctx.stroke();
+  // hands — visible at thumbnail size
+  ctx.fillStyle = WHITE;
+  ctx.beginPath();
+  ctx.arc(hx + 55 * s, hy + 32 * s, 6.5 * s, 0, TAU);
+  ctx.arc(hx + 136 * s, hy + 30 * s, 6.5 * s, 0, TAU);
+  ctx.fill();
+  // head, overlapping the neck so nothing can detach
   ctx.fillStyle = WHITE;
   ctx.beginPath(); ctx.arc(hx, hy - 4 * s, headR, 0, TAU); ctx.fill();
   // eyes — two dark dots facing the camera
