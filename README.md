@@ -105,3 +105,35 @@ node voice/render.js    # full re-render: audio.wav + voice.mp4 (needs ffmpeg)
 Edit `voice/story.js` (keyframe arrays for chars/flags/shots/captions), then
 re-render. Poses live in `voice/rig.js`; worlds and overlays in `voice/engine.js`.
 
+## THE LONELIEST LIGHTHOUSE
+
+A standalone 6-minute stickman horror thriller in `lighthouse/` — six acts: the
+isolation, the transmission, the archive, the fog, the breach, the finale. One
+keeper in a raincoat, one interior world (desk, radio, logbook, window, mirror,
+iron lever), green glowing fog with the drowned walking in sync, and a mirror
+with no reflection. Shares the tuned stickman rig from `voice/` (IK leg planting,
+no-slip gait, stance gating) with a keeper/drowned palette and a raincoat accessory.
+
+Files:
+
+- `lighthouse/lighthouse.mp4` — final render, 1920×1080, 30 fps, 6:00, H.264 + AAC (~54 MB)
+- `lighthouse/thumbnail.jpg` — poster frame (t=326, the empty mirror + titles)
+- `lighthouse/index.html` — player page for the MP4
+- `lighthouse/preview.html` — interactive canvas preview (play/pause + scrub, no audio)
+- `lighthouse/rig.js` — stickman rig (voice lineage) + keeper/drowned palettes, coat, lever/hands poses
+- `lighthouse/engine.js` — lighthouse interior world, drowned rows, fog/sunrise window views, radio UI, log overlays
+- `lighthouse/story.js` — full 360 s timeline (chars, shots, flags, captions, cues)
+- `lighthouse/audio.js` — procedural soundtrack: waves/rain/hum/calm beds + radio voices, shanty, door splinters, gulls
+- `lighthouse/render.js` — audio synthesis + ffmpeg rawvideo pipe → lighthouse.mp4
+- `lighthouse/sweep.js` / `probe1.js` / `crop.js` / `thumb.js` — QA sweep, 14 geometry probes, JPEG crops, thumbnail
+- `lighthouse/build.js` — preview.html driver
+
+Commands (run from the repo root; deps already in root `package.json`):
+
+```bash
+node lighthouse/sweep.js     # 206-frame render sweep, expects 0 errors
+node lighthouse/probe1.js    # 14 geometry probes (plants, mic/lever reaches)
+node lighthouse/thumb.js     # regenerate thumbnail.jpg
+node lighthouse/render.js    # full re-render: audio.wav + lighthouse.mp4 (needs ffmpeg)
+```
+
