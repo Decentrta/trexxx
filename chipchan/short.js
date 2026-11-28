@@ -21,8 +21,15 @@ const SS = 2;                          // supersample factor
 const RW = 1920 * SS, RH = 1080 * SS;  // 3840x2160 render
 const WIN_W = 608;                     // crop width in 1920-space (9:16 of 1080)
 
-// crop-window centers (1920-space) — follows the action, snaps on cuts
-const WIN = [[0, 960], [4.6, 960], [19.8, 1130], [20, 684], [36, 684], [40, 1000]];
+// crop-window centers (1920-space) — follows the action, snaps on cuts.
+// Chat beats: the window whips onto the live-chat column so viewers read the
+// comments full-screen (the hook), then whips back for the ankle-chip zoom.
+const WIN = [
+  [0, 960], [4.6, 960], [19.8, 1130], [20, 684],
+  [21.5, 684], [23, 1616], [25.2, 1616], [26.2, 684],
+  [33, 684], [34.2, 1616], [35.8, 1616], [36, 684],
+  [38, 684], [40, 1000],
+];
 function winCenter(t) {
   for (let i = 0; i < WIN.length - 1; i++) {
     const a = WIN[i], b = WIN[i + 1];
