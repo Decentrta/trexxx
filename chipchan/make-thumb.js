@@ -271,8 +271,8 @@ function thumbShort(file) {
   bg(ctx, W, H);
   // centered composition — safe band is roughly y 225..1695
   mattress(ctx, 70, 1010, 1030, 1250, 3.2, { px: 96, pw: 250, bx0: 640, bt: 920 });
-  girlLying(ctx, 170, 930, 2.6, true);
-  ankleCuff(ctx, 170 + 250 * 2.6, 930 + 8 * 2.6, 2.6, 1.6);
+  girlLying(ctx, 170, 978, 2.6, true);
+  ankleCuff(ctx, 170 + 250 * 2.6, 978 + 8 * 2.6, 2.6, 1.6);
   const spill = ctx.createRadialGradient(760, 950, 20, 760, 950, 340);
   spill.addColorStop(0, 'rgba(224,35,35,0.11)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
   ctx.fillStyle = spill; ctx.fillRect(240, 520, 640, 900);
