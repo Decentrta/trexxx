@@ -125,24 +125,25 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
     ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
     ctx.stroke();
   }
-  // long hair draping down from the head and pooling on the pillow
+  // long hair — pooling BEHIND the head (away from the face), drawn first so
+  // the head always covers its inner edge
   ctx.fillStyle = '#d4dae3';
   ctx.beginPath();
-  ctx.moveTo(hx - 6 * s, hy - 20 * s);
-  ctx.quadraticCurveTo(hx - 28 * s, hy - 24 * s, hx - 42 * s, hy - 12 * s);
-  ctx.quadraticCurveTo(hx - 54 * s, hy + 2 * s, hx - 50 * s, hy + 22 * s);
-  ctx.quadraticCurveTo(hx - 34 * s, hy + 34 * s, hx - 14 * s, hy + 30 * s);
-  ctx.quadraticCurveTo(hx - 2 * s, hy + 22 * s, hx - 4 * s, hy + 4 * s);
+  ctx.moveTo(hx - 12 * s, hy - 20 * s);
+  ctx.quadraticCurveTo(hx - 34 * s, hy - 24 * s, hx - 48 * s, hy - 12 * s);
+  ctx.quadraticCurveTo(hx - 60 * s, hy + 2 * s, hx - 56 * s, hy + 22 * s);
+  ctx.quadraticCurveTo(hx - 42 * s, hy + 34 * s, hx - 24 * s, hy + 30 * s);
+  ctx.quadraticCurveTo(hx - 14 * s, hy + 22 * s, hx - 16 * s, hy + 4 * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#c6cdd8'; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
     const off = i * 6 * s;
     ctx.beginPath();
-    ctx.moveTo(hx - 10 * s, hy - 16 * s + off * 0.6);
-    ctx.quadraticCurveTo(hx - 30 * s, hy - 4 * s + off, hx - 40 * s, hy + 14 * s + off * 0.8);
+    ctx.moveTo(hx - 20 * s, hy - 16 * s + off * 0.6);
+    ctx.quadraticCurveTo(hx - 38 * s, hy - 4 * s + off, hx - 48 * s, hy + 14 * s + off * 0.8);
     ctx.stroke();
   }
-  ctx.beginPath(); ctx.arc(hx, hy - 6 * s, headR * 0.96, Math.PI * 0.9, Math.PI * 1.95); ctx.stroke();
+  // head, overlapping the neck so nothing can detach
 }
 
 // ankle monitor with a heavily boosted glowing red LED — the one warm light
