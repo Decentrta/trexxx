@@ -67,3 +67,15 @@ idle/pointDoor/hesitate/weapon/strike/shock/smash/reach/push/unmask/kneel/…),
 Days 1–5: Mon–Fri (Season One arc per the original blueprint).
 Days 6–15: the follow-on drop (2/day or daily to stretch the run).
 `season1-full-16x9.mp4`: the Saturday long-form for the main channel.
+
+## demo/ — THE NIGHT SHIFT (filmkit style demo)
+
+A 60-second demo built from `filmkit/` (see that folder's README/AGENTS.md) —
+one room, one hanging bulb, one door. Showcases the kit's style end to end:
+planted IK gait, pose-driven acting (stand/walk/sit/write/shock/frozen),
+light-out story beat, procedural audio beds + cues (hum, pad, wind, pops,
+knocks, whisper), grain/vignette grade, chapter card, iris-out.
+
+- `demo/demo.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 60.00 s
+- `demo/index.html` — MP4 player page · `demo/preview.html` — silent canvas player
+- QA: `node demo/sweep.js` → 0 errors · `node demo/probe1.js` → 5/5 PASS
