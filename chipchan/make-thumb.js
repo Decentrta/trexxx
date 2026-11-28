@@ -111,20 +111,27 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   // head, overlapping the neck so nothing can detach
   ctx.fillStyle = WHITE;
   ctx.beginPath(); ctx.arc(hx, hy - 4 * s, headR, 0, TAU); ctx.fill();
-  // eyes — two dark dots facing the camera
+  // face — tilted with the head (crown leans back-left), eyes on the rotated
+  // eye-line so they sit naturally below the crown, clear of the hair
+  ctx.save();
+  ctx.translate(hx, hy - 4 * s);
+  ctx.rotate(-0.38);
   if (eyeOpen) {
     ctx.fillStyle = '#0d1016';
     ctx.beginPath();
-    ctx.arc(hx - 7 * s, hy - 8 * s, 2.6 * s, 0, TAU);
-    ctx.arc(hx + 7 * s, hy - 8 * s, 2.6 * s, 0, TAU);
+    ctx.arc(-8 * s, -3 * s, 2.6 * s, 0, TAU);
+    ctx.arc(8 * s, -3 * s, 2.6 * s, 0, TAU);
     ctx.fill();
   } else {
-    ctx.strokeStyle = '#0d1016'; ctx.lineWidth = 2 * s;
+    ctx.strokeStyle = '#0d1016'; ctx.lineWidth = 2 * s; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(hx - 11 * s, hy - 8 * s); ctx.lineTo(hx - 3 * s, hy - 8 * s);
-    ctx.moveTo(hx + 3 * s, hy - 8 * s); ctx.lineTo(hx + 11 * s, hy - 8 * s);
+    ctx.moveTo(-12 * s, -3 * s); ctx.lineTo(-4 * s, -3 * s);
+    ctx.moveTo(4 * s, -3 * s); ctx.lineTo(12 * s, -3 * s);
     ctx.stroke();
   }
+  ctx.strokeStyle = 'rgba(13,16,22,0.5)'; ctx.lineWidth = 1.6 * s;
+  ctx.beginPath(); ctx.moveTo(2 * s, 9 * s); ctx.lineTo(9 * s, 10 * s); ctx.stroke();
+  ctx.restore();
   // long dark hair — a clearly visible sweep from the crown down the back of
   // the head, tapering at the neck/shoulder. Drawn before the head so its
   // inner edge stays hidden behind it.
@@ -134,8 +141,8 @@ function girlLying(ctx, hx, hy, s, eyeOpen) {
   ctx.quadraticCurveTo(hx - 16 * s, hy - 31 * s, hx - 32 * s, hy - 22 * s);
   ctx.quadraticCurveTo(hx - 46 * s, hy - 11 * s, hx - 48 * s, hy + 4 * s);
   ctx.quadraticCurveTo(hx - 44 * s, hy + 20 * s, hx - 28 * s, hy + 24 * s);
-  ctx.quadraticCurveTo(hx - 16 * s, hy + 25 * s, hx - 10 * s, hy + 8 * s);
-  ctx.quadraticCurveTo(hx - 12 * s, hy - 8 * s, hx - 6 * s, hy - 16 * s);
+  ctx.quadraticCurveTo(hx - 20 * s, hy + 25 * s, hx - 14 * s, hy + 8 * s);
+  ctx.quadraticCurveTo(hx - 16 * s, hy - 8 * s, hx - 12 * s, hy - 16 * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#7e8896'; ctx.lineWidth = 4 * s; ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
