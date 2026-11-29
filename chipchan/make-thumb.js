@@ -68,17 +68,18 @@ function mattress(ctx, x0, x1, top, floor, z, opts) {
   const bt = opts.bt != null ? opts.bt : top - 24 * z;
   ctx.fillStyle = '#6d7580';
   ctx.fillRect(px0, top - 16 * z, pw, 18 * z);
-  ctx.fillStyle = '#4a5468';
+  ctx.fillStyle = opts.bcol || '#4a5468';
   ctx.beginPath();
   ctx.moveTo(b0, top - 6 * z);
   ctx.lineTo(x1 - 4 * z, bt);
   ctx.lineTo(x1 - 4 * z, top + 26 * z);
   ctx.lineTo(b0 + 20 * z, top + 18 * z);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(20,24,32,0.6)'; ctx.lineWidth = 2 * z;
+  ctx.strokeStyle = 'rgba(15,19,27,0.85)'; ctx.lineWidth = 3.2 * z;
   ctx.beginPath();
   ctx.moveTo(b0 + 12 * z, top + 2 * z); ctx.lineTo(b0 + 70 * z, bt + 14 * z);
   ctx.moveTo(b0 + 30 * z, top + 14 * z); ctx.lineTo(b0 + 90 * z, top + 4 * z);
+  ctx.moveTo(b0 + 50 * z, bt + 4 * z); ctx.lineTo(b0 + 20 * z, top + 24 * z);
   ctx.stroke();
 }
 
@@ -170,9 +171,9 @@ function ankleCuff(ctx, ax, ay, z, glowBoost) {
   // layered glow: wide halo -> mid -> core
   const boost = glowBoost || 1;
   const layers = [
-    [r * 11 * boost, 'rgba(224,35,35,0.30)'],
-    [r * 5.5 * boost, 'rgba(230,40,38,0.5)'],
-    [r * 2.8 * boost, 'rgba(255,90,64,0.75)'],
+    [r * 11 * boost, 'rgba(224,35,35,0.26)'],
+    [r * 5.5 * boost, 'rgba(230,40,38,0.44)'],
+    [r * 2.8 * boost, 'rgba(255,90,64,0.68)'],
   ];
   for (const [rad, col] of layers) {
     const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, rad);
@@ -181,7 +182,7 @@ function ankleCuff(ctx, ax, ay, z, glowBoost) {
   }
   // glow spills onto the mattress
   const pool = ctx.createRadialGradient(lx, ly + 26 * z, 4, lx, ly + 26 * z, 52 * z * boost);
-  pool.addColorStop(0, 'rgba(224,35,35,0.32)'); pool.addColorStop(1, 'rgba(224,35,35,0)');
+  pool.addColorStop(0, 'rgba(224,35,35,0.26)'); pool.addColorStop(1, 'rgba(224,35,35,0)');
   ctx.fillStyle = pool; ctx.beginPath(); ctx.ellipse(lx, ly + 26 * z, 52 * z * boost, 20 * z * boost, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#ff5a4a';
   ctx.beginPath(); ctx.arc(lx, ly, r, 0, TAU); ctx.fill();
@@ -234,40 +235,40 @@ function thumbLong(file) {
   const W = 1280, H = 720;
   const c = new Canvas(W, H), ctx = c.getContext('2d');
   bg(ctx, W, H);
-  mattress(ctx, 60, 690, 520, 620, 1.5);
-  girlLying(ctx, 150, 495, 1.6, false);
-  ankleCuff(ctx, 550, 505, 1.6, 1.7);
-  // chat wall panel on the right
-  const px = 830, pw = 380;
+  // tight framing: bed + ankle monitor fill the left two-thirds
+  mattress(ctx, 20, 800, 470, 640, 2.0, { px: 30, pw: 290, bx0: 560, bt: 320 });
+  girlLying(ctx, 170, 427, 2.15, false);
+  ankleCuff(ctx, 170 + 250 * 2.15, 427 + 8 * 2.15, 2.15, 1.8);
+  // chat wall panel on the right — big enough to read on a phone
+  const px = 850, pw = 396;
   ctx.fillStyle = 'rgba(6,8,12,0.88)';
   ctx.fillRect(px, 96, pw, 540);
   ctx.strokeStyle = 'rgba(90,100,115,0.35)'; ctx.lineWidth = 2;
   ctx.strokeRect(px, 96, pw, 540);
-  ctx.font = 'bold 21px Arial'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#7d8a96'; ctx.fillText('LIVE CHAT', px + 22, 134);
+  ctx.font = 'bold 26px Arial'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#7d8a96'; ctx.fillText('LIVE CHAT', px + 22, 138);
   ctx.strokeStyle = 'rgba(90,100,115,0.3)';
-  ctx.beginPath(); ctx.moveTo(px + 20, 148); ctx.lineTo(px + pw - 20, 148); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px + 20, 154); ctx.lineTo(px + pw - 20, 154); ctx.stroke();
   const msgs = [
     ['look at her ankle', '#c4ccd8'],
     ['she never moves', '#8d99a9'],
-    ['is she ok??', '#c4ccd8'],
-    ['its a prop. its always a prop', '#8d99a9'],
-    ['no wellness checks. read the rules', RED],
-    ['day 412 of this stream', '#8d99a9'],
+    ['its a prop. relax', '#8d99a9'],
+    ['no wellness checks. read', RED],
     ['someone HELP her', '#c4ccd8'],
   ];
-  ctx.font = 'bold 22px Arial';
-  msgs.forEach(([m, col], i) => ctx.fillStyle = col, 0);
+  ctx.font = 'bold 27px Arial';
   msgs.forEach(([m, col], i) => {
     ctx.fillStyle = col;
-    ctx.fillText(m, px + 22, 186 + i * 62, pw - 44);
+    ctx.fillText(m, px + 22, 200 + i * 76, pw - 44);
   });
   // red LED light spills onto the wall behind the mattress
-  const spill = ctx.createRadialGradient(560, 500, 10, 560, 500, 260);
+  const spill = ctx.createRadialGradient(707, 444, 10, 707, 444, 300);
   spill.addColorStop(0, 'rgba(224,35,35,0.10)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
   ctx.fillStyle = spill; ctx.fillRect(150, 190, 740, 480);
   bigTitle(ctx, 'DAY 412', 64, 118, 86, 'left');
   liveBadge(ctx, 76, 176, 1.5);
+  // the 3-word hook — the thing people read before anything else
+  bigTitle(ctx, 'SHE NEVER MOVES', 36, 694, 92, 'left');
   vignette(ctx, W, H, 0.68);
   scanlines(ctx, W, H, 4, 0.05);
   grain(ctx, W, H, 15, 417);
@@ -281,14 +282,14 @@ function thumbShort(file) {
   const c = new Canvas(W, H), ctx = c.getContext('2d');
   bg(ctx, W, H);
   // centered composition — safe band is roughly y 225..1695
-  mattress(ctx, 70, 1010, 1030, 1250, 3.2, { px: 96, pw: 250, bx0: 640, bt: 920 });
-  girlLying(ctx, 212, 978, 2.6, true);
-  ankleCuff(ctx, 212 + 250 * 2.6, 978 + 8 * 2.6, 2.6, 1.6);
-  const spill = ctx.createRadialGradient(760, 950, 20, 760, 950, 340);
-  spill.addColorStop(0, 'rgba(224,35,35,0.11)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
-  ctx.fillStyle = spill; ctx.fillRect(240, 520, 640, 900);
-  bigTitle(ctx, 'DAY 412', W / 2, 500, 108, 'center');
-  liveBadge(ctx, W / 2 - 118, 584, 2.6);
+  mattress(ctx, 40, 1040, 1030, 1250, 3.4, { px: 60, pw: 300, bx0: 660, bt: 910 });
+  girlLying(ctx, 170, 972, 2.9, true);
+  ankleCuff(ctx, 170 + 250 * 2.9, 972 + 8 * 2.9, 2.9, 2.0);
+  const spill = ctx.createRadialGradient(895, 960, 20, 895, 960, 380);
+  spill.addColorStop(0, 'rgba(224,35,35,0.13)'); spill.addColorStop(1, 'rgba(224,35,35,0)');
+  ctx.fillStyle = spill; ctx.fillRect(200, 520, 700, 900);
+  bigTitle(ctx, 'DAY 412', W / 2, 500, 116, 'center');
+  liveBadge(ctx, W / 2 - 128, 588, 2.8);
   vignette(ctx, W, H, 0.72);
   scanlines(ctx, W, H, 5, 0.05);
   grain(ctx, W, H, 15, 417);
