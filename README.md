@@ -102,3 +102,16 @@ loss of U-85 off Cape Hatteras, April 14, 1942. See `u85/README.md`.
 - `u85/u85.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
 - `u85/player.html` — self-contained player (canvas + `__U85audio`)
 - QA: sweep 0 errors · probe1 13/13 PASS · thumb probe PASS
+
+## fred/ — THE FRED PROBLEM
+
+A 6:00 procedural stickman thriller built from `filmkit/` — a night-shift
+trainee learns the manual's one bizarre rule: *if a caller asks for "Fred,"
+convince them Fred is not here; do not transfer the call.* The Fred calls
+come anyway, then the calls stop coming from outside — and when he finally
+presses TRANSFER, the voice says "thank you for letting me in" from inside
+the room. See `fred/README.md`.
+
+- `fred/fred.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
+- `fred/player.html` — self-contained player (canvas + `__FREDaudio`)
+- QA: sweep 0 errors · probe1 20/20 PASS · thumb probe PASS
