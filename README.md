@@ -115,3 +115,18 @@ the room. See `fred/README.md`.
 - `fred/fred.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
 - `fred/player.html` — self-contained player (canvas + `__FREDaudio`)
 - QA: sweep 0 errors · probe1 20/20 PASS · thumb probe PASS
+
+## culvert/ — THE CULVERT MIMIC
+
+A 6:00 procedural stickman horror film built from `filmkit/` — a town legend
+with a rule on page one of the archive: *do not impersonate The Culvert, or
+you will become it.* He dresses up for a viral video and walks into the pipe;
+decades in, he finds a perfectly preserved corpse sitting at a table wearing
+the same costume — and when he turns around, the real Culvert is behind him.
+It doesn't kill him. It smiles and says "thank you for the new body." The
+thing wearing his face walks out into morning; something else sits down at
+the table. See `culvert/README.md`.
+
+- `culvert/culvert.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
+- `culvert/player.html` — self-contained player (canvas + `__CULVERTaudio`)
+- QA: sweep 0 errors · probe1 22/22 PASS · thumb probe PASS
