@@ -130,3 +130,19 @@ the table. See `culvert/README.md`.
 - `culvert/culvert.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
 - `culvert/player.html` — self-contained player (canvas + `__CULVERTaudio`)
 - QA: sweep 0 errors · probe1 22/22 PASS · thumb probe PASS
+
+## chalk/ — CHALK RULES
+
+A 6:00 procedural stickman horror film and the first built end to end on the
+Midnight Error style contract: dark blue-grey rooms, one white stickman, red
+only for danger, no narrator. The school janitor's night rules: *never mop
+the red stain · leave the classroom light on · if the chalk writes by
+itself, stop and read.* The chalk finishes its sentence — "THANK YOU FOR
+STAYING." — one second of total silence, then the camera pulls out: the room
+is a chalkboard drawing and a giant hand lifts an eraser. Ends with the
+1-second ERROR card and a cut back to the first frame (the loop is
+pixel-identical, probe-verified). See `chalk/README.md`.
+
+- `chalk/chalk.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
+- `chalk/player.html` — self-contained player (canvas + `__CHALKaudio`)
+- QA: sweep 0 errors · probe1 24/24 PASS · thumb probe PASS
