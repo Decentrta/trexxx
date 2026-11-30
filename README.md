@@ -165,3 +165,24 @@ first frame (pixel-identical, probe-verified). See `nightshift/README.md`.
 - `nightshift/nightshift.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 5:30.00
 - `nightshift/player.html` — self-contained player (canvas + `__NSaudio`)
 - QA: sweep 0 errors · probe1 25/25 PASS · thumb probe PASS
+
+## corner/ — THE FIFTH CORNER
+
+A 5:00 Midnight-Error rule film built from the locked second-by-second
+animation sheet: *if you wake at 3:33, count the corners — there are 4; if
+5, close your eyes till 3:34.* Four nights, each worse than the last — a
+20 cm wardrobe shift proven with tape marks and a phone on a tripod; the
+drywall splitting open at the marker text **4 CORNERS ONLY** into a
+breathing black crease (**5 ?**); the eyes-shut blackout with only the red
+clock seconds ticking; the phone recording showing a second stickman
+standing in the corner while he slept; the flashlight revealing three
+side-by-side copies labeled **NIGHT 1 / NIGHT 2 / NIGHT 3**. Then the swap:
+at 3:34 NIGHT 4 wakes in his bed while he is still standing inside the 5th
+corner. The flaps fold shut, the new stickman counts `1 2 3 4` and locks
+eyes with him through the closing gap — **ERROR 0334: STORAGE FULL** — and
+the film cuts back to its first frame (loop-identity probe-verified, 0
+diff). See `corner/README.md`.
+
+- `corner/corner.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 5:00.00
+- `corner/player.html` — self-contained player (canvas + `__CORNaudio`)
+- QA: sweep 0 errors · probe1 27/27 PASS · thumb probe PASS
