@@ -1,0 +1,1456 @@
+<!doctype html><html><head><meta charset="utf-8"><title>THE MORGUE SHIFT (DRAWER 0) — a stickman thriller</title>
+<style>body{margin:0;background:#050608;color:#cfd4de;font-family:Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+canvas{max-width:96vw;max-height:88vh;background:#000}
+button{margin-top:14px;background:#131920;color:#cfd4de;border:1px solid #39424e;padding:10px 26px;font-size:16px;letter-spacing:2px;cursor:pointer}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas><button id="b">▶ PLAY WITH SOUND</button>
+<script>'use strict';
+// THE MORGUE SHIFT (DRAWER 0) — story graph. One room, four nights, two badges.
+// Sam (blue badge) hears knocking inside chained Drawer 0, breaks Rule 2 to
+// rescue Leo (red badge) — and Leo swaps the badges and locks Sam inside
+// sixty seconds before the Collector arrives for the red badge.
+module.exports = {
+  title: 'THE MORGUE SHIFT',
+  num: 32,
+  duration: 306,
+
+  shots: [
+    // ── NIGHT 1 ──
+    { t0: 0, t1: 9, world: 'morgue', cx: 960, z: 0.88, z2: 0.98 },
+    { t0: 9, t1: 24, world: 'morgue', cx: 980, z: 1.05 },
+    { t0: 24, t1: 33.5, world: 'morgue', cx: 760, cx2: 1350, z: 1.35 },
+    { t0: 33.5, t1: 42, world: 'morgue', cx: 1470, z: 1.55 },
+    { t0: 42, t1: 52, world: 'morgue', cx: 950, z: 1.15 },
+    { t0: 52, t1: 60, world: 'morgue', cx: 1030, z: 1.7 },
+    { t0: 60, t1: 68.5, world: 'morgue', cx: 1000, z: 1.0 },
+    // ── NIGHT 2 ──
+    { t0: 68.5, t1: 80, world: 'morgue', cx: 1470, z: 1.5 },
+    { t0: 80, t1: 89, world: 'morgue', cx: 1380, z: 1.75 },
+    { t0: 89, t1: 96.5, world: 'morgue', cx: 950, z: 1.25 },
+    { t0: 96.5, t1: 100, world: 'morgue', cx: 1030, z: 1.7 },
+    { t0: 100, t1: 124, world: 'cctv', cx: 960, z: 1.0 },
+    { t0: 124, t1: 133, world: 'morgue', cx: 1200, z: 1.3 },
+    // ── NIGHT 3 ──
+    { t0: 133, t1: 142, world: 'morgue', cx: 1420, z: 1.55 },
+    { t0: 142, t1: 151, world: 'morgue', cx: 1420, z: 1.6 },
+    { t0: 151, t1: 160, world: 'morgue', cx: 1690, z: 1.4 },
+    { t0: 160, t1: 166, world: 'morgue', cx: 1690, z: 1.6 },
+    { t0: 166, t1: 173.5, world: 'morgue', cx: 980, z: 1.35 },
+    { t0: 173.5, t1: 187.5, world: 'morgue', cx: 1050, z: 1.0 },
+    // ── NIGHT 4 ──
+    { t0: 187.5, t1: 192, world: 'morgue', cx: 1000, z: 0.95 },
+    { t0: 192, t1: 201, world: 'morgue', cx: 1000, z: 0.95 },
+    { t0: 201, t1: 209, world: 'morgue', cx: 1690, z: 1.45 },
+    { t0: 209, t1: 214.5, world: 'morgue', cx: 1690, z: 1.65 },
+    { t0: 214.5, t1: 232, world: 'morgue', cx: 1440, z: 1.5 },
+    { t0: 232, t1: 240, world: 'morgue', cx: 1440, z: 1.55 },
+    { t0: 240, t1: 257.5, world: 'morgue', cx: 1440, z: 1.8 },
+    // ── 5:59 AM ──
+    { t0: 257.5, t1: 263, world: 'morgue', cx: 1440, z: 1.9 },
+    { t0: 263, t1: 276, world: 'morgue', cx: 1440, z: 2.0 },
+    { t0: 276, t1: 296, world: 'drawer', cx: 960, z: 1.0 },
+    { t0: 296, t1: 306, world: 'morgue', cx: 1470, z: 1.12 },
+  ],
+
+  chars: {
+    sam: {
+      h: 300, y: 880,
+      xk: [[0, 1990], [9, 1000], [17, 1000], [24, 760], [31, 1330], [33.5, 1330], [39, 1000], [60, 1000], [64.5, 1900],
+        [71.5, 1990], [77, 1420], [86, 1420], [90, 1000], [124, 1000], [132, 1150], [135, 1400], [143, 1400], [150.5, 1400], [155, 1640], [165.5, 1620], [167, 1520], [173, 1520], [179, 1900],
+        [193.5, 1990], [197.5, 1000], [201, 1000], [204.5, 1620], [214, 1620], [218, 1400], [266.5, 1400], [268.5, 1490], [276, 1490]],
+      yk: [[266.5, 880], [268.5, 745]],
+      kfs: [[0, 'walk'], [8.6, 'idle'], [10, 'idle'], [10.7, 'press'], [11.6, 'idle'], [24, 'walk'], [31, 'idle'], [33.5, 'stare'], [37, 'walk'], [39.5, 'idle'],
+        [42, 'stare'], [46, 'stare'], [58, 'idle'], [60, 'walk'], [64.5, 'walk'],
+        [72, 'walk'], [77, 'idle'], [79, 'crouch'], [80.5, 'reach'], [82.5, 'crouch'], [84, 'crouch'], [86, 'rise'], [87.5, 'walk'], [90, 'type'], [95.5, 'type'], [97, 'stare'],
+        [124, 'idle'], [129, 'stare'], [131.5, 'stare'], [132.5, 'walk'], [135, 'crouch'], [136.5, 'type'], [138, 'reach'], [139.5, 'crouch'], [144, 'crouch'], [146, 'reach'], [148, 'crouch'], [149.5, 'rise'], [151, 'walk'], [155, 'stare'], [160, 'stare'], [161, 'reach'], [165, 'reach'], [166.5, 'frozen'], [170, 'frozen'], [172.5, 'run'], [179, 'run'],
+        [194.5, 'walk'], [197.5, 'frozen'], [201, 'frozen'], [202, 'walk'], [204.5, 'stare'], [205, 'bang'], [206.5, 'bang'], [207.5, 'idle'], [210, 'reach'], [212.5, 'reach'], [213.5, 'idle'], [214.5, 'walk'], [218, 'idle'], [219.5, 'crouch'], [226, 'crouch'], [227, 'crouch'], [231, 'crouch'], [232, 'press'], [236.5, 'press'], [238, 'idle'],
+        [248, 'idle'], [249, 'reach', { Ls: 84, Le: -6 }], [256, 'reach', { Ls: 84, Le: -6 }], [257.5, 'reach'], [258, 'idle'], [263, 'frozen'], [264.5, 'shock'], [266, 'back'], [267.5, 'lie'], [276, 'lie']],
+      vis: [[0, 1], [64.8, 1], [65.6, 0], [71.8, 0], [72.8, 1], [99.6, 1], [100.4, 0], [123.6, 0], [124.4, 1], [179.8, 1], [180.6, 0], [193.8, 0], [194.8, 1], [275.8, 1], [276.6, 0]],
+      badgeKf: [[0, 1], [265.3, 1], [265.8, 2]],
+      hammerKf: [[161, 0], [161.3, 1], [179, 1], [179.4, 0], [201.5, 0], [201.8, 1]],
+      paperKf: [[134.3, 0], [134.8, 1], [138.4, 1], [138.9, 0]],
+      facing: -1,
+      facingKf: [[266, 1]],
+    },
+    leo: {
+      h: 290, x: 1400, y: 745, breathRate: 2.2,
+      xk: [[261, 1400], [266, 1420], [268.5, 1450], [271, 1490], [275.5, 1560]],
+      yk: [[257.6, 745], [260.8, 880]],
+      kfs: [[237, 'lie'], [257.7, 'lie'], [258.6, 'rise'], [260.6, 'idle'], [262.5, 'stare'], [264, 'reach'], [266, 'press'], [267.8, 'idle'], [269.5, 'walk'], [272, 'idle'], [273.5, 'crouch'], [276, 'crouch']],
+      vis: [[236.6, 0], [237.4, 1], [275.9, 1], [276.6, 0]],
+      badgeKf: [[237, 2], [265.3, 2], [265.8, 1]],
+      eyesKf: [[252, 1]],
+      facing: 1,
+    },
+    collector: {
+      h: 380, x: 1430, y: 880, acc: ['gurney'],
+      xk: [[296, 1430], [303, 1430]],
+      kfs: [[296, 'idle'], [303, 'idle']],
+      vis: [[295.7, 0], [296.6, 1], [306, 1]],
+      facing: 1,
+    },
+  },
+
+  rules: [
+    { t: 10, d: 3.6, n: 'RULE 1', txt: 'COUNT THE DRAWERS: 12.', sub: 'DRAWER 0 IS NOT ON THE LIST.' },
+    { t: 13.8, d: 3.6, n: 'RULE 2', txt: 'NEVER OPEN DRAWER 0.', sub: 'IT IS CHAINED FOR A REASON.' },
+    { t: 17.6, d: 3.6, n: 'RULE 3', txt: 'ALWAYS WEAR YOUR BLUE BADGE.', sub: 'RED BADGE IS FOR COLLECTION.' },
+    { t: 21.4, d: 3.6, n: 'RULE 4', txt: 'LEAVE BEFORE 6:00 AM.', sub: 'DO NOT MEET THE COLLECTOR.' },
+    { t: 82, d: 4.4, n: 'THE TOE TAG', hc: '#9aa4b0', txt: "I AM LEO. I'M ALIVE INSIDE DRAWER 0.", sub: 'PREVIOUS NIGHT ATTENDANT — MISSING 12 DAYS' },
+    { t: 115.5, d: 4.2, n: 'STAMPED NOTICE', hc: '#d93434', txt: 'SPECIMEN #00 (RED BADGE).', sub: 'FINAL COLLECTION: NIGHT 4 — 06:00 AM' },
+    { t: 147.5, d: 4.6, n: 'NOTE FROM DRAWER 0', hc: '#9aa4b0', txt: 'THE PADLOCK KEY IS IN THE RED BOX.', sub: 'HURRY. HE TAKES ME TOMORROW AT 6:00 AM.' },
+    { t: 270.5, d: 4.6, n: 'LEO — NOW WEARING THE BLUE BADGE', hc: '#d93434', txt: '"HE ONLY TAKES THE RED BADGE."', sub: '"THANK YOU FOR TAKING MY PLACE."' },
+    { t: 298.5, d: 6, err: true, n: '', sub: 'RESTARTING NIGHT 1…' },
+  ],
+
+  chapters: [
+    { t: 0.6, d: 3.2, txt: 'NIGHT 1', sub: 'ST. ABBS MORTUARY — 11:52 PM' },
+    { t: 68.5, d: 3.2, txt: 'NIGHT 2', sub: 'THE TOE TAG' },
+    { t: 126, d: 3.2, txt: 'NIGHT 3', sub: 'NOTES UNDER THE DOOR' },
+    { t: 192, d: 3.2, txt: 'NIGHT 4', sub: '5:50 AM' },
+    { t: 257.5, d: 3.2, txt: '5:59 AM', red: true, sub: 'ONE MINUTE BEFORE COLLECTION' },
+  ],
+
+  captions: [
+    { t: 3.4, d: 3, txt: 'Twelve drawers. One chain. One rule about both.' },
+    { t: 36, d: 3, txt: 'Drawer 0 is not on the list.' },
+    { t: 45, d: 3, txt: 'The rules say leave before 6:00 AM.' },
+    { t: 56.5, d: 3, txt: 'Something is at the end of the hall.' },
+    { t: 66.5, d: 2.4, txt: 'Then, behind him —' , col: '#d93434' },
+    { t: 74, d: 3, txt: 'A toe tag. Pushed under the door.' },
+    { t: 129, d: 2.6, txt: 'He writes instead of speaking.' },
+    { t: 143.5, d: 2.6, txt: 'The paper comes back.' },
+    { t: 166.5, d: 2.6, txt: 'The collector is early.', col: '#d93434' },
+    { t: 195, d: 2.8, txt: 'Night four. 5:50 AM.' },
+    { t: 219, d: 2.6, txt: 'RULE 2: NEVER OPEN DRAWER 0.', col: '#d93434' },
+    { t: 244, d: 2.6, txt: 'The tray is not empty.' },
+    { t: 252, d: 2.6, txt: 'He is wearing a red badge.' },
+    { t: 262, d: 2.4, txt: 'Leo is looking at the blue badge.' },
+    { t: 281, d: 2.6, txt: 'The slit is one inch wide.' },
+    { t: 293, d: 2.6, txt: 'HE COLLECTS THE RED BADGE.', col: '#d93434', big: true },
+  ],
+
+  knocks: [4.5, 5.1, 66.5, 67.3, 130, 131.5, 180, 182, 184],
+
+  clockMin: [[0, 352], [42, 358], [67, 358.9], [71, 351], [95, 354], [124, 356], [127, 350], [166, 355], [187, 359.2], [193, 350], [206, 358], [232, 358.9], [258, 359], [276, 359.2], [287.5, 359.9], [288.5, 360], [298, 360.4]],
+  countN: [[17, 0], [24, 0], [31, 12]],
+  tagVis: [[0, 0], [73, 1], [83.1, 1], [83.5, 0]],
+  note1: [[0, 0], [138.2, 0], [139.3, 1], [140.2, 1], [141, 0]],
+  note2: [[0, 0], [144.2, 0], [145.4, 1], [149.8, 1], [150.4, 0]],
+  cctvLive: [[45.5, 0], [46.5, 1], [64, 1], [65, 0], [92, 0], [93, 1], [99, 1], [100, 0]],
+  monSil: [[45, 0], [52, 0], [53, 0.55], [60, 0.55], [63.5, 1]],
+  cctvAlert: [[165.5, 0], [166.5, 1], [173.5, 1], [174, 0]],
+  cctvX: [[100, 1050], [112, 560], [120, 560], [124, 240]],
+  cctvWalk: [[100, 0], [100.5, 1], [111.5, 1], [112, 0], [119.5, 0], [120, 1], [123.5, 1]],
+  cctvTap: [[113, 0], [113.6, 1], [114.6, 1], [115.2, 0]],
+  cctvStamp: [[113.8, 0], [114.2, 1]],
+  doorsOpen: [[287.5, 0], [289, 1]],
+  povLegX: [[280, 0], [286, 600]],
+  povColX: [[288.5, 0], [294.5, 980]],
+  povFists: [[282.8, 0], [283.2, 1], [285.6, 1], [286.2, 0]],
+  povShake: [[277.1, 1], [277.8, 0], [283, 0.5], [283.5, 0], [284.1, 0.5], [284.6, 0], [294.6, 0.4], [295.4, 0]],
+  povClose: [[294.6, 0], [296, 1]],
+  chainOff: [[226, 0], [226.8, 1], [275, 1], [276, 0]],
+  drawerOpen: [[231.5, 0], [236.5, 1], [268.8, 1], [271, 0]],
+  boxBroken: [[206, 0], [206.3, 1]],
+  keyGone: [[211.8, 0], [212.3, 1]],
+  badgeGlow: [[275.5, 0], [276.2, 1]],
+  exitGlow: [[62, 0], [63, 1], [66.5, 1], [67.2, 0], [177, 0], [178, 1], [180.5, 1], [181.2, 0]],
+  power: [[0, 1], [306, 1]],
+
+  fx: [
+    { t: 43, type: 'flicker', d: 1.4 },
+    { t: 165.5, type: 'flicker', d: 1.2 },
+    { t: 68.2, type: 'blackout', d: 0.9 },
+    { t: 125.7, type: 'blackout', d: 0.9 },
+    { t: 191.7, type: 'blackout', d: 0.9 },
+    { t: 256.8, type: 'blackout', d: 0.9 },
+    { t: 130, type: 'shake', amp: 9, d: 0.5 },
+    { t: 131.5, type: 'shake', amp: 9, d: 0.5 },
+    { t: 180, type: 'shake', amp: 8, d: 0.4 },
+    { t: 182, type: 'shake', amp: 8, d: 0.4 },
+    { t: 184, type: 'shake', amp: 8, d: 0.4 },
+    { t: 206, type: 'shake', amp: 16, d: 0.5 },
+    { t: 206, type: 'flash', a: 0.5, d: 0.18 },
+    { t: 226.2, type: 'shake', amp: 8, d: 0.5 },
+    { t: 236, type: 'shake', amp: 6, d: 0.6 },
+    { t: 265.4, type: 'glitch', d: 0.5 },
+    { t: 268.3, type: 'shake', amp: 20, d: 0.5 },
+    { t: 268.3, type: 'flash', a: 0.35, d: 0.2 },
+    { t: 277.2, type: 'shake', amp: 14, d: 0.5 },
+    { t: 298.6, type: 'glitch', d: 1.4 },
+  ],
+
+  audio: {
+    hum: 0.05,
+    drone: 0.035,
+    hiss: 0.012,
+    tick: 0.02,
+    rumble: 0,
+    heartbeat: [[258, 1.9], [263, 2.1], [266, 2.3], [276, 1.8], [288, 2]],
+    cues: [
+      // NIGHT 1
+      [0.8, 'step'], [2.2, 'step'], [3.6, 'step'], [5, 'step'], [6.4, 'step'], [7.8, 'step'],
+      [10.4, 'paper'], [11, 'mech'],
+      [20.5, 'paper'],
+      [24.4, 'step'], [25.8, 'step'], [27.2, 'step'], [28.6, 'step'], [30, 'step'],
+      [37.4, 'step'], [38.8, 'step'],
+      [43, 'flick'],
+      [46.5, 'whir'],
+      [53, 'whir'], [56, 'thud'],
+      [61, 'step'], [62.4, 'step'], [63.8, 'step'],
+      [66.5, 'knock'], [67.3, 'knock'],
+      // NIGHT 2
+      [72.5, 'step'], [73.9, 'step'], [75.3, 'step'],
+      [80.5, 'paper'], [83, 'paper'],
+      [91, 'key'], [93.5, 'whir'],
+      [96.5, 'whir'],
+      [100.2, 'boomSoft'],
+      [113.4, 'clank'], [114, 'clank'],
+      [115, 'paper'], [116, 'sting'],
+      // NIGHT 3
+      [129.8, 'paper'],
+      [130, 'knock'], [131.5, 'knock'],
+      [134.6, 'mech'],
+      [138.6, 'paper'], [141, 'paper'],
+      [144.8, 'paper'], [146.4, 'paper'],
+      [152.5, 'step'], [153.9, 'step'],
+      [161, 'mech'],
+      [166, 'radioBeep'], [167, 'screech'],
+      [173.8, 'step'], [174.4, 'step'], [175, 'step'], [175.6, 'step'], [176.2, 'step'],
+      [180, 'knock'], [182, 'knock'], [184, 'knock'],
+      // NIGHT 4
+      [195.5, 'step'], [196.9, 'step'],
+      [203.5, 'step'], [204.6, 'step'],
+      [205, 'mech'], [206.1, 'glassCrack'],
+      [211, 'paper'], [212, 'key'],
+      [215.5, 'step'], [216.9, 'step'],
+      [219.5, 'thud'], [224.4, 'lockClunk'], [226.3, 'clank'], [227, 'clank'],
+      [232.5, 'mech'], [233.5, 'gurney'],
+      [237, 'boomSoft'],
+      [249, 'whisper'], [252, 'breath'],
+      // 5:59 AM
+      [258.5, 'mech'],
+      [263.5, 'whisper'],
+      [265.4, 'badgeRip'], [265.6, 'sting'],
+      [268.3, 'thud'],
+      [277, 'slam'],
+      [279.5, 'lockClunk'], [280.5, 'lockClunk'],
+      [281, 'step'], [282, 'step'], [283, 'step'], [284, 'step'],
+      [283.2, 'knock'], [284.3, 'knock'],
+      [288.6, 'doorCreak'],
+      [289, 'gurney'], [290.5, 'gurney'], [292, 'gurney'], [293.5, 'gurney'],
+      [294.8, 'gurney'], [296.2, 'gurney'],
+      [297, 'boomSoft'],
+      [298.6, 'glitch_err'],
+    ],
+  },
+};
+
+'use strict';
+// THE MORGUE SHIFT (DRAWER 0) — procedural audio. Node (WAV render) + browser preview.
+// Beds: morgue hum, low drone, hiss, clock tick, heartbeat.
+// Cues: knocks inside Drawer 0, glass smash, gurney wheels, the badge rip.
+(function () {
+  const TAU = Math.PI * 2;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function limit(v) { return Math.max(-1, Math.min(1, v)); }
+  function bedv(kfs, t, base) {
+    if (kfs == null) return base;
+    if (typeof kfs === 'number') return kfs;
+    if (!kfs.length) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return a[1] + (b[1] - a[1]) * ((t - a[0]) / (b[0] - a[0]));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+
+  function synth(cfg, sr, dur) {
+    sr = sr || 44100; dur = dur || (cfg.duration || 306);
+    const N = Math.floor(sr * dur);
+    const out = new Float32Array(N);
+    const bed = cfg.audio || cfg.bed || {};
+    const rnd = mulberry32((cfg.num || 13) * 7919 + 3);
+    const HUM = bed.hum, DRONE = bed.drone, HISS = bed.hiss || 0, TICK = bed.tick, RUMBLE = bed.rumble;
+    const heart = bed.heartbeat;
+
+    let lp = 0, brown = 0, lp2 = 0;
+    let nextTick = 0.25, tickEnv = 0;
+    let nextBeat = heart ? heart[0][0] + 0.2 : Infinity, beatEnv = 0, hbRate = heart ? heart[0][2] || heart[0][1] : 0;
+    let humPh = 0;
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const w = rnd() * 2 - 1;
+      brown = (brown + 0.02 * w) * 0.998;
+      lp += 0.012 * (brown * 8 - lp);
+      lp2 += 0.06 * (w - lp2);
+      const lfo = 0.75 + 0.25 * Math.sin(t * 0.9);
+      const rum = lp * 2.2 * lfo * bedv(RUMBLE, t, 0);
+      const ph = t * 55, ph2 = t * 55.7;
+      const saw = 2 * (ph % 1) - 1, saw2 = 2 * (ph2 % 1) - 1;
+      const dro = (saw * 0.5 + saw2 * 0.5) * 0.05 * bedv(DRONE, t, 0.2) * (0.8 + 0.2 * Math.sin(t * 0.4));
+      humPh += TAU * 100 / sr;
+      const hum = (Math.sin(humPh) + 0.35 * Math.sin(humPh * 2) + 0.12 * Math.sin(humPh * 3)) * 0.045 * bedv(HUM, t, 0.14);
+      const hs = (w * 0.55 + lp2 * 1.4) * (0.75 + 0.25 * Math.sin(t * 13)) * 0.09 * bedv(HISS, t, 0);
+      if (t >= nextTick) { tickEnv = 1; nextTick += 0.5; }
+      tickEnv *= 0.9995;
+      const tick = tickEnv * tickEnv * w * 0.24 * bedv(TICK, t, 0.18);
+      if (heart) {
+        for (const h of heart) if (t >= h[0]) hbRate = h[2] != null ? h[2] : h[1];
+        if (t >= nextBeat) { beatEnv = 1; nextBeat += 60 / (42 + hbRate * 60); }
+      }
+      beatEnv *= Math.pow(0.0001, 1 / sr);
+      const beat = beatEnv * beatEnv * Math.sin(t * TAU * 52) * (heart ? 0.5 * Math.min(1, hbRate * 2) : 0);
+      out[i] = rum + dro + hum + hs + tick + beat;
+    }
+
+    const add = (start, len, fn) => {
+      const s0 = Math.floor(start * sr), n = Math.floor(len * sr);
+      for (let i = 0; i < n; i++) {
+        const idx = s0 + i; if (idx < 0 || idx >= N) continue;
+        out[idx] += fn(i / sr, i / n);
+      }
+    };
+    const noise = () => rnd() * 2 - 1;
+    const cues = cfg.audio && cfg.audio.cues ? cfg.audio.cues : (cfg.cues || []);
+    for (const [ct, kind] of cues) {
+      if (kind === 'step') {
+        add(ct, 0.14, (tt) => limit(noise() * Math.exp(-tt * 34) * 0.34 + Math.sin(TAU * 95 * tt) * Math.exp(-tt * 30) * 0.22));
+      } else if (kind === 'key') {
+        for (let k = 0; k < 5; k++) {
+          add(ct + k * 0.09 + rnd() * 0.03, 0.03, (tt) => limit(noise() * Math.exp(-tt * 160) * 0.24));
+        }
+      } else if (kind === 'heart') {
+        add(ct, 0.2, (tt) => limit(Math.sin(TAU * 55 * tt) * Math.exp(-tt * 22) * 0.4));
+      } else if (kind === 'paper') {
+        add(ct, 0.4, (tt) => limit(noise() * Math.exp(-tt * 7) * 0.1));
+      } else if (kind === 'chair') {
+        add(ct, 0.5, (tt, p) => limit((2 * ((tt * 210) % 1) - 1) * Math.sin(Math.PI * p) * 0.1 + noise() * Math.exp(-tt * 9) * 0.16));
+      } else if (kind === 'train') {
+        add(ct, 3.4, (tt, p) => {
+          const env = Math.sin(Math.PI * Math.min(1, p * 1.1));
+          return limit((Math.sin(TAU * 92 * tt) + Math.sin(TAU * 110 * tt) * 0.8 + noise() * 0.15) * env * 0.13);
+        });
+      } else if (kind === 'whisper') {
+        add(ct, 2.0, (tt, p) => {
+          const env = Math.sin(Math.PI * p);
+          const wob = 0.5 + 0.5 * Math.sin(TAU * 7 * tt + Math.sin(TAU * 0.7 * tt) * 3);
+          return limit(env * wob * noise() * 0.16);
+        });
+      } else if (kind === 'voiceCold') {
+        add(ct, 2.6, (tt, p) => {
+          const env = Math.min(1, tt / 0.25) * Math.exp(-Math.max(0, tt - 2.0) * 4) * Math.min(1, p * 1.2 + 0.15);
+          const f = 86 - 10 * p;
+          const v = Math.sin(TAU * f * tt + 2.6 * Math.sin(TAU * 4.3 * tt)) + 0.4 * Math.sin(TAU * f * 2.02 * tt);
+          const br = noise() * 0.18;
+          return limit((v * 0.55 + br) * env * 0.5);
+        });
+      } else if (kind === 'slam') {
+        add(ct, 1.2, (tt) => limit(noise() * Math.exp(-tt * 18) * 0.55 + Math.sin(TAU * 45 * tt) * Math.exp(-tt * 6) * 0.85));
+      } else if (kind === 'lockClunk') {
+        add(ct, 0.5, (tt) => {
+          const met = Math.sin(TAU * 160 * tt) * Math.exp(-tt * 26) + Math.sin(TAU * 240 * tt) * Math.exp(-tt * 30) * 0.5;
+          return limit((met * 0.6 + noise() * Math.exp(-tt * 40) * 0.3) * 0.9);
+        });
+      } else if (kind === 'whir') {
+        add(ct, 1.4, (tt) => {
+          const f = 320 + 340 * (tt / 1.4);
+          return limit(Math.sin(TAU * f * tt) * (0.6 + 0.4 * Math.sin(TAU * 28 * tt)) * Math.sin(Math.PI * Math.min(1, tt / 1.4)) * 0.12);
+        });
+      } else if (kind === 'bang') {
+        add(ct, 0.5, (tt) => limit(Math.sin(TAU * 62 * tt) * Math.exp(-tt * 16) * 0.7 + noise() * Math.exp(-tt * 30) * 0.3));
+      } else if (kind === 'thud') {
+        add(ct, 0.7, (tt) => limit(Math.sin(TAU * 52 * tt) * Math.exp(-tt * 9) * 0.5 + noise() * Math.exp(-tt * 22) * 0.16));
+      } else if (kind === 'doorCreak') {
+        add(ct, 1.1, (tt, p) => {
+          const f = 84 - 26 * p + Math.sin(TAU * 3.3 * tt) * 7;
+          return limit((2 * ((tt * f) % 1) - 1) * Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.11);
+        });
+      } else if (kind === 'breath') {
+        add(ct, 2.2, (tt, p) => limit(Math.pow(Math.sin(Math.PI * p), 2) * noise() * 0.09));
+      } else if (kind === 'mech') {
+        add(ct, 2.2, (tt) => {
+          const env = Math.min(1, tt / 0.3) * Math.exp(-Math.max(0, tt - 1.4) * 3);
+          return limit(env * (Math.sin(TAU * 30 * tt) * 0.8 + noise() * 0.3) * 0.9);
+        });
+      } else if (kind === 'clank') {
+        add(ct, 0.7, (tt) => {
+          const bp = Math.sin(TAU * 2400 * tt) * Math.exp(-tt * 14) + Math.sin(TAU * 3170 * tt) * Math.exp(-tt * 18);
+          const body = Math.sin(TAU * 190 * tt) * Math.exp(-tt * 7);
+          return limit((bp * 0.5 + body * 0.55 + noise() * 0.22 * Math.exp(-tt * 26)) * 0.9);
+        });
+      } else if (kind === 'boomSoft') {
+        add(ct, 1.6, (tt) => Math.sin(TAU * 40 * tt) * Math.exp(-tt * 2.4) * 0.7);
+      } else if (kind === 'sting') {
+        add(ct, 2.0, (tt, p) => limit((Math.sin(TAU * 660 * tt) + 0.7 * Math.sin(TAU * 991 * tt)) * Math.exp(-tt * 3.2) * 0.2));
+      } else if (kind === 'radioBeep') {
+        add(ct, 0.24, (tt) => {
+          const f = (tt % 0.12) < 0.06 ? 880 : 660;
+          return limit(Math.sin(TAU * f * tt) * Math.exp(-tt * 22) * 0.14);
+        });
+      } else if (kind === 'bubble') {
+        add(ct, 0.16, (tt, p) => limit(Math.sin(TAU * (300 + 260 * p) * tt) * Math.sin(Math.PI * p) * 0.1));
+      } else if (kind === 'chime') {
+        add(ct, 1.3, (tt, p) => limit((Math.sin(TAU * 330 * tt) + 0.6 * Math.sin(TAU * 262 * tt)) * Math.exp(-tt * 2.6) * 0.12));
+      } else if (kind === 'knock') {
+        add(ct, 0.9, (tt) => {
+          const p1 = Math.sin(TAU * 118 * tt) * Math.exp(-tt * 20) * 0.75;
+          const p2 = Math.sin(TAU * 92 * tt) * Math.exp(-tt * 24) * 0.5;
+          return limit((p1 + p2 + noise() * Math.exp(-tt * 45) * 0.25) * 0.95);
+        });
+      } else if (kind === 'glassCrack') {
+        add(ct, 1.1, (tt) => {
+          const burst = noise() * Math.exp(-tt * 30) * 0.5;
+          const ping = Math.sin(TAU * 2900 * tt) * Math.exp(-tt * 9) * 0.22 + Math.sin(TAU * 4100 * tt) * Math.exp(-tt * 12) * 0.14;
+          return limit(burst + ping);
+        });
+      } else if (kind === 'gurney') {
+        add(ct, 1.6, (tt, p) => {
+          const roll = Math.sin(TAU * 24 * tt) * Math.exp(-tt * 2.2) * 0.3;
+          const squeak = Math.sin(TAU * (1700 + 300 * Math.sin(TAU * 2.2 * tt)) * tt) * Math.sin(Math.PI * p) * 0.035;
+          return limit(roll + squeak + noise() * 0.05 * Math.exp(-tt * 1.8));
+        });
+      } else if (kind === 'badgeRip') {
+        add(ct, 0.45, (tt) => {
+          const rip = noise() * (0.4 + 0.6 * Math.sin(TAU * 38 * tt)) * Math.exp(-tt * 11) * 0.5;
+          const snap = Math.sin(TAU * 210 * tt) * Math.exp(-tt * 42) * 0.6;
+          return limit(rip + snap);
+        });
+      } else if (kind === 'flick') {
+        add(ct, 0.9, (tt) => {
+          const z = (Math.sin(TAU * 100 * tt) * 0.3 + noise() * 0.3) * (0.5 + 0.5 * Math.sin(TAU * 9 * tt));
+          return limit(z * Math.exp(-tt * 4) * 0.35);
+        });
+      } else if (kind === 'glitch_err') {
+        add(ct, 1.3, (tt) => {
+          const st = (Math.sin(TAU * 120 * tt) * 0.4 + noise() * 0.4) * (Math.sin(TAU * 13 * tt) > 0 ? 1 : 0.1);
+          return limit(st * Math.exp(-tt * 2.2) * 0.5);
+        });
+      } else if (kind === 'screech') {
+        add(ct, 1.6, (tt, p) => {
+          const f = 950 - 380 * p;
+          return limit(((2 * ((tt * f) % 1) - 1) * 0.12 + noise() * 0.1) * Math.sin(Math.PI * p));
+        });
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      const t = i / sr;
+      const fade = Math.min(1, t / 0.15) * Math.min(1, (dur - t) / 0.5);
+      out[i] = Math.tanh(out[i] * 1.25) * 0.9 * fade;
+    }
+    return out;
+  }
+
+  function toWav(samples, sr) {
+    const n = samples.length;
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    ws(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, clamp16(samples[i] * 32767), true);
+    return Buffer.from(buf);
+    function clamp16(v) { return v > 32767 ? 32767 : v < -32768 ? -32768 : v; }
+  }
+
+  const API = { synth, toWav };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (typeof window !== 'undefined') {
+    let ctx = null, node = null;
+    window.__MORGAUDIO__ = {
+      get playing() { return !!node; },
+      start(cfg) {
+        this.stop();
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        const raw = synth(cfg, 44100, cfg.duration || 306);
+        const buf = ctx.createBuffer(1, raw.length, 44100);
+        buf.getChannelData(0).set(raw);
+        node = ctx.createBufferSource(); node.buffer = buf;
+        const g = ctx.createGain(); g.gain.value = 0.9;
+        node.connect(g); g.connect(ctx.destination); node.start();
+      },
+      stop() { if (node) { try { node.stop(); } catch (e) {} node = null; } },
+      synth: (cfg) => synth(cfg, 44100, cfg.duration || 306),
+    };
+  }
+})();
+
+'use strict';
+// THE MORGUE SHIFT (DRAWER 0) — a ~5:06 stickman thriller rendered entirely in code.
+// One continuous world (the morgue), plus two POV worlds: a full-screen CCTV
+// playback of 06:00 AM, and the inside-of-Drawer-0 slit view. 12 numbered drawers,
+// a chained Drawer 0, rule cards, notes passed under the door, a red-and-blue
+// badge betrayal, and the Collector — a tall black silhouette with a gurney.
+// Deterministic: renderFrame(ctx, t, S).
+(function () {
+  const W = 1920, H = 1080, TAU = Math.PI * 2, RAD = Math.PI / 180;
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function easeIO(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function kfVal(kfs, t, base) {
+    if (!kfs || !kfs.length) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], easeIO(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1)));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+  function kfValLin(kfs, t, base) {
+    if (!kfs || !kfs.length) return base;
+    if (t <= kfs[0][0]) return kfs[0][1];
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) return lerp(a[1], b[1], clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+    }
+    return kfs[kfs.length - 1][1];
+  }
+
+  // ── rig ──
+  const FLOOR = 880;
+  const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle'];
+  const P = {
+    idle:   { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 0, cycle: 0 },
+    sit:    { lean: 0.06, headTilt: 0.04, headTurn: 0.1, crouch: 0.43, Ls: -8, Le: 14, Rs: 8, Re: 14, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
+    type:   { lean: 0.14, headTilt: 0.1, headTurn: 0.05, crouch: 0.4, Ls: -30, Le: 40, Rs: 46, Re: 34, Lh: -33, Lk: 33, Rh: 33, Rk: -33, phase: 0, cycle: 0 },
+    walk:   { lean: 0.05, headTilt: 0, headTurn: 0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
+    walkBack: { lean: -0.02, headTilt: 0, headTurn: -0.15, crouch: 0, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 5.5 },
+    run:    { lean: 0.22, headTilt: 0.06, headTurn: 0.2, crouch: 0.06, Ls: -20, Le: 28, Rs: 20, Re: 28, Lh: -4, Lk: 4, Rh: 4, Rk: -4, phase: 1, cycle: 10.5 },
+    creep:  { lean: 0.12, headTilt: 0.14, headTurn: 0.15, crouch: 0.14, Ls: -14, Le: 18, Rs: 14, Re: 18, Lh: -6, Lk: 8, Rh: 6, Rk: -8, phase: 1, cycle: 5.5 },
+    lean:   { lean: 0.3, headTilt: 0.06, headTurn: 0.35, crouch: 0.18, Ls: -10, Le: 14, Rs: 30, Re: -20, Lh: -8, Lk: 10, Rh: 8, Rk: -10, phase: 0, cycle: 0 },
+    shock:  { lean: -0.12, headTilt: -0.1, headTurn: 0, crouch: 0.1, Ls: 80, Le: -40, Rs: 88, Re: -46, Lh: -10, Lk: 14, Rh: 10, Rk: -14, phase: 0, cycle: 0 },
+    back:   { lean: -0.2, headTilt: -0.14, headTurn: 0, crouch: 0.16, Ls: -26, Le: -8, Rs: 26, Re: 8, Lh: -14, Lk: 20, Rh: 14, Rk: -20, phase: 0, cycle: 0 },
+    reach:  { lean: 0.12, headTilt: 0.04, headTurn: 0.3, crouch: 0, Ls: -8, Le: 8, Rs: 84, Re: -6, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    press:  { lean: 0.16, headTilt: 0.1, headTurn: 0.35, crouch: 0.06, Ls: -10, Le: 12, Rs: 96, Re: 22, Lh: -6, Lk: 8, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+    bang:   { lean: 0.34, headTilt: 0.12, headTurn: 0.3, crouch: 0.1, Ls: 40, Le: -30, Rs: 120, Re: 40, Lh: -10, Lk: 16, Rh: 12, Rk: -18, phase: 0, cycle: 0 },
+    stare:  { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, Ls: 2, Le: 4, Rs: -2, Re: 4, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0 },
+    cower:  { lean: 0.08, headTilt: 0.3, headTurn: -0.2, crouch: 0.6, Ls: 30, Le: 60, Rs: 40, Re: 55, Lh: 12, Lk: -30, Rh: -14, Rk: 26, phase: 0, cycle: 0 },
+    frozen: { lean: 0.2, headTilt: 0.16, headTurn: -0.4, crouch: 0.05, Ls: 28, Le: -92, Rs: 34, Re: -98, Lh: -16, Lk: 22, Rh: 10, Rk: -8, phase: 0, cycle: 0 },
+    lie:    { lean: 0, headTilt: 0, headTurn: 0, crouch: 0, Ls: 0, Le: 0, Rs: 0, Re: 0, Lh: 0, Lk: 0, Rh: 0, Rk: 0, phase: 0, cycle: 0, lie: 1 },
+    rise:   { lean: 0.05, headTilt: 0, headTurn: 0, crouch: 0.85, Ls: -6, Le: 8, Rs: 6, Re: 8, Lh: -6, Lk: 6, Rh: 6, Rk: -6, phase: 0, cycle: 0 },
+  };
+  function poseAt(kfs, t) {
+    if (!kfs || !kfs.length) return { ...P.idle };
+    const norm = k => { const o = { ...(P[k[1]] || P.idle) }; if (k[2]) for (const key of Object.keys(k[2])) o[key] = k[2][key]; return o; };
+    if (t <= kfs[0][0]) return norm(kfs[0]);
+    for (let i = 0; i < kfs.length - 1; i++) {
+      const a = kfs[i], b = kfs[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const p = easeIO(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+        const pa = norm(a), pb = norm(b), o = {};
+        for (const k of POSE_KEYS) {
+          const va = pa[k] != null ? pa[k] : P.idle[k], vb = pb[k] != null ? pb[k] : P.idle[k];
+          if (va == null && vb == null) continue;
+          o[k] = va == null ? vb : vb == null ? va : lerp(va, vb, p);
+        }
+        o.lie = lerp(pa.lie || 0, pb.lie || 0, p);
+        return o;
+      }
+    }
+    return norm(kfs[kfs.length - 1]);
+  }
+
+  const KEEPER_PAL = { line: '#e9edf2', shadow: 'rgba(10,16,26,0.7)', blur: 20, torch: '#565e6a' };
+  const STAFF_PAL = { line: '#cdd4dd', shadow: 'rgba(10,16,26,0.7)', blur: 18 };
+  const DARK_PAL = { line: '#0d1016', shadow: 'rgba(0,0,0,0.85)', blur: 22, rim: '#3d475e' };
+
+  // badge: 1 = blue (staff), 2 = red (specimen / collection)
+  function drawBadge(ctx, val, s, neckY) {
+    const col = val > 1.5 ? '#d93434' : '#3f7fd9';
+    const by = neckY != null ? neckY + 30 * s : 0;
+    ctx.fillStyle = col;
+    ctx.fillRect(-11 * s, by, 22 * s, 30 * s);
+    ctx.strokeStyle = 'rgba(6,9,14,0.9)'; ctx.lineWidth = 2 * s;
+    ctx.strokeRect(-11 * s, by, 22 * s, 30 * s);
+    ctx.fillStyle = 'rgba(240,244,248,0.85)';
+    ctx.fillRect(-7 * s, by + 7 * s, 14 * s, 4.5 * s);
+    ctx.fillRect(-7 * s, by + 16 * s, 14 * s, 3 * s);
+  }
+  function drawStick(ctx, st, pal, t, seed) {
+    if ((st.visible != null ? st.visible : 1) <= 0.01) return null;
+    const x = st.x, y = st.y, h = st.h || 300;
+    const s = h / 300;
+    const pose = st.pose || P.idle;
+    const speed = Math.abs(st.speed || 0);
+    const bw = (st.build && st.build.w) || 1;
+    const cyc = pose.cycle || (speed > 18 ? 5.5 : 0);
+    const ph = cyc ? (st.dist || 0) * (cyc > 8 ? 0.075 : 0.055) + (seed || 0) : 0;
+    let Ls = pose.Ls, Le = pose.Le, Rs = pose.Rs, Re = pose.Re, Lh = pose.Lh, Lk = pose.Lk, Rh = pose.Rh, Rk = pose.Rk;
+    if (cyc) {
+      const isRun = cyc > 8;
+      const hip = isRun ? 30 : 24, kneeF = isRun ? 55 : 30, arm = isRun ? 14 : 12;
+      const sL = Math.sin(ph), cL = Math.cos(ph);
+      Lh += sL * hip; Lk += -8 - Math.max(0, cL) * kneeF;
+      Rh += -sL * hip; Rk += -8 - Math.max(0, -cL) * kneeF;
+      Ls += -sL * arm; Le += 10 + Math.max(0, -sL) * 16;
+      Rs += sL * arm; Re += 10 + Math.max(0, sL) * 16;
+    }
+    const cr = 1 - 0.4 * pose.crouch;
+    const lw = 14 * s * bw;
+    const bob = cyc ? Math.abs(Math.sin(ph)) * -4 * s * clamp(speed / 120, 0, 1) : 0;
+    const lean = pose.lean || 0;
+    ctx.save();
+    ctx.globalAlpha = (st.visible != null ? st.visible : 1) * (st.alpha != null ? st.alpha : 1);
+    if (pal.shadow) { ctx.shadowColor = pal.shadow; ctx.shadowBlur = pal.blur || 20; }
+    if (pal.rim) { ctx.shadowColor = pal.rim; ctx.shadowBlur = 14; }
+    ctx.translate(x, y + bob);
+    ctx.rotate(lean);
+
+    if (pose.lie > 0.5) {
+      // lying on their side — used for sleep / collapsed beats
+      const br = st.breath != null ? st.breath : Math.sin(t * (st.breathRate || 1.6)) * 2.2 * s;
+      ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw * 0.95;
+      const mx = -118 * s, my = -46 * s + br * 0.4;
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 152 * s, my - 8 * s - br * 0.5); ctx.stroke();
+      const hx = mx - 36 * s, hy = my - 20 * s - br;
+      ctx.beginPath(); ctx.moveTo(mx + 2 * s, my); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.lineWidth = lw * 0.6;
+      ctx.beginPath(); ctx.arc(hx - 4 * s, hy - 6 * s, 21 * s, 0, TAU); ctx.stroke();
+      if (st.hair) {
+        const HCX = hx - 4 * s, HCY = hy - 6 * s;
+        ctx.fillStyle = '#99a3b1';
+        ctx.beginPath();
+        ctx.moveTo(HCX + 8 * s, HCY - 22 * s);
+        ctx.bezierCurveTo(HCX - 16 * s, HCY - 27 * s, HCX - 30 * s, HCY - 18 * s, HCX - 31 * s, HCY - 2 * s);
+        ctx.bezierCurveTo(HCX - 32 * s, HCY + 12 * s, HCX - 26 * s, HCY + 22 * s, HCX - 16 * s, HCY + 26 * s);
+        ctx.bezierCurveTo(HCX - 20 * s, HCY + 15 * s, HCX - 22 * s, HCY + 2 * s, HCX - 18 * s, HCY - 12 * s);
+        ctx.bezierCurveTo(HCX - 15 * s, HCY - 20 * s, HCX - 4 * s, HCY - 24 * s, HCX + 8 * s, HCY - 22 * s);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#7e8896'; ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(HCX - 2 * s, HCY - 24 * s);
+        ctx.quadraticCurveTo(HCX - 20 * s, HCY - 26 * s, HCX - 28 * s, HCY - 12 * s);
+        ctx.moveTo(HCX - 6 * s, HCY - 20 * s);
+        ctx.quadraticCurveTo(HCX - 22 * s, HCY - 16 * s, HCX - 26 * s, HCY + 0);
+        ctx.moveTo(HCX - 10 * s, HCY - 14 * s);
+        ctx.quadraticCurveTo(HCX - 18 * s, HCY - 4 * s, HCX - 18 * s, HCY + 12 * s);
+        ctx.stroke();
+      }
+      ctx.lineWidth = lw * 0.95;
+      if (st.badge > 0.5) {
+        ctx.save();
+        ctx.translate(mx + 58 * s, my - 16 * s);
+        ctx.rotate(0.22);
+        drawBadge(ctx, st.badge, s, null);
+        ctx.restore();
+      }
+      if (st.eyes && st.eyes > 0.5) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#0a0d12';
+        ctx.beginPath(); ctx.arc(hx - 12 * s, hy - 8 * s, 3.4 * s, 0, TAU); ctx.arc(hx - 2 * s, hy - 10 * s, 3.4 * s, 0, TAU); ctx.fill();
+        ctx.fillStyle = pal.line;
+        ctx.beginPath(); ctx.arc(hx - 16 * s, hy + 6 * s, 4 * s, 0.2, Math.PI - 0.4); ctx.stroke();
+      }
+      const legEnd = mx + 152 * s;
+      ctx.beginPath(); ctx.moveTo(legEnd, my - 6 * s); ctx.lineTo(legEnd + 58 * s, my + 2 * s); ctx.lineTo(legEnd + 50 * s, my + 34 * s); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(legEnd + 6 * s, my + 8 * s); ctx.lineTo(legEnd + 76 * s, my + 16 * s); ctx.stroke();
+      const ankle = [legEnd + 54 * s, my + 26 * s];
+      ctx.beginPath(); ctx.moveTo(mx + 40 * s, my - 6 * s); ctx.lineTo(mx + 76 * s, my - 22 * s); ctx.stroke();
+      ctx.restore();
+      const cl = Math.cos(lean), sl = Math.sin(lean);
+      return { ankleW: [cl * ankle[0] - sl * ankle[1] + x, sl * ankle[0] + cl * ankle[1] + y + bob] };
+    }
+
+    ctx.strokeStyle = pal.line; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = lw;
+    const hipY = -150 * s * cr, neckY = -268 * s * cr, headY = -300 * s * cr;
+    const hipW = 12 * s * bw;
+    function seg(ax, ay, a1, l1, a2, l2) {
+      const A1 = a1 * RAD, A2 = (a1 + a2) * RAD;
+      const bx = ax + Math.sin(A1) * l1, by = ay + Math.cos(A1) * l1;
+      const cx2 = bx + Math.sin(A2) * l2, cy2 = by + Math.cos(A2) * l2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx2, cy2); ctx.stroke();
+      return [cx2, cy2];
+    }
+    const legL = 80 * s * cr, legS = 76 * s * cr;
+    seg(-hipW, hipY, Lh, legL, Lk, legS);
+    const footR = seg(hipW, hipY, Rh, legL, Rk, legS);
+    ctx.lineWidth = lw * 1.05;
+    ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+    if (st.dress) {
+      ctx.fillStyle = pal.line;
+      ctx.beginPath();
+      ctx.moveTo(-hipW - 4 * s, hipY - 6 * s);
+      ctx.lineTo(hipW + 4 * s, hipY - 6 * s);
+      ctx.lineTo(hipW + 24 * s, hipY + 92 * s * cr);
+      ctx.lineTo(-hipW - 24 * s, hipY + 92 * s * cr);
+      ctx.closePath(); ctx.fill();
+    }
+    if (st.badge > 0.5) drawBadge(ctx, st.badge, s, neckY);
+    const shW = 20 * s * bw;
+    const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
+    const handR = seg(shW, neckY + 8 * s, Rs, 62 * s, Re, 58 * s);
+    if (st.acc && st.acc.includes('ticket')) {
+      ctx.save();
+      ctx.translate(handL[0], handL[1]);
+      ctx.rotate(0.35);
+      ctx.fillStyle = '#dfe3e8';
+      ctx.fillRect(-14 * s, -22 * s, 28 * s, 46 * s);
+      ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 1.6 * s;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath(); ctx.moveTo(-9 * s, -14 * s + i * 9 * s); ctx.lineTo(9 * s, -14 * s + i * 9 * s); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (st.acc && st.acc.includes('crowbar')) {
+      ctx.strokeStyle = '#7d3f3f'; ctx.lineWidth = 7 * s;
+      ctx.beginPath();
+      ctx.moveTo(handL[0], handL[1]);
+      ctx.lineTo(handL[0] - 70 * s, handL[1] + 8 * s);
+      ctx.quadraticCurveTo(handL[0] - 88 * s, handL[1] - 2 * s, handL[0] - 78 * s, handL[1] - 18 * s);
+      ctx.stroke();
+    }
+    let torchPt = null, torchDir = st.torchDir != null ? st.torchDir : 1;
+    if (st.acc && st.acc.includes('torch')) {
+      torchPt = [handR[0] + torchDir * 16 * s, handR[1]];
+      ctx.strokeStyle = pal.torch || '#565e6a'; ctx.lineWidth = 7 * s;
+      ctx.beginPath(); ctx.moveTo(handR[0], handR[1]); ctx.lineTo(torchPt[0], torchPt[1]); ctx.stroke();
+      ctx.fillStyle = '#dfe6ea';
+      ctx.beginPath(); ctx.arc(torchPt[0], torchPt[1], 5.5 * s, 0, TAU); ctx.fill();
+    }
+    if (st.acc && st.acc.includes('tablet')) {
+      ctx.fillStyle = '#10151c';
+      ctx.fillRect(handR[0] - 6 * s, handR[1] - 30 * s, 44 * s, 60 * s);
+      ctx.strokeStyle = '#39435a'; ctx.lineWidth = 2.5 * s;
+      ctx.strokeRect(handR[0] - 6 * s, handR[1] - 30 * s, 44 * s, 60 * s);
+      ctx.fillStyle = `rgba(150,200,240,${0.5 + 0.2 * Math.sin(t * 2.2)})`;
+      ctx.fillRect(handR[0] - 2 * s, handR[1] - 26 * s, 36 * s, 52 * s);
+    }
+    if (st.acc && st.acc.includes('hammer')) {
+      ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 6 * s;
+      ctx.beginPath(); ctx.moveTo(handR[0], handR[1]); ctx.lineTo(handR[0] + 10 * s, handR[1] - 62 * s); ctx.stroke();
+      ctx.fillStyle = '#39424e';
+      ctx.fillRect(handR[0] - 12 * s, handR[1] - 78 * s, 34 * s, 16 * s);
+      ctx.strokeStyle = 'rgba(10,13,18,0.8)'; ctx.lineWidth = 2 * s;
+      ctx.strokeRect(handR[0] - 12 * s, handR[1] - 78 * s, 34 * s, 16 * s);
+    }
+    if (st.acc && st.acc.includes('gurney')) {
+      const gx = handR[0], gy = -150 * s;
+      const dir = (st.facing || 1) >= 0 ? 1 : -1;
+      const bx0 = Math.min(gx, gx + dir * 240 * s);
+      ctx.fillStyle = '#1a2029';
+      ctx.fillRect(gx, gy - 12 * s, dir * 240 * s, 18 * s);
+      ctx.fillStyle = '#9aa4b0';
+      ctx.fillRect(gx, gy - 16 * s, dir * 240 * s, 6 * s);
+      ctx.strokeStyle = '#39424e'; ctx.lineWidth = 3 * s;
+      ctx.strokeRect(bx0, gy - 16 * s, 240 * s, 22 * s);
+      ctx.fillStyle = '#12161d';
+      ctx.beginPath();
+      ctx.arc(gx + dir * 32 * s, gy + 22 * s, 13 * s, 0, TAU);
+      ctx.arc(gx + dir * 208 * s, gy + 22 * s, 13 * s, 0, TAU);
+      ctx.fill();
+    }
+    // head + face
+    const hr = 25 * s;
+    ctx.strokeStyle = pal.line; ctx.fillStyle = pal.line;
+    ctx.beginPath(); ctx.arc(0, headY, hr, 0, TAU); ctx.fill();
+    if (st.acc && st.acc.includes('cap')) {
+      ctx.fillStyle = '#4a5361';
+      ctx.beginPath();
+      ctx.arc(0, headY - hr * 0.3, hr * 0.98, Math.PI, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(hr * 0.4, headY - hr * 0.42, hr * 0.85, hr * 0.2);
+    }
+    if (st.hair) {
+      const hd = st.facing || 1;
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.85 * hd, headY - hr * 0.55);
+      ctx.quadraticCurveTo(-hr * 1.45 * hd, headY + hr * 0.5, -hr * 1.1 * hd, headY + hr * 3.3);
+      ctx.quadraticCurveTo(-hr * 0.62 * hd, headY + hr * 2.9, -hr * 0.5 * hd, headY + hr * 1.5);
+      ctx.quadraticCurveTo(-hr * 0.38 * hd, headY + hr * 0.3, -hr * 0.85 * hd, headY - hr * 0.55);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, headY - hr * 0.08, hr * 1.05, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.quadraticCurveTo(hr * 0.3 * hd, headY - hr * 1.14, -hr * 0.5 * hd, headY - hr * 1.05);
+      ctx.closePath(); ctx.fill();
+    }
+    if (st.face === 'smile') {
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#0a0d12'; ctx.lineWidth = 4 * s;
+      ctx.beginPath(); ctx.arc(-4 * s, headY - 6 * s, 3.6 * s, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8 * s, headY - 6 * s, 3.6 * s, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(2 * s, headY + 6 * s, 10 * s, 0.15, Math.PI - 0.15); ctx.stroke();
+      ctx.lineWidth = lw;
+    }
+    if (st.eyes && st.eyes > 0.5 && st.face !== 'smile') {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#0a0d12';
+      const off = (st.eyeDir || 0) * 7 * s;
+      ctx.beginPath(); ctx.arc(-7 * s + off, headY - 4 * s, 3.6 * s, 0, TAU); ctx.arc(7 * s + off, headY - 4 * s, 3.6 * s, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    const cl = Math.cos(lean), sl = Math.sin(lean);
+    const tipW = torchPt ? [cl * torchPt[0] - sl * torchPt[1] + x, sl * torchPt[0] + cl * torchPt[1] + y + bob] : null;
+    return { tipW, torchDir, s, footRW: [cl * footR[0] - sl * footR[1] + x, sl * footR[0] + cl * footR[1] + y + bob] };
+  }
+
+  // ── cards ──
+  function drawRuleCards(ctx, t, S) {
+    for (const r of S.rules || []) {
+      const d = r.d || 5.2;
+      if (t < r.t || t > r.t + d) continue;
+      const p = clamp((t - r.t) / 0.28, 0, 1);
+      const e = 1 + Math.sin(Math.min(p, 1) * Math.PI) * 0.045;
+      const a = p * clamp((r.t + d - t) / 0.5, 0, 1);
+      if (r.err) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = '#020304'; ctx.fillRect(0, 0, W, H);
+        ctx.textAlign = 'center';
+        const jx = (rnd0(t) - 0.5) * 8, jy = (rnd0(t + 7) - 0.5) * 6;
+        ctx.fillStyle = '#d93434'; ctx.font = 'bold 72px Courier New';
+        ctx.shadowColor = '#400a0a'; ctx.shadowBlur = 26;
+        ctx.fillText('ERROR 0000', W / 2 + jx, H / 2 - 40 + jy);
+        ctx.font = 'bold 44px Courier New';
+        ctx.fillText('BADGE TRANSFERRED', W / 2 - jx, H / 2 + 40 - jy);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#6d2a2a'; ctx.font = '26px Courier New';
+        ctx.fillText(r.sub || '', W / 2, H / 2 + 130);
+        ctx.restore();
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(e, e);
+      ctx.fillStyle = 'rgba(5,7,10,0.97)';
+      ctx.fillRect(-580, -200, 1160, 400);
+      ctx.strokeStyle = r.red ? '#d93434' : '#4a5361'; ctx.lineWidth = 4;
+      ctx.strokeRect(-580, -200, 1160, 400);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = r.red ? '#d93434' : (r.hc || '#d93434'); ctx.font = 'bold 58px Arial';
+      ctx.fillText(r.n, 0, -104);
+      ctx.fillStyle = '#ece7d8'; ctx.font = 'bold 46px Arial';
+      const words = r.txt.split(' '); const lines = []; let cur = '';
+      for (const wd of words) {
+        const test = cur ? cur + ' ' + wd : wd;
+        if (ctx.measureText(test).width > 1020 && cur) { lines.push(cur); cur = wd; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      lines.forEach((ln, i) => ctx.fillText(ln, 0, -16 + i * 62));
+      ctx.fillStyle = '#77828f'; ctx.font = '28px Arial';
+      ctx.fillText(r.sub || '', 0, 138);
+      ctx.restore();
+    }
+  }
+  function rnd0(t) { const r = mulberry32(Math.floor(t * 13) * 977 + 31); return r(); }
+
+  // ── the morgue room ──
+  const DRW0_X = 1400, DRW0_W = 170;
+  function drawChainLine(ctx, x1, y1, x2, y2, sag, wig) {
+    ctx.strokeStyle = '#7c8794'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      const p0 = i / n, p1 = (i + 0.7) / n;
+      const x0 = lerp(x1, x2, p0), x3 = lerp(x1, x2, p1);
+      const y0 = lerp(y1, y2, p0) + Math.sin(p0 * Math.PI) * sag;
+      const y3 = lerp(y1, y2, p1) + Math.sin(p1 * Math.PI) * sag;
+      ctx.beginPath(); ctx.moveTo(x0, y0 + (wig || 0)); ctx.lineTo(x3, y3 - (wig || 0)); ctx.stroke();
+    }
+  }
+  function drawPadlock(ctx, x, y, open) {
+    ctx.fillStyle = '#565e6a';
+    ctx.fillRect(x - 16, y - 12, 32, 30);
+    ctx.strokeStyle = '#7c8794'; ctx.lineWidth = 7;
+    ctx.beginPath();
+    if (open) { ctx.arc(x, y - 14, 13, 0.15, Math.PI - 0.15); }
+    else { ctx.arc(x, y - 14, 13, Math.PI, 0); }
+    ctx.stroke();
+    ctx.fillStyle = '#caa64c';
+    ctx.beginPath(); ctx.arc(x, y + 3, 4, 0, TAU); ctx.fill();
+  }
+  function drawPaper(ctx, x, y, w, rot, lines) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot || 0);
+    ctx.fillStyle = '#d8dce2';
+    ctx.fillRect(-w / 2, -w * 0.62, w, w * 1.24);
+    ctx.strokeStyle = '#8f99a5'; ctx.lineWidth = 1.6;
+    const nl = lines || 3;
+    for (let i = 0; i < nl; i++) {
+      ctx.beginPath(); ctx.moveTo(-w * 0.32, -w * 0.38 + i * w * 0.26); ctx.lineTo(w * (0.32 - i * 0.05), -w * 0.38 + i * w * 0.26); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(120,128,138,0.6)'; ctx.lineWidth = 1;
+    ctx.strokeRect(-w / 2, -w * 0.62, w, w * 1.24);
+    ctx.restore();
+  }
+  function drawClockDigits(ctx, x, y, minutes, big, alert) {
+    const m = clamp(minutes, 0, 360);
+    const hh = Math.floor(m / 60), mm = Math.floor(m % 60);
+    const txt = (hh == 0 ? 12 : hh) + ':' + (mm < 10 ? '0' : '') + mm + ' AM';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = 'bold ' + (big ? 44 : 30) + 'px Courier New';
+    const near = (360 - m) < 2.2;
+    ctx.fillStyle = alert || near ? '#ff4a3c' : '#e03428';
+    ctx.shadowColor = near ? 'rgba(255,60,40,0.85)' : 'rgba(224,52,40,0.5)'; ctx.shadowBlur = 14;
+    ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+  function drawerFace(ctx, x, y, w, h, num, counted, dim) {
+    ctx.fillStyle = dim ? '#141920' : '#1b222c';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = counted ? '#cfd6df' : '#39424e'; ctx.lineWidth = counted ? 3 : 2;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(70,80,94,0.8)'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(x + 10, y + 10, w - 20, h - 20);
+    ctx.fillStyle = 'rgba(90,102,118,0.9)';
+    ctx.fillRect(x + w / 2 - 16, y + h - 26, 32, 7);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold ' + Math.round(h * 0.42) + 'px Arial';
+    ctx.fillStyle = counted ? '#ece7d8' : '#5a6574';
+    ctx.fillText(num, x + w / 2, y + h * 0.52);
+  }
+  function drawMorgue(ctx, cam, t, R) {
+    const sx = wx => (wx - cam.cx) * cam.z + W / 2;
+    const sy = wy => FLOOR - (FLOOR - wy) * cam.z;
+    // wall
+    const wg = ctx.createLinearGradient(0, 0, 0, FLOOR);
+    wg.addColorStop(0, '#0d1117'); wg.addColorStop(1, '#131922');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, W, FLOOR);
+    ctx.strokeStyle = 'rgba(60,72,88,0.14)'; ctx.lineWidth = 1;
+    for (let ty = 120; ty < FLOOR - 20; ty += 110) {
+      ctx.beginPath(); ctx.moveTo(0, sy(ty)); ctx.lineTo(W, sy(ty)); ctx.stroke();
+    }
+    for (let tx = 60; tx < 2100; tx += 132) {
+      ctx.beginPath(); ctx.moveTo(sx(tx), 0); ctx.lineTo(sx(tx), sy(FLOOR - 14)); ctx.stroke();
+    }
+    // baseboard
+    ctx.fillStyle = '#0a0d12'; ctx.fillRect(0, sy(FLOOR - 14), W, 16 * cam.z);
+    // fluorescent tube
+    const flick = R.power > 0.5 ? 1 : (0.25 + 0.75 * Math.abs(Math.sin(t * 26)) * (mulberry32(Math.floor(t * 30) * 71 + 3)() > 0.4 ? 1 : 0.2));
+    const tubeY = sy(96), tx0 = sx(700), tx1 = sx(1230);
+    ctx.fillStyle = 'rgba(226,234,240,' + 0.75 * flick + ')';
+    ctx.fillRect(tx0, tubeY, tx1 - tx0, 8 * cam.z);
+    const tg = ctx.createLinearGradient(0, tubeY, 0, tubeY + 300 * cam.z);
+    tg.addColorStop(0, 'rgba(210,224,234,' + 0.16 * flick + ')');
+    tg.addColorStop(1, 'rgba(210,224,234,0)');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(tx0, tubeY); ctx.lineTo(tx1, tubeY); ctx.lineTo(tx1 + 140, tubeY + 330 * cam.z); ctx.lineTo(tx0 - 140, tubeY + 330 * cam.z);
+    ctx.closePath(); ctx.fill();
+    // 12 drawers (2 rows of 6)
+    const cw = 158, ch = 168, gx0 = 240, ry1 = 200, ry2 = 392;
+    let n = 0;
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
+      n++;
+      const dx = gx0 + col * (cw + 16), dy = row === 0 ? ry1 : ry2;
+      const counted = R.countN >= n - 0.5;
+      drawerFace(ctx, sx(dx), sy(dy), cw * cam.z, ch * cam.z, String(n), counted, R.power < 0.5);
+    }
+    // ── Drawer 0 ──
+    const d0x = sx(DRW0_X), d0y = sy(690), d0w = DRW0_W * cam.z, d0h = (FLOOR - 690 - 14) * cam.z;
+    const kj = R.knock * (mulberry32(Math.floor(t * 55) * 13 + 7)() - 0.5) * 7;
+    ctx.save();
+    ctx.translate(kj, 0);
+    ctx.fillStyle = '#0b0e13';
+    ctx.fillRect(d0x, d0y, d0w, d0h);
+    ctx.strokeStyle = '#2c3540'; ctx.lineWidth = 3;
+    ctx.strokeRect(d0x, d0y, d0w, d0h);
+    ctx.fillStyle = '#4a5361';
+    ctx.font = 'bold ' + Math.round(d0h * 0.34) + 'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('0', d0x + d0w / 2, d0y + d0h * 0.4);
+    // vent slit
+    ctx.fillStyle = R.badgeGlow > 0.02 ? 'rgba(217,52,52,0.25)' : '#05070a';
+    ctx.fillRect(d0x + 14, d0y + 10, d0w - 28, 5);
+    // handle + scratches
+    ctx.fillStyle = '#565e6a';
+    ctx.fillRect(d0x + d0w - 34, d0y + d0h * 0.52, 20, 8);
+    ctx.strokeStyle = 'rgba(190,200,212,0.55)'; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 7; i++) {
+      const rx = d0x + d0w - 44 + (i % 3) * 9, ry0 = d0y + d0h * 0.44 + i * 7;
+      ctx.beginPath(); ctx.moveTo(rx, ry0); ctx.lineTo(rx - 6, ry0 + 12); ctx.stroke();
+    }
+    // tray rolled out
+    if (R.drawerOpen > 0.02) {
+      const out = easeIO(R.drawerOpen) * 260 * cam.z;
+      ctx.fillStyle = '#232b36';
+      ctx.fillRect(d0x - out, d0y + d0h - 130 * cam.z, out + d0w, 16 * cam.z);
+      ctx.fillStyle = '#9aa4b0';
+      ctx.fillRect(d0x - out, d0y + d0h - 134 * cam.z, out + d0w, 5 * cam.z);
+      ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2;
+      ctx.strokeRect(d0x - out, d0y + d0h - 134 * cam.z, out + d0w, 20 * cam.z);
+    }
+    ctx.restore();
+    // chain + padlock (drawn outside the jitter so they stay anchored)
+    if (R.chainOff < 0.5) {
+      const wig = R.knock * 4 * Math.sin(t * 40);
+      drawChainLine(ctx, sx(DRW0_X - 26), sy(742), sx(DRW0_X + DRW0_W + 8), sy(778), 26 * cam.z, wig);
+      drawPadlock(ctx, sx(DRW0_X + DRW0_W * 0.5), sy(792) + 14 * cam.z, R.chainOff > 0.5);
+    }
+    // toe tag on the floor
+    if (R.tagVis > 0.5) drawPaper(ctx, sx(DRW0_X - 60), sy(FLOOR - 8), 26 * cam.z, 0.18, 2);
+    // notes under the door
+    if (R.note1 > 0.02) drawPaper(ctx, sx(DRW0_X - 20 - R.note1 * 60), sy(FLOOR - 7), 30 * cam.z, -0.1, 2);
+    if (R.note2 > 0.02) drawPaper(ctx, sx(DRW0_X - 30 + R.note2 * 40), sy(FLOOR - 7), 30 * cam.z, 0.12, 3);
+    // desk + CCTV monitor + chair
+    const dkx = sx(820), dkTop = sy(660);
+    ctx.fillStyle = '#161c25';
+    ctx.fillRect(dkx, dkTop, 330 * cam.z, 14 * cam.z);
+    ctx.fillStyle = '#10151c';
+    ctx.fillRect(dkx + 14, dkTop, 12 * cam.z, (FLOOR - 660) * cam.z);
+    ctx.fillRect(dkx + 300 * cam.z, dkTop, 12 * cam.z, (FLOOR - 660) * cam.z);
+    // monitor
+    const mx0 = sx(1010), my0 = sy(560), mw = 118 * cam.z, mh = 84 * cam.z;
+    ctx.fillStyle = '#0c1016'; ctx.fillRect(mx0 - 6, my0 - 6, mw + 12, mh + 12);
+    if (R.cctvLive > 0.5) {
+      ctx.fillStyle = '#0f1a12'; ctx.fillRect(mx0, my0, mw, mh);
+      const csx = mx0 + mw * (0.2 + 0.6 * R.monSil);
+      ctx.fillStyle = '#05070a';
+      ctx.fillRect(csx - 5, my0 + mh * 0.28, 10, mh * 0.62);
+      ctx.beginPath(); ctx.arc(csx, my0 + mh * 0.3, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(224,52,40,' + (0.5 + 0.5 * Math.sin(t * 6)) + ')';
+      ctx.beginPath(); ctx.arc(mx0 + mw - 10, my0 + 10, 3, 0, TAU); ctx.fill();
+    } else if (R.cctvAlert > 0.5) {
+      ctx.fillStyle = '#1c0d0d'; ctx.fillRect(mx0, my0, mw, mh);
+      ctx.fillStyle = '#e03428'; ctx.font = 'bold ' + Math.round(13 * cam.z) + 'px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOTION', mx0 + mw / 2, my0 + mh / 2);
+    } else {
+      ctx.fillStyle = '#10161c'; ctx.fillRect(mx0, my0, mw, mh);
+      ctx.fillStyle = '#2c3540'; ctx.font = Math.round(10 * cam.z) + 'px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('NO PLAYBACK', mx0 + mw / 2, my0 + mh / 2);
+    }
+    // wall clock
+    const ckx = sx(880), cky = sy(180);
+    ctx.fillStyle = '#0b0e13'; ctx.fillRect(ckx - 52 * cam.z, cky - 30 * cam.z, 104 * cam.z, 60 * cam.z);
+    ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2;
+    ctx.strokeRect(ckx - 52 * cam.z, cky - 30 * cam.z, 104 * cam.z, 60 * cam.z);
+    drawClockDigits(ctx, ckx, cky + 10 * cam.z, R.clockMin, false, false);
+    // fire-alarm red box with the brass key
+    const fbx = sx(1690), fby = sy(430);
+    ctx.fillStyle = '#8f2323';
+    ctx.fillRect(fbx, fby, 74 * cam.z, 108 * cam.z);
+    ctx.strokeStyle = '#d93434'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(fbx, fby, 74 * cam.z, 108 * cam.z);
+    ctx.fillStyle = '#f2d7d7'; ctx.font = 'bold ' + Math.round(15 * cam.z) + 'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('FIRE', fbx + 37 * cam.z, fby + 26 * cam.z);
+    if (!R.boxBroken) {
+      ctx.fillStyle = 'rgba(150,190,210,0.28)';
+      ctx.fillRect(fbx + 8 * cam.z, fby + 38 * cam.z, 58 * cam.z, 60 * cam.z);
+      ctx.strokeStyle = 'rgba(220,235,245,0.5)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(fbx + 10 * cam.z, fby + 44 * cam.z); ctx.lineTo(fbx + 62 * cam.z, fby + 92 * cam.z); ctx.stroke();
+    } else {
+      ctx.strokeStyle = 'rgba(220,235,245,0.55)'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(fbx + 12 * cam.z + i * 14 * cam.z, fby + 38 * cam.z);
+        ctx.lineTo(fbx + 4 * cam.z + i * 16 * cam.z, fby + 98 * cam.z);
+        ctx.stroke();
+      }
+    }
+    if (!R.keyGone) {
+      const kx = fbx + 37 * cam.z, ky = fby + 68 * cam.z;
+      ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 4 * cam.z;
+      ctx.beginPath(); ctx.arc(kx - 8 * cam.z, ky, 7 * cam.z, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(kx - 1 * cam.z, ky); ctx.lineTo(kx + 14 * cam.z, ky); ctx.lineTo(kx + 14 * cam.z, ky + 6 * cam.z); ctx.moveTo(kx + 8 * cam.z, ky); ctx.lineTo(kx + 8 * cam.z, ky + 5 * cam.z); ctx.stroke();
+    }
+    // side exit door
+    const sdx = sx(1840);
+    ctx.fillStyle = '#141a22'; ctx.fillRect(sdx, sy(500), 120 * cam.z, (FLOOR - 500 - 14) * cam.z);
+    ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(sdx, sy(500), 120 * cam.z, (FLOOR - 500 - 14) * cam.z);
+    ctx.fillStyle = R.exitGlow > 0.5 ? '#7a9a6f' : '#3d475e';
+    ctx.fillRect(sdx + 30 * cam.z, sy(548), 60 * cam.z, 22 * cam.z);
+    ctx.fillStyle = '#0a0d12'; ctx.font = 'bold ' + Math.round(13 * cam.z) + 'px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXIT', sdx + 60 * cam.z, sy(533));
+    // main double doors (collector's entrance)
+    const mdx = sx(30);
+    const mo = easeIO(R.doorsOpen) * 26 * cam.z;
+    ctx.fillStyle = '#151b24';
+    ctx.fillRect(mdx, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.fillRect(mdx + 88 * cam.z, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(mdx - mo * 0.6, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.strokeRect(mdx + 88 * cam.z + mo * 0.6, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.fillStyle = '#3d475e';
+    ctx.beginPath(); ctx.arc(mdx + 76 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.arc(mdx + 96 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.fill();
+    // floor
+    const fg = ctx.createLinearGradient(0, FLOOR - 40, 0, H);
+    fg.addColorStop(0, '#181f29'); fg.addColorStop(1, '#0c1016');
+    ctx.fillStyle = fg; ctx.fillRect(0, sy(FLOOR), W, H - sy(FLOOR));
+    ctx.strokeStyle = 'rgba(90,104,122,0.25)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(0, sy(FLOOR)); ctx.lineTo(W, sy(FLOOR)); ctx.stroke();
+    for (let fx0 = 100; fx0 < 2100; fx0 += 210) {
+      ctx.beginPath(); ctx.moveTo(sx(fx0), sy(FLOOR)); ctx.lineTo(sx(fx0 + (fx0 - 1000) * 0.9), H); ctx.stroke();
+    }
+  }
+
+  // ── CCTV playback world ──
+  function drawCctv(ctx, t, R) {
+    ctx.fillStyle = '#08110b'; ctx.fillRect(0, 0, W, H);
+    const floorY = 830;
+    const g = ctx.createLinearGradient(0, 0, 0, floorY);
+    g.addColorStop(0, '#243726'); g.addColorStop(1, '#37503a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, floorY);
+    ctx.strokeStyle = 'rgba(150,195,158,0.25)'; ctx.lineWidth = 1;
+    for (let ty = 160; ty < floorY; ty += 120) { ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(W, ty); ctx.stroke(); }
+    // drawer 0 at the left of the corridor view
+    const d0x = 180, d0y = 640, d0w = 150, d0h = 190;
+    ctx.fillStyle = '#141a21'; ctx.fillRect(d0x, d0y, d0w, d0h);
+    ctx.strokeStyle = '#55657a'; ctx.lineWidth = 2.5; ctx.strokeRect(d0x, d0y, d0w, d0h);
+    ctx.fillStyle = '#8b96a5'; ctx.font = 'bold 52px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('0', d0x + d0w / 2, d0y + d0h * 0.42);
+    const tapW = R.cctvTap > 0.02 ? Math.sin(t * 42) * 5 * R.cctvTap : 0;
+    drawChainLine(ctx, d0x - 20, d0y + 44, d0x + d0w + 6, d0y + 70, 20, tapW);
+    drawPadlock(ctx, d0x + d0w * 0.5, d0y + 96, false);
+    // desk with the stamp notice
+    ctx.fillStyle = '#1e2a1e'; ctx.fillRect(880, 700, 300, 12);
+    if (R.cctvStamp > 0.5) {
+      drawPaper(ctx, 1010, 690, 84, -0.06, 2);
+      ctx.fillStyle = 'rgba(217,52,52,0.85)';
+      ctx.font = 'bold 17px Courier New'; ctx.textAlign = 'center';
+      ctx.save(); ctx.translate(1010, 686); ctx.rotate(-0.1);
+      ctx.fillText('SPECIMEN #00', 0, 0); ctx.restore();
+    }
+    // collector silhouette walking the corridor with the gurney
+    if (R.cctvX > -100) {
+      const moving = R.cctvWalk > 0.5;
+      const pose = moving ? { ...P.walk } : { ...P.stare };
+      const info = drawStick(ctx, { x: R.cctvX, y: floorY + 20, h: 360, pose, dist: R.cctvX, speed: moving ? 42 : 0, acc: ['gurney'], facing: R.cctvDir || -1, badge: 0 }, DARK_PAL, t, 9);
+    }
+    // floor sheen
+    ctx.fillStyle = 'rgba(160,205,170,0.1)'; ctx.fillRect(0, floorY, W, H - floorY);
+    // CCTV UI
+    ctx.fillStyle = 'rgba(205,240,210,0.95)';
+    ctx.font = 'bold 26px Courier New'; ctx.textAlign = 'left';
+    ctx.fillText('CAM 01 — MORGUE EAST', 46, 62);
+    ctx.font = '22px Courier New';
+    ctx.fillText('PLAYBACK — NIGHT 2 — 06:00 AM', 46, 96);
+    if (Math.floor(t * 1.6) % 2 === 0) {
+      ctx.fillStyle = '#e03428';
+      ctx.beginPath(); ctx.arc(W - 190, 56, 9, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(224,52,40,0.9)'; ctx.font = 'bold 24px Courier New';
+      ctx.fillText('PLAY', W - 168, 64);
+    }
+    ctx.strokeStyle = 'rgba(160,200,170,0.35)'; ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    // heavier noise
+    const rnd = mulberry32(Math.floor(t * 30) * 131 + 17);
+    ctx.fillStyle = 'rgba(160,200,170,0.05)';
+    for (let i = 0; i < 260; i++) ctx.fillRect(rnd() * W, rnd() * H, 2.4, 2);
+    for (let i = 0; i < 3; i++) {
+      const by = rnd() * H;
+      ctx.fillStyle = 'rgba(160,200,170,0.05)';
+      ctx.fillRect(0, by, W, 2 + rnd() * 5);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
+  }
+
+  // ── inside-Drawer-0 POV ──
+  function drawDrawerPov(ctx, t, R) {
+    ctx.fillStyle = '#020304'; ctx.fillRect(0, 0, W, H);
+    const shk = R.povShake * (mulberry32(Math.floor(t * 40) * 17 + 5)() - 0.5) * 12;
+    ctx.save();
+    ctx.translate(shk, shk * 0.5);
+    const slitY = 460, slitH = 160, slitX = 70, slitW = W - 140;
+    // room strip visible through the slit
+    ctx.save();
+    ctx.beginPath(); ctx.rect(slitX, slitY, slitW, slitH); ctx.clip();
+    ctx.fillStyle = '#454f5c'; ctx.fillRect(slitX, slitY, slitW, slitH);
+    // wall + floor line
+    ctx.strokeStyle = 'rgba(24,30,38,0.55)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(slitX, slitY + 108); ctx.lineTo(slitX + slitW, slitY + 108); ctx.stroke();
+    for (let tx = slitX; tx < slitX + slitW; tx += 120) {
+      ctx.beginPath(); ctx.moveTo(tx, slitY); ctx.lineTo(tx, slitY + 108); ctx.stroke();
+    }
+    ctx.fillStyle = '#2a323c'; ctx.fillRect(slitX, slitY + 108, slitW, slitH - 108);
+    // the door frame edge (right side, we look out past it)
+    ctx.fillStyle = '#05070a'; ctx.fillRect(slitX + slitW - 90, slitY, 90, slitH);
+    // desk legs
+    ctx.fillStyle = '#0c1016';
+    ctx.fillRect(slitX + 300, slitY + 60, 10, 48);
+    ctx.fillRect(slitX + 430, slitY + 60, 10, 48);
+    // the clock, high on the wall
+    ctx.fillStyle = '#10151c'; ctx.fillRect(slitX + 560, slitY + 8, 96, 52);
+    ctx.strokeStyle = '#5a6574'; ctx.lineWidth = 2; ctx.strokeRect(slitX + 560, slitY + 8, 96, 52);
+    const flipped = R.clockMin >= 360;
+    ctx.fillStyle = flipped ? '#ff4a3c' : '#e03428';
+    ctx.font = 'bold 30px Courier New'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(255,60,40,0.8)'; ctx.shadowBlur = 12;
+    ctx.fillText(flipped ? '6:00 AM' : '5:59 AM', slitX + 608, slitY + 44);
+    ctx.shadowBlur = 0;
+    // Leo's legs walking out (dark silhouette against the lit wall)
+    if (R.povLegX > -999 && R.povLegX < 3000) {
+      const lg = { ...P.walk };
+      const ph = R.povLegX * 0.075;
+      const s0 = Math.sin(ph);
+      const px = slitX + 160 + R.povLegX * 0.42;
+      ctx.strokeStyle = '#05070a'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px, slitY + 58); ctx.lineTo(px + s0 * 16, slitY + 104); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, slitY + 58); ctx.lineTo(px - s0 * 16, slitY + 104); ctx.stroke();
+    }
+    // the Collector approaching with the gurney
+    if (R.povColX > -400) {
+      const cx0 = slitX + slitW * 0.72 - R.povColX;
+      const info = drawStick(ctx, { x: cx0, y: slitY + 245, h: 360, pose: { ...P.walk }, dist: R.povColX, speed: 40, acc: ['gurney'], facing: -1, badge: 0 }, DARK_PAL, t, 9);
+    }
+    ctx.restore();
+    // slit metal edges
+    ctx.fillStyle = '#0a0d12';
+    ctx.fillRect(slitX - 26, slitY - 14, slitW + 52, 14);
+    ctx.fillRect(slitX - 26, slitY + slitH, slitW + 52, 14);
+    ctx.fillRect(slitX - 26, slitY - 14, 26, slitH + 28);
+    ctx.fillRect(slitX + slitW, slitY - 14, 26, slitH + 28);
+    ctx.strokeStyle = '#1c232c'; ctx.lineWidth = 2;
+    ctx.strokeRect(slitX - 26, slitY - 14, slitW + 52, slitH + 28);
+    // Sam's fists pounding the inside of the door
+    if (R.povFists > 0.02) {
+      const fph = Math.abs(Math.sin(t * 11));
+      const fy = slitY + slitH - 26 - fph * 34 * R.povFists;
+      ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(slitX + slitW * 0.36, slitY + slitH + 40); ctx.lineTo(slitX + slitW * 0.36, fy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(slitX + slitW * 0.64, slitY + slitH + 40); ctx.lineTo(slitX + slitW * 0.64, fy + 12); ctx.stroke();
+    }
+    // Sam's chest + the RED badge glow below the slit
+    const bgY = 760;
+    const glow = ctx.createRadialGradient(W / 2, bgY + 30, 20, W / 2, bgY + 30, 300);
+    glow.addColorStop(0, 'rgba(217,52,52,' + (0.4 + 0.08 * Math.sin(t * 2.4)) + ')');
+    glow.addColorStop(1, 'rgba(217,52,52,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(W / 2 - 320, bgY - 120, 640, 340);
+    ctx.fillStyle = '#d93434';
+    ctx.fillRect(W / 2 - 24, bgY, 48, 64);
+    ctx.strokeStyle = 'rgba(6,9,14,0.9)'; ctx.lineWidth = 3;
+    ctx.strokeRect(W / 2 - 24, bgY, 48, 64);
+    ctx.fillStyle = 'rgba(240,244,248,0.85)';
+    ctx.fillRect(W / 2 - 15, bgY + 15, 30, 9);
+    ctx.fillRect(W / 2 - 15, bgY + 34, 30, 6);
+    // slit closing into black
+    if (R.povClose > 0.01) {
+      const cl = easeIO(R.povClose);
+      ctx.fillStyle = '#020304';
+      ctx.fillRect(0, slitY - 14 - cl * 700, W, 700);
+      ctx.fillRect(0, slitY + slitH + 14 - (1 - cl) * 700, W, 700 + (1 - cl) * 800);
+      ctx.fillStyle = 'rgba(226,234,240,' + (1 - cl) + ')';
+      ctx.fillRect(slitX - 26, slitY - 14, slitW + 52, 3);
+      ctx.fillRect(slitX - 26, slitY + slitH + 11, slitW + 52, 3);
+    }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
+  }
+
+  // ── frame renderer ──
+  function renderFrame(ctx, t, S) {
+    const rnd = mulberry32(Math.floor(t * 30) * 131 + 17);
+    const R = {
+      power: kfVal(S.power, t, 1),
+      clockMin: kfValLin(S.clockMin, t, 352),
+      countN: kfValLin(S.countN, t, 0),
+      chainOff: kfVal(S.chainOff, t, 0),
+      drawerOpen: kfVal(S.drawerOpen, t, 0),
+      tagVis: kfVal(S.tagVis, t, 0),
+      note1: kfVal(S.note1, t, 0),
+      note2: kfVal(S.note2, t, 0),
+      boxBroken: kfVal(S.boxBroken, t, 0),
+      keyGone: kfVal(S.keyGone, t, 0),
+      cctvLive: kfVal(S.cctvLive, t, 0),
+      cctvAlert: kfVal(S.cctvAlert, t, 0),
+      cctvX: kfValLin(S.cctvX, t, -200),
+      cctvWalk: kfVal(S.cctvWalk, t, 0),
+      cctvDir: kfVal(S.cctvDir, t, -1),
+      cctvTap: kfVal(S.cctvTap, t, 0),
+      cctvStamp: kfVal(S.cctvStamp, t, 0),
+      monSil: kfVal(S.monSil, t, 0.5),
+      povLegX: kfValLin(S.povLegX, t, -999),
+      povColX: kfValLin(S.povColX, t, -999),
+      povFists: kfVal(S.povFists, t, 0),
+      povShake: kfVal(S.povShake, t, 0),
+      povClose: kfVal(S.povClose, t, 0),
+      doorsOpen: kfVal(S.doorsOpen, t, 0),
+      exitGlow: kfVal(S.exitGlow, t, 0),
+      badgeGlow: kfVal(S.badgeGlow, t, 0),
+    };
+    let knock = 0;
+    for (const kt of S.knocks || []) {
+      if (t >= kt && t < kt + 0.5) knock = Math.max(knock, 1 - (t - kt) / 0.5);
+    }
+    R.knock = knock;
+
+    let cam = { cx: 960, z: 0.9, world: 'morgue' };
+    for (const s of S.shots) if (t >= s.t0 && t < s.t1) {
+      const p = easeIO(clamp((t - s.t0) / Math.max(1e-6, s.t1 - s.t0), 0, 1));
+      cam = { cx: s.cx2 != null ? lerp(s.cx, s.cx2, p) : s.cx, z: s.z2 != null ? lerp(s.z, s.z2, p) : s.z, world: s.world || 'morgue' };
+    }
+    R.cam = cam;
+
+    let shake = 0, flash = 0, dark = 0, glitch = 0, iris = 0, irisSign = 1;
+    for (const f of S.fx || []) {
+      if (t < f.t || t > f.t + (f.d || 0.01)) continue;
+      const p = clamp((t - f.t) / Math.max(1e-6, f.d || 0.01), 0, 1);
+      if (f.type === 'shake') shake = Math.max(shake, (f.amp || 14) * (1 - p));
+      if (f.type === 'flash') flash = Math.max(flash, (f.a || 1) * (1 - p));
+      if (f.type === 'blackout') dark = Math.max(dark, f.a != null ? f.a : 1);
+      if (f.type === 'glitch') glitch = Math.max(glitch, 1 - p * 0.4);
+      if (f.type === 'flicker') R.power = R.power > 0.5 ? 0.5 + 0.5 * Math.abs(Math.sin(t * 30)) : R.power;
+      if (f.type === 'iris') { iris = Math.max(iris, easeIO(p)); irisSign = f.close ? -1 : 1; }
+    }
+
+    const chars = {};
+    for (const name of Object.keys(S.chars)) {
+      const c = S.chars[name];
+      if (!c) continue;
+      const pose = poseAt(c.kfs, t);
+      const x = kfValLin(c.xk, t, c.x);
+      const y = c.yk ? kfValLin(c.yk, t, c.y || FLOOR) : (c.y || FLOOR);
+      const visible = kfVal(c.vis, t, c.visible != null ? c.visible : 1);
+      let speed = 0;
+      if (c.xk && c.xk.length > 1) {
+        const xa = kfValLin(c.xk, t - 0.15, c.x), xb = kfValLin(c.xk, t + 0.15, c.x);
+        speed = (xb - xa) / 0.3;
+      }
+      let dist = 0;
+      if (c.xk && c.xk.length > 1) {
+        for (let i = 1; i < c.xk.length && c.xk[i - 1][0] < t; i++) {
+          const a = c.xk[i - 1], b = c.xk[i];
+          dist += Math.abs(b[1] - a[1]) * clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+        }
+      }
+      const bRaw = c.badgeKf ? kfVal(c.badgeKf, t, 0) : 0;
+      const accs = (c.acc || []).slice();
+      if (c.hammerKf && kfVal(c.hammerKf, t, 0) > 0.5) accs.push('hammer');
+      if (c.paperKf && kfVal(c.paperKf, t, 0) > 0.5) accs.push('ticket');
+      chars[name] = {
+        x, y, dist, speed, h: c.hKf ? kfValLin(c.hKf, t, c.h) : c.h, visible, alpha: kfVal(c.al, t, 1), pose, build: c.build,
+        facing: c.facingKf ? kfVal(c.facingKf, t, c.facing || 1) : (c.facing || 1),
+        eyes: c.eyesKf ? kfVal(c.eyesKf, t, 0) : 0,
+        eyeDir: c.eyeDirKf ? kfVal(c.eyeDirKf, t, 0) : 0,
+        face: c.faceKf ? (kfVal(c.faceKf, t, 0) > 0.5 ? 'smile' : null) : null,
+        badge: bRaw < 0.5 ? 0 : bRaw < 1.5 ? 1 : 2,
+        acc: accs,
+        hair: c.hair, dress: c.dress,
+        breathRate: c.breathRate || 1.5,
+      };
+    }
+    S._chars = chars;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0.2) ctx.translate((rnd() - 0.5) * shake * 2, (rnd() - 0.5) * shake * 1.5);
+
+    if (cam.world === 'morgue') {
+      drawMorgue(ctx, cam, t, R);
+      for (const name of Object.keys(chars)) {
+        const c = chars[name];
+        if (!c || c.visible <= 0.01) continue;
+        const sx = (c.x - cam.cx) * cam.z + W / 2, sy = FLOOR - (FLOOR - c.y) * cam.z;
+        const pal = name === 'sam' ? KEEPER_PAL : name === 'leo' ? STAFF_PAL : DARK_PAL;
+        drawStick(ctx, { ...c, x: sx, y: sy, h: c.h * cam.z }, pal, t, name === 'sam' ? 5 : name === 'leo' ? 11 : 9);
+      }
+    } else if (cam.world === 'cctv') {
+      drawCctv(ctx, t, R);
+    } else if (cam.world === 'drawer') {
+      drawDrawerPov(ctx, t, R);
+    }
+    ctx.restore();
+
+    if (dark > 0.01) {
+      ctx.fillStyle = 'rgba(1,2,4,' + dark + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (flash > 0.01) { ctx.fillStyle = 'rgba(255,255,255,' + clamp(flash, 0, 1) + ')'; ctx.fillRect(0, 0, W, H); }
+
+    for (const c of S.chapters || []) {
+      const d = c.d || 3.2;
+      const a = clamp((t - c.t) / 0.5, 0, 1) * clamp((c.t + d - t) / 0.7, 0, 1);
+      if (a <= 0.01) continue;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(1,2,4,0.97)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      if (!c.noHead) {
+        ctx.fillStyle = '#7a9a6f'; ctx.font = 'bold 30px Arial';
+        ctx.fillText(S.title, W / 2, H / 2 - 70);
+      }
+      ctx.fillStyle = c.red ? '#d93434' : '#ece7d8'; ctx.font = 'bold 84px Arial';
+      ctx.shadowColor = c.red ? '#300a0a' : '#000'; ctx.shadowBlur = 24;
+      ctx.fillText(c.txt, W / 2, H / 2 + 30);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = c.red ? '#7c4a4a' : '#6d7f8c'; ctx.font = '24px Arial';
+      ctx.fillText(c.sub || '', W / 2, H / 2 + 100);
+      ctx.restore();
+    }
+
+    if (iris > 0.01 && iris < 0.999) {
+      const open = irisSign > 0 ? iris : 1 - iris;
+      const gap = open * H * 0.62;
+      ctx.fillStyle = '#010203';
+      ctx.beginPath(); ctx.rect(0, 0, W, H / 2 - gap / 2); ctx.fill();
+      ctx.beginPath(); ctx.rect(0, H / 2 + gap / 2, W, H / 2 - gap / 2 + 2); ctx.fill();
+      ctx.fillStyle = 'rgba(220,225,235,0.5)';
+      ctx.fillRect(0, H / 2 - gap / 2 - 3, W, 3); ctx.fillRect(0, H / 2 + gap / 2, W, 3);
+    } else if (irisSign < 0 && iris >= 0.999) {
+      ctx.fillStyle = '#010203'; ctx.fillRect(0, 0, W, H);
+    }
+
+    for (const c of S.captions || []) {
+      if (t < c.t || t > c.t + (c.d || 2.6)) continue;
+      const a = clamp((t - c.t) / 0.25, 0, 1) * clamp((c.t + (c.d || 2.6) - t) / 0.4, 0, 1);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.textAlign = 'center';
+      ctx.font = c.big ? 'bold 52px Arial' : 'italic bold 44px Arial';
+      ctx.fillStyle = c.col || '#cfd4de';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 10;
+      const jx = c.col === '#d93434' && glitch > 0.01 ? (rnd() - 0.5) * 6 : 0;
+      ctx.fillText(c.txt, W / 2 + jx, c.y || H * 0.15);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.07)';
+    for (let y = 0; y < H; y += 5) ctx.fillRect(0, y, W, 1.6);
+    if (glitch > 0.01) {
+      for (let i = 0; i < 6; i++) {
+        const y = rnd() * H, hh = 6 + rnd() * 22, dx = (rnd() - 0.5) * 60 * glitch;
+        ctx.save(); ctx.globalAlpha = 0.5;
+        ctx.drawImage(ctx.canvas, 0, y, W, hh, dx, y, W, hh);
+        ctx.restore();
+      }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    for (let i = 0; i < 140; i++) ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1150);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    drawRuleCards(ctx, t, S);
+  }
+
+  const API = { renderFrame, W, H };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (typeof window !== 'undefined') {
+    window.__FILMOX = API;
+    const S = window.__STORY__;
+    const cv = document.getElementById('c');
+    if (cv) {
+      const ctx = cv.getContext('2d');
+      if (window.__RENDER__) {
+        window.__renderFrame = tt => renderFrame(ctx, tt, S);
+        window.__READY = true;
+      } else {
+        let last = 0;
+        const loop = ts => {
+          const tt = last + 0.016;
+          last = tt;
+          renderFrame(ctx, tt, S);
+          if (window.__MORGAUDIO__) window.__MORGAUDIO__.start(S);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+    }
+  }
+})();
+</script></body></html>
