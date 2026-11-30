@@ -30,8 +30,8 @@ module.exports = {
     { t0: 118, t1: 133, world: 'cctv', cx: 960, z: 1 },
     // ── NIGHT 3 — the key on the gurney ──
     { t0: 133, t1: 136, world: 'morgue', cx: 1000, z: 1.0 },
-    { t0: 136, t1: 140.5, world: 'morgue', cx: 1270, z: 1.3 },
-    { t0: 140.5, t1: 150, world: 'morgue', cx: 1380, z: 1.4 },
+    { t0: 136, t1: 141.5, world: 'morgue', cx: 1060, z: 1.22 },   // the wall fire kit beside Drawer 0 — glass front, hammer inside
+    { t0: 141.5, t1: 150, world: 'morgue', cx: 1380, z: 1.4 },    // CLANG! CLANG! on the padlock
     { t0: 150, t1: 154.5, world: 'morgue', cx: 1290, z: 1.3 },
     { t0: 154.5, t1: 162, world: 'morgue', cx: 1150, z: 1.15 },
     { t0: 162, t1: 172.5, world: 'cctv', cx: 960, z: 1 },
@@ -68,16 +68,16 @@ module.exports = {
       acc: ['cap', 'coat'],
       vis: [[0, 1], [74.8, 1], [75.4, 0], [76.6, 0], [77.4, 1], [175.6, 1], [176.3, 0], [190.6, 0], [191.4, 1]],
       badgeKf: [[0, 1], [256.9, 1], [257.4, 2]],
-      hammerKf: [[132, 1], [175.5, 0]],
+      hammerKf: [[138.4, 0], [139, 1], [175.5, 0]],   // taken from the wall fire kit at 5:51, hidden when the Collector comes early
       paperKf: [[81, 1], [100, 0]],
-      xk: [[20, 120], [25, 620], [41, 620], [46, 1350], [52, 1750], [57, 640], [64, 640], [71, 640], [74.5, 130], [77, 130], [81, 1240], [90, 1240], [95, 1225], [100, 1225], [104, 1240], [113, 1240], [118, 640], [132, 130], [135, 1230], [140, 1230], [150, 1230], [154, 1230], [162, 1230], [163, 640], [172, 640], [173.5, 300], [175.5, 120], [191.5, 130], [195, 640], [199, 640], [201, 660], [218, 660], [222, 760], [226, 770], [232, 770], [236, 700], [242, 680], [242.5, 680], [246, 1240], [248.5, 1285], [252.5, 1255], [257.6, 1250], [259, 1120]],
+      xk: [[20, 120], [25, 620], [41, 620], [46, 1350], [52, 1750], [57, 640], [64, 640], [71, 640], [74.5, 130], [77, 130], [81, 1240], [90, 1240], [95, 1225], [100, 1225], [104, 1240], [113, 1240], [118, 640], [132, 130], [134.2, 1060], [135.4, 970], [139.6, 970], [141.6, 1230], [150, 1230], [154, 1230], [162, 1230], [163, 640], [172, 640], [173.5, 300], [175.5, 120], [191.5, 130], [195, 640], [199, 640], [201, 660], [218, 660], [222, 760], [226, 770], [232, 770], [236, 700], [242, 680], [242.5, 680], [246, 1240], [248.5, 1285], [252.5, 1255], [257.6, 1250], [259, 1120]],
       yk: [[257.6, 880], [258.8, 745]],
       kfs: [
         [20, 'walk'], [25, 'idle'], [26, 'press'], [27, 'lean'], [40.5, 'walk'],
         [52, 'stare'], [57, 'walk'], [58, 'lean'], [64, 'stare'], [66, 'type'],
         [70.5, 'walk'], [77, 'walk'], [81, 'cower'], [90, 'press'], [92.5, 'idle'],
         [93.5, 'shock'], [95, 'lean'], [100, 'cower'], [104, 'frozen'], [113, 'walk'],
-        [116, 'type'], [132, 'walk'], [135.5, 'press'], [138, 'bang'], [149, 'shock'],
+        [116, 'type'], [132, 'walk'], [135.6, 'reach'], [139.4, 'walk'], [141.8, 'bang'], [149, 'shock'],
         [150, 'cower'], [154, 'stare'], [162, 'run'], [163.5, 'type'], [172, 'shock'],
         [173, 'run'], [191, 'walk'], [195, 'type'], [198.5, 'cower', { crouch: 1 }], [218, 'reach'],
         [226, 'frozen'], [236, 'cower'], [242, 'run'], [246, 'reach'], [249.5, 'reach'],
@@ -103,9 +103,9 @@ module.exports = {
       acc: ['gurney', 'coat'], coatCol: 'rgba(13,16,22,0.95)',
       vis: [[175.8, 0], [176.6, 1], [188.5, 1], [189.3, 0], [204.8, 0], [205.6, 1], [241.5, 1], [242.3, 0]],
       xk: [[176, 340], [183, 1120], [188.5, 1120], [205.6, 340], [210.5, 900], [214, 940], [218, 1230], [238, 1230], [241.5, 300]],
-      kfs: [[176, 'walk'], [183, 'stare'], [205.6, 'walk'], [210.5, 'stare'], [214, 'walk'], [218, 'stare'], [235, 'lean'], [238, 'walk']],
+      kfs: [[176, 'walk'], [183, 'stare'], [205.6, 'walk'], [210.5, 'stare'], [214, 'walk'], [218, 'stare'], [233.8, 'lean'], [238, 'walk']],
       facing: 1,
-      facingKf: [[0, 1], [226, -1], [235, 1]],
+      facingKf: [[0, 1], [226, -1], [234.8, 1], [238.2, -1]],   // turns to the desk at the TING, back to Drawer 0 for the BANGs, then walks OUT facing the door
     },
   },
 
@@ -123,7 +123,7 @@ module.exports = {
     { t: 82.5, d: 4.4, title: 'TOE TAG — UNFOLDED', lines: ['I AM LEO (THE LAST GUARD).', 'I AM ALIVE INSIDE DRAWER 0.'], stamp: 'LEO', stamp2: 'SPECIMEN #00' },
     { t: 105.5, d: 4.2, title: 'THE TAG SLIDES BACK OUT', lines: ['YES.', "PLEASE DON'T LEAVE ME HERE."], hand: '— LEO' },
     { t: 126.3, d: 4.4, title: 'CCTV — ZOOM ON DRAWER 0', lines: ['SPECIMEN #00 (RED BADGE)', 'FINAL COLLECTION: NIGHT 4 — 06:00 AM'], stamp: 'STAMPED', stamp2: '06:00 AM' },
-    { t: 136.3, d: 3.4, title: 'SLID UNDER DRAWER 0', lines: ['I BROUGHT A HAMMER.', "I'LL BREAK THE LOCK."], hand: '— SAM' },
+    { t: 139.9, d: 3.2, title: 'WALL FIRE KIT', lines: ['EMERGENCY HAMMER — TAKEN.', "I'LL BREAK THE LOCK."], hand: '— SAM', stamp: 'FIRE KIT', stamp2: 'EMERGENCY USE' },
     { t: 154.3, d: 4.2, title: 'IT SLIDES BACK — FAST', lines: ['STOP! YOU CAN’T BREAK IT.', 'THE COLLECTOR KEEPS THE KEY', 'ON HIS GURNEY.'], hand: '— LEO' },
     { t: 184, d: 4, title: 'ONE LAST PROMISE', lines: ["TOMORROW NIGHT I'M STAYING", 'PAST 5:55.', 'HELP ME STEAL THE KEY.'], hand: '— SAM' },
     { t: 192.2, d: 2.6, title: 'SLID UNDER DRAWER 0', lines: ['BE READY.'], hand: '— SAM' },
@@ -147,7 +147,10 @@ module.exports = {
     { t: 64.5, txt: '5:54 AM.' },
     { t: 90.8, txt: 'TAP. TAP.' },
     { t: 93.5, txt: 'BANG. BANG.', col: '#d93434' },
-    { t: 140.5, txt: 'CLANG! CLANG!' },
+    { t: 142.4, txt: 'CLANG! CLANG!' },
+    { t: 235.2, d: 1.9, txt: 'HE CHECKS THE CHAIN.' },
+    { t: 237.5, d: 1.6, txt: 'IT HOLDS.' },
+    { t: 239.4, d: 2.4, txt: 'HE WAITS IN THE HALL FOR THE 6:00 BELL.' },
     { t: 172.2, txt: 'BEEP! BEEP! — 5:52 AM', col: '#d93434' },
     { t: 225.8, txt: 'TING.' },
     { t: 232, txt: 'BANG! BANG! BANG!', col: '#d93434' },
@@ -187,6 +190,8 @@ module.exports = {
   note1: [[95.5, 0], [97, 1], [99, 0.1], [100, 0], [192.5, 0], [193.5, 1], [194.5, 0.2], [195, 0]],
   note2: [[103, 0], [105, 1], [112, 0.6], [113, 0], [150.5, 0], [152, 1], [154, 0]],
   clipboard: [[20, 0], [22, 1]],
+  fireBox: [[136.6, 0], [137.6, 1]],        // glass front swings open
+  hammerTaken: [[138.3, 0], [139, 1]],      // hammer out of the kit
   cctvLive: [[64, 0], [64.8, 1], [75.2, 0], [117.5, 1], [132, 0], [163, 1], [175.5, 0], [195, 1]],
   cctvAlert: [[172.5, 0], [172.9, 1], [176.5, 1], [177.2, 0]],
   monSil: [[64.5, 0.3], [66, 0.75], [75, 0.75]],
@@ -248,10 +253,10 @@ module.exports = {
       [126, 'gurney'], [127.2, 'gurney'],
       [128.8, 'mech'],
       [130.8, 'gurney'], [132, 'gurney'],
-      // NIGHT 3
-      [132.8, 'step'], [134.2, 'step'],
-      [136.1, 'paper'],
-      [140.8, 'bang'], [143.3, 'bang'], [145.8, 'bang'], [148.2, 'bang'],
+      // NIGHT 3 — in, fire kit, hammer, the padlock
+      [132.8, 'step'], [134.2, 'step'], [135.8, 'step'],
+      [137.2, 'mech'],
+      [142.4, 'bang'], [144.4, 'bang'], [146.4, 'bang'], [148.2, 'bang'],
       [150.6, 'paper'],
       [162.4, 'step'], [163, 'mech'],
       // NIGHT 3 CCTV

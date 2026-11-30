@@ -266,11 +266,16 @@
       ctx.strokeRect(handR[0] - 12 * s, handR[1] - 78 * s, 34 * s, 16 * s);
     }
     if (st.acc && st.acc.includes('key')) {
-      // small brass padlock key in the right hand
-      const kx = handR[0] + 6 * s, ky = handR[1] + 4 * s;
-      ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4 * s;
-      ctx.beginPath(); ctx.arc(kx - 4 * s, ky, 4.6 * s, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 9 * s, ky); ctx.lineTo(kx + 9 * s, ky + 4 * s); ctx.moveTo(kx + 5 * s, ky); ctx.lineTo(kx + 5 * s, ky + 3.4 * s); ctx.stroke();
+      // brass padlock key GRIPPED in a fist: ring above the hand, shaft through it,
+      // fist drawn last so the metal reads as held, not floating
+      const kx = handR[0], ky = handR[1];
+      ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(kx, ky - 9 * s, 4.8 * s, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(kx, ky - 4.2 * s); ctx.lineTo(kx, ky + 14 * s);
+      ctx.moveTo(kx, ky + 9.6 * s); ctx.lineTo(kx + 5.2 * s, ky + 9.6 * s);
+      ctx.moveTo(kx, ky + 14 * s); ctx.lineTo(kx + 5.2 * s, ky + 14 * s); ctx.stroke();
+      ctx.fillStyle = pal.line;
+      ctx.beginPath(); ctx.arc(kx, ky, 5.4 * s, 0, TAU); ctx.fill();
     }
     if (st.acc && st.acc.includes('gurney') && !(st.gurneyPark != null && st.gurneyPark >= 0)) {
       // gurney pushed at hand height, wheels planted on the floor line
@@ -295,6 +300,15 @@
       ctx.strokeStyle = '#5a6472'; ctx.lineWidth = 3 * s;
       const hx0 = dir > 0 ? bx0 + 240 * s : bx0;
       ctx.beginPath(); ctx.moveTo(hx0, gy + 10 * s); ctx.lineTo(hx0 - dir * 9 * s, gy + 32 * s); ctx.stroke();
+      // the brass key hangs straight down from the hook tip until it is stolen
+      if (!st.keyOnHook) {
+        const kx = hx0 - dir * 9 * s, ky = gy + 32 * s;
+        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(kx, ky + 6 * s, 4.8 * s, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx, ky + 10.8 * s); ctx.lineTo(kx, ky + 23 * s);
+        ctx.moveTo(kx, ky + 18.5 * s); ctx.lineTo(kx + 5 * s, ky + 18.5 * s);
+        ctx.moveTo(kx, ky + 23 * s); ctx.lineTo(kx + 5 * s, ky + 23 * s); ctx.stroke();
+      }
     }
     // head + face
     const hr = 25 * s;
@@ -683,16 +697,46 @@
       ctx.arc(w1, gTop + 158 * cam.z, 14 * cam.z, 0, TAU);
       ctx.arc(w2, gTop + 158 * cam.z, 14 * cam.z, 0, TAU);
       ctx.fill();
-      // hook + brass key on the outer rail (the heist target)
+      // hook + brass key on the outer rail (the heist target) — key hangs vertically from the tip
       ctx.strokeStyle = '#5a6472'; ctx.lineWidth = 3.4 * cam.z;
       ctx.beginPath(); ctx.moveTo(bx0, gTop + 12 * cam.z); ctx.lineTo(bx0 - 9 * cam.z, gTop + 34 * cam.z); ctx.stroke();
       if (!R.keyTaken) {
         const kx = bx0 - 9 * cam.z, ky = gTop + 34 * cam.z;
-        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 4 * cam.z;
-        ctx.beginPath(); ctx.arc(kx - 5 * cam.z, ky + 8 * cam.z, 6 * cam.z, 0, TAU); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(kx, ky + 8 * cam.z); ctx.lineTo(kx + 11 * cam.z, ky + 8 * cam.z); ctx.lineTo(kx + 11 * cam.z, ky + 14 * cam.z); ctx.moveTo(kx + 6 * cam.z, ky + 8 * cam.z); ctx.lineTo(kx + 6 * cam.z, ky + 13 * cam.z); ctx.stroke();
-        if (R.keyJingle > 0.02) { ctx.translate(0, 0); }
+        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 4 * cam.z; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(kx, ky + 7 * cam.z, 5.6 * cam.z, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx, ky + 12.6 * cam.z); ctx.lineTo(kx, ky + 26 * cam.z);
+        ctx.moveTo(kx, ky + 21 * cam.z); ctx.lineTo(kx + 6 * cam.z, ky + 21 * cam.z);
+        ctx.moveTo(kx, ky + 26 * cam.z); ctx.lineTo(kx + 6 * cam.z, ky + 26 * cam.z); ctx.stroke();
       }
+    }
+    // ── wall fire kit (emergency hammer) on the steel panel beside Drawer 0 ──
+    {
+      const fx1 = sx(940), fy1 = sy(690), fw = 60 * cam.z, fh = 92 * cam.z;
+      ctx.save();
+      ctx.fillStyle = '#571f19';
+      ctx.fillRect(fx1, fy1, fw, fh);
+      ctx.strokeStyle = '#2e0f0b'; ctx.lineWidth = 3 * cam.z;
+      ctx.strokeRect(fx1, fy1, fw, fh);
+      ctx.fillStyle = '#e8dfd0';
+      ctx.font = 'bold ' + Math.max(8, Math.round(11 * cam.z)) + 'px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIRE', fx1 + fw / 2, fy1 + fh - 7 * cam.z);
+      if (R.hammerTaken < 0.5) {
+        // hammer silhouette waiting inside
+        ctx.strokeStyle = '#20140f'; ctx.lineWidth = 6 * cam.z; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(fx1 + 16 * cam.z, fy1 + 60 * cam.z); ctx.lineTo(fx1 + 40 * cam.z, fy1 + 26 * cam.z); ctx.stroke();
+        ctx.fillStyle = '#20140f';
+        ctx.fillRect(fx1 + 32 * cam.z, fy1 + 15 * cam.z, 20 * cam.z, 12 * cam.z);
+      }
+      // glass front on a left hinge — swings open on the take
+      const gOpen = easeIO(clamp(R.fireBox, 0, 1));
+      ctx.translate(fx1 + 2 * cam.z, fy1 + 2 * cam.z);
+      ctx.rotate(-gOpen * 1.05);
+      ctx.fillStyle = 'rgba(150,180,200,0.16)';
+      ctx.fillRect(0, 0, fw - 4 * cam.z, fh - 22 * cam.z);
+      ctx.strokeStyle = 'rgba(190,215,230,0.5)'; ctx.lineWidth = 2 * cam.z;
+      ctx.strokeRect(0, 0, fw - 4 * cam.z, fh - 22 * cam.z);
+      ctx.restore();
     }
     // floor
     const fg = ctx.createLinearGradient(0, FLOOR - 40, 0, H);
@@ -744,16 +788,18 @@
     if (R.cctvX > -100) {
       const moving = R.cctvWalk > 0.5;
       const pose = moving ? { ...P.walk } : { ...P.stare };
-      const info = drawStick(ctx, { x: R.cctvX, y: floorY + 20, h: 360, pose, dist: R.cctvX, speed: moving ? 42 : 0, acc: ['gurney', 'coat'], coatCol: 'rgba(13,16,22,0.95)', facing: R.cctvDir || -1, badge: 0 }, DARK_PAL, t, 9);
+      const info = drawStick(ctx, { x: R.cctvX, y: floorY + 20, h: 360, pose, dist: R.cctvX, speed: moving ? 42 : 0, acc: ['gurney', 'coat'], coatCol: 'rgba(13,16,22,0.95)', facing: R.cctvDir || -1, badge: 0, keyOnHook: 1 }, DARK_PAL, t, 9);
       if (R.cctvKey > 0.5) {
-        // gurney slab extends in facing dir from the hand; hook at the outer end
+        // gurney slab extends in facing dir from the hand; the key hangs straight down from the hook tip
         const s = 360 / 300, dir = (R.cctvDir || -1) >= 0 ? 1 : -1;
         const bx0 = R.cctvX + dir * 240 * s;
         const gTop = floorY + 20 - 145 * s;
         const kx = bx0 - dir * 9 * s, ky = gTop + 34 * s;
-        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4;
-        ctx.beginPath(); ctx.arc(kx - 4 * dir, ky + 7, 5, 0, TAU); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(kx, ky + 7); ctx.lineTo(kx + 9 * dir, ky + 7); ctx.lineTo(kx + 9 * dir, ky + 12); ctx.stroke();
+        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(kx, ky + 6, 4.8, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx, ky + 10.8); ctx.lineTo(kx, ky + 23);
+        ctx.moveTo(kx, ky + 18.5); ctx.lineTo(kx + 5, ky + 18.5);
+        ctx.moveTo(kx, ky + 23); ctx.lineTo(kx + 5, ky + 23); ctx.stroke();
       }
     }
     // floor sheen
@@ -964,6 +1010,8 @@
       badgeGlow: kfVal(S.badgeGlow, t, 0),
       gurneyPark: kfValLin(S.gurneyPark, t, -1),
       keyTaken: kfVal(S.keyTaken, t, 0),
+      fireBox: kfVal(S.fireBox, t, 0),
+      hammerTaken: kfVal(S.hammerTaken, t, 0),
       tagHang: kfVal(S.tagHang, t, 0),
       samHide: kfVal(S.samHide, t, 0),
       engrave: kfValLin(S.engrave, t, 0),
@@ -1057,6 +1105,7 @@
         if (name === 'sam' && R.keyTaken > 0.5 && R.chainOff < 0.5) {
           extra.acc = [...(c.acc || []), 'key'];    // the stolen brass key rides in Sam's hand until it hits the padlock
         }
+        extra.keyOnHook = name === 'collector' ? R.keyTaken : 1;   // brass key rides the gurney hook until stolen
         drawStick(ctx, { ...c, ...extra, x: sx, y: sy, h: c.h * cam.z }, pal, t, name === 'sam' ? 5 : name === 'leo' ? 11 : 9);
       }
       // desk front panel occludes whoever hides behind it
