@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHT SHIFT: 5 RULES</title>
+<style>
+  html,body{margin:0;background:#04050a;color:#ece7d8;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  canvas{max-width:100vw;max-height:calc(100vh - 64px);aspect-ratio:16/9;display:block;background:#000}
+  #bar{height:64px;display:flex;align-items:center;gap:18px}
+  #btn{background:#d93434;color:#fff;border:0;padding:10px 22px;font:bold 15px Arial;border-radius:6px;cursor:pointer}
+  #btn.playing{background:#3a3f47}
+  span{color:#8a94a3;font-size:13px;letter-spacing:2px}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="bar"><button id="btn">▶ PLAY WITH SOUND</button><span>6:00 · 39 shots · 50 captions · no dialogue</span></div>
+<script>// ═══ THE CHIP-CHAN LIVESTREAM — stickman film engine ═══
+'use strict';
+const TAU = Math.PI * 2;
+const W = 1920, H = 1080;
+const GY = 880;            // floor line (world px)
+const CEIL = 464;          // ceiling line
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeIO = (p) => p * p * (3 - 2 * p);
+const d2r = (d) => (d * Math.PI) / 180;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// keyframes: [[t, v], ...] — step (held) value
+function kfVal(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  let v = def;
+  for (let i = 0; i < kf.length; i++) { if (t >= kf[i][0]) v = kf[i][1]; else break; }
+  return v;
+}
+// keyframes: [[t, v], ...] — linear interpolated value
+function kfValLin(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  if (t <= kf[0][0]) return kf[0][1];
+  for (let i = 1; i < kf.length; i++) {
+    if (t <= kf[i][0]) {
+      const a = kf[i - 1], b = kf[i];
+      const p = clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1);
+      return lerp(a[1], b[1], p);
+    }
+  }
+  return kf[kf.length - 1][1];
+}
+function kfStep(kf, t, def) { return kfVal(kf, t, def); }
+
+// keyframes: [[t, v], ...] — monotone cubic Hermite: continuous velocity,
+// eases in/out around plateaus, never overshoots the keyframe values
+function kfValSmooth(kf, t, def) {
+  if (!kf || !kf.length) return def;
+  const n = kf.length;
+  if (n === 1 || t <= kf[0][0]) return kf[0][1];
+  if (t >= kf[n - 1][0]) return kf[n - 1][1];
+  const sec = [];
+  for (let j = 1; j < n; j++) sec.push((kf[j][1] - kf[j - 1][1]) / Math.max(1e-6, kf[j][0] - kf[j - 1][0]));
+  const m = new Array(n);
+  m[0] = sec[0]; m[n - 1] = sec[n - 2];
+  for (let j = 1; j < n - 1; j++) {
+    if (sec[j - 1] * sec[j] <= 0) m[j] = 0;
+    else m[j] = 2 / (1 / sec[j - 1] + 1 / sec[j]);
+  }
+  let i = 1;
+  while (i < n - 1 && t > kf[i][0]) i++;
+  const a = kf[i - 1], b = kf[i], h = Math.max(1e-6, b[0] - a[0]);
+  const p = clamp((t - a[0]) / h, 0, 1), p2 = p * p, p3 = p2 * p;
+  return (2 * p3 - 3 * p2 + 1) * a[1] + (p3 - 2 * p2 + p) * h * m[i - 1] + (-2 * p3 + 3 * p2) * b[1] + (p3 - p2) * h * m[i];
+}
+
+// ── pose table ──────────────────────────────────────────────────────────
+const POSE_KEYS = ['lean', 'headTilt', 'headTurn', 'crouch', 'hipDrop', 'thighL', 'shinL',
+  'Ls', 'Le', 'Rs', 'Re', 'Lh', 'Lk', 'Rh', 'Rk', 'phase', 'cycle', 'osc'];
+const P = {
+  idle:    { lean: 0, headTilt: 0.02, headTurn: 0, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 4, Le: 14, Rs: 6, Re: 16, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0, osc: 0 },
+  stand:   { lean: 0.02, headTilt: 0.03, headTurn: 0.08, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 16, Rs: 4, Re: 14, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0, osc: 0 },
+  type:    { lean: 0.14, headTilt: 0.24, headTurn: 0.22, crouch: 0.02, hipDrop: 74, thighL: 68, shinL: 72, Ls: 31, Le: 116, Rs: 27, Re: 150, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0, osc: 3 },
+  phone:   { lean: 0.03, headTilt: -0.1, headTurn: 0.26, crouch: 0.01, hipDrop: 74, thighL: 68, shinL: 72, Ls: 10, Le: 22, Rs: 105, Re: 131, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0, osc: 0.6 },
+  holdTape:{ lean: 0.04, headTilt: 0.2, headTurn: 0.18, crouch: 0.02, hipDrop: 74, thighL: 68, shinL: 72, Ls: 30, Le: 127, Rs: 28, Re: 177, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0, osc: 0.4 },
+  walk:    { lean: 0.06, headTilt: 0.05, headTurn: 0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 18, Le: 22, Rs: -14, Re: 18, Lh: 20, Lk: -16, Rh: -16, Rk: 12, phase: 0, cycle: 5.5 },
+  run:     { lean: 0.22, headTilt: 0.1, headTurn: 0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -40, Le: 60, Rs: 45, Re: 70, Lh: 34, Lk: -30, Rh: -26, Rk: 20, phase: 0, cycle: 9 },
+  walkL:   { lean: -0.06, headTilt: 0.05, headTurn: -0.15, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 18, Rs: 18, Re: 22, Lh: -16, Lk: 12, Rh: 20, Rk: -16, phase: 0, cycle: 5.5 },
+  runL:    { lean: -0.22, headTilt: 0.1, headTurn: -0.3, crouch: 0.08, hipDrop: 0, thighL: 80, shinL: 76, Ls: -45, Le: 70, Rs: 40, Re: 60, Lh: -26, Lk: 20, Rh: 34, Rk: -30, phase: 0, cycle: 9 },
+  lieBed:  { lean: -1.34, headTilt: 0.18, headTurn: 0.1, crouch: 0, hipDrop: 0, thighL: 80, shinL: 76, Ls: 26, Le: 12, Rs: 18, Re: 10, Lh: 4, Lk: 6, Rh: -6, Rk: 4, phase: 0, cycle: 0 },
+  sitUp:   { lean: 0.02, headTilt: 0.06, headTurn: 0.12, crouch: 0, hipDrop: 40, thighL: 55, shinL: 45, Ls: -30, Le: -46, Rs: 34, Re: -40, Lh: 130, Lk: -20, Rh: 118, Rk: -16, phase: 0, cycle: 0 },
+  sitBed:  { lean: 0.1, headTilt: 0.05, headTurn: 0.12, crouch: 0, hipDrop: 94, thighL: 72, shinL: 76, Ls: 18, Le: 26, Rs: 22, Re: 24, Lh: 34, Lk: -10, Rh: 30, Rk: -8, phase: 0, cycle: 0 },
+  sitFloor:{ lean: -0.08, headTilt: 0.05, headTurn: 0.15, crouch: 0, hipDrop: 40, thighL: 62, shinL: 58, Ls: -30, Le: -14, Rs: 34, Re: 20, Lh: 130, Lk: -8, Rh: 118, Rk: -6, phase: 0, cycle: 0 },
+  kneel:   { lean: 0.18, headTilt: 0.16, headTurn: 0.3, crouch: 0.55, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: 6, Rs: 16, Re: 10, Lh: -16, Lk: -6, Rh: -8, Rk: -4, phase: 0, cycle: 0 },
+  press:   { lean: 0.26, headTilt: 0.1, headTurn: 0.35, crouch: 0.42, hipDrop: 0, thighL: 80, shinL: 76, Ls: 52, Le: 18, Rs: 105, Re: -30, Lh: -8, Lk: -4, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  back:    { lean: -0.24, headTilt: -0.08, headTurn: -0.2, crouch: 0.06, hipDrop: 0, thighL: 80, shinL: 76, Ls: -38, Le: 16, Rs: 30, Re: -12, Lh: -26, Lk: 14, Rh: 22, Rk: -18, phase: 0, cycle: 0 },
+  cower:   { lean: 0.1, headTilt: 0.3, headTurn: 0.1, crouch: 0.3, hipDrop: 74, thighL: 66, shinL: 70, Ls: -118, Le: -86, Rs: -110, Re: -92, Lh: 90, Lk: -30, Rh: 82, Rk: -26, phase: 0, cycle: 0 },
+  shock:   { lean: -0.18, headTilt: -0.12, headTurn: 0.05, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 70, Le: 30, Rs: 66, Re: 26, Lh: 10, Lk: -14, Rh: -8, Rk: 10, phase: 0, cycle: 0 },
+  stare:   { lean: 0.04, headTilt: 0.04, headTurn: 0.35, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 6, Le: 10, Rs: 4, Re: 8, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  frozen:  { lean: -0.06, headTilt: 0.02, headTurn: 0.2, crouch: 0.03, hipDrop: 0, thighL: 80, shinL: 76, Ls: 28, Le: -92, Rs: 24, Re: -88, Lh: 4, Lk: 6, Rh: -4, Rk: -6, phase: 0, cycle: 0 },
+  chair:   { lean: 0.06, headTilt: 0.04, headTurn: 0.14, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 14, Le: 26, Rs: 34, Re: 44, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  sit:     { lean: 0.06, headTilt: 0.04, headTurn: 0.12, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 24, Le: 160, Rs: 20, Re: 166, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  write:   { lean: 0.18, headTilt: 0.26, headTurn: 0.3, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 12, Le: 24, Rs: 70, Re: 39, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  listen:  { lean: 0.04, headTilt: -0.06, headTurn: 0.2, crouch: 0, hipDrop: 74, thighL: 68, shinL: 72, Ls: 10, Le: 20, Rs: 90, Re: 146, Lh: 32, Lk: -85, Rh: 28, Rk: -80, phase: 0, cycle: 0 },
+  pick:    { lean: 0.35, headTilt: 0.34, headTurn: 0.3, crouch: 0.45, hipDrop: 0, thighL: 80, shinL: 76, Ls: -14, Le: 6, Rs: 24, Re: 8, Lh: -6, Lk: -4, Rh: -2, Rk: -2, phase: 0, cycle: 0 },
+  pickL:   { lean: -0.3, headTilt: 0.3, headTurn: -0.3, crouch: 0.35, hipDrop: 0, thighL: 80, shinL: 76, Ls: -20, Le: -6, Rs: 14, Re: 10, Lh: -10, Lk: -6, Rh: -4, Rk: -2, phase: 0, cycle: 0 },
+  reachL:  { lean: -0.08, headTilt: 0.06, headTurn: -0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: -78, Le: -4, Rs: 10, Re: 16, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  reachR:  { lean: -0.06, headTilt: 0.06, headTurn: 0.3, crouch: 0.02, hipDrop: 0, thighL: 80, shinL: 76, Ls: 10, Le: 16, Rs: 96, Re: -14, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  strike:  { lean: 0.42, headTilt: 0.12, headTurn: 0.3, crouch: 0.12, hipDrop: 0, thighL: 80, shinL: 76, Ls: -50, Le: 30, Rs: 120, Re: -40, Lh: 24, Lk: -20, Rh: -20, Rk: 16, phase: 0, cycle: 0 },
+  hands:   { lean: 0.02, headTilt: 0.3, headTurn: 0, crouch: 0.04, hipDrop: 0, thighL: 80, shinL: 76, Ls: 38, Le: -128, Rs: -38, Re: 128, Lh: 2, Lk: 4, Rh: -2, Rk: -4, phase: 0, cycle: 0 },
+  lever:   { lean: 0.18, headTilt: 0.1, headTurn: 0.3, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: -16, Le: 12, Rs: 100, Re: 46, Lh: 8, Lk: -10, Rh: -6, Rk: 8, phase: 0, cycle: 0 },
+  pound:   { lean: 0.3, headTilt: 0.24, headTurn: 0.35, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: 105, Le: -75, Rs: 112, Re: -80, Lh: 14, Lk: -12, Rh: -10, Rk: 10, phase: 0, cycle: 0 },
+  poundL:  { lean: -0.3, headTilt: 0.24, headTurn: -0.35, crouch: 0.1, hipDrop: 0, thighL: 80, shinL: 76, Ls: -105, Le: 75, Rs: -112, Re: 80, Lh: -14, Lk: 12, Rh: 10, Rk: -10, phase: 0, cycle: 0 },
+};
+// mirrored pose: same joint angles, flagged _m — the composer mirrors the
+// whole figure around its anchor (ctx.scale(-1,1)), so knee/arm fold geometry
+// stays anatomically correct facing −x instead of sliding
+function mirrorPose(p) {
+  return Object.assign({}, p, { _m: 1 });
+}
+for (const base of ['type', 'phone', 'holdTape', 'sit', 'stand', 'frozen', 'stare', 'write', 'listen']) {
+  P[base + 'L'] = mirrorPose(P[base]);
+}
+
+function normPose(name, ov) {
+  const base = P[name] || P.idle;
+  const p = Object.assign({}, base);
+  if (ov) for (const k in ov) p[k] = ov[k];
+  for (const k of POSE_KEYS) if (p[k] == null) p[k] = P.idle[k];
+  return p;
+}
+function poseAt(kfs, t) {
+  let name = kfs[0][1], ov = kfs[0][2];
+  if (t <= kfs[0][0]) return Object.assign(normPose(name, ov), { name });
+  for (let i = 1; i < kfs.length; i++) {
+    if (t <= kfs[i][0]) {
+      const a = normPose(kfs[i - 1][1], kfs[i - 1][2]);
+      const b = normPose(kfs[i][1], kfs[i][2]);
+      const p = easeIO(clamp((t - kfs[i - 1][0]) / Math.max(1e-6, kfs[i][0] - kfs[i - 1][0]), 0, 1));
+      const out = {};
+      for (const k of POSE_KEYS) out[k] = lerp(a[k], b[k], p);
+      out.name = p < 0.5 ? kfs[i - 1][1] : kfs[i][1];
+      out._m = a._m || b._m ? 1 : 0;
+      return out;
+    }
+  }
+  const last = kfs[kfs.length - 1];
+  return Object.assign(normPose(last[1], last[2]), { name: last[1] });
+}
+
+// ── palettes ────────────────────────────────────────────────────────────
+const PAL = {
+  hero:     { line: '#d6d2c4', dark: '#8f8c80', face: '#15171d', blush: null },
+  keeper:   { line: '#cfc8b4', dark: '#8a8474', face: '#15171d', blush: null },
+  chan:     { line: '#b9b4ac', dark: '#7d786f', face: '#15171d', blush: null },
+  chan2:    { line: '#c8cdd2', dark: '#8b949c', face: '#15171d', blush: null },
+  drowned:  { line: '#57646f', dark: '#454f59', face: '#57646f', blush: null },
+};
+
+// ── stick figure ────────────────────────────────────────────────────────
+// ctx is pre-translated to the character's (x,y) baseline point and scaled by cam zoom.
+// All units: world px. Returns debug points in LOCAL units.
+function drawStick(ctx, st, pose, pal, t) {
+  const rnd = mulberry32(Math.floor(t * 30) * 977 + (st.seed || 5));
+  const s = (st.h || 280) / 300;
+  const cr = 1 - 0.45 * pose.crouch;
+  const sitW = clamp(pose.hipDrop / 40, 0, 1);
+  const still = (st.speed == null || st.speed < 6) && !pose.cycle && pose.crouch < 0.1;
+  const breathe = still ? Math.sin(t * 1.5) * 1.3 : 0;
+  const hipY = lerp(-(150 * s) * cr, -pose.hipDrop * s, sitW);
+  const neckY = hipY - 80 * s * cr + breathe;
+  const headY = neckY - 44 * s * cr;
+  const r = 32 * s;
+  const shW = 12 * s, hipW = 13 * s;
+  const UL = 54 * s, FA = 50 * s, TH = 78 * s, SH = 70 * s;
+  const FL = 16 * s; // foot length (ankle→toe)
+
+  // tremble jitter (deterministic per frame)
+  let jA = 0, jB = 0, jC = 0, jD = 0;
+  if (st.tremble > 0.02) {
+    jA = (rnd() - 0.5) * 6 * st.tremble; jB = (rnd() - 0.5) * 8 * st.tremble;
+    jC = (rnd() - 0.5) * 6 * st.tremble; jD = (rnd() - 0.5) * 8 * st.tremble;
+  }
+
+  // gait — no-slip cadence: cyc = π·spd / (2L·sin(swing)) so a planted foot
+  // sweeps backward at exactly the body speed; lift only on the forward swing.
+  // Gait weight ramps in with speed and dies with stance height/extreme lean:
+  // the walk solver assumes a standing hip, so it must never run while seated,
+  // cowering or lying — and it blends in/out instead of popping at a threshold.
+  const spd = st.speed || 0;
+  // walking direction: the gait model always strides toward +x local, so mirror
+  // the swing when the body actually moves left, or planted feet would sweep
+  // forward at twice the body speed (moonwalk)
+  const gdir = st.vx != null && st.vx < 0 ? -1 : 1;
+  const stance = clamp(1 - pose.hipDrop / 20, 0, 1)
+    * clamp(1 - Math.max(0, Math.abs(pose.lean) - 0.5) / 0.4, 0, 1);
+  const gaitW = st.noStep ? 0 : clamp((spd - 8) / 10, 0, 1) * stance;
+  const gaitOn = gaitW > 0.01;
+  const gaitSwing = gaitOn ? 23 + clamp((spd - 150) * 0.04, 0, 7) : 0;
+  // cadence: no-slip at the full swing angle, but at low speed keep a natural
+  // step rate (~1.2 rad/s) and shrink the stride instead of giant slow steps
+  const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
+  let cyc = 0, swA = gaitSwing;
+  if (gaitOn) {
+    if (cycRaw < 1.2) {
+      cyc = 1.2;
+      swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
+    } else cyc = Math.min(cycRaw, 11);
+  }
+  const ph = (st.gaitPh || 0) + (pose.phase || 0);
+  const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
+  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) * gaitW : 0;
+
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // rotate about hip pivot for seated poses
+  const pv = hipY * sitW;
+  ctx.translate(0, pv); ctx.rotate(pose.lean); ctx.translate(0, -pv);
+  ctx.translate(0, bob);
+
+  const pt = (lx, ly) => {
+    // account for the same transforms to report local->world offsets
+    let px = lx, py = ly - pv;
+    const c = Math.cos(pose.lean), sn = Math.sin(pose.lean);
+    return [px * c - py * sn, px * sn + py * c + pv + bob];
+  };
+
+  // floor line in the rotated local frame: a point at local (px, floorAt(px))
+  // lands exactly on the world floor (accounts for hip pivot + bob). Fades out
+  // for extreme lean (lying down) so the target never explodes.
+  const floorAt = (px) => {
+    const cL = Math.cos(pose.lean), sL = Math.sin(pose.lean);
+    if (cL < 0.6) return 0;
+    const g = clamp((0.75 - Math.abs(pose.lean)) / 0.15, 0, 1);
+    return g * (pv - (px * sL + pv + bob) / cL);
+  };
+
+  // legs
+  const legDraw = (side) => { // side: -1 left(back), +1 right(front)
+    const hp = [side * hipW, hipY];
+    let knee, foot;
+    // IK solution: foot pinned to its stance point on the floor line.
+    // When the hip rides low (sitting down) the stance point is pushed ahead
+    // so hip->foot distance never falls below ~2/3 of the leg: a shorter
+    // reach would fold the knee up past the hip (legs tangling at the joint).
+    const base = (side > 0 ? pose.Rh : pose.Lh) * 0.9;
+    const loGate = clamp((hipY + 100) / 30, 0, 1);
+    const minD = (TH + SH) * 0.67;
+    const need = hipY * hipY < minD * minD ? Math.sqrt(minD * minD - hipY * hipY) : 0;
+    const pushed = Math.max(base, need) + side * 7;
+    const fx = loGate > 0 ? lerp(base + side * 7, pushed, loGate) : base + side * 7;
+    const target = [fx, floorAt(fx)];
+    let dx = target[0] - hp[0], dy = target[1] - hp[1];
+    let d = Math.hypot(dx, dy);
+    const dM = (TH + SH) * 0.995;
+    if (d > dM) { dx *= dM / d; dy *= dM / d; d = dM; }
+    const cosA = clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1);
+    const A = Math.acos(cosA);
+    const ang = Math.atan2(dy, dx);
+    const tA = ang - A; // knee bends toward +x (forward)
+    knee = [hp[0] + Math.cos(tA) * TH, hp[1] + Math.sin(tA) * TH];
+    foot = [hp[0] + dx, hp[1] + dy];
+    let footP = 0; // foot pitch: + toe up (heel strike), − toe down (toe-off)
+    if (gaitOn) {
+      const g = ph + (side > 0 ? 0 : Math.PI);
+      const a = Math.sin(g) * gdir;
+      const lift = Math.max(0, Math.cos(g)); // lift while the foot is carried (window shared by both directions)
+      footP = lift > 0.05
+        ? 0.55 * Math.sin(g + 0.9) * gdir * lift
+        : -0.12 * gdir * clamp(-Math.cos(g), 0, 1);
+      const thA = d2r(swA * a);
+      const kneeBend = (20 + clamp(spd * 0.05, 0, 14)) * lift + 6;
+      const kA = thA;
+      const gk = [hp[0] + Math.sin(kA) * TH, hp[1] + Math.cos(kA) * TH];
+      const shA = kA - gdir * d2r(kneeBend);
+      let gf = [gk[0] + Math.sin(shA) * SH, gk[1] + Math.cos(shA) * SH + lift * -liftH];
+      const maxY = floorAt(gf[0]); // stay on/above the floor line
+      if (gf[1] > maxY) gf[1] = maxY;
+      if (lift < 0.12) gf[1] = Math.min(gf[1], floorAt(gf[0])); // planted — flat contact
+      knee = [lerp(knee[0], gk[0], gaitW), lerp(knee[1], gk[1], gaitW)];
+      foot = [lerp(foot[0], gf[0], gaitW), lerp(foot[1], gf[1], gaitW)];
+    }
+    ctx.strokeStyle = side > 0 ? pal.line : pal.dark;
+    ctx.lineWidth = 7 * s;
+    ctx.beginPath();
+    ctx.moveTo(hp[0], hp[1]); ctx.lineTo(knee[0], knee[1]); ctx.lineTo(foot[0], foot[1]);
+    ctx.stroke();
+    // foot: ankle→toe stroke, pitched by the gait (heel strike rolls to toe-off)
+    const fdir = gaitOn ? gdir : (pose.headTurn < -0.12 ? -1 : 1);
+    const tx = foot[0] + FL * fdir * Math.cos(footP);
+    const ty = foot[1] - FL * Math.sin(footP);
+    ctx.lineWidth = 5 * s;
+    ctx.beginPath();
+    ctx.moveTo(foot[0], foot[1]); ctx.lineTo(tx, ty);
+    ctx.stroke();
+    return { foot, knee, pitch: footP, toe: [tx, ty] };
+  };
+  const legB = legDraw(-1);
+  const legF = legDraw(1);
+
+  // torso
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 8.5 * s;
+  ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
+  // shoulders hint
+  ctx.lineWidth = 6 * s;
+  ctx.beginPath(); ctx.moveTo(-shW, neckY + 8 * s); ctx.lineTo(shW, neckY + 8 * s); ctx.stroke();
+
+  // raincoat (keeper) — heavy oilskin hung from the shoulders
+  if (st.acc && st.acc.includes('coat')) {
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath();
+    ctx.moveTo(-shW * 1.15, neckY + 10 * s);
+    ctx.lineTo(shW * 1.15, neckY + 10 * s);
+    ctx.lineTo(shW * 1.7, hipY + 26 * s);
+    ctx.lineTo(-shW * 1.7, hipY + 26 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // apron (waitress)
+  if (st.acc && st.acc.includes('apron')) {
+    ctx.fillStyle = '#d9d5cb';
+    ctx.beginPath();
+    ctx.moveTo(-shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 0.7, neckY + 14 * s);
+    ctx.lineTo(shW * 1.5, hipY + 10 * s);
+    ctx.lineTo(-shW * 1.5, hipY + 10 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#b9b4a8'; ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // head
+  const hx = pose.headTurn * 26 * s + (still ? Math.sin(t * 0.6 + (st.seed || 5)) * 1.4 * s : 0), hy = headY;
+  // neck: shoulders → skull base (keeps the head attached through tilts/turns)
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 5.5 * s;
+  ctx.beginPath();
+  ctx.moveTo(0, neckY + 6 * s);
+  ctx.lineTo(hx * 0.45, hy + r * 0.62);
+  ctx.stroke();
+  ctx.fillStyle = pal.line;
+  ctx.beginPath(); ctx.arc(hx, hy, r, 0, TAU); ctx.fill();
+  // hair
+  if (st.acc && st.acc.includes('hair')) {
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath();
+    ctx.arc(hx - pose.headTurn * 6 * s, hy - 4 * s, r * 1.02, Math.PI * 1.02, Math.PI * 2.02);
+    ctx.lineTo(hx - r * 0.4, hy - r * 0.15);
+    ctx.closePath(); ctx.fill();
+  }
+  // face
+  const fx0 = hx + pose.headTurn * r * 0.42;
+  ctx.fillStyle = pal.face;
+  if (pose.headTurn > 0.22) {
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else if (pose.headTurn < -0.22) {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(fx0 - r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx0 + r * 0.3, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
+  }
+  // worried brows + mouth
+  ctx.strokeStyle = pal.face; ctx.lineWidth = 2 * s;
+  const bt = pose.headTilt;
+  ctx.beginPath();
+  ctx.moveTo(fx0 - r * 0.5, hy - r * 0.42 + bt * 6);
+  ctx.lineTo(fx0 - r * 0.1, hy - r * 0.48 - bt * 4);
+  if (pose.headTurn <= 0.22 && pose.headTurn >= -0.22) {
+    ctx.moveTo(fx0 + r * 0.1, hy - r * 0.48 - bt * 4);
+    ctx.lineTo(fx0 + r * 0.5, hy - r * 0.42 + bt * 6);
+  }
+  ctx.stroke();
+  if (pose.lean < -0.14) { // open-mouth dread
+    ctx.beginPath(); ctx.arc(fx0, hy + r * 0.34, 3.4 * s, 0, TAU);
+    ctx.fillStyle = pal.face; ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(fx0 - r * 0.2, hy + r * 0.38);
+    ctx.quadraticCurveTo(fx0, hy + r * 0.5, fx0 + r * 0.2, hy + r * 0.38); ctx.stroke();
+  }
+
+  // arms — left (back, darker) then right (front)
+  const handDraw = (side, el, ha, col) => {
+    const ang = Math.atan2(ha[1] - el[1], ha[0] - el[0]);
+    const fist = st.grip === 'fist' || (gaitOn && spd > 140);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(ha[0], ha[1], (fist ? 4.6 : 3.6) * s, 0, TAU); ctx.fill();
+    if (!fist) {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4 * s;
+      ctx.beginPath();
+      for (const off of [-0.32, 0.14]) {
+        ctx.moveTo(ha[0], ha[1]);
+        ctx.lineTo(ha[0] + Math.cos(ang + off) * 6.5 * s, ha[1] + Math.sin(ang + off) * 6.5 * s);
+      }
+      ctx.stroke();
+    }
+    return ang;
+  };
+  const armDraw = (side, aS, aE, col) => {
+    const sh = [side * shW, neckY + 8 * s];
+    const el = [sh[0] + Math.sin(d2r(aS)) * UL, sh[1] + Math.cos(d2r(aS)) * UL];
+    const ha = [el[0] + Math.sin(d2r(aS + aE)) * FA, el[1] + Math.cos(d2r(aS + aE)) * FA];
+    ctx.strokeStyle = col; ctx.lineWidth = 6.5 * s;
+    ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.lineTo(ha[0], ha[1]); ctx.stroke();
+    const ang = handDraw(side, el, ha, col);
+    return { sh, el, ha, ang };
+  };
+  // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed;
+  // the forearm folds extra on the forward swing (natural elbow carry) and an `osc`
+  // channel adds pose-driven micro-motion (typing, quivering hands)
+  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) * gaitW : 0;
+  const elFold = gaitOn ? (14 + clamp(spd * 0.08, 0, 22)) * gaitW : 0;
+  const swingL = gaitOn ? Math.sin(ph) * gdir : 0;
+  const swingR = gaitOn ? -Math.sin(ph) * gdir : 0;
+  const oscA = (pose.osc || 0) * Math.sin(t * 9 + 1.7);
+  const oscB = (pose.osc || 0) * Math.sin(t * 9 + 4.2);
+  let Ls = pose.Ls + armAmp * swingL + jA + oscA * 0.6;
+  let Le = pose.Le + elFold * Math.max(0, swingL) + jB + oscA;
+  let Rs = pose.Rs + armAmp * swingR + jC + oscB * 0.6;
+  let Re = pose.Re + elFold * Math.max(0, swingR) + jD + oscB;
+  const armB = armDraw(-1, Ls, Le, pal.dark);
+  const armF = armDraw(1, Rs, Re, pal.line);
+
+  const footPt = (f) => f;
+  const rotA = (a) => a + pose.lean;
+  return {
+    head: pt(hx, hy), neck: pt(0, neckY), hip: pt(0, hipY),
+    handL: pt(armB.ha[0], armB.ha[1]), handR: pt(armF.ha[0], armF.ha[1]),
+    elbowL: pt(armB.el[0], armB.el[1]), elbowR: pt(armF.el[0], armF.el[1]),
+    footL: pt(legB.foot[0], legB.foot[1]), footR: pt(legF.foot[0], legF.foot[1]),
+    toeL: pt(legB.toe[0], legB.toe[1]), toeR: pt(legF.toe[0], legF.toe[1]),
+    kneeL: pt(legB.knee[0], legB.knee[1]), kneeR: pt(legF.knee[0], legF.knee[1]),
+    handAngL: rotA(armB.ang), handAngR: rotA(armF.ang),
+    s,
+  };
+}
+
+// gait phase track: ph(t) = ∫ cadence dt so phase is continuous even as
+// speed (and therefore cadence) changes — precomputed once per character
+function gaitPhase(c, dur, fps) {
+  const dt = 1 / (fps || 30);
+  const n = Math.ceil((dur || 360) / dt) + 2;
+  const arr = new Float64Array(n);
+  const L = (78 + 70) * ((c.h || 280) / 300);
+  let acc = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const x = kfValSmooth(c.xk, t, 0), y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const xp = kfValSmooth(c.xk, t - dt, x), yp = kfValSmooth(c.yk, t - dt, y);
+    const spd = Math.hypot(x - xp, y - yp) / dt;
+    if (spd > 8) {
+      const swing = 19 + clamp((spd - 150) * 0.04, 0, 9);
+      const cycRaw = (Math.PI * spd) / Math.max(1, 2 * L * Math.sin(d2r(swing)));
+      acc += Math.max(1.2, Math.min(cycRaw, 11)) * dt;
+    }
+    arr[i] = acc;
+  }
+  return { dt, arr };
+}
+function gaitPhAt(gp, t) {
+  if (!gp) return 0;
+  const i = clamp(t / gp.dt, 0, gp.arr.length - 1.001);
+  const i0 = Math.floor(i), p = i - i0;
+  return gp.arr[i0] * (1 - p) + gp.arr[i0 + 1] * p;
+}
+
+const RIG_API = { TAU, W, H, GY, CEIL, clamp, lerp, easeIO, d2r, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep, P, POSE_KEYS, PAL, poseAt, drawStick, gaitPhase, gaitPhAt };
+if (typeof module !== 'undefined' && module.exports) module.exports = RIG_API;
+if (typeof window !== 'undefined') window.__RIG__ = RIG_API;
+</script>
+<script>window.require = () => window.__RIG__;</script>
+<script>window.__STORY__ = {"title":"NIGHT SHIFT: 5 RULES","duration":330,"fps":30,"loopT":329.6,"errorT":328.6,"errorText":"ERROR 0006: CYCLE RESTARTED.","chars":[{"name":"guard","h":290,"pal":"guard","seed":21,"x0":60,"vis":[[0,1],[330,1]],"xk":[[0,60],[9,780],[14,780],[234,780],[238,300],[243,300],[248,300],[254,780],[255,780],[305,780],[309,1380],[315,2080],[330,2080]],"pk":[[0,"walk"],[9,"stand"],[14,"sit"],[24,"sit"],[30,"write"],[50,"write"],[56,"stare"],[60,"write"],[70,"stare"],[74,"stare"],[80,"sit"],[87,"sit"],[104,"shock"],[110,"stare"],[118,"stare"],[136,"stare"],[142,"frozen"],[152,"stare"],[158,"reachR",{"Rs":104,"Re":-16,"hipDrop":74,"crouch":0.02}],[164,"reachR",{"Rs":104,"Re":-16,"hipDrop":74,"crouch":0.02}],[168,"sit"],[171,"reachR",{"Rs":64,"Re":16,"hipDrop":74,"crouch":0.02}],[175,"reachR",{"Rs":64,"Re":16,"hipDrop":74,"crouch":0.02}],[178,"sit"],[180,"shock"],[186,"stare"],[196,"stare"],[212,"stare"],[219,"reachR",{"Rs":80,"Re":4,"hipDrop":74,"crouch":0.02}],[226,"reachR",{"Rs":80,"Re":4,"hipDrop":74,"crouch":0.02}],[230,"sit"],[234,"sit"],[240,"stand"],[243,"pick"],[247,"stand"],[254,"sit"],[258,"sit"],[280,"hands"],[292,"frozen"],[300,"frozen"],[305,"stand"],[309,"run"],[315,"pound"],[321,"pound"],[324,"frozen"],[330,"frozen"]],"mk":[[0,0],[236,0],[238,1],[250,1],[252,0],[305,0]],"sweat":[[0,0],[90,0.2],[140,0.6],[200,0.9],[260,1],[330,1]],"tremble":[[0,0],[140,0.4],[200,0.8],[250,1],[330,1]]},{"name":"coatman","h":302,"pal":"coat","seed":33,"x0":2450,"vis":[[0,0],[26,1],[73,1],[74,0],[257,0],[258,1],[292,1],[293,0],[330,0]],"xk":[[26,2450],[40,1800],[72,1800],[258,2450],[268,1500],[272,760],[280,760],[292,2450]],"pk":[[26,"walk"],[40,"stare"],[72,"stare"],[258,"walk"],[268,"walk"],[272,"stand"],[276,"hands"],[280,"pick"],[282,"stand"],[284,"walk"],[292,"walk"]],"mk":[[0,1],[282,1],[283,0],[330,0]],"sweat":[[0,0],[330,0]],"tremble":[[0,0],[330,0]]}],"shots":[[0,420,610,1.28],[8,820,640,1.1],[12,1080,660,1.3],[26,2250,610,0.92],[36,1800,590,1.05],[50,820,640,1.18],[62,1350,610,0.98],[70,1490,560,1.12],[75,820,620,1.05],[86,820,600,1.1],[95,800,620,1.26],[105,780,640,1.3],[118,660,650,1.2],[135,820,630,1.04],[140,1030,690,1.4],[152,900,620,1.16],[158,950,670,1.34],[170,900,640,1.2],[178,620,670,1.5],[195,820,620,1],[212,720,650,1.28],[219,630,670,1.48],[225,960,540,1],[233,960,540,1],[237,380,700,1.3],[243,430,650,1.35],[247,960,540,1],[255,820,630,1.02],[258,2250,610,0.95],[266,1900,610,0.92],[275,850,640,1.15],[285,2250,600,0.95],[292,820,630,1.12],[297,1120,660,1.34],[304,820,620,1],[312,2020,610,1.1],[320,2050,590,1.22],[324,1900,600,0.96],[327,960,540,1]],"flags":{"night":[[0,1],[75,2],[135,3],[195,4],[255,5],[330,5]],"clockMin":[[0,165],[50,178],[67,359],[69,360],[75,192],[135,260],[195,179],[215,180],[255,350],[312,359],[313,360],[330,360]],"insert":[[0,0],[4,1],[20,1],[21,0],[155,0],[155.5,2],[161.5,2],[162,0],[205,0],[205.5,3],[210.5,3],[211,0],[247,0],[247.5,4],[253,4],[253.5,0],[297,0],[297.5,5],[303,5],[303.5,0],[330,0]],"camOn":[[0,1],[330,1]],"camSel":[[0,1],[139,1],[140,2],[177,2],[178,2],[186,2],[220,1],[221,4],[262,4],[263,1],[330,1]],"camFeed":[[0,0],[224,0],[225,1],[236,1],[236.5,0],[330,0]],"bell":[[0,0],[26,1],[27.5,0],[257,0],[258,1],[259.5,0],[330,0]],"coinTap":[[0,0],[38,1],[72,1],[73,0],[330,0]],"flicker":[[0,0],[85,0],[86,1],[90,1],[91,0],[104,0],[104.5,1],[105,0],[330,0]],"eyes":[[0,0],[86,0],[87,1],[104,1],[105,0],[330,0]],"sunbeam":[[0,0],[67,0],[68,1],[75,0],[283,0],[284,1],[293,0],[330,0]],"button":[[0,0],[72,0],[73,1],[257,1],[258,0],[330,0]],"cupMoved":[[0,0],[104,0],[105,1],[330,1]],"intercom":[[0,0],[139,0],[140,1],[172,1],[173,0],[330,0]],"laugh":[[0,0],[172,0],[173,1],[177,1],[178,0],[330,0]],"doorBulge":[[0,0],[177,0],[178,1],[180,1],[181,0],[330,0]],"shadow":[[0,0],[232,0],[233,1],[245,1],[246,0],[330,0]],"note":[[0,0],[237,0],[238,1],[243,1],[244,0],[330,0]],"coatOff":[[0,0],[273,0],[275,1],[330,1]],"coatOn":[[0,0],[317,0],[319,0.4],[321,1],[330,1]],"smile":[[0,0],[275,0],[276,1],[292,1],[293,0],[330,0]],"lightsOut":[[0,0],[321,0],[322,0.25],[324,0.5],[326,0.9],[328,1],[330,1]],"error":[[0,0],[328.5,0],[328.6,1],[329.6,1],[330,1]]},"scene":[[0,0]],"captions":[[3,"THE CLIPBOARD WAS TAPED TO THE DESK.",4],[27,"THE ENTRANCE BELL. 02:51 AM.",3.5],[33,"HE DOES NOT COME TO THE WINDOW AGAIN.",4.5],[40,"RULE 1: DO NOT SPEAK. DO NOT SERVE HIM.",4.5,"#ff3333"],[44,"TAP. TAP. TAP. A COIN ON THE GLASS.",4],[52,"THE TAPPING GETS FASTER.",3.5,"#ff3333"],[62,"HE DOES NOT LOOK UP.",3],[68,"06:00 AM. THE SUN.",3],[71,"HE LEFT THIS ON THE COUNTER.",4],[77,"NIGHT 2. THE BUILDING IS TOO QUIET.",4],[86,"THE LIGHTS FLICKER.",3,"#ff3333"],[89,"RULE 2: CLOSE YOUR EYES. COUNT TO 10.",4.5,"#ff3333"],[96,"10. 9. 8. 7. 6.",4],[101,"5. 4. 3. 2. 1.",3.5],[105,"FOOTSTEPS. INSIDE THE BOOTH.",4,"#ff3333"],[110,"BREATHING. AT HIS LEFT EAR.",4,"#ff3333"],[115,"THE ROOM IS EMPTY.",3.5],[119,"HIS COFFEE CUP IS ON THE WRONG SIDE.",4.5,"#ff3333"],[137,"NIGHT 3. 04:20 AM.",3],[141,"THE INTERCOM CLICKS OPEN.",3.5,"#ff3333"],[146,"\"PLEASE... I'M LOCKED IN STORAGE... IT'S FREEZING...\"",5.5],[152,"IT IS HIS OWN VOICE.",4,"#ff3333"],[158,"THE MASTER UNLOCK IS ONE BUTTON AWAY.",4.5],[164,"RULE 4: IF IT IS YOUR VOICE — DO NOT ANSWER.",5,"#ff3333"],[171,"HE CLICKS IT OFF.",3],[175,"\"HEH. HEH. HEH.\"",3.5,"#ff3333"],[179,"CAM 02: THE STORAGE DOOR BULGES OUTWARD.",4.5,"#ff3333"],[197,"NIGHT 4. HE HAS NOT SLEPT.",3.5],[204,"THE THING IS LEARNING HIS ANSWERS.",4],[209,"THE CLOCK HITS 03:00 AM.",3.5,"#ff3333"],[213,"\"WHAT ARE YOU HIDING IN THERE?\"",4],[218,"HE PRESSES CAM 04. ON PURPOSE.",4,"#ff3333"],[227,"STORAGE. EMPTY. EXCEPT THE DESK.",4],[233,"THE DESK HAS A MONITOR. IT SHOWS THIS ROOM.",4.5,"#ff3333"],[237,"BEHIND HIM ON THAT SCREEN: A SHADOW.",4,"#ff3333"],[239,"A NOTE SLIDES UNDER THE BOOTH DOOR.",4],[248,"\"THANK YOU FOR LOOKING.\"",4.5,"#ff3333"],[257,"NIGHT 5. 05:50 AM. HE PACKS HIS BAG.",4.5],[259,"05:58. THE RELIEF GUARD.",3.5],[263,"IT IS THE MAN IN THE BLUE COAT.",4.5,"#ff3333"],[270,"HE TAKES THE COAT OFF.",3.5],[274,"\"MY SHIFT IS FINALLY OVER.\"",4],[280,"HE WALKS OUT INTO THE SUN.",3.5],[288,"THE FACE WAS NEVER THE POINT. THE COAT WAS.",5,"#ff3333"],[298,"RULE 6: HE IS ALLOWED TO LEAVE NOW. YOU ARE NOT.",5,"#ff3333"],[306,"THE EXIT DOORS ARE WELDED SHUT.",4,"#ff3333"],[313,"SLAM. SLAM.",3,"#ff3333"],[319,"THE REFLECTION IN THE GLASS:",3.5],[321,"HE IS WEARING THE COAT.",4,"#ff3333"],[325,"THE LIGHTS GO OUT. ONE BY ONE.",4,"#ff3333"]],"chapters":[],"fx":[{"type":"flicker","t":86,"d":4.5,"a":0.5},{"type":"flicker","t":104.5,"d":0.5,"a":0.4},{"type":"glitch","t":140,"d":0.5,"a":0.5},{"type":"shake","t":179.5,"d":0.6,"a":5},{"type":"glitch","t":225,"d":0.6,"a":0.55},{"type":"glitch","t":236,"d":0.4,"a":0.35},{"type":"shake","t":312.5,"d":0.5,"a":4},{"type":"shake","t":313.5,"d":0.5,"a":4},{"type":"glitch","t":328.7,"d":0.8,"a":0.6}],"audio":{"beds":{"room":[[0,0.16],[224,0.16],[225,0.02],[232,0.02],[246,0.02],[247,0.16],[319.9,0.16],[320.4,0],[321.4,0],[321.5,0.1],[328.5,0.1],[329.6,0.16],[330,0.16]],"tick":[[0,0.09],[224,0.09],[225,0.012],[247,0.012],[248,0.09],[320.4,0.09],[320.4,0],[321.4,0],[321.5,0.06],[328.5,0.06],[329.6,0.09],[330,0.09]],"drone":[[0,0.04],[80,0.06],[135,0.09],[195,0.12],[225,0.02],[247,0.02],[248,0.14],[255,0.16],[290,0.18],[319.9,0.18],[320.4,0],[321.4,0],[321.5,0.1],[328.5,0.1],[329.6,0.04],[330,0.04]],"air":[[0,0.06],[320.4,0.06],[320.4,0],[321.4,0],[321.5,0.05],[328.5,0.05],[329.6,0.06],[330,0.06]],"glass":[[0,0.02],[26,0.03],[72,0.03],[73,0.02],[257,0.02],[258,0.03],[292,0.03],[293,0.02],[330,0.02]]},"cues":[{"t":5,"k":"steps","n":4},{"t":14,"k":"chair"},{"t":4.5,"k":"type"},{"t":7,"k":"type"},{"t":9.5,"k":"type"},{"t":12,"k":"type"},{"t":14.5,"k":"type"},{"t":26.2,"k":"bell"},{"t":36,"k":"squeak"},{"t":40,"k":"coinTap"},{"t":43,"k":"coinTap"},{"t":46,"k":"coinTap"},{"t":50,"k":"coinTap"},{"t":51.6,"k":"coinTap"},{"t":53,"k":"coinTap"},{"t":54.2,"k":"coinTap"},{"t":55.3,"k":"coinTap"},{"t":56.3,"k":"coinTap"},{"t":67.5,"k":"clockChime"},{"t":71,"k":"metal"},{"t":86,"k":"buzz","d":4.5},{"t":91,"k":"buzzDie"},{"t":95,"k":"whisper","n":5},{"t":100.5,"k":"whisper","n":5},{"t":106,"k":"creak"},{"t":108,"k":"creak"},{"t":110,"k":"breath"},{"t":111.6,"k":"breath"},{"t":115,"k":"cupSlide"},{"t":140,"k":"intercom","d":2.2},{"t":146,"k":"voice","d":5},{"t":152.5,"k":"voice","d":2.5},{"t":158,"k":"cloth"},{"t":172,"k":"switchClick"},{"t":173.5,"k":"laugh"},{"t":178,"k":"bang"},{"t":209,"k":"clockChime"},{"t":219.5,"k":"click"},{"t":225,"k":"staticBurst","d":0.8},{"t":227,"k":"heart"},{"t":232,"k":"heart"},{"t":237,"k":"heart"},{"t":238,"k":"paperSlide"},{"t":243,"k":"paper"},{"t":258.2,"k":"bell"},{"t":262,"k":"squeak"},{"t":272,"k":"rustle"},{"t":276,"k":"cloth"},{"t":284,"k":"steps","n":4},{"t":285.5,"k":"sting"},{"t":297.5,"k":"inkWrite"},{"t":306,"k":"run"},{"t":312.5,"k":"slam"},{"t":313.5,"k":"slam"},{"t":319,"k":"sting"},{"t":322,"k":"lightOff"},{"t":323.4,"k":"lightOff"},{"t":324.8,"k":"lightOff"},{"t":326.2,"k":"lightOff"},{"t":328.7,"k":"glitch"},{"t":329.7,"k":"bell"}]}};</script>
+<script>// NIGHT SHIFT: 5 RULES — procedural audio (no samples, no narrator voices).
+// Sound design per the Midnight Error guide + the production bible's stems:
+//   room_tone_dread (45 Hz sub-hum + fluorescent buzz) runs under everything ·
+//   every important thing has its own sound (coin tap, intercom static, the
+//   mimic voice, door slam) · a steady bed runs before each quiet moment ·
+//   TOTAL silence 320.4–321.4 (beds dip to 0) just before the ERROR card.
+// Beds: room · tick · drone · air · glass. 31 cue kinds.
+const fs = require('fs');
+
+const SR = 44100;
+const TAU = Math.PI * 2;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function envArray(kf, n, dur, def) {
+  const e = new Float32Array(n);
+  if (!kf || !kf.length) { e.fill(def); return e; }
+  for (let i = 0; i < n; i++) {
+    const t = (i / (n - 1)) * dur;
+    let v = def;
+    for (let j = 0; j < kf.length; j++) { if (t >= kf[j][0]) v = kf[j][1]; else break; }
+    e[i] = v;
+  }
+  return e;
+}
+
+function synth(S) {
+  const dur = S.duration;
+  const N = Math.ceil(dur * SR);
+  const mixL = new Float32Array(N), mixR = new Float32Array(N);
+  const rnd = mulberry32(7741);
+  const noise = () => rnd() * 2 - 1;
+
+  const add = (t0, len, fn, gain = 1, pan = 0) => {
+    const i0 = Math.max(0, Math.floor(t0 * SR));
+    const i1 = Math.min(N, Math.ceil((t0 + len) * SR));
+    for (let i = i0; i < i1; i++) {
+      const tt = (i - t0 * SR) / SR;
+      const p = tt / len;
+      const v = fn(tt, p) * gain;
+      if (v) {
+        mixL[i] += v * (1 - Math.max(0, pan));
+        mixR[i] += v * (1 + Math.min(0, pan));
+      }
+    }
+  };
+
+  // ── beds ────────────────────────────────────────────────────────────────
+  const beds = {};
+  const bed = (name, len, fn) => {
+    const b = new Float32Array(Math.ceil(len * SR));
+    let st = 0;
+    for (let i = 0; i < b.length; i++) {
+      const tt = i / SR;
+      const r = fn(tt, () => { const n = noise(); st += 0.02 * (n - st); return st; });
+      b[i] = r;
+    }
+    beds[name] = b;
+  };
+
+  bed('room', dur, (tt, lp) => {      // room_tone_dread: 45 Hz sub-hum + tube buzz
+    const fl = 0.85 + 0.15 * Math.sin(TAU * 0.7 * tt) * Math.sin(TAU * 0.11 * tt + 1);
+    return (Math.sin(TAU * 45 * tt) * 0.22 + Math.sin(TAU * 90 * tt) * 0.08
+      + Math.sin(TAU * 120 * tt) * 0.05 + Math.sin(TAU * 7900 * tt) * 0.006 + lp() * 0.014) * fl;
+  });
+  bed('tick', dur, (tt, lp) => {      // the analog wall clock, one tick a second
+    const ph = tt % 1;
+    const tk = ph < 0.012 ? Math.sin(TAU * 1900 * tt) * Math.exp(-ph * 380) : 0;
+    return tk * 0.05 + lp() * 0.004;
+  });
+  bed('drone', dur, (tt, lp) => {     // dread pad — keeps mids so PHONE SPEAKERS hear it
+    const rise = 1 + 0.15 * Math.min(1, tt / 300);
+    return (Math.sin(TAU * 98 * rise * tt) * 0.22 + Math.sin(TAU * 196 * rise * tt) * 0.09
+      + Math.sin(TAU * 294 * rise * tt) * 0.045 + Math.sin(TAU * 49 * tt) * 0.10)
+      * 0.10 * (0.75 + 0.25 * Math.sin(TAU * 0.033 * tt)) + lp() * 0.014;
+  });
+  bed('air', dur, (tt, lp) => {       // ventilation hiss, very low
+    return lp() * 0.05 + lp() * 0.02;
+  });
+  bed('glass', dur, (tt, lp) => {     // the booth glass: a faint high sheen
+    return Math.sin(TAU * (5200 + 40 * Math.sin(TAU * 0.09 * tt)) * tt) * 0.004 + lp() * 0.003;
+  });
+
+  if (S.audio && S.audio.beds) {
+    for (const key of Object.keys(S.audio.beds)) {
+      if (!beds[key]) continue;
+      const e = envArray(S.audio.beds[key], Math.ceil(dur * 100), dur, 0);
+      const b = beds[key];
+      const step = SR / 100;
+      for (let i = 0; i < N; i++) {
+        const g = e[Math.min(e.length - 1, Math.floor(i / step))];
+        const v = b[i] * g;
+        mixL[i] += v; mixR[i] += v;
+      }
+    }
+  }
+
+  // ── cue kinds (story uses { t, k }) ────────────────────────────────────
+  const kinds = {
+    steps: (ct, c) => {    // heavy boots on concrete
+      const n = (c && c.n) || 4;
+      for (let k = 0; k < n; k++) {
+        add(ct + k * 0.42 + rnd() * 0.03, 0.14, (tt, p) => {
+          const env = Math.exp(-p * 16);
+          return (Math.sin(TAU * (88 - 30 * p) * tt) * 0.5 + noise() * 0.3) * env * 0.4;
+        }, 0.3, (k % 2 ? 0.12 : -0.12));
+      }
+    },
+    run: (ct, c) => {      // running steps, faster + harder
+      const n = (c && c.n) || 6;
+      for (let k = 0; k < n; k++) {
+        add(ct + k * 0.26 + rnd() * 0.02, 0.11, (tt, p) => {
+          const env = Math.exp(-p * 20);
+          return (Math.sin(TAU * (100 - 34 * p) * tt) * 0.55 + noise() * 0.34) * env * 0.45;
+        }, 0.34, (k % 2 ? 0.14 : -0.14));
+      }
+    },
+    chair: (ct) => {       // chair scrape
+      add(ct, 0.42, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 7; k++) { const n = noise(); st += 0.5 * (n - st); v += st; }
+        const sq = Math.sin(TAU * (700 + 380 * Math.sin(TAU * 2.1 * tt)) * tt) * 0.07;
+        return (v * 0.5 + sq) * Math.sin(Math.PI * Math.min(1, p * 1.2)) * 0.11;
+      }, 0.4, 0);
+    },
+    type: (ct) => {        // pen ticks on the log sheet
+      add(ct, 0.07, (tt, p) => (noise() * 0.5 + Math.sin(TAU * 2300 * tt) * 0.4) * Math.exp(-p * 40) * 0.1, 0.5, (rnd() - 0.5) * 0.1);
+    },
+    bell: (ct) => {        // the entrance chime: two-tone DING
+      for (const [dt, f] of [[0, 1320], [0.18, 990]]) {
+        add(ct + dt, 1.4, (tt, p) => (Math.sin(TAU * f * tt) + Math.sin(TAU * f * 2.76 * tt) * 0.3) * Math.exp(-p * 3.2) * 0.09, 0.5, 0.15);
+      }
+    },
+    squeak: (ct) => {      // heavy wet shoe squeak
+      add(ct, 0.5, (tt, p) => {
+        const f = 1500 - 700 * p + 200 * Math.sin(TAU * 9 * tt);
+        return (Math.sin(TAU * f * tt) * 0.4 + noise() * 0.14) * Math.sin(Math.PI * Math.min(1, p * 1.3)) * 0.08;
+      }, 0.4, 0.05);
+    },
+    coinTap: (ct) => {     // 2.4 kHz metal-on-glass, hyper-crisp
+      add(ct, 0.16, (tt, p) => (Math.sin(TAU * 2400 * tt) + Math.sin(TAU * 3810 * tt) * 0.4) * Math.exp(-p * 26) * 0.11, 0.5, 0.22);
+      add(ct + 0.004, 0.1, (tt, p) => Math.sin(TAU * 7200 * tt) * Math.exp(-p * 70) * 0.03, 0.4, 0.22);
+    },
+    clockChime: (ct) => {  // the wall clock advancing: a double clack
+      add(ct, 0.06, (tt, p) => (Math.sin(TAU * 1500 * tt) + noise() * 0.4) * Math.exp(-p * 55) * 0.1, 0.45, 0);
+      add(ct + 0.14, 0.06, (tt, p) => (Math.sin(TAU * 1240 * tt) + noise() * 0.4) * Math.exp(-p * 55) * 0.09, 0.45, 0);
+    },
+    metal: (ct) => {       // a small metal button set down on the counter
+      add(ct, 0.12, (tt, p) => (Math.sin(TAU * 3100 * tt) * 0.5 + noise() * 0.3) * Math.exp(-p * 30) * 0.09, 0.42, 0.1);
+      add(ct + 0.06, 0.1, (tt, p) => Math.sin(TAU * (2100 - 500 * p) * tt) * Math.exp(-p * 30) * 0.05, 0.4, 0.1);
+    },
+    buzz: (ct, c) => {     // the flicker: harsh mains + sputter
+      const d = (c && c.d) || 2.2;
+      add(ct, d, (tt, p) => {
+        const sput = 0.55 + 0.45 * Math.sin(TAU * 23 * tt) * Math.sin(TAU * 3.1 * tt);
+        return (Math.sin(TAU * 120 * tt) * 0.4 + Math.sin(TAU * 240 * tt) * 0.2 + noise() * 0.12)
+          * sput * Math.min(1, (1 - p) * 4) * 0.09;
+      }, 0.45, 0);
+    },
+    buzzDie: (ct) => {     // the tubes settle: stutter, then nothing
+      add(ct, 0.8, (tt, p) => {
+        const gap = Math.sin(TAU * 11 * tt) > 0.2 ? 1 : 0.05;
+        return (Math.sin(TAU * 118 * tt * (1 - p * 0.25)) * 0.4 + noise() * 0.1) * gap * (1 - p) * 0.1;
+      }, 0.45, 0);
+    },
+    whisper: (ct, c) => {  // the countdown: n band-passed bumps, reverse-reverb swell
+      const n = (c && c.n) || 5;
+      for (let k = 0; k < n; k++) {
+        add(ct + k * 0.52, 0.5, (tt, p) => {
+          let v = 0, st = 0;
+          for (let q = 0; q < 8; q++) { const n2 = noise(); st += 0.35 * (n2 - st); v += st; }
+          const swell = Math.pow(p, 2.4); // reversed envelope: swells then cuts
+          return v * swell * 0.4;
+        }, 0.36, (rnd() - 0.5) * 0.9);
+      }
+    },
+    creak: (ct) => {       // wood creak — footsteps inside the booth
+      add(ct, 0.9, (tt, p) => {
+        const f = 240 - 110 * p + 30 * Math.sin(TAU * 6.7 * tt) * (1 - p);
+        return (Math.sin(TAU * f * tt) * 0.5 + Math.sin(TAU * f * 2.7 * tt) * 0.2) * Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.05;
+      }, 0.42, (rnd() - 0.5) * 0.5);
+    },
+    breath: (ct) => {      // cold breathing at his LEFT ear — close, panned hard left
+      add(ct, 1.1, (tt, p) => {
+        let v = 0, st = 0;
+        for (let q = 0; q < 9; q++) { const n = noise(); st += 0.3 * (n - st); v += st; }
+        return v * Math.sin(Math.PI * p) * 0.34;
+      }, 0.5, -0.85);
+    },
+    cupSlide: (ct) => {    // ceramic sliding on the desk
+      add(ct, 0.4, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 6; k++) { const n = noise(); st += 0.5 * (n - st); v += st; }
+        return (v * 0.5 + Math.sin(TAU * (900 - 300 * p) * tt) * 0.04) * Math.min(1, p * 8) * Math.exp(-p * 5) * 0.1;
+      }, 0.4, 0);
+    },
+    intercom: (ct, c) => { // KRRR-KCCH: the line clicks open
+      const d = (c && c.d) || 2.2;
+      add(ct, d, (tt, p) => {
+        const gate = p < 0.08 ? 1 : (Math.sin(TAU * 17 * tt) > -0.2 ? 1 : 0.15);
+        let v = 0, st = 0;
+        for (let q = 0; q < 6; q++) { const n = noise(); st += 0.5 * (n - st); v += st; }
+        const bp = v * (0.5 + 0.5 * Math.sin(TAU * 900 * tt));
+        return (bp * 0.5 + Math.sin(TAU * 300 * tt) * 0.05) * gate * Math.min(1, p * 30) * Math.min(1, (1 - p) * 3) * 0.16;
+      }, 0.5, 0);
+    },
+    voice: (ct, c) => {    // his OWN voice through the speaker — muffled, wrong
+      const d = (c && c.d) || 5;
+      add(ct, d, (tt, p) => {
+        const f0 = 128 + 9 * Math.sin(TAU * 2.3 * tt) + 5 * Math.sin(TAU * 0.7 * tt);
+        const wob = 1 + 0.06 * Math.sin(TAU * 8.3 * tt);
+        const gate = 0.55 + 0.45 * Math.sin(TAU * 2.9 * tt + 1) * Math.sin(TAU * 1.3 * tt);
+        const v = Math.sin(TAU * f0 * wob * tt) * 0.4 + Math.sin(TAU * f0 * 2.2 * tt) * 0.22
+          + Math.sin(TAU * f0 * 3.1 * tt) * 0.1;
+        return v * gate * Math.min(1, p * 6) * Math.min(1, (1 - p) * 4) * 0.1;
+      }, 0.5, 0);
+    },
+    cloth: (ct) => {       // fabric — a hand pulling back
+      add(ct, 0.3, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 8; k++) { const n = noise(); st += 0.45 * (n - st); v += st; }
+        return v * Math.sin(Math.PI * Math.min(1, p * 1.1)) * 0.09;
+      }, 0.34, 0);
+    },
+    rustle: (ct) => {      // heavier: a coat coming off
+      add(ct, 0.9, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 9; k++) { const n = noise(); st += 0.45 * (n - st); v += st; }
+        return (v * 0.55 + Math.sin(TAU * 180 * tt) * 0.02) * Math.sin(Math.PI * p) * 0.1;
+      }, 0.4, 0);
+    },
+    switchClick: (ct) => { // the intercom switch: hard plastic
+      add(ct, 0.05, (tt, p) => (noise() * 0.6 + Math.sin(TAU * 1400 * tt) * 0.5) * Math.exp(-p * 70) * 0.14, 0.5, 0.05);
+    },
+    laugh: (ct) => {       // the mocking laugh: three low "heh" pulses
+      for (const dt of [0, 0.5, 1.0]) {
+        add(ct + dt, 0.42, (tt, p) => {
+          const f0 = 92 - 8 * p;
+          const g = Math.sin(Math.PI * p) * Math.sin(TAU * 11 * tt) > -0.3 ? 1 : 0.1;
+          return (Math.sin(TAU * f0 * tt) * 0.5 + Math.sin(TAU * f0 * 2.4 * tt) * 0.2 + noise() * 0.08) * g * 0.13;
+        }, 0.5, 0);
+      }
+    },
+    bang: (ct) => {        // the storage door bulging: 60 Hz drop + metal
+      add(ct, 0.6, (tt, p) => (Math.sin(TAU * (60 - 25 * p) * tt) * 0.9 + noise() * 0.3) * Math.exp(-p * 6), 0.42, 0);
+      add(ct + 0.01, 0.3, (tt, p) => (Math.sin(TAU * (420 - 200 * p) * tt) * 0.4 + noise() * 0.3) * Math.exp(-p * 12) * 0.1, 0.4, 0);
+    },
+    click: (ct) => {       // the CAM 04 key: mechanical clack
+      add(ct, 0.06, (tt, p) => (noise() * 0.6 + Math.sin(TAU * 2100 * tt) * 0.5) * Math.exp(-p * 60) * 0.13, 0.5, 0.08);
+    },
+    staticBurst: (ct, c) => { // the feed coming up: band-passed white burst
+      const d = (c && c.d) || 0.8;
+      add(ct, d, (tt, p) => {
+        let v = 0, st = 0;
+        for (let q = 0; q < 5; q++) { const n = noise(); st += 0.7 * (n - st); v += st; }
+        return (v * 0.8 + noise() * 0.2) * Math.sin(Math.PI * p) * 0.14;
+      }, 0.5, 0);
+    },
+    heart: (ct) => {       // slow distorted heartbeat — two thumps
+      for (const dt of [0, 0.36]) {
+        add(ct + dt, 0.3, (tt, p) => Math.sin(TAU * (52 - 16 * p) * tt) * Math.exp(-p * 9) * (dt ? 0.6 : 1) * 0.16, 0.55, 0);
+      }
+    },
+    paperSlide: (ct) => {  // the note sliding under the door
+      add(ct, 0.7, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 7; k++) { const n = noise(); st += 0.5 * (n - st); v += st; }
+        return v * Math.min(1, p * 6) * Math.min(1, (1 - p) * 3) * 0.1;
+      }, 0.42, -0.1);
+    },
+    paper: (ct) => {       // picking the note up: a dry page sound
+      add(ct, 0.32, (tt, p) => {
+        let v = 0, st = 0;
+        for (let k = 0; k < 9; k++) { const n = noise(); st += 0.45 * (n - st); v += st; }
+        return v * Math.sin(Math.PI * Math.min(1, p * 1.1)) * (0.4 + 0.6 * Math.abs(Math.sin(TAU * 13 * tt))) * 0.1;
+      }, 0.32, -0.04);
+    },
+    sting: (ct) => {       // the sharp piano-ish sting (DSHHH)
+      for (const [dt, f] of [[0, 1244], [0.02, 1568], [0.04, 1864]]) {
+        add(ct + dt, 1.3, (tt, p) => (Math.sin(TAU * f * tt) + noise() * 0.15) * Math.exp(-p * 4.5) * 0.07, 0.55, 0);
+      }
+      add(ct, 0.5, (tt, p) => Math.sin(TAU * (70 - 30 * p) * tt) * Math.exp(-p * 8) * 0.14, 0.5, 0);
+    },
+    inkWrite: (ct) => {    // wet ink: scratchy, close
+      add(ct, 1.6, (tt, p) => {
+        let v = 0, st = 0;
+        for (let q = 0; q < 8; q++) { const n2 = noise(); st += 0.4 * (n2 - st); v += st; }
+        const sk = Math.sin(TAU * (2600 + 900 * Math.sin(TAU * 3.7 * tt)) * tt) * 0.1;
+        return (v * 0.6 + sk) * Math.sin(Math.PI * Math.min(1, p * 1.2)) * 0.09;
+      }, 0.42, 0);
+    },
+    slam: (ct) => {        // door slam: sub drop + heavy metal
+      add(ct, 0.7, (tt, p) => (Math.sin(TAU * (55 - 20 * p) * tt) * 0.95 + noise() * 0.3) * Math.exp(-p * 7), 0.5, 0);
+      add(ct + 0.01, 0.25, (tt, p) => (Math.sin(TAU * (500 - 300 * p) * tt) * 0.4 + noise() * 0.35) * Math.exp(-p * 14) * 0.1, 0.45, 0);
+    },
+    lightOff: (ct) => {    // a tube dying: power-down whine + thunk
+      add(ct, 0.55, (tt, p) => Math.sin(TAU * (900 - 700 * p) * tt) * Math.exp(-p * 3.4) * 0.06, 0.42, 0);
+      add(ct + 0.4, 0.3, (tt, p) => (Math.sin(TAU * (70 - 30 * p) * tt) * 0.7 + noise() * 0.2) * Math.exp(-p * 10) * 0.1, 0.42, 0);
+    },
+    glitch: (ct) => {      // the ERROR card: short digital corruption beep
+      add(ct, 0.3, (tt, p) => {
+        const f = 300 + Math.floor(Math.sin(tt * 90) * 4) * 380;
+        return ((Math.sin(TAU * f * tt) > 0 ? 1 : -1) * 0.25 + noise() * 0.3) * Math.min(1, p * 10) * Math.exp(-p * 7) * 0.14;
+      }, 0.5, 0);
+    },
+  };
+
+  if (S.audio && S.audio.cues) {
+    for (const c of S.audio.cues) {
+      const k = c.k || c.kind;
+      if (kinds[k]) kinds[k](c.t, c);
+      else console.warn('unknown cue kind:', c.k, 'at t=' + c.t);
+    }
+  }
+
+  // master: soft clip + fade out
+  for (let i = 0; i < N; i++) {
+    const fade = Math.min(1, (dur - i / SR) / 1.5);
+    mixL[i] = Math.tanh(mixL[i] * 1.55) * fade;
+    mixR[i] = Math.tanh(mixR[i] * 1.55) * fade;
+  }
+  return { data: { L: mixL, R: mixR, N }, SR };
+}
+
+function writeWav(path, { data }) {
+  const { L, R, N } = data;
+  const buf = Buffer.alloc(44 + N * 4);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVE', 8);
+  buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28);
+  buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
+  for (let i = 0; i < N; i++) {
+    const l = Math.max(-1, Math.min(1, L[i]));
+    const r = Math.max(-1, Math.min(1, R[i]));
+    buf.writeInt16LE((l < 0 ? l * 32768 : l * 32767) | 0, 44 + i * 4);
+    buf.writeInt16LE((r < 0 ? r * 32768 : r * 32767) | 0, 44 + i * 4 + 2);
+  }
+  fs.writeFileSync(path, buf);
+  return path;
+}
+
+if (require.main === module) {
+  const S = require('./story.js');
+  const A = synth(S);
+  writeWav('audio.wav', A);
+  let peak = 0;
+  for (let i = 0; i < A.data.N; i++) peak = Math.max(peak, Math.abs(A.data.L[i]), Math.abs(A.data.R[i]));
+  console.log(`audio.wav written: ${(A.data.N / A.SR).toFixed(3)}s peak ${peak.toFixed(3)}`);
+}
+
+// browser global for player.html
+if (typeof window !== 'undefined') {
+  window.__NSaudio = {
+    ctx: null, buf: null,
+    async start(S2) {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const S = S2 || window.__STORY__;
+        const A = synth(S);
+        this.buf = this.ctx.createBuffer(2, A.data.N, A.SR);
+        this.buf.copyToChannel(A.data.L, 0);
+        this.buf.copyToChannel(A.data.R, 1);
+      }
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      this.src = this.ctx.createBufferSource();
+      this.src.buffer = this.buf;
+      this.src.loop = true;
+      this.src.connect(this.ctx.destination);
+      this.src.start();
+    },
+    stop() { if (this.src) { try { this.src.stop(); } catch (e) {} this.src = null; } },
+  };
+}
+
+module.exports = { synth, writeWav, SR };
+</script>
+<script>// ═══════════════════════════════════════════════════════════════════════
+// NIGHT SHIFT: 5 RULES — engine (FILMKIT composer contract unchanged)
+//   renderFrame(ctx, t, S) · exports { renderFrame, W, H }
+//   S._dbg = { t, cam, hands } · S._chars — read by probe1.js
+//
+//   One world: a security booth (0..1450) behind bulletproof glass
+//   (1450..1610) overlooking a dark industrial lobby (1610..2700). Desk
+//   props: CCTV monitor (CAM 01-04), red telephone, intercom box, analog
+//   clock, wooden clipboard with 5 rules. Palette: charcoal #0d1117,
+//   cold fluorescent cyan #a8c7db, REC red #ff3333 (danger only), navy
+//   #1a2b4c for the Coat ONLY. Ends with the 1-second ERROR card
+//   ("ERROR 0006: CYCLE RESTARTED.") and a cut back to the first frame.
+// ═══════════════════════════════════════════════════════════════════════
+'use strict';
+const {
+  TAU, W, H, GY, CEIL, clamp, lerp, mulberry32, kfVal, kfValLin, kfValSmooth, kfStep,
+  poseAt, drawStick,
+} = require('./rig.js');
+
+// ── type system: uppercase + letter-tracking (suspense captions/cards) ──
+function trackedWidth(ctx, txt, tr) {
+  const chars = [...txt];
+  return chars.reduce((s, ch) => s + ctx.measureText(ch).width, 0) + tr * Math.max(0, chars.length - 1);
+}
+function tracked(ctx, txt, x, y, tr) {
+  const chars = [...txt];
+  let cx = x - trackedWidth(ctx, txt, tr) / 2;
+  const prev = ctx.textAlign;
+  ctx.textAlign = 'left';
+  for (const ch of chars) {
+    ctx.fillText(ch, cx, y);
+    cx += ctx.measureText(ch).width + tr;
+  }
+  ctx.textAlign = prev;
+}
+
+// ── world constants (true scale: 300 px ≈ 1.8 m) ──
+const BOOTH_X0 = 150;                    // booth interior starts
+const BOOTH_DOOR = { x0: 60, x1: 200, top: 540 };   // the booth door (note slides under it)
+const DESK = { x0: 480, x1: 1400, top: 760 };
+const CLIP = { x0: 500, x1: 640, y: 744 };          // the clipboard on the desk
+const INTERCOM = { x0: 790, x1: 868, y0: 690, y1: 752 };
+const KEYPAD = { x0: 872, x1: 902, y0: 704, y1: 772 }; // the key column (calibrated to the seated reach)
+const UNLOCK_BTN = { x: 886, y: 722 };   // master unlock (hand lands (886,722))
+const CAM04_BTN = { x: 887, y: 749 };    // CAM 04 select (hand lands (887,749))
+const OFF_BTN = { x: 884, y: 766 };      // intercom OFF switch (hand lands (884,766))
+const MON = { x0: 950, x1: 1130, y0: 636, y1: 730 };
+const MON_SCR = { x0: 964, x1: 1116, y0: 648, y1: 716 };
+const PHONE = { x0: 1170, x1: 1240, y: 744 };      // the red telephone
+const SEAT_X = 700;                      // the guard's chair
+const CLOCK = { x: 320, y: 500, r: 44 }; // analog wall clock
+const TUBES_B = [430, 980];              // booth tubes
+const PASSTHRU = { x0: 1330, x1: 1430 }; // pass-through tray in the glass
+const GLASS = { x0: 1450, x1: 1610, y0: 470, y1: 810 };
+const BUTTON = { x: 1530, y: 800 };      // the navy button left on the counter
+const ENTR = { x0: 2450, x1: 2620, top: 540 };      // the lobby entrance
+const EXITD = { x0: 2100, x1: 2280, top: 530 };     // the exit doors (welded)
+const TUBES_L = [1800, 2550];            // lobby tubes (die one by one)
+const BELL = { x: 2440, y: 520 };
+const CUP_R = { x: 770, y: 748 };        // coffee cup, right side
+const CUP_L = { x: 600, y: 748 };        // ...and where it should NOT be
+
+// palettes — the formula: dark blue-grey rooms, one white stickman
+const PALC = {
+  guard: { line: '#dfe7ee', dark: '#9aa7b5', face: '#0b1016', blush: null },
+  coat:  { line: '#93a4c4', dark: '#1a2b4c', face: '#0b1018', blush: null },
+};
+
+// fade helper for step flags (inserts): ramps at both ends of a segment
+function segAlpha(kfs, t, fade = 0.35) {
+  let t0 = -1e9, t1 = 1e9, v = 0;
+  for (let i = 0; i < kfs.length; i++) {
+    if (t >= kfs[i][0]) { t0 = kfs[i][0]; v = kfs[i][1]; t1 = i + 1 < kfs.length ? kfs[i + 1][0] : 1e9; }
+  }
+  if (!v) return 0;
+  return clamp(Math.min((t - t0) / fade, (t1 - t) / fade, 1), 0, 1);
+}
+
+// ── clock helpers: one flag track (minutes since midnight) drives hands + UI ──
+function clockHands(min) {
+  return {
+    hA: ((min % 720) / 720) * TAU - Math.PI / 2,
+    mA: ((min % 60) / 60) * TAU - Math.PI / 2,
+  };
+}
+function clockLabel(min) {
+  const hh = Math.floor((min % 1440) / 60), mm = Math.floor(min % 60);
+  const h12 = ((hh + 11) % 12) + 1;
+  return `${h12}:${String(mm).padStart(2, '0')} AM`;
+}
+
+// ── the booth ──
+function drawBooth(ctx, t, S, R, toS, toY, z) {
+  // back wall + floor
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(toS(-400), toY(CEIL), 1850 * z, (GY - CEIL) * z + 3000);
+  ctx.fillStyle = '#0a0e14';
+  ctx.fillRect(toS(-400), toY(GY), 1850 * z, H * z);
+  // floor seams
+  ctx.strokeStyle = 'rgba(36,46,64,0.45)'; ctx.lineWidth = 1.5;
+  for (let fx = -400; fx < 1450; fx += 110) {
+    ctx.beginPath(); ctx.moveTo(toS(fx), toY(GY)); ctx.lineTo(toS(fx) - 30 * z, toY(GY) + 300 * z); ctx.stroke();
+  }
+  // ceiling
+  ctx.fillStyle = '#080c13';
+  ctx.fillRect(toS(-400), -2000, 1850 * z, (CEIL + 2000) * z + 2000 - 0);
+  // tube housings
+  for (const tx of TUBES_B) {
+    ctx.fillStyle = '#1a2130';
+    ctx.fillRect(toS(tx - 70), toY(470), 140 * z, 10 * z);
+  }
+  // the booth door (note slides under it)
+  ctx.fillStyle = '#151b26';
+  ctx.fillRect(toS(BOOTH_DOOR.x0), toY(BOOTH_DOOR.top), (BOOTH_DOOR.x1 - BOOTH_DOOR.x0) * z, (GY - BOOTH_DOOR.top) * z);
+  ctx.strokeStyle = '#232c3d'; ctx.lineWidth = 3;
+  ctx.strokeRect(toS(BOOTH_DOOR.x0), toY(BOOTH_DOOR.top), (BOOTH_DOOR.x1 - BOOTH_DOOR.x0) * z, (GY - BOOTH_DOOR.top) * z);
+  ctx.fillStyle = '#8d968f';
+  ctx.beginPath(); ctx.arc(toS(BOOTH_DOOR.x1 - 12), toY(716), 3.5 * z, 0, TAU); ctx.fill();
+  // the note slid under the door
+  if (R.note > 0.5) {
+    const nx = lerp(BOOTH_DOOR.x1 + 8, 212, clamp((t - 237.6) / 1.6, 0, 1)); // slides to his feet (pick hand at 218)
+    ctx.fillStyle = '#d8d4c6';
+    ctx.fillRect(toS(nx), toY(GY - 3), 44 * z, 7 * z);
+  }
+  // the analog wall clock
+  ctx.strokeStyle = '#2a3242'; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.arc(toS(CLOCK.x), toY(CLOCK.y), CLOCK.r * z, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#10151f';
+  ctx.beginPath(); ctx.arc(toS(CLOCK.x), toY(CLOCK.y), (CLOCK.r - 4) * z, 0, TAU); ctx.fill();
+  const { hA, mA } = clockHands(R.clockMin);
+  ctx.strokeStyle = '#c9d2de'; ctx.lineWidth = 3.4 * z;
+  ctx.beginPath(); ctx.moveTo(toS(CLOCK.x), toY(CLOCK.y)); ctx.lineTo(toS(CLOCK.x) + Math.cos(hA) * 20 * z, toY(CLOCK.y) + Math.sin(hA) * 20 * z); ctx.stroke();
+  ctx.lineWidth = 2.2 * z;
+  ctx.beginPath(); ctx.moveTo(toS(CLOCK.x), toY(CLOCK.y)); ctx.lineTo(toS(CLOCK.x) + Math.cos(mA) * 30 * z, toY(CLOCK.y) + Math.sin(mA) * 30 * z); ctx.stroke();
+  ctx.fillStyle = '#aab2c2';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU;
+    ctx.beginPath(); ctx.arc(toS(CLOCK.x) + Math.cos(a) * (CLOCK.r - 8) * z, toY(CLOCK.y) + Math.sin(a) * (CLOCK.r - 8) * z, 1.8 * z, 0, TAU); ctx.fill();
+  }
+  // the desk
+  ctx.fillStyle = '#1a2029';
+  ctx.fillRect(toS(DESK.x0), toY(DESK.top), (DESK.x1 - DESK.x0) * z, (GY - DESK.top) * z);
+  ctx.fillStyle = '#212a36';
+  ctx.fillRect(toS(DESK.x0 - 6), toY(DESK.top - 5), (DESK.x1 - DESK.x0 + 12) * z, 9 * z);
+  // chair
+  ctx.fillStyle = '#1a2130';
+  ctx.fillRect(toS(SEAT_X - 46), toY(DESK.top + 26), 12 * z, 60 * z);       // back
+  ctx.fillRect(toS(SEAT_X - 46), toY(DESK.top + 26), 62 * z, 7 * z);
+  // the coat laid across the chair back (night 5) — lifted a touch so the beat reads
+  if (R.coatOff > 0.5) {
+    ctx.fillStyle = '#24395f';
+    ctx.fillRect(toS(SEAT_X - 52), toY(DESK.top + 4), 26 * z, 58 * z);
+    ctx.fillStyle = 'rgba(147,164,196,0.85)';
+    ctx.fillRect(toS(SEAT_X - 52), toY(DESK.top + 4), 26 * z, 6 * z);
+    ctx.fillStyle = 'rgba(147,164,196,0.25)';
+    ctx.fillRect(toS(SEAT_X - 52), toY(DESK.top + 4), 5 * z, 58 * z);
+  }
+  // the clipboard: wooden board + aged yellow paper + 5 rule scribbles
+  ctx.fillStyle = '#5c4a26';
+  ctx.fillRect(toS(CLIP.x0), toY(CLIP.y - 52), (CLIP.x1 - CLIP.x0) * z, 66 * z);
+  ctx.fillStyle = '#d3c489';
+  ctx.fillRect(toS(CLIP.x0 + 7), toY(CLIP.y - 45), (CLIP.x1 - CLIP.x0 - 14) * z, 52 * z);
+  ctx.strokeStyle = '#6a5a30'; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 5; i++) {
+    const ly = toY(CLIP.y - 38 + i * 10);
+    ctx.beginPath(); ctx.moveTo(toS(CLIP.x0 + 12), ly); ctx.lineTo(toS(CLIP.x1 - 12), ly); ctx.stroke();
+  }
+  ctx.fillStyle = '#8d8265';
+  ctx.fillRect(toS(CLIP.x0 + (CLIP.x1 - CLIP.x0) / 2 - 12), toY(CLIP.y - 52), 24 * z, 5 * z); // clip
+  // rule 6 in wet ink on the paper (night 5)
+  if (t >= 297) {
+    const a = clamp((t - 297) / 1.2, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = '#141414'; ctx.lineWidth = 2.2;
+    const ly = toY(CLIP.y - 38 + 5 * 10);
+    ctx.beginPath(); ctx.moveTo(toS(CLIP.x0 + 12), ly); ctx.lineTo(toS(CLIP.x0 + 12 + 60 * a), ly); ctx.stroke();
+    ctx.fillStyle = '#141414';
+    ctx.beginPath(); ctx.arc(toS(CLIP.x0 + 12 + 60 * a), ly + 4 * z, 1.6 * z, 0, TAU); ctx.fill(); // the drip
+    ctx.globalAlpha = 1;
+  }
+  // the coffee cup (moves overnight — night 2)
+  const cup = R.cupMoved > 0.5 ? CUP_L : CUP_R;
+  ctx.fillStyle = '#c9ccd2';
+  ctx.fillRect(toS(cup.x - 11), toY(cup.y - 26), 22 * z, 26 * z);
+  ctx.strokeStyle = '#c9ccd2'; ctx.lineWidth = 2.4 * z;
+  ctx.beginPath(); ctx.arc(toS(cup.x + 14), toY(cup.y - 13), 7 * z, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+  ctx.fillStyle = '#171310';
+  ctx.fillRect(toS(cup.x - 8), toY(cup.y - 23), 16 * z, 4 * z);
+  // the intercom box: speaker slots + red LED (red when it is ON — danger)
+  ctx.fillStyle = '#20262f';
+  ctx.fillRect(toS(INTERCOM.x0), toY(INTERCOM.y0), (INTERCOM.x1 - INTERCOM.x0) * z, (INTERCOM.y1 - INTERCOM.y0) * z);
+  ctx.strokeStyle = '#2e3642'; ctx.lineWidth = 2;
+  ctx.strokeRect(toS(INTERCOM.x0), toY(INTERCOM.y0), (INTERCOM.x1 - INTERCOM.x0) * z, (INTERCOM.y1 - INTERCOM.y0) * z);
+  ctx.fillStyle = '#141a22';
+  for (let i = 0; i < 4; i++) ctx.fillRect(toS(INTERCOM.x0 + 12), toY(INTERCOM.y0 + 16 + i * 9), 26 * z, 4 * z);
+  // the key column (every key the guard presses is at his measured hand position)
+  ctx.fillStyle = '#181e29';
+  ctx.fillRect(toS(KEYPAD.x0), toY(KEYPAD.y0), (KEYPAD.x1 - KEYPAD.x0) * z, (KEYPAD.y1 - KEYPAD.y0) * z);
+  // UNLOCK — red (it answers the thing)
+  ctx.fillStyle = '#6e1414';
+  ctx.fillRect(toS(UNLOCK_BTN.x - 10), toY(UNLOCK_BTN.y - 10), 20 * z, 20 * z);
+  ctx.strokeStyle = '#3a0c0c'; ctx.lineWidth = 1.6;
+  ctx.strokeRect(toS(UNLOCK_BTN.x - 10), toY(UNLOCK_BTN.y - 10), 20 * z, 20 * z);
+  // CAM 04 select key
+  ctx.fillStyle = Math.round(R.camSel) === 4 ? '#a8c7db' : '#31394a';
+  ctx.fillRect(toS(CAM04_BTN.x - 8), toY(CAM04_BTN.y - 8), 16 * z, 16 * z);
+  ctx.fillStyle = Math.round(R.camSel) === 4 ? '#10161f' : '#8d968f';
+  ctx.font = `bold ${8 * z}px Arial`; ctx.textAlign = 'center';
+  ctx.fillText('04', toS(CAM04_BTN.x), toY(CAM04_BTN.y) + 3 * z);
+  // OFF switch (light = intercom on)
+  const offOn = R.intercom > 0.5;
+  ctx.fillStyle = offOn ? '#c9d2de' : '#2a3242';
+  ctx.fillRect(toS(OFF_BTN.x - 7), toY(OFF_BTN.y - 7), 14 * z, 14 * z);
+  // the red telephone
+  ctx.fillStyle = '#7e1a1a';
+  ctx.fillRect(toS(PHONE.x0), toY(PHONE.y - 22), (PHONE.x1 - PHONE.x0) * z, 30 * z);
+  ctx.fillStyle = '#5d1212';
+  ctx.fillRect(toS(PHONE.x0 + 8), toY(PHONE.y - 30), (PHONE.x1 - PHONE.x0 - 16) * z, 12 * z);
+  ctx.strokeStyle = '#7e1a1a'; ctx.lineWidth = 2.4 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(PHONE.x1), toY(PHONE.y - 8));
+  ctx.quadraticCurveTo(toS(PHONE.x1 + 30), toY(PHONE.y + 24), toS(PHONE.x1 + 8), toY(GY - 2));
+  ctx.stroke();
+  // the CCTV monitor + the bezel cam labels
+  drawMonitor(ctx, MON_SCR, z, t, S, R, toS, toY, true);
+  const bezY = toY(MON.y1 - 7);
+  const sel = Math.round(R.camSel) || 1;
+  ctx.font = `bold ${9 * z}px Arial`; ctx.textAlign = 'center';
+  for (let i = 1; i <= 4; i++) {
+    ctx.fillStyle = i === sel ? '#a8c7db' : '#4a5568';
+    ctx.fillText(`0${i}`, toS(MON.x0 + 60 + i * 26), bezY + 3 * z);
+  }
+}
+
+// ── the CCTV monitor screen (nested) ──
+function drawMonitor(ctx, scr, z, t, S, R, toS, toY, inset) {
+  const x0 = toS(scr.x0), y0 = toY(scr.y0);
+  const w = (scr.x1 - scr.x0) * z, h = (scr.y1 - scr.y0) * z;
+  // housing
+  ctx.fillStyle = '#181e29';
+  ctx.fillRect(x0 - 14 * z, y0 - 14 * z, w + 28 * z, h + 28 * z);
+  ctx.fillStyle = '#222a38';
+  ctx.fillRect(x0 - 14 * z, y0 - 14 * z, w + 28 * z, 8 * z);
+  ctx.fillStyle = '#10161f';
+  ctx.fillRect(x0 + w * 0.42, y0 + h + 16 * z, w * 0.16, 3 * z); // stand slot
+  // screen
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.fillStyle = '#07110a';
+  ctx.fillRect(x0, y0, w, h);
+  drawCamScene(ctx, Math.round(R.camSel) || 1, x0, y0, w, h, t, R, mulberry32(431 + Math.floor(t * 8) * 7));
+  // green tint + scanlines + grain
+  ctx.fillStyle = 'rgba(90,200,120,0.10)';
+  ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let sy = 0; sy < h; sy += 3) ctx.fillRect(x0, y0 + sy, w, 1);
+  const g = mulberry32(9001 + Math.floor(t * 30));
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = `rgba(170,230,180,${0.05 + g() * 0.1})`;
+    ctx.fillRect(x0 + g() * w, y0 + g() * h, 2, 2);
+  }
+  ctx.restore();
+  // label + timestamp + REC dot
+  const cams = ['', 'CAM 01', 'CAM 02', 'CAM 03', 'CAM 04'];
+  ctx.fillStyle = 'rgba(150,220,160,0.9)';
+  ctx.font = `bold ${Math.max(7, 10 * z)}px Arial`;
+  ctx.textAlign = 'left';
+  ctx.fillText(`${cams[Math.min(4, Math.max(1, Math.round(R.camSel)))]}`, x0 + 5 * z, y0 + 12 * z);
+  const secs = Math.floor((t * 37) % 60), mins = Math.floor(R.clockMin) % 60;
+  ctx.fillText(`${String(Math.floor(R.clockMin / 60) % 24).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`, x0 + w - 58 * z, y0 + 12 * z);
+  if (Math.floor(t * 2) % 2 === 0) {
+    ctx.fillStyle = '#ff3333';
+    ctx.beginPath(); ctx.arc(x0 + w - 8 * z, y0 + 9 * z, 2.6 * z, 0, TAU); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+}
+
+// ── per-CAM mini scenes (green night-vision) ──
+function drawCamScene(ctx, cam, x, y, w, h, t, R, RND) {
+  ctx.strokeStyle = 'rgba(150,220,160,0.8)';
+  ctx.fillStyle = 'rgba(150,220,160,0.8)';
+  ctx.lineWidth = 2;
+  if (cam === 1) {
+    // lobby from above: the counter + (night 1) the coatman at the glass
+    ctx.strokeStyle = 'rgba(150,220,160,0.5)';
+    ctx.strokeRect(x + w * 0.1, y + h * 0.55, w * 0.8, h * 0.3);
+    ctx.strokeRect(x + w * 0.82, y + h * 0.2, w * 0.12, h * 0.7); // the glass line
+    if (R.coinTap > 0.5) {
+      const px = x + w * 0.78, py = y + h * 0.52;
+      ctx.strokeStyle = 'rgba(184,230,189,0.95)';
+      ctx.beginPath(); ctx.arc(px, py - 16, 6, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, py - 10); ctx.lineTo(px, py + 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px - 7, py + 14); ctx.lineTo(px, py - 2); ctx.lineTo(px + 7, py + 14); ctx.stroke();
+    }
+  } else if (cam === 2) {
+    // hallway: the heavy steel storage door (bulges when kicked)
+    const bul = R.doorBulge > 0.5 ? Math.sin(clamp((t - 178) / 1.4, 0, 1) * Math.PI) : 0;
+    ctx.strokeStyle = 'rgba(150,220,160,0.7)';
+    const dx = x + w * 0.38, dw = w * 0.24, dy = y + h * 0.18, dh = h * 0.66;
+    ctx.strokeRect(dx - bul * w * 0.02, dy - bul * h * 0.03, dw + bul * w * 0.04, dh + bul * h * 0.06);
+    ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx + dw, dy + dh); ctx.stroke(); // brace
+    ctx.strokeRect(x + w * 0.1, y + h * 0.7, w * 0.14, h * 0.12); // a crate
+  } else if (cam === 3) {
+    // exterior: the parking lot floodlight
+    ctx.strokeStyle = 'rgba(150,220,160,0.6)';
+    ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + h); ctx.lineTo(x + w * 0.2, y + h * 0.25); ctx.stroke();
+    ctx.strokeRect(x + w * 0.16, y + h * 0.2, w * 0.09, h * 0.06);
+    ctx.fillStyle = 'rgba(184,230,189,0.5)';
+    ctx.beginPath(); ctx.ellipse(x + w * 0.2, y + h * 0.9, w * 0.22, h * 0.08, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,220,160,0.4)';
+    ctx.strokeRect(x + w * 0.55, y + h * 0.75, w * 0.3, h * 0.16); // a parked van
+  } else {
+    drawStorageScene(ctx, x, y, w, h, t, R, w / 340);
+  }
+}
+
+// ── CAM 04: the storage room (the nested monitor + the shadow) ──
+function drawStorageScene(ctx, x, y, w, h, t, R, sc) {
+  const g = mulberry32(431);
+  // concrete stains
+  ctx.fillStyle = 'rgba(110,150,115,0.10)';
+  for (let i = 0; i < 14; i++) {
+    ctx.beginPath();
+    ctx.ellipse(x + g() * w, y + h * 0.4 + g() * h * 0.6, (6 + g() * 26) * sc, (3 + g() * 10) * sc, 0, 0, TAU);
+    ctx.fill();
+  }
+  // ceiling pipes
+  ctx.strokeStyle = 'rgba(140,190,145,0.5)';
+  ctx.lineWidth = 2.4 * sc;
+  for (let i = 0; i < 3; i++) {
+    const py = y + h * (0.1 + i * 0.06);
+    ctx.beginPath(); ctx.moveTo(x + w * 0.04, py); ctx.lineTo(x + w * 0.96, py); ctx.stroke();
+  }
+  // the old wooden desk
+  const deskY = y + h * 0.72;
+  ctx.fillStyle = 'rgba(150,200,150,0.13)';
+  ctx.fillRect(x + w * 0.3, deskY, w * 0.4, h * 0.07);
+  ctx.strokeStyle = 'rgba(150,220,160,0.55)';
+  ctx.lineWidth = 1.6 * sc;
+  ctx.strokeRect(x + w * 0.3, deskY, w * 0.4, h * 0.07);
+  ctx.beginPath(); ctx.moveTo(x + w * 0.33, deskY + h * 0.07); ctx.lineTo(x + w * 0.33, deskY + h * 0.16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + w * 0.67, deskY + h * 0.07); ctx.lineTo(x + w * 0.67, deskY + h * 0.16); ctx.stroke();
+  // the nested monitor on the desk: it shows THIS booth, LIVE
+  if (R.camFeed > 0.5) {
+    const mw = w * 0.18, mh = h * 0.2;
+    const mx = x + w * 0.42, my = deskY - h * 0.42;
+    ctx.fillStyle = 'rgba(6,16,9,0.95)';
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = 'rgba(150,220,160,0.7)';
+    ctx.lineWidth = 1.2 * sc;
+    ctx.strokeRect(mx, my, mw, mh);
+    // mini booth: the desk line + the seated mini-guard
+    ctx.strokeStyle = 'rgba(160,235,165,0.8)';
+    ctx.lineWidth = 1.4 * sc;
+    ctx.beginPath(); ctx.moveTo(mx + mw * 0.2, my + mh * 0.72); ctx.lineTo(mx + mw * 0.9, my + mh * 0.72); ctx.stroke();
+    const gx = mx + mw * 0.45, gy = my + mh * 0.72;
+    ctx.beginPath(); ctx.arc(gx, gy - mh * 0.42, mh * 0.12, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx, gy - mh * 0.3); ctx.lineTo(gx, gy - mh * 0.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx - mh * 0.1, gy - mh * 0.22); ctx.lineTo(gx + mh * 0.1, gy - mh * 0.22); ctx.stroke();
+    // the shadow steps down from the booth ceiling, behind him
+    if (R.shadow > 0.5) {
+      const sp = clamp((t - 233) / 6, 0, 1);
+      const sy = my + (1 - sp) * mh * 0.9 + mh * 0.14;
+      ctx.fillStyle = 'rgba(0,0,0,0.85)';
+      ctx.beginPath(); ctx.ellipse(gx + mw * 0.14, sy, mh * 0.09, mh * 0.05, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(gx + mw * 0.14, sy - mh * 0.1, mh * 0.05, 0, TAU); ctx.fill();
+    }
+  }
+}
+
+// ── the full-frame CAM 04 feed (also the Short's climax, R.camChair) ──
+function drawFeedFull(ctx, t, S, R) {
+  ctx.fillStyle = '#050d07';
+  ctx.fillRect(0, 0, W, H);
+  if (R.camChair > 0.5) {
+    // the chair variant: the guard himself, tied, lifting his head
+    const cx = W * 0.5, fy = H * 0.78;
+    const lift = clamp((t - 24.4) / 4, 0, 1);
+    ctx.strokeStyle = 'rgba(150,220,160,0.75)';
+    ctx.lineWidth = 5;
+    // chair
+    ctx.beginPath(); ctx.moveTo(cx - 60, fy); ctx.lineTo(cx - 60, fy - 200); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 60, fy); ctx.lineTo(cx + 60, fy - 200); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 80, fy - 90); ctx.lineTo(cx + 80, fy - 90); ctx.stroke();
+    // the tied guard
+    ctx.beginPath(); ctx.arc(cx, fy - 292 + lift * 26, 42, 0, TAU); ctx.stroke(); // head
+    ctx.beginPath(); ctx.moveTo(cx, fy - 250 + lift * 24); ctx.lineTo(cx, fy - 130); ctx.stroke(); // torso
+    ctx.beginPath(); ctx.moveTo(cx, fy - 130); ctx.lineTo(cx - 55, fy); ctx.moveTo(cx, fy - 130); ctx.lineTo(cx + 55, fy); ctx.stroke(); // legs
+    ctx.beginPath(); ctx.moveTo(cx - 40, fy - 220); ctx.lineTo(cx + 40, fy - 220); ctx.stroke(); // arms behind
+    ctx.lineWidth = 4; // the rope
+    for (const ry of [fy - 200, fy - 165]) {
+      ctx.beginPath(); ctx.moveTo(cx - 45, ry); ctx.lineTo(cx + 45, ry); ctx.stroke();
+    }
+    if (lift > 0.4) { // he stares into the lens
+      ctx.fillStyle = '#b8e6bd';
+      ctx.beginPath(); ctx.arc(cx - 13, fy - 300 + lift * 26, 5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 13, fy - 300 + lift * 26, 5, 0, TAU); ctx.fill();
+    }
+  } else {
+    drawStorageScene(ctx, W * 0.2, H * 0.1, W * 0.6, H * 0.75, t, R, W * 0.6 / 340);
+  }
+  // grain + scanlines + rolling band
+  const g = mulberry32(7001 + Math.floor(t * 30) * 3);
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = `rgba(160,230,170,${0.04 + g() * 0.1})`;
+    ctx.fillRect(g() * W, g() * H, 2, 2);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  for (let sy = 0; sy < H; sy += 4) ctx.fillRect(0, sy, W, 1);
+  const band = (t * 140) % (H + 300) - 150;
+  ctx.fillStyle = 'rgba(140,220,150,0.05)';
+  ctx.fillRect(0, band, W, 60);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 900);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+  // feed UI
+  ctx.fillStyle = 'rgba(150,220,160,0.9)';
+  ctx.font = 'bold 30px Arial';
+  ctx.textAlign = 'left';
+  ctx.fillText('CAM 04 · STORAGE ROOM', 60, 70);
+  const mins = Math.floor(R.clockMin) % 60, secs = Math.floor((t * 37) % 60);
+  ctx.fillText(`${String(Math.floor(R.clockMin / 60) % 24).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`, 60, 108);
+  if (Math.floor(t * 2) % 2 === 0) {
+    ctx.fillStyle = '#ff3333';
+    ctx.beginPath(); ctx.arc(W - 90, 62, 10, 0, TAU); ctx.fill();
+    ctx.fillText('LIVE', W - 70, 70);
+  }
+  ctx.textAlign = 'center';
+}
+
+// ── the lobby ──
+function drawLobby(ctx, t, S, R, toS, toY, z) {
+  // hall + floor
+  ctx.fillStyle = '#0a0d13';
+  ctx.fillRect(toS(1450), toY(CEIL), 1400 * z, (GY - CEIL) * z + 3000);
+  ctx.fillStyle = '#080b10';
+  ctx.fillRect(toS(1450), toY(GY), 1400 * z, H * z);
+  ctx.strokeStyle = 'rgba(32,40,58,0.4)'; ctx.lineWidth = 1.5;
+  for (let fx = 1450; fx < 2850; fx += 130) {
+    ctx.beginPath(); ctx.moveTo(toS(fx), toY(GY)); ctx.lineTo(toS(fx) - 30 * z, toY(GY) + 300 * z); ctx.stroke();
+  }
+  // ceiling + lobby tube housings
+  ctx.fillStyle = '#070a10';
+  ctx.fillRect(toS(1450), -2000, 1400 * z, (CEIL + 2000) * z + 2000 - 0);
+  for (const tx of TUBES_L) {
+    ctx.fillStyle = '#1a2130';
+    ctx.fillRect(toS(tx - 70), toY(470), 140 * z, 10 * z);
+  }
+  // pillars
+  ctx.fillStyle = '#10141d';
+  for (const px of [1980, 2760]) {
+    ctx.fillRect(toS(px - 26), toY(CEIL + 10), 52 * z, (GY - CEIL - 10) * z);
+  }
+  // the entrance (the bell shakes when he comes in)
+  ctx.fillStyle = '#12161f';
+  ctx.fillRect(toS(ENTR.x0), toY(ENTR.top), (ENTR.x1 - ENTR.x0) * z, (GY - ENTR.top) * z);
+  ctx.fillStyle = '#070a10';
+  ctx.fillRect(toS(ENTR.x0 + (ENTR.x1 - ENTR.x0) / 2 - 4), toY(ENTR.top), 8 * z, (GY - ENTR.top) * z); // mullion
+  ctx.strokeStyle = '#232c3d'; ctx.lineWidth = 3;
+  ctx.strokeRect(toS(ENTR.x0), toY(ENTR.top), (ENTR.x1 - ENTR.x0) * z, (GY - ENTR.top) * z);
+  // the bell
+  ctx.save();
+  if (R.bell > 0.5) ctx.translate(toS(BELL.x), toY(BELL.y)), ctx.rotate(Math.sin(t * 40) * 0.16);
+  else ctx.translate(toS(BELL.x), toY(BELL.y));
+  ctx.strokeStyle = '#4a5566'; ctx.lineWidth = 3 * z;
+  ctx.beginPath(); ctx.moveTo(0, -26 * z); ctx.lineTo(0, 0); ctx.stroke();
+  ctx.fillStyle = '#39424f';
+  ctx.beginPath(); ctx.arc(0, 12 * z, 13 * z, Math.PI, TAU); ctx.fill();
+  ctx.restore();
+  // the exit doors + the welds
+  ctx.fillStyle = '#141a24';
+  ctx.fillRect(toS(EXITD.x0), toY(EXITD.top), (EXITD.x1 - EXITD.x0) * z, (GY - EXITD.top) * z);
+  ctx.strokeStyle = '#232c3d'; ctx.lineWidth = 3;
+  ctx.strokeRect(toS(EXITD.x0), toY(EXITD.top), (EXITD.x1 - EXITD.x0) * z, (GY - EXITD.top) * z);
+  ctx.beginPath(); ctx.moveTo(toS((EXITD.x0 + EXITD.x1) / 2), toY(EXITD.top)); ctx.lineTo(toS((EXITD.x0 + EXITD.x1) / 2), toY(GY)); ctx.stroke();
+  // the push bars
+  ctx.fillStyle = '#39424f';
+  ctx.fillRect(toS(EXITD.x0 + 14), toY(700), (EXITD.x1 - EXITD.x0 - 28) * z, 8 * z);
+  // the weld seams (night 5)
+  if (t >= 305) {
+    ctx.strokeStyle = 'rgba(120,128,140,0.85)'; ctx.lineWidth = 3.4 * z;
+    for (const wx of [EXITD.x0 + 50, EXITD.x1 - 50, (EXITD.x0 + EXITD.x1) / 2]) {
+      ctx.beginPath(); ctx.moveTo(toS(wx - 16), toY(700)); ctx.lineTo(toS(wx + 16), toY(760)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toS(wx - 16), toY(760)); ctx.lineTo(toS(wx + 16), toY(700)); ctx.stroke();
+    }
+  }
+  // the counter lip between booth and lobby
+  ctx.fillStyle = '#11161f';
+  ctx.fillRect(toS(1430), toY(CEIL - 200), 180 * z, (GY - CEIL + 200) * z + 3000);
+  ctx.fillStyle = '#1c2430';
+  ctx.fillRect(toS(1420), toY(810), 220 * z, 70 * z); // counter lip
+  // the bulletproof glass
+  ctx.fillStyle = 'rgba(168,199,219,0.09)';
+  ctx.fillRect(toS(GLASS.x0), toY(GLASS.y0), (GLASS.x1 - GLASS.x0) * z, (GLASS.y1 - GLASS.y0) * z);
+  ctx.strokeStyle = '#2a3242'; ctx.lineWidth = 3;
+  ctx.strokeRect(toS(GLASS.x0), toY(GLASS.y0), (GLASS.x1 - GLASS.x0) * z, (GLASS.y1 - GLASS.y0) * z);
+  // a diagonal sheen
+  ctx.strokeStyle = 'rgba(200,220,240,0.06)'; ctx.lineWidth = 16 * z;
+  ctx.beginPath(); ctx.moveTo(toS(GLASS.x0 + 20), toY(GLASS.y1)); ctx.lineTo(toS(GLASS.x0 + 70), toY(GLASS.y0)); ctx.stroke();
+  // the pass-through tray
+  ctx.fillStyle = '#1c2430';
+  ctx.fillRect(toS(PASSTHRU.x0), toY(752), (PASSTHRU.x1 - PASSTHRU.x0) * z, 14 * z);
+  // the navy button left on the counter (night 1)
+  if (R.button > 0.5) {
+    ctx.fillStyle = '#1a2b4c';
+    ctx.beginPath(); ctx.arc(toS(BUTTON.x), toY(BUTTON.y), 7 * z, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(147,164,196,0.8)';
+    ctx.beginPath(); ctx.arc(toS(BUTTON.x) - 2 * z, toY(BUTTON.y) - 2 * z, 2.4 * z, 0, TAU); ctx.fill();
+  }
+  // the morning sunbeam (through the entrance)
+  if (R.sunbeam > 0.01) {
+    ctx.fillStyle = `rgba(205,222,240,${0.16 * R.sunbeam})`;
+    ctx.beginPath();
+    ctx.moveTo(toS(ENTR.x0), toY(GY));
+    ctx.lineTo(toS(ENTR.x1), toY(GY));
+    ctx.lineTo(toS(ENTR.x1 - 300), toY(CEIL + 80));
+    ctx.lineTo(toS(ENTR.x0 - 100), toY(CEIL + 80));
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+// ── the navy coat, drawn from rig debug points (glued, in local space) ──
+function drawCoatLocal(ctx, dbg, reveal, col) {
+  if (reveal < 0.05) return;
+  const s = dbg.s, hp = dbg.head, nk = dbg.neck, hi = dbg.hip;
+  ctx.save();
+  if (reveal < 0.999) {
+    // the reveal: the coat slides onto him left-to-right (night 5 reflection)
+    const wLoc = 90 * s;
+    ctx.beginPath(); ctx.rect(hp[0] - wLoc, hp[1] - 60 * s, wLoc * 2 * reveal, 300 * s); ctx.clip();
+  }
+  const shW = 15 * s, neckY = nk[1], hipY = hi[1];
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(nk[0] - shW, neckY + 10 * s);
+  ctx.lineTo(nk[0] + shW, neckY + 10 * s);
+  ctx.lineTo(nk[0] + shW * 1.45, hipY + 26 * s);
+  ctx.lineTo(nk[0] - shW * 1.45, hipY + 26 * s);
+  ctx.closePath(); ctx.fill();
+  // collar notch
+  ctx.fillStyle = 'rgba(11,16,24,0.8)';
+  ctx.beginPath();
+  ctx.moveTo(nk[0] - 6 * s, neckY + 10 * s);
+  ctx.lineTo(nk[0] + 6 * s, neckY + 10 * s);
+  ctx.lineTo(nk[0], neckY + 22 * s);
+  ctx.closePath(); ctx.fill();
+  // two buttons
+  ctx.fillStyle = 'rgba(147,164,196,0.7)';
+  for (const by of [0.35, 0.7]) {
+    ctx.beginPath(); ctx.arc(nk[0], neckY + (hipY - neckY) * by, 1.8 * s, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ── the whole world + the characters ──
+function drawWorld(ctx, t, S, R) {
+  const shots = S.shots;
+  let cam = { cx: shots[0][1], cy: shots[0][2], z: shots[0][3] };
+  for (let i = 0; i < shots.length; i++) {
+    if (t >= shots[i][0]) {
+      const drift = 8 * i, zg = 1 + 0.012 * i;
+      cam = { cx: shots[i][1] + drift, cy: shots[i][2], z: shots[i][3] * zg };
+    }
+  }
+  S._dbg.cam = cam;
+  const toS = (wx) => (wx - cam.cx) * cam.z + 960;
+  const toY = (wy) => (wy - cam.cy) * cam.z + 580;
+
+  drawBooth(ctx, t, S, R, toS, toY, cam.z);
+  drawLobby(ctx, t, S, R, toS, toY, cam.z);
+
+  const names = S.chars.map((c) => c.name);
+  for (const name of names) {
+    const c = S._chars[name];
+    if (!c) continue;
+    const pal = PALC[c.pal] || PALC.guard;
+    ctx.save();
+    ctx.globalAlpha = c.alpha;
+    ctx.translate(toS(c.x), toY(c.y));
+    ctx.scale(cam.z, cam.z);
+    if (c.mirror) ctx.scale(-1, 1);
+    const st = c.mirror ? Object.assign({}, c, { vx: c.vx == null ? c.vx : -c.vx }) : c;
+    const isCoat = name === 'coatman';
+    const st2 = Object.assign({}, st, { acc: isCoat || R.coatOn > 0.5 ? 'coat' : null });
+    const dbg = drawStick(ctx, st2, c.pose, pal, t);
+    // the coat reveal (night 5: the reflection) — sliding clip
+    if (name === 'guard' && R.coatOn > 0.05 && R.coatOn < 0.5) drawCoatLocal(ctx, dbg, R.coatOn / 0.5, '#1a2b4c');
+    // the face: blank for the coatman — unless he smiles (night 5)
+    if (isCoat) {
+      const r = 32 * dbg.s, hp = dbg.head;
+      if (R.smile > 0.5) {
+        ctx.strokeStyle = pal.face; ctx.lineWidth = 2.6 * dbg.s;
+        ctx.beginPath(); ctx.arc(hp[0] - 9 * dbg.s, hp[1] - 5 * dbg.s, 1.9 * dbg.s, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hp[0] + 9 * dbg.s, hp[1] - 5 * dbg.s, 1.9 * dbg.s, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(hp[0], hp[1] + 2 * dbg.s, 10 * dbg.s, 0.25, Math.PI - 0.25); ctx.stroke();
+      } else {
+        ctx.fillStyle = pal.line;
+        ctx.beginPath(); ctx.arc(hp[0], hp[1], r * 1.01, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(11,16,24,0.55)'; ctx.lineWidth = 2 * dbg.s;
+        ctx.beginPath(); ctx.arc(hp[0], hp[1], r * 0.9, Math.PI * 1.02, Math.PI * 2.02); ctx.stroke();
+      }
+    }
+    // the guard's eyes-shut lids (rule 2)
+    if (name === 'guard' && R.eyes > 0.5) {
+      const hp = dbg.head;
+      ctx.strokeStyle = pal.line; ctx.lineWidth = 2.4 * dbg.s;
+      ctx.beginPath(); ctx.moveTo(hp[0] - 9 * dbg.s, hp[1] - 2 * dbg.s); ctx.lineTo(hp[0] + 9 * dbg.s, hp[1] - 2 * dbg.s); ctx.stroke();
+    }
+    ctx.restore();
+    S._dbg.hands[name] = { dbg, mirror: c.mirror };
+  }
+}
+
+// ── emissives: drawn AFTER the grade so they burn through the dark ──
+function drawEmissives(ctx, t, S, R) {
+  const cam = S._dbg.cam;
+  const toS = (wx) => (wx - cam.cx) * cam.z + 960;
+  const toY = (wy) => (wy - cam.cy) * cam.z + 580;
+  const z = cam.z;
+
+  // the booth tubes — cold fluorescent cyan, flickering on rule 2
+  const flick = R.flicker > 0.5 ? (Math.sin(t * 60) > 0.2 ? 1 : 0.15) : 1;
+  for (const tx of TUBES_B) {
+    const g = ctx.createRadialGradient(toS(tx), toY(480), 4, toS(tx), toY(480), 300 * z);
+    g.addColorStop(0, `rgba(168,199,219,${0.15 * flick})`);
+    g.addColorStop(1, 'rgba(168,199,219,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(toS(tx) - 300 * z, toY(480) - 300 * z, 600 * z, 600 * z);
+    ctx.fillStyle = `rgba(200,220,238,${0.5 * flick})`;
+    ctx.fillRect(toS(tx - 64), toY(473), 128 * z, 5.5 * z);
+  }
+  // the lobby tubes — they die one by one in night 5
+  for (let i = 0; i < TUBES_L.length; i++) {
+    const tx = TUBES_L[i];
+    const deadAt = 0.22 + i * 0.24;
+    if (R.lightsOut >= deadAt) continue;
+    const g = ctx.createRadialGradient(toS(tx), toY(480), 4, toS(tx), toY(480), 320 * z);
+    g.addColorStop(0, `rgba(168,199,219,${0.13 * flick})`);
+    g.addColorStop(1, 'rgba(168,199,219,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(toS(tx) - 320 * z, toY(480) - 320 * z, 640 * z, 640 * z);
+    ctx.fillStyle = `rgba(200,220,238,${0.42 * flick})`;
+    ctx.fillRect(toS(tx - 64), toY(473), 128 * z, 5.5 * z);
+  }
+  // the monitor glow
+  if (R.camOn > 0.5) {
+    const cx = toS((MON_SCR.x0 + MON_SCR.x1) / 2), cy = toY((MON_SCR.y0 + MON_SCR.y1) / 2);
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 190 * z);
+    g.addColorStop(0, 'rgba(120,220,140,0.20)');
+    g.addColorStop(1, 'rgba(120,220,140,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - 190 * z, cy - 190 * z, 380 * z, 380 * z);
+  }
+  // the intercom LED — red when it is ON (danger)
+  if (R.intercom > 0.5) {
+    const lx = toS(INTERCOM.x0 + 8), ly = toY(INTERCOM.y0 + 6);
+    const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 14 * z);
+    g.addColorStop(0, 'rgba(255,51,51,0.9)');
+    g.addColorStop(1, 'rgba(255,51,51,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(lx - 14 * z, ly - 14 * z, 28 * z, 28 * z);
+    ctx.fillStyle = '#ff3333';
+    ctx.beginPath(); ctx.arc(lx, ly, 3 * z, 0, TAU); ctx.fill();
+  }
+  // dust motes in the tube light
+  const gm = mulberry32(Math.floor(t * 30) * 29 + 7);
+  ctx.fillStyle = 'rgba(200,214,232,0.10)';
+  for (let i = 0; i < 24; i++) {
+    ctx.fillRect(toS(100 + gm() * 2600), toY(500 + gm() * 330), 2, 2);
+  }
+}
+
+// ── UI: one small grey label — the night, the time (red when it is bad) ──
+function drawUI(ctx, t, S, R) {
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 24px Arial';
+  const n = Math.round(R.night) || 1;
+  const label = `NIGHT ${n} · ${clockLabel(R.clockMin)}`;
+  const red = R.lightsOut > 0.2 || n >= 5;
+  ctx.fillStyle = 'rgba(1,2,4,0.55)';
+  ctx.fillRect(38, 24, 292, 38);
+  ctx.fillStyle = red ? '#ff3333' : '#aab2c2';
+  ctx.fillText(label, 52, 51);
+  // the REC dot on the CAM feed
+  if (R.camFeed > 0.5 && Math.floor(t * 2) % 2 === 0) {
+    ctx.fillStyle = '#ff3333';
+    ctx.beginPath(); ctx.arc(352, 43, 8, 0, TAU); ctx.fill();
+    ctx.fillText('REC', 368, 51);
+  }
+  ctx.textAlign = 'center';
+}
+
+// ── full-frame inserts ──
+function darkBG(ctx, a) {
+  ctx.fillStyle = `rgba(8,10,16,${0.96 * a})`;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = `rgba(255,255,255,${0.08 * a})`;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(90, 90, W - 180, H - 180);
+}
+// insert 1 — the clipboard memo: the 5 rules, revealed line by line
+function insertMemo(ctx, t, ia) {
+  darkBG(ctx, ia);
+  ctx.globalAlpha = ia;
+  ctx.save();
+  ctx.translate(960, 540);
+  ctx.rotate(-0.012);
+  ctx.fillStyle = '#d3c489';
+  ctx.fillRect(-430, -330, 860, 660);
+  ctx.fillStyle = '#5c4a26';
+  ctx.fillRect(-40, -352, 80, 26);
+  ctx.fillStyle = '#3a3526';
+  ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('NIGHT SHIFT PROTOCOLS', 0, -240);
+  const rules = [
+    '1. IF THE MAN IN THE BLUE COAT ENTERS,',
+    '    DO NOT SPEAK OR SERVE HIM.',
+    '2. IF LIGHTS FLICKER, CLOSE EYES AND COUNT TO 10.',
+    '3. NEVER CHECK CAM 04 (STORAGE) AFTER 03:00 AM.',
+    '4. IF YOU HEAR YOUR OWN VOICE ON THE INTERCOM,',
+    '    DO NOT ANSWER.',
+    '5. SHIFT ENDS AT 06:00 AM.',
+    '    DO NOT LEAVE UNTIL RELIEF ARRIVES.',
+  ];
+  const rev = clamp((t - 4) / 12, 0, 1) * rules.length;
+  ctx.font = 'bold 30px Arial';
+  for (let i = 0; i < rules.length; i++) {
+    if (i >= rev) break;
+    const isRed = rules[i].indexOf('3.') === 0;
+    ctx.fillStyle = isRed ? '#8d1f1f' : '#3a3526';
+    ctx.fillText(rules[i], 0, -170 + i * 44);
+  }
+  if (rev < rules.length) {
+    ctx.fillStyle = '#3a3526';
+    ctx.fillText('▌', 0, -170 + Math.floor(rev) * 44);
+  }
+  ctx.font = '22px Arial';
+  ctx.fillStyle = '#6a614a';
+  ctx.fillText('INITIALS: ______', 0, 290);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+// inserts 2-5 — the rule cards
+function insertCard(ctx, t, ia, idx) {
+  darkBG(ctx, ia);
+  ctx.globalAlpha = ia;
+  ctx.textAlign = 'center';
+  if (idx === 2) { // RULE 4 — the intercom
+    ctx.font = 'bold 46px Arial';
+    ctx.fillStyle = '#8d968f';
+    tracked(ctx, 'RULE 4', 960, 360, 8);
+    ctx.font = 'bold 84px Arial';
+    ctx.shadowColor = 'rgba(255,51,51,0.6)'; ctx.shadowBlur = 22;
+    ctx.fillStyle = '#ff3333';
+    tracked(ctx, 'IF IT IS YOUR VOICE —', 960, 520, 4);
+    tracked(ctx, 'DO NOT ANSWER.', 960, 640, 4);
+    ctx.shadowBlur = 0;
+    ctx.font = '30px Arial';
+    ctx.fillStyle = '#5d6472';
+    tracked(ctx, 'THE INTERCOM · NIGHT 3', 960, 920, 5);
+  } else if (idx === 3) { // RULE 3 — the one he breaks
+    ctx.font = 'bold 46px Arial';
+    ctx.fillStyle = '#8d968f';
+    tracked(ctx, 'RULE 3', 960, 360, 8);
+    ctx.font = 'bold 84px Arial';
+    ctx.shadowColor = 'rgba(255,51,51,0.6)'; ctx.shadowBlur = 22;
+    ctx.fillStyle = '#ff3333';
+    tracked(ctx, 'NEVER CHECK CAM 04', 960, 520, 4);
+    tracked(ctx, 'AFTER 03:00 AM.', 960, 640, 4);
+    ctx.shadowBlur = 0;
+    if (t > 208) {
+      ctx.font = 'bold 40px Arial';
+      ctx.fillStyle = '#e2e6ee';
+      tracked(ctx, 'HE CHECKS ANYWAY.', 960, 800, 5);
+    }
+  } else if (idx === 4) { // the note under the door
+    ctx.save();
+    ctx.translate(960, 540);
+    ctx.rotate(-0.03);
+    ctx.fillStyle = '#d8d4c6';
+    ctx.fillRect(-420, -240, 840, 480);
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 66px Arial';
+    ctx.fillText('"THANK YOU', 0, -40);
+    ctx.fillText('FOR LOOKING."', 0, 60);
+    // fresh-ink drips
+    ctx.beginPath(); ctx.ellipse(-180, 150, 5, 22, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(210, 170, 4, 16, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  } else if (idx === 5) { // RULE 6 — wet ink
+    ctx.save();
+    ctx.translate(960, 540);
+    ctx.rotate(0.01);
+    ctx.fillStyle = '#d3c489';
+    ctx.fillRect(-430, -300, 860, 600);
+    // the old rules, ghosted
+    ctx.font = 'bold 26px Arial';
+    ctx.fillStyle = 'rgba(58,53,38,0.55)';
+    for (let i = 0; i < 5; i++) {
+      ctx.fillText(['1. DO NOT SPEAK OR SERVE HIM.', '2. COUNT TO 10.', '3. NEVER CHECK CAM 04.', '4. DO NOT ANSWER.', '5. WAIT FOR RELIEF.'][i], 0, -220 + i * 40);
+    }
+    // the 6th rule, wet
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 52px Arial';
+    ctx.fillText('6. HE IS ALLOWED TO LEAVE NOW.', 0, 110);
+    ctx.fillText('YOU ARE NOT.', 0, 190);
+    ctx.beginPath(); ctx.ellipse(-150, 230, 4, 18, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(190, 240, 3, 13, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ── the ERROR card (signature ending) ──
+function drawErrorCard(ctx, t, S) {
+  const p = clamp((t - (S.errorT || 1e9)) / 1, 0, 1);
+  ctx.fillStyle = '#050608';
+  ctx.fillRect(0, 0, W, H);
+  const g = mulberry32(Math.floor(t * 60) * 13 + 5);
+  for (let i = 0; i < 5; i++) {
+    const sy = g() * H, sh = 6 + g() * 30, off = (g() - 0.5) * 60;
+    try {
+      const img = ctx.getImageData(0, sy, W, Math.min(sh, H - sy));
+      ctx.putImageData(img, off, sy);
+    } catch (e) {}
+  }
+  ctx.textAlign = 'center';
+  const jx = (g() - 0.5) * 10;
+  ctx.font = 'bold 170px Arial';
+  ctx.shadowColor = 'rgba(255,51,51,0.9)'; ctx.shadowBlur = 30;
+  ctx.fillStyle = '#ff3333';
+  tracked(ctx, 'ERROR', 960 + jx, 560, 14);
+  ctx.shadowBlur = 0;
+  ctx.font = '30px Arial';
+  ctx.fillStyle = '#7d8492';
+  tracked(ctx, S.errorText || 'ERROR.', 960, 660, 6);
+  ctx.fillStyle = '#ff3333';
+  ctx.fillRect(860, 706, 200, 4);
+}
+
+// ── the composer ──
+function renderFrame(ctx, time, S) {
+  const origT = time;
+  const t = origT >= (S.loopT || 1e9) ? 0 : origT;
+  const rnd = mulberry32(Math.floor(t * 30) * 131 + 17);
+  const R = {};
+  for (const key of Object.keys(S.flags || {})) R[key] = kfVal(S.flags[key], t, 0);
+
+  const chars = {};
+  for (const c of S.chars) {
+    const visible = kfValLin(c.vis, t, 1);
+    if (visible <= 0.01) continue;
+    const x = kfValSmooth(c.xk, t, c.x0 || 0);
+    const y = kfValSmooth(c.yk, t, c.yk ? c.yk[0][1] : GY);
+    const px = kfValSmooth(c.xk, t - 0.05, x), py = kfValSmooth(c.yk, t - 0.05, y);
+    const speed = Math.hypot(x - px, y - py) / 0.05;
+    if (!c._gp) c._gp = require('./rig.js').gaitPhase(c, S.duration, S.fps || 30);
+    const pose = poseAt(c.pk, t);
+    chars[c.name] = {
+      x, y, speed, vx: (x - px) / 0.05, h: c.h, visible,
+      alpha: clamp(kfVal(c.al, t, 1), 0, 1),
+      gaitPh: require('./rig.js').gaitPhAt(c._gp, t),
+      pose,
+      mirror: kfVal(c.mk, t, c.mirror ? 1 : 0) > 0.5 || !!pose._m,
+      acc: c.acc, pal: c.pal || 'guard',
+      noStep: !!c.noStep,
+      tremble: kfVal(c.tremble, t, 0),
+      sweat: kfVal(c.sweat, t, 0),
+      seed: c.seed || 5,
+    };
+  }
+  S._chars = chars;
+  S._dbg = { t, cam: null, hands: {} };
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#05070c';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  let shake = 0;
+  for (const f of S.fx || []) {
+    if (f.type === 'shake' && t >= f.t && t < f.t + f.d) shake = Math.max(shake, f.a * Math.sin(Math.PI * (t - f.t) / f.d));
+  }
+  if (shake > 0.2) ctx.translate((rnd() - 0.5) * shake * 2, (rnd() - 0.5) * shake * 1.5);
+
+  drawWorld(ctx, t, S, R);
+  ctx.restore();
+
+  // the grade — dark blue-grey night (the formula)
+  ctx.fillStyle = 'rgba(4,7,12,0.4)';
+  ctx.fillRect(0, 0, W, H);
+  const gm2 = mulberry32(Math.floor(t * 30) * 53 + 11);
+  ctx.fillStyle = 'rgba(205,218,236,0.035)';
+  for (let i = 0; i < 110; i++) ctx.fillRect(gm2() * W, gm2() * H, 2, 2);
+  const vg = ctx.createRadialGradient(960, 540, 430, 960, 540, 1160);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(2,4,9,0.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
+
+  drawEmissives(ctx, t, S, R);
+  drawUI(ctx, t, S, R);
+
+  // the full-frame CAM 04 feed — replaces the world (after UI, before inserts)
+  if (R.camFeed > 0.5) {
+    ctx.fillStyle = 'rgba(2,6,3,0.96)';
+    ctx.fillRect(0, 0, W, H);
+    drawFeedFull(ctx, t, S, R);
+  }
+
+  const ins = Math.round(R.insert);
+  const ia = segAlpha(S.flags.insert, t);
+  if (ia > 0.01) {
+    if (ins === 1) insertMemo(ctx, t, ia);
+    else if (ins >= 2 && ins <= 5) insertCard(ctx, t, ia, ins);
+  }
+
+  for (const f of S.fx || []) {
+    if (f.type === 'glitch' && t >= f.t && t < f.t + f.d) {
+      const p = (t - f.t) / f.d, amt = Math.sin(Math.PI * p);
+      const g2 = mulberry32(Math.floor(t * 60) * 17 + 3);
+      const n = Math.round(4 + 8 * amt);
+      for (let i = 0; i < n; i++) {
+        const sy = g2() * H, sh2 = 8 + g2() * 42, off = (g2() - 0.5) * 90 * amt;
+        try {
+          const img = ctx.getImageData(0, sy, W, Math.min(sh2, H - sy));
+          ctx.putImageData(img, off, sy);
+        } catch (e) {}
+      }
+      ctx.fillStyle = `rgba(160,180,220,${0.05 * amt})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (f.type === 'flicker' && t >= f.t && t < f.t + f.d) {
+      const p = (t - f.t) / f.d;
+      const fl = Math.sin(p * Math.PI) * f.a * (Math.sin(t * 60) > 0 ? 1 : 0.3);
+      ctx.fillStyle = `rgba(2,4,9,${clamp(fl, 0, 1)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  // captions — short words, big, center, red only for danger
+  ctx.textAlign = 'center';
+  for (const c0 of S.captions || []) {
+    const c = Array.isArray(c0) ? { t: c0[0], txt: c0[1], d: c0[2], col: c0[3] } : c0;
+    if (t >= c.t && t < c.t + c.d) {
+      const a = clamp(Math.min((t - c.t) / 0.35, (c.t + c.d - t) / 0.35), 0, 1);
+      const red = c.col === '#ff3333';
+      const col = c.col || '#e2e6ee';
+      const up = c.txt.toUpperCase();
+      const fs = 42, tr = 4, rise = (1 - clamp((t - c.t) / 0.4, 0, 1)) * 14;
+      ctx.font = `bold ${fs}px Arial`;
+      const tw = trackedWidth(ctx, up, tr);
+      const by = 990 + rise;
+      ctx.globalAlpha = a * 0.55;
+      ctx.fillStyle = '#010204';
+      ctx.fillRect(960 - tw / 2 - 34, by - fs + 8, tw + 68, fs + 26);
+      if (red) {
+        ctx.fillStyle = '#ff3333';
+        ctx.fillRect(960 - tw / 2 - 34, by + fs + 20, 56, 3);
+      }
+      ctx.globalAlpha = a;
+      ctx.shadowColor = red ? 'rgba(255,51,51,0.8)' : 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = red ? 20 : 12;
+      ctx.fillStyle = col;
+      tracked(ctx, up, 960, by, tr);
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+  }
+  // the ERROR card — 1 second, then the loop
+  if (origT >= (S.errorT || 1e9) && origT < (S.loopT || 1e9)) drawErrorCard(ctx, origT, S);
+}
+
+const API = { renderFrame, W, H };
+if (typeof module !== 'undefined') module.exports = API;
+</script>
+<script>
+(function () {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const btn = document.getElementById('btn');
+  const S = window.__STORY__;
+  let playing = false, t0 = 0, raf = 0;
+  function stop() {
+    playing = false;
+    btn.textContent = '▶ PLAY WITH SOUND';
+    btn.classList.remove('playing');
+    cancelAnimationFrame(raf);
+    if (window.__NSaudio) window.__NSaudio.stop();
+  }
+  function frame() {
+    const t = (performance.now() - t0) / 1000;
+    if (t >= S.duration) { stop(); renderFrame(ctx, 0, S); return; }
+    renderFrame(ctx, t, S);
+    raf = requestAnimationFrame(frame);
+  }
+  btn.addEventListener('click', () => {
+    if (playing) { stop(); return; }
+    playing = true;
+    btn.textContent = '■ STOP';
+    btn.classList.add('playing');
+    if (window.__NSaudio) window.__NSaudio.start(S);
+    t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  });
+  renderFrame(ctx, 0, S);
+})();
+</script>
+</body></html>
