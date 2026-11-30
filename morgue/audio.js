@@ -152,6 +152,14 @@
           const p2 = Math.sin(TAU * 92 * tt) * Math.exp(-tt * 24) * 0.5;
           return limit((p1 + p2 + noise() * Math.exp(-tt * 45) * 0.25) * 0.95);
         });
+      } else if (kind === 'ting') {
+        // brass key clinking against steel — crisp, high, very short
+        add(ct, 0.55, (tt) => {
+          const p1 = Math.sin(TAU * 2900 * tt) * Math.exp(-tt * 26) * 0.3;
+          const p2 = Math.sin(TAU * 4150 * tt) * Math.exp(-tt * 34) * 0.18;
+          const body = Math.sin(TAU * 590 * tt) * Math.exp(-tt * 30) * 0.2;
+          return limit(body + p1 + p2);
+        });
       } else if (kind === 'glassCrack') {
         add(ct, 1.1, (tt) => {
           const burst = noise() * Math.exp(-tt * 30) * 0.5;

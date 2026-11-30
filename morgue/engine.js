@@ -78,6 +78,8 @@
   const KEEPER_PAL = { line: '#e9edf2', shadow: 'rgba(10,16,26,0.7)', blur: 20, torch: '#565e6a' };
   const STAFF_PAL = { line: '#cdd4dd', shadow: 'rgba(10,16,26,0.7)', blur: 18 };
   const DARK_PAL = { line: '#0d1016', shadow: 'rgba(0,0,0,0.85)', blur: 22, rim: '#3d475e' };
+  // orderlies in the morgue world, LIGHTS OFF: slate-blue body + bright rim so a black figure reads against the dark slate wall
+  const ORD_PAL = { line: '#2c3a52', shadow: 'rgba(0,0,0,0.85)', blur: 22, rim: '#a8c0e0' };
 
   // badge: 1 = blue (staff), 2 = red (specimen / collection)
   function drawBadge(ctx, val, s, neckY) {
@@ -201,6 +203,20 @@
       ctx.lineTo(-hipW - 24 * s, hipY + 92 * s * cr);
       ctx.closePath(); ctx.fill();
     }
+    if (st.acc && st.acc.includes('coat')) {
+      // grey guard coat: fills the torso silhouette so the white limbs read
+      // as "person in a coat"; badge is drawn on top of it
+      const shWc = 20 * s * bw;
+      ctx.fillStyle = st.coatCol || 'rgba(154,163,173,0.92)';
+      ctx.beginPath();
+      ctx.moveTo(-shWc - 3 * s, neckY + 10 * s);
+      ctx.lineTo(shWc + 3 * s, neckY + 10 * s);
+      ctx.lineTo(hipW + 16 * s, hipY + 96 * s * cr);
+      ctx.lineTo(-hipW - 16 * s, hipY + 96 * s * cr);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,26,34,0.5)'; ctx.lineWidth = 2 * s;
+      ctx.beginPath(); ctx.moveTo(0, neckY + 12 * s); ctx.lineTo(0, hipY + 80 * s * cr); ctx.stroke();
+    }
     if (st.badge > 0.5) drawBadge(ctx, st.badge, s, neckY);
     const shW = 20 * s * bw;
     const handL = seg(-shW, neckY + 8 * s, Ls, 62 * s, Le, 58 * s);
@@ -249,21 +265,36 @@
       ctx.strokeStyle = 'rgba(10,13,18,0.8)'; ctx.lineWidth = 2 * s;
       ctx.strokeRect(handR[0] - 12 * s, handR[1] - 78 * s, 34 * s, 16 * s);
     }
-    if (st.acc && st.acc.includes('gurney')) {
-      const gx = handR[0], gy = -150 * s;
+    if (st.acc && st.acc.includes('key')) {
+      // small brass padlock key in the right hand
+      const kx = handR[0] + 6 * s, ky = handR[1] + 4 * s;
+      ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4 * s;
+      ctx.beginPath(); ctx.arc(kx - 4 * s, ky, 4.6 * s, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 9 * s, ky); ctx.lineTo(kx + 9 * s, ky + 4 * s); ctx.moveTo(kx + 5 * s, ky); ctx.lineTo(kx + 5 * s, ky + 3.4 * s); ctx.stroke();
+    }
+    if (st.acc && st.acc.includes('gurney') && !(st.gurneyPark != null && st.gurneyPark >= 0)) {
+      // gurney pushed at hand height, wheels planted on the floor line
+      const gx = handR[0];
       const dir = (st.facing || 1) >= 0 ? 1 : -1;
+      const gy = -145 * s;                       // deck top (~0.85 m at rig scale)
       const bx0 = Math.min(gx, gx + dir * 240 * s);
+      ctx.fillStyle = '#9aa4b0';                 // pale sheet strip
+      ctx.fillRect(bx0, gy - 6 * s, 240 * s, 6 * s);
       ctx.fillStyle = '#1a2029';
-      ctx.fillRect(gx, gy - 12 * s, dir * 240 * s, 18 * s);
-      ctx.fillStyle = '#9aa4b0';
-      ctx.fillRect(gx, gy - 16 * s, dir * 240 * s, 6 * s);
+      ctx.fillRect(bx0, gy, 240 * s, 22 * s);
       ctx.strokeStyle = '#39424e'; ctx.lineWidth = 3 * s;
-      ctx.strokeRect(bx0, gy - 16 * s, 240 * s, 22 * s);
+      ctx.strokeRect(bx0, gy - 6 * s, 240 * s, 28 * s);
       ctx.fillStyle = '#12161d';
+      const w1 = bx0 + 40 * s, w2 = bx0 + 200 * s;
+      ctx.fillRect(w1 - 5 * s, gy + 22 * s, 10 * s, 97 * s);
+      ctx.fillRect(w2 - 5 * s, gy + 22 * s, 10 * s, 97 * s);
       ctx.beginPath();
-      ctx.arc(gx + dir * 32 * s, gy + 22 * s, 13 * s, 0, TAU);
-      ctx.arc(gx + dir * 208 * s, gy + 22 * s, 13 * s, 0, TAU);
+      ctx.arc(w1, gy + 132 * s, 13 * s, 0, TAU);
+      ctx.arc(w2, gy + 132 * s, 13 * s, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = '#5a6472'; ctx.lineWidth = 3 * s;
+      const hx0 = dir > 0 ? bx0 + 240 * s : bx0;
+      ctx.beginPath(); ctx.moveTo(hx0, gy + 10 * s); ctx.lineTo(hx0 - dir * 9 * s, gy + 32 * s); ctx.stroke();
     }
     // head + face
     const hr = 25 * s;
@@ -302,6 +333,13 @@
       ctx.fillStyle = '#0a0d12';
       const off = (st.eyeDir || 0) * 7 * s;
       ctx.beginPath(); ctx.arc(-7 * s + off, headY - 4 * s, 3.6 * s, 0, TAU); ctx.arc(7 * s + off, headY - 4 * s, 3.6 * s, 0, TAU); ctx.fill();
+    }
+    if (st.eyesGlow && st.eyesGlow > 0.5) {
+      // pale pinprick eyes for a dark figure — reads instantly on a black screen
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#c3d2e6';
+      const off = (st.eyeDir || 0) * 7 * s;
+      ctx.beginPath(); ctx.arc(-7 * s + off, headY - 4 * s, 2.8 * s, 0, TAU); ctx.arc(7 * s + off, headY - 4 * s, 2.8 * s, 0, TAU); ctx.fill();
     }
     ctx.restore();
 
@@ -430,9 +468,9 @@
   function drawMorgue(ctx, cam, t, R) {
     const sx = wx => (wx - cam.cx) * cam.z + W / 2;
     const sy = wy => FLOOR - (FLOOR - wy) * cam.z;
-    // wall
+    // wall — dark slate, per the visual bible (#0e1218 family)
     const wg = ctx.createLinearGradient(0, 0, 0, FLOOR);
-    wg.addColorStop(0, '#0d1117'); wg.addColorStop(1, '#131922');
+    wg.addColorStop(0, '#0e1218'); wg.addColorStop(1, '#141a23');
     ctx.fillStyle = wg; ctx.fillRect(0, 0, W, FLOOR);
     ctx.strokeStyle = 'rgba(60,72,88,0.14)'; ctx.lineWidth = 1;
     for (let ty = 120; ty < FLOOR - 20; ty += 110) {
@@ -443,9 +481,9 @@
     }
     // baseboard
     ctx.fillStyle = '#0a0d12'; ctx.fillRect(0, sy(FLOOR - 14), W, 16 * cam.z);
-    // fluorescent tube
+    // fluorescent tube over the desk half (story light — it flickers and dies)
     const flick = R.power > 0.5 ? 1 : (0.25 + 0.75 * Math.abs(Math.sin(t * 26)) * (mulberry32(Math.floor(t * 30) * 71 + 3)() > 0.4 ? 1 : 0.2));
-    const tubeY = sy(96), tx0 = sx(700), tx1 = sx(1230);
+    const tubeY = sy(96), tx0 = sx(560), tx1 = sx(1090);
     ctx.fillStyle = 'rgba(226,234,240,' + 0.75 * flick + ')';
     ctx.fillRect(tx0, tubeY, tx1 - tx0, 8 * cam.z);
     const tg = ctx.createLinearGradient(0, tubeY, 0, tubeY + 300 * cam.z);
@@ -455,16 +493,21 @@
     ctx.beginPath();
     ctx.moveTo(tx0, tubeY); ctx.lineTo(tx1, tubeY); ctx.lineTo(tx1 + 140, tubeY + 330 * cam.z); ctx.lineTo(tx0 - 140, tubeY + 330 * cam.z);
     ctx.closePath(); ctx.fill();
-    // 12 drawers (2 rows of 6)
-    const cw = 158, ch = 168, gx0 = 240, ry1 = 200, ry2 = 392;
+    // ── RIGHT 70%: steel morgue wall, 4×3 grid, 01..12 ──
+    const cw = 235, ch = 150, gx0 = 900, gy0 = 150, ggap = 14;
+    // steel backing panel behind the grid
+    ctx.fillStyle = 'rgba(22,29,38,0.85)';
+    ctx.fillRect(sx(gx0 - 26), sy(gy0 - 34), (4 * cw + 3 * ggap + 52) * cam.z, (3 * ch + 2 * ggap + 62) * cam.z);
+    ctx.strokeStyle = 'rgba(70,84,102,0.35)'; ctx.lineWidth = 2;
+    ctx.strokeRect(sx(gx0 - 26), sy(gy0 - 34), (4 * cw + 3 * ggap + 52) * cam.z, (3 * ch + 2 * ggap + 62) * cam.z);
     let n = 0;
-    for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
       n++;
-      const dx = gx0 + col * (cw + 16), dy = row === 0 ? ry1 : ry2;
+      const dx = gx0 + col * (cw + ggap), dy = gy0 + row * (ch + ggap);
       const counted = R.countN >= n - 0.5;
-      drawerFace(ctx, sx(dx), sy(dy), cw * cam.z, ch * cam.z, String(n), counted, R.power < 0.5);
+      drawerFace(ctx, sx(dx), sy(dy), cw * cam.z, ch * cam.z, String(n).padStart(2, '0'), counted, R.power < 0.5);
     }
-    // ── Drawer 0 ──
+    // ── Drawer 0 — rusted black, chained, at floor level beneath the grid ──
     const d0x = sx(DRW0_X), d0y = sy(690), d0w = DRW0_W * cam.z, d0h = (FLOOR - 690 - 14) * cam.z;
     const kj = R.knock * (mulberry32(Math.floor(t * 55) * 13 + 7)() - 0.5) * 7;
     ctx.save();
@@ -479,18 +522,18 @@
     ctx.fillText('0', d0x + d0w / 2, d0y + d0h * 0.4);
     // vent slit
     ctx.fillStyle = R.badgeGlow > 0.02 ? 'rgba(217,52,52,0.25)' : '#05070a';
-    ctx.fillRect(d0x + 14, d0y + 10, d0w - 28, 5);
-    // handle + scratches
+    ctx.fillRect(d0x + 16, d0y + 12, d0w - 32, 5);
+    // handle + deep fingernail scratches around it
     ctx.fillStyle = '#565e6a';
-    ctx.fillRect(d0x + d0w - 34, d0y + d0h * 0.52, 20, 8);
+    ctx.fillRect(d0x + d0w - 40, d0y + d0h * 0.52, 24, 9);
     ctx.strokeStyle = 'rgba(190,200,212,0.55)'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 7; i++) {
-      const rx = d0x + d0w - 44 + (i % 3) * 9, ry0 = d0y + d0h * 0.44 + i * 7;
-      ctx.beginPath(); ctx.moveTo(rx, ry0); ctx.lineTo(rx - 6, ry0 + 12); ctx.stroke();
+    for (let i = 0; i < 9; i++) {
+      const rx = d0x + d0w - 50 + (i % 3) * 10, ry0 = d0y + d0h * 0.42 + i * 7;
+      ctx.beginPath(); ctx.moveTo(rx, ry0); ctx.lineTo(rx - 7, ry0 + 13); ctx.stroke();
     }
-    // tray rolled out
+    // steel tray rolls out to the LEFT (into the room)
     if (R.drawerOpen > 0.02) {
-      const out = easeIO(R.drawerOpen) * 260 * cam.z;
+      const out = easeIO(R.drawerOpen) * 300 * cam.z;
       ctx.fillStyle = '#232b36';
       ctx.fillRect(d0x - out, d0y + d0h - 130 * cam.z, out + d0w, 16 * cam.z);
       ctx.fillStyle = '#9aa4b0';
@@ -499,26 +542,72 @@
       ctx.strokeRect(d0x - out, d0y + d0h - 134 * cam.z, out + d0w, 20 * cam.z);
     }
     ctx.restore();
-    // chain + padlock (drawn outside the jitter so they stay anchored)
+    // chain + padlock (anchored, wiggle on knock)
     if (R.chainOff < 0.5) {
       const wig = R.knock * 4 * Math.sin(t * 40);
       drawChainLine(ctx, sx(DRW0_X - 26), sy(742), sx(DRW0_X + DRW0_W + 8), sy(778), 26 * cam.z, wig);
       drawPadlock(ctx, sx(DRW0_X + DRW0_W * 0.5), sy(792) + 14 * cam.z, R.chainOff > 0.5);
+    } else {
+      // dropped chain heap on the tile
+      ctx.strokeStyle = '#3d475e'; ctx.lineWidth = 5 * cam.z; ctx.lineCap = 'round';
+      const hx = sx(DRW0_X + DRW0_W * 0.42), hy = sy(FLOOR - 8);
+      ctx.beginPath();
+      ctx.moveTo(hx - 40 * cam.z, hy); ctx.quadraticCurveTo(hx - 10 * cam.z, hy - 16 * cam.z, hx + 20 * cam.z, hy);
+      ctx.quadraticCurveTo(hx + 50 * cam.z, hy + 6 * cam.z, hx + 76 * cam.z, hy - 4 * cam.z);
+      ctx.stroke();
+    }
+    // stamped notice hanging on the Drawer 0 handle (Collector's drop-off)
+    if (R.tagHang > 0.5) {
+      ctx.save();
+      ctx.translate(sx(DRW0_X + DRW0_W - 28), sy(742));
+      ctx.rotate(0.06 + Math.sin(t * 1.7) * 0.015);
+      drawPaper(ctx, 0, 14 * cam.z, 34 * cam.z, 0, 3);
+      ctx.fillStyle = 'rgba(217,52,52,0.9)';
+      ctx.font = 'bold ' + Math.round(9 * cam.z) + 'px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText('#00', 0, 16 * cam.z);
+      ctx.restore();
     }
     // toe tag on the floor
     if (R.tagVis > 0.5) drawPaper(ctx, sx(DRW0_X - 60), sy(FLOOR - 8), 26 * cam.z, 0.18, 2);
-    // notes under the door
-    if (R.note1 > 0.02) drawPaper(ctx, sx(DRW0_X - 20 - R.note1 * 60), sy(FLOOR - 7), 30 * cam.z, -0.1, 2);
-    if (R.note2 > 0.02) drawPaper(ctx, sx(DRW0_X - 30 + R.note2 * 40), sy(FLOOR - 7), 30 * cam.z, 0.12, 3);
-    // desk + CCTV monitor + chair
-    const dkx = sx(820), dkTop = sy(660);
+    // notes passing under the door (note1: out to Sam, note2: back in)
+    if (R.note1 > 0.02) drawPaper(ctx, sx(DRW0_X - 24 - R.note1 * 70), sy(FLOOR - 7), 30 * cam.z, -0.1, 2);
+    if (R.note2 > 0.02) drawPaper(ctx, sx(DRW0_X - 34 + R.note2 * 46), sy(FLOOR - 7), 30 * cam.z, 0.12, 3);
+    // ── LEFT 30%: security desk + CCTV + clock + clipboard + doors ──
+    // wall clock above the desk
+    const ckx = sx(600), cky = sy(180);
+    const nearSix = (360 - R.clockMin) < 2.2;
+    if (nearSix) {
+      const gl = ctx.createRadialGradient(ckx, cky, 10, ckx, cky, 150 * cam.z);
+      gl.addColorStop(0, 'rgba(217,52,52,0.28)'); gl.addColorStop(1, 'rgba(217,52,52,0)');
+      ctx.fillStyle = gl; ctx.fillRect(ckx - 160 * cam.z, cky - 90 * cam.z, 320 * cam.z, 200 * cam.z);
+    }
+    ctx.fillStyle = '#0b0e13'; ctx.fillRect(ckx - 56 * cam.z, cky - 32 * cam.z, 112 * cam.z, 64 * cam.z);
+    ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2;
+    ctx.strokeRect(ckx - 56 * cam.z, cky - 32 * cam.z, 112 * cam.z, 64 * cam.z);
+    drawClockDigits(ctx, ckx, cky + 10 * cam.z, R.clockMin, false, nearSix);
+    // desk
+    const dkx = sx(480), dkTop = sy(660), dkW = 350 * cam.z;
     ctx.fillStyle = '#161c25';
-    ctx.fillRect(dkx, dkTop, 330 * cam.z, 14 * cam.z);
+    ctx.fillRect(dkx, dkTop, dkW, 14 * cam.z);
     ctx.fillStyle = '#10151c';
     ctx.fillRect(dkx + 14, dkTop, 12 * cam.z, (FLOOR - 660) * cam.z);
-    ctx.fillRect(dkx + 300 * cam.z, dkTop, 12 * cam.z, (FLOOR - 660) * cam.z);
-    // monitor
-    const mx0 = sx(1010), my0 = sy(560), mw = 118 * cam.z, mh = 84 * cam.z;
+    ctx.fillRect(dkx + dkW - 26 * cam.z, dkTop, 12 * cam.z, (FLOOR - 660) * cam.z);
+    // clipboard on the desk
+    if (R.clipboard > 0.5) {
+      ctx.save();
+      ctx.translate(dkx + 60 * cam.z, dkTop - 8 * cam.z);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = '#8a6d3f'; ctx.fillRect(-16 * cam.z, -20 * cam.z, 46 * cam.z, 30 * cam.z);
+      ctx.fillStyle = '#d8dce2'; ctx.fillRect(-12 * cam.z, -16 * cam.z, 38 * cam.z, 24 * cam.z);
+      ctx.strokeStyle = '#9aa4b0'; ctx.lineWidth = 1.2 * cam.z;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(-8 * cam.z, -10 * cam.z + i * 7 * cam.z); ctx.lineTo(18 * cam.z, -10 * cam.z + i * 7 * cam.z); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // CCTV monitor (right end of the desk)
+    const mx0 = sx(690), my0 = sy(560), mw = 120 * cam.z, mh = 86 * cam.z;
     ctx.fillStyle = '#0c1016'; ctx.fillRect(mx0 - 6, my0 - 6, mw + 12, mh + 12);
     if (R.cctvLive > 0.5) {
       ctx.fillStyle = '#0f1a12'; ctx.fillRect(mx0, my0, mw, mh);
@@ -539,62 +628,72 @@
       ctx.textAlign = 'center';
       ctx.fillText('NO PLAYBACK', mx0 + mw / 2, my0 + mh / 2);
     }
-    // wall clock
-    const ckx = sx(880), cky = sy(180);
-    ctx.fillStyle = '#0b0e13'; ctx.fillRect(ckx - 52 * cam.z, cky - 30 * cam.z, 104 * cam.z, 60 * cam.z);
-    ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2;
-    ctx.strokeRect(ckx - 52 * cam.z, cky - 30 * cam.z, 104 * cam.z, 60 * cam.z);
-    drawClockDigits(ctx, ckx, cky + 10 * cam.z, R.clockMin, false, false);
-    // fire-alarm red box with the brass key
-    const fbx = sx(1690), fby = sy(430);
-    ctx.fillStyle = '#8f2323';
-    ctx.fillRect(fbx, fby, 74 * cam.z, 108 * cam.z);
-    ctx.strokeStyle = '#d93434'; ctx.lineWidth = 2.5;
-    ctx.strokeRect(fbx, fby, 74 * cam.z, 108 * cam.z);
-    ctx.fillStyle = '#f2d7d7'; ctx.font = 'bold ' + Math.round(15 * cam.z) + 'px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('FIRE', fbx + 37 * cam.z, fby + 26 * cam.z);
-    if (!R.boxBroken) {
-      ctx.fillStyle = 'rgba(150,190,210,0.28)';
-      ctx.fillRect(fbx + 8 * cam.z, fby + 38 * cam.z, 58 * cam.z, 60 * cam.z);
-      ctx.strokeStyle = 'rgba(220,235,245,0.5)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(fbx + 10 * cam.z, fby + 44 * cam.z); ctx.lineTo(fbx + 62 * cam.z, fby + 92 * cam.z); ctx.stroke();
-    } else {
-      ctx.strokeStyle = 'rgba(220,235,245,0.55)'; ctx.lineWidth = 1.6;
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.moveTo(fbx + 12 * cam.z + i * 14 * cam.z, fby + 38 * cam.z);
-        ctx.lineTo(fbx + 4 * cam.z + i * 16 * cam.z, fby + 98 * cam.z);
-        ctx.stroke();
-      }
-    }
-    if (!R.keyGone) {
-      const kx = fbx + 37 * cam.z, ky = fby + 68 * cam.z;
-      ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 4 * cam.z;
-      ctx.beginPath(); ctx.arc(kx - 8 * cam.z, ky, 7 * cam.z, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(kx - 1 * cam.z, ky); ctx.lineTo(kx + 14 * cam.z, ky); ctx.lineTo(kx + 14 * cam.z, ky + 6 * cam.z); ctx.moveTo(kx + 8 * cam.z, ky); ctx.lineTo(kx + 8 * cam.z, ky + 5 * cam.z); ctx.stroke();
-    }
-    // side exit door
-    const sdx = sx(1840);
-    ctx.fillStyle = '#141a22'; ctx.fillRect(sdx, sy(500), 120 * cam.z, (FLOOR - 500 - 14) * cam.z);
+    // chair beside the desk
+    ctx.strokeStyle = '#232b36'; ctx.lineWidth = 5 * cam.z;
+    const chx = sx(430);
+    ctx.beginPath();
+    ctx.moveTo(chx, sy(880)); ctx.lineTo(chx, sy(760)); ctx.lineTo(chx + 40 * cam.z, sy(760));
+    ctx.moveTo(chx, sy(760)); ctx.lineTo(chx - 26 * cam.z, sy(760));
+    ctx.stroke();
+    // side exit door (far left)
+    const sdx = sx(30);
+    ctx.fillStyle = '#141a22'; ctx.fillRect(sdx, sy(500), 140 * cam.z, (FLOOR - 500 - 14) * cam.z);
     ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2.5;
-    ctx.strokeRect(sdx, sy(500), 120 * cam.z, (FLOOR - 500 - 14) * cam.z);
+    ctx.strokeRect(sdx, sy(500), 140 * cam.z, (FLOOR - 500 - 14) * cam.z);
     ctx.fillStyle = R.exitGlow > 0.5 ? '#7a9a6f' : '#3d475e';
-    ctx.fillRect(sdx + 30 * cam.z, sy(548), 60 * cam.z, 22 * cam.z);
+    ctx.fillRect(sdx + 40 * cam.z, sy(548), 60 * cam.z, 22 * cam.z);
     ctx.fillStyle = '#0a0d12'; ctx.font = 'bold ' + Math.round(13 * cam.z) + 'px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText('EXIT', sdx + 60 * cam.z, sy(533));
-    // main double doors (collector's entrance)
-    const mdx = sx(30);
+    ctx.fillText('EXIT', sdx + 70 * cam.z, sy(533));
+    if (R.exitGlow > 0.5) {
+      const eg = ctx.createLinearGradient(sdx, 0, sdx + 140 * cam.z, 0);
+      eg.addColorStop(0, 'rgba(190,210,225,0.14)'); eg.addColorStop(1, 'rgba(190,210,225,0)');
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.moveTo(sdx, sy(500)); ctx.lineTo(sdx + 320, sy(430)); ctx.lineTo(sdx + 320, H); ctx.lineTo(sdx, sy(FLOOR));
+      ctx.closePath(); ctx.fill();
+    }
+    // main double doors (the Collector's entrance)
+    const mdx = sx(230);
     const mo = easeIO(R.doorsOpen) * 26 * cam.z;
     ctx.fillStyle = '#151b24';
-    ctx.fillRect(mdx, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
-    ctx.fillRect(mdx + 88 * cam.z, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.fillRect(mdx, sy(470), 92 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.fillRect(mdx + 96 * cam.z, sy(470), 92 * cam.z, (FLOOR - 470 - 14) * cam.z);
     ctx.strokeStyle = '#39424e'; ctx.lineWidth = 2.5;
-    ctx.strokeRect(mdx - mo * 0.6, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
-    ctx.strokeRect(mdx + 88 * cam.z + mo * 0.6, sy(470), 84 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.strokeRect(mdx - mo * 0.6, sy(470), 92 * cam.z, (FLOOR - 470 - 14) * cam.z);
+    ctx.strokeRect(mdx + 96 * cam.z + mo * 0.6, sy(470), 92 * cam.z, (FLOOR - 470 - 14) * cam.z);
     ctx.fillStyle = '#3d475e';
-    ctx.beginPath(); ctx.arc(mdx + 76 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.arc(mdx + 96 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mdx + 84 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.arc(mdx + 104 * cam.z, sy(690), 4 * cam.z, 0, TAU); ctx.fill();
+    // ── parked gurney (Collector leaves it beside the desk, key on the hook) ──
+    if (R.gurneyPark >= 0) {
+      const pgx = sx(R.gurneyPark);            // right end anchor
+      const gl2 = 304 * cam.z, gTop = sy(700); // deck top (~0.85 m at this scale)
+      const bx0 = pgx - gl2;
+      ctx.fillStyle = '#9aa4b0';               // pale sheet strip
+      ctx.fillRect(bx0, gTop - 7 * cam.z, gl2, 7 * cam.z);
+      ctx.fillStyle = '#1a2029';
+      ctx.fillRect(bx0, gTop, gl2, 22 * cam.z);
+      ctx.strokeStyle = '#39424e'; ctx.lineWidth = 3 * cam.z;
+      ctx.strokeRect(bx0, gTop - 7 * cam.z, gl2, 29 * cam.z);
+      ctx.fillStyle = '#12161d';
+      const w1 = bx0 + 50 * cam.z, w2 = pgx - 50 * cam.z;
+      ctx.fillRect(w1 - 6 * cam.z, gTop + 22 * cam.z, 12 * cam.z, 122 * cam.z);
+      ctx.fillRect(w2 - 6 * cam.z, gTop + 22 * cam.z, 12 * cam.z, 122 * cam.z);
+      ctx.beginPath();
+      ctx.arc(w1, gTop + 158 * cam.z, 14 * cam.z, 0, TAU);
+      ctx.arc(w2, gTop + 158 * cam.z, 14 * cam.z, 0, TAU);
+      ctx.fill();
+      // hook + brass key on the outer rail (the heist target)
+      ctx.strokeStyle = '#5a6472'; ctx.lineWidth = 3.4 * cam.z;
+      ctx.beginPath(); ctx.moveTo(bx0, gTop + 12 * cam.z); ctx.lineTo(bx0 - 9 * cam.z, gTop + 34 * cam.z); ctx.stroke();
+      if (!R.keyTaken) {
+        const kx = bx0 - 9 * cam.z, ky = gTop + 34 * cam.z;
+        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 4 * cam.z;
+        ctx.beginPath(); ctx.arc(kx - 5 * cam.z, ky + 8 * cam.z, 6 * cam.z, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx, ky + 8 * cam.z); ctx.lineTo(kx + 11 * cam.z, ky + 8 * cam.z); ctx.lineTo(kx + 11 * cam.z, ky + 14 * cam.z); ctx.moveTo(kx + 6 * cam.z, ky + 8 * cam.z); ctx.lineTo(kx + 6 * cam.z, ky + 13 * cam.z); ctx.stroke();
+        if (R.keyJingle > 0.02) { ctx.translate(0, 0); }
+      }
+    }
     // floor
     const fg = ctx.createLinearGradient(0, FLOOR - 40, 0, H);
     fg.addColorStop(0, '#181f29'); fg.addColorStop(1, '#0c1016');
@@ -606,10 +705,14 @@
     }
   }
 
-  // ── CCTV playback world ──
+  // ── CCTV playback world (green-gray mono, zoomable) ──
   function drawCctv(ctx, t, R) {
     ctx.fillStyle = '#08110b'; ctx.fillRect(0, 0, W, H);
     const floorY = 830;
+    const zm = R.cctvZoom || 1;
+    const fx = R.cctvFx != null ? R.cctvFx : 960, fy = R.cctvFy != null ? R.cctvFy : 520;
+    ctx.save();
+    if (zm > 1.01) { ctx.translate(fx, fy); ctx.scale(zm, zm); ctx.translate(-fx, -fy); }
     const g = ctx.createLinearGradient(0, 0, 0, floorY);
     g.addColorStop(0, '#243726'); g.addColorStop(1, '#37503a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, floorY);
@@ -624,29 +727,44 @@
     const tapW = R.cctvTap > 0.02 ? Math.sin(t * 42) * 5 * R.cctvTap : 0;
     drawChainLine(ctx, d0x - 20, d0y + 44, d0x + d0w + 6, d0y + 70, 20, tapW);
     drawPadlock(ctx, d0x + d0w * 0.5, d0y + 96, false);
-    // desk with the stamp notice
-    ctx.fillStyle = '#1e2a1e'; ctx.fillRect(880, 700, 300, 12);
+    // stamped notice hanging on the Drawer 0 handle
     if (R.cctvStamp > 0.5) {
-      drawPaper(ctx, 1010, 690, 84, -0.06, 2);
-      ctx.fillStyle = 'rgba(217,52,52,0.85)';
-      ctx.font = 'bold 17px Courier New'; ctx.textAlign = 'center';
-      ctx.save(); ctx.translate(1010, 686); ctx.rotate(-0.1);
-      ctx.fillText('SPECIMEN #00', 0, 0); ctx.restore();
+      ctx.save();
+      ctx.translate(d0x + d0w - 16, d0y + 42);
+      ctx.rotate(0.05 + Math.sin(t * 1.8) * 0.02);
+      drawPaper(ctx, 0, 16, 40, 0, 3);
+      ctx.fillStyle = 'rgba(217,52,52,0.9)';
+      ctx.font = 'bold 12px Courier New'; ctx.textAlign = 'center';
+      ctx.fillText('#00', 0, 19);
+      ctx.restore();
     }
-    // collector silhouette walking the corridor with the gurney
+    // desk
+    ctx.fillStyle = '#1e2a1e'; ctx.fillRect(880, 700, 300, 12);
+    // the Collector with the gurney (key hanging on the gurney hook)
     if (R.cctvX > -100) {
       const moving = R.cctvWalk > 0.5;
       const pose = moving ? { ...P.walk } : { ...P.stare };
-      const info = drawStick(ctx, { x: R.cctvX, y: floorY + 20, h: 360, pose, dist: R.cctvX, speed: moving ? 42 : 0, acc: ['gurney'], facing: R.cctvDir || -1, badge: 0 }, DARK_PAL, t, 9);
+      const info = drawStick(ctx, { x: R.cctvX, y: floorY + 20, h: 360, pose, dist: R.cctvX, speed: moving ? 42 : 0, acc: ['gurney', 'coat'], coatCol: 'rgba(13,16,22,0.95)', facing: R.cctvDir || -1, badge: 0 }, DARK_PAL, t, 9);
+      if (R.cctvKey > 0.5) {
+        // gurney slab extends in facing dir from the hand; hook at the outer end
+        const s = 360 / 300, dir = (R.cctvDir || -1) >= 0 ? 1 : -1;
+        const bx0 = R.cctvX + dir * 240 * s;
+        const gTop = floorY + 20 - 145 * s;
+        const kx = bx0 - dir * 9 * s, ky = gTop + 34 * s;
+        ctx.strokeStyle = '#caa64c'; ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.arc(kx - 4 * dir, ky + 7, 5, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(kx, ky + 7); ctx.lineTo(kx + 9 * dir, ky + 7); ctx.lineTo(kx + 9 * dir, ky + 12); ctx.stroke();
+      }
     }
     // floor sheen
     ctx.fillStyle = 'rgba(160,205,170,0.1)'; ctx.fillRect(0, floorY, W, H - floorY);
-    // CCTV UI
+    ctx.restore();
+    // CCTV UI (never zoomed)
     ctx.fillStyle = 'rgba(205,240,210,0.95)';
     ctx.font = 'bold 26px Courier New'; ctx.textAlign = 'left';
     ctx.fillText('CAM 01 — MORGUE EAST', 46, 62);
     ctx.font = '22px Courier New';
-    ctx.fillText('PLAYBACK — NIGHT 2 — 06:00 AM', 46, 96);
+    ctx.fillText(R.cctvLabel || 'PLAYBACK — 05:55 AM', 46, 96);
     if (Math.floor(t * 1.6) % 2 === 0) {
       ctx.fillStyle = '#e03428';
       ctx.beginPath(); ctx.arc(W - 190, 56, 9, 0, TAU); ctx.fill();
@@ -668,53 +786,45 @@
     for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
   }
 
-  // ── inside-Drawer-0 POV ──
+  // ── inside-Drawer-0 POV: penlight on the ceiling engraving + the air slit ──
   function drawDrawerPov(ctx, t, R) {
     ctx.fillStyle = '#020304'; ctx.fillRect(0, 0, W, H);
     const shk = R.povShake * (mulberry32(Math.floor(t * 40) * 17 + 5)() - 0.5) * 12;
     ctx.save();
     ctx.translate(shk, shk * 0.5);
-    const slitY = 460, slitH = 160, slitX = 70, slitW = W - 140;
-    // room strip visible through the slit
+    const slitY = 60, slitH = 250, slitX = 70, slitW = W - 140;
+    // ── top band: the room through the 1-inch air slit ──
     ctx.save();
     ctx.beginPath(); ctx.rect(slitX, slitY, slitW, slitH); ctx.clip();
     ctx.fillStyle = '#454f5c'; ctx.fillRect(slitX, slitY, slitW, slitH);
-    // wall + floor line
     ctx.strokeStyle = 'rgba(24,30,38,0.55)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(slitX, slitY + 108); ctx.lineTo(slitX + slitW, slitY + 108); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(slitX, slitY + 170); ctx.lineTo(slitX + slitW, slitY + 170); ctx.stroke();
     for (let tx = slitX; tx < slitX + slitW; tx += 120) {
-      ctx.beginPath(); ctx.moveTo(tx, slitY); ctx.lineTo(tx, slitY + 108); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, slitY); ctx.lineTo(tx, slitY + 170); ctx.stroke();
     }
-    ctx.fillStyle = '#2a323c'; ctx.fillRect(slitX, slitY + 108, slitW, slitH - 108);
-    // the door frame edge (right side, we look out past it)
-    ctx.fillStyle = '#05070a'; ctx.fillRect(slitX + slitW - 90, slitY, 90, slitH);
-    // desk legs
+    ctx.fillStyle = '#2a323c'; ctx.fillRect(slitX, slitY + 170, slitW, slitH - 170);
+    // desk legs (left of the slit view)
     ctx.fillStyle = '#0c1016';
-    ctx.fillRect(slitX + 300, slitY + 60, 10, 48);
-    ctx.fillRect(slitX + 430, slitY + 60, 10, 48);
-    // the clock, high on the wall
-    ctx.fillStyle = '#10151c'; ctx.fillRect(slitX + 560, slitY + 8, 96, 52);
-    ctx.strokeStyle = '#5a6574'; ctx.lineWidth = 2; ctx.strokeRect(slitX + 560, slitY + 8, 96, 52);
+    ctx.fillRect(slitX + 180, slitY + 120, 10, 50);
+    ctx.fillRect(slitX + 300, slitY + 120, 10, 50);
+    // the desk clock, small on the wall of the slit view
+    ctx.fillStyle = '#10151c'; ctx.fillRect(slitX + 540, slitY + 22, 100, 54);
+    ctx.strokeStyle = '#5a6574'; ctx.lineWidth = 2; ctx.strokeRect(slitX + 540, slitY + 22, 100, 54);
     const flipped = R.clockMin >= 360;
-    ctx.fillStyle = flipped ? '#ff4a3c' : '#e03428';
+    ctx.fillStyle = '#e03428';
     ctx.font = 'bold 30px Courier New'; ctx.textAlign = 'center';
     ctx.shadowColor = 'rgba(255,60,40,0.8)'; ctx.shadowBlur = 12;
-    ctx.fillText(flipped ? '6:00 AM' : '5:59 AM', slitX + 608, slitY + 44);
+    ctx.fillText(flipped ? '6:00 AM' : '5:59 AM', slitX + 590, slitY + 58);
     ctx.shadowBlur = 0;
-    // Leo's legs walking out (dark silhouette against the lit wall)
-    if (R.povLegX > -999 && R.povLegX < 3000) {
-      const lg = { ...P.walk };
-      const ph = R.povLegX * 0.075;
-      const s0 = Math.sin(ph);
-      const px = slitX + 160 + R.povLegX * 0.42;
-      ctx.strokeStyle = '#05070a'; ctx.lineWidth = 11; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(px, slitY + 58); ctx.lineTo(px + s0 * 16, slitY + 104); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px, slitY + 58); ctx.lineTo(px - s0 * 16, slitY + 104); ctx.stroke();
+    // Leo hurrying out with the stolen BLUE badge
+    if (R.povLeoX > -999 && R.povLeoX < 3000) {
+      const lx = slitX + 1350 - R.povLeoX;
+      drawStick(ctx, { x: lx, y: slitY + 170, h: 160, pose: { ...P.walk }, dist: R.povLeoX, speed: 60, badge: 1, acc: ['coat'], coatCol: 'rgba(154,163,173,0.9)', hair: true, facing: -1 }, STAFF_PAL, t, 11);
     }
-    // the Collector approaching with the gurney
+    // the Collector returning, gripping the empty gurney
     if (R.povColX > -400) {
-      const cx0 = slitX + slitW * 0.72 - R.povColX;
-      const info = drawStick(ctx, { x: cx0, y: slitY + 245, h: 360, pose: { ...P.walk }, dist: R.povColX, speed: 40, acc: ['gurney'], facing: -1, badge: 0 }, DARK_PAL, t, 9);
+      const cx0 = slitX + slitW * 0.95 - R.povColX;
+      drawStick(ctx, { x: cx0, y: slitY + 170, h: 330, pose: { ...P.walk }, dist: R.povColX, speed: 40, acc: ['gurney', 'coat'], coatCol: 'rgba(13,16,22,0.95)', facing: -1, badge: 0 }, DARK_PAL, t, 9);
     }
     ctx.restore();
     // slit metal edges
@@ -725,38 +835,93 @@
     ctx.fillRect(slitX + slitW, slitY - 14, 26, slitH + 28);
     ctx.strokeStyle = '#1c232c'; ctx.lineWidth = 2;
     ctx.strokeRect(slitX - 26, slitY - 14, slitW + 52, slitH + 28);
-    // Sam's fists pounding the inside of the door
-    if (R.povFists > 0.02) {
-      const fph = Math.abs(Math.sin(t * 11));
-      const fy = slitY + slitH - 26 - fph * 34 * R.povFists;
-      ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 13; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(slitX + slitW * 0.36, slitY + slitH + 40); ctx.lineTo(slitX + slitW * 0.36, fy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(slitX + slitW * 0.64, slitY + slitH + 40); ctx.lineTo(slitX + slitW * 0.64, fy + 12); ctx.stroke();
+    // ── middle: the steel ceiling of Drawer 0, lit by the penlight ──
+    const ceilY0 = slitY + slitH + 14, ceilY1 = 810;
+    ctx.fillStyle = '#10151c';
+    ctx.fillRect(0, ceilY0, W, ceilY1 - ceilY0);
+    ctx.strokeStyle = 'rgba(40,50,62,0.5)'; ctx.lineWidth = 1.5;
+    for (let py = ceilY0 + 40; py < ceilY1; py += 90) {
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
     }
-    // Sam's chest + the RED badge glow below the slit
-    const bgY = 760;
-    const glow = ctx.createRadialGradient(W / 2, bgY + 30, 20, W / 2, bgY + 30, 300);
+    for (let px = 120; px < W; px += 240) {
+      ctx.beginPath(); ctx.moveTo(px, ceilY0); ctx.lineTo(px, ceilY1); ctx.stroke();
+    }
+    // penlight cone from Sam's hand (bottom center) up onto the ceiling
+    const lit = R.penlight;
+    if (lit > 0.02) {
+      const sway = Math.sin(t * 1.3) * 14 * lit;
+      const cone = ctx.createLinearGradient(0, ceilY1, 0, ceilY0);
+      cone.addColorStop(0, 'rgba(214,226,236,' + 0.30 * lit + ')');
+      cone.addColorStop(0.55, 'rgba(214,226,236,' + 0.13 * lit + ')');
+      cone.addColorStop(1, 'rgba(214,226,236,' + 0.05 * lit + ')');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 26 + sway * 0.4, ceilY1 + 60);
+      ctx.lineTo(W / 2 + 26 + sway * 0.4, ceilY1 + 60);
+      ctx.lineTo(W / 2 + 330 + sway, ceilY0);
+      ctx.lineTo(W / 2 - 330 + sway, ceilY0);
+      ctx.closePath(); ctx.fill();
+      // penlight in Sam's raised hand
+      ctx.strokeStyle = '#e9edf2'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(W / 2 - 60, H - 30); ctx.lineTo(W / 2 - 20 + sway * 0.4, ceilY1 + 62); ctx.stroke();
+      ctx.fillStyle = '#dfe6ea';
+      ctx.beginPath(); ctx.arc(W / 2 - 20 + sway * 0.4, ceilY1 + 62, 7, 0, TAU); ctx.fill();
+      ctx.shadowColor = 'rgba(220,232,242,0.9)'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(W / 2 - 20 + sway * 0.4, ceilY1 + 62, 4, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    // tally marks scratched by previous guards (groups of 4 + strike)
+    if (R.engrave > 0.01) {
+      const ta = clamp(R.engrave * 1.4, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = ta;
+      ctx.strokeStyle = '#5d6b7d'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (let g = 0; g < 8; g++) {
+        const gx0 = 330 + g * 150, gy0 = ceilY0 + 56;
+        for (let k = 0; k < 4; k++) {
+          ctx.beginPath(); ctx.moveTo(gx0 + k * 13, gy0); ctx.lineTo(gx0 + k * 13 + 4, gy0 + 34); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(gx0 - 8, gy0 + 28); ctx.lineTo(gx0 + 48, gy0 + 4); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // the engraved RULE 5 — revealed stroke by stroke as the beam finds it
+    if (R.engrave > 0.2) {
+      const ea = clamp((R.engrave - 0.2) / 0.8, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = ea;
+      ctx.textAlign = 'center';
+      const ey = 620;
+      ctx.font = 'bold 34px Arial';
+      ctx.fillStyle = '#d93434';
+      ctx.shadowColor = 'rgba(217,52,52,0.5)'; ctx.shadowBlur = 10;
+      ctx.fillText('RULE 5:', W / 2, ey - 58);
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 44px Arial';
+      ctx.fillStyle = '#aeb9c6';
+      ctx.strokeStyle = 'rgba(5,8,12,0.9)'; ctx.lineWidth = 1.4;
+      const lines = ['THE ONLY WAY OUT OF DRAWER 0', 'IS TO TRICK THE NEXT GUARD', 'INTO OPENING IT.'];
+      for (let i = 0; i < lines.length; i++) {
+        const la = clamp(ea * 3 - i * 0.8, 0, 1);
+        ctx.globalAlpha = ea * la;
+        ctx.fillText(lines[i], W / 2, ey + i * 54);
+      }
+      ctx.restore();
+    }
+    // ── bottom: Sam's chest with the RED badge glowing in the dark ──
+    const bgY = 900;
+    const glow = ctx.createRadialGradient(W / 2, bgY, 20, W / 2, bgY, 300);
     glow.addColorStop(0, 'rgba(217,52,52,' + (0.4 + 0.08 * Math.sin(t * 2.4)) + ')');
     glow.addColorStop(1, 'rgba(217,52,52,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(W / 2 - 320, bgY - 120, 640, 340);
+    ctx.fillRect(W / 2 - 320, bgY - 130, 640, 320);
     ctx.fillStyle = '#d93434';
-    ctx.fillRect(W / 2 - 24, bgY, 48, 64);
+    ctx.fillRect(W / 2 - 26, bgY - 34, 52, 70);
     ctx.strokeStyle = 'rgba(6,9,14,0.9)'; ctx.lineWidth = 3;
-    ctx.strokeRect(W / 2 - 24, bgY, 48, 64);
+    ctx.strokeRect(W / 2 - 26, bgY - 34, 52, 70);
     ctx.fillStyle = 'rgba(240,244,248,0.85)';
-    ctx.fillRect(W / 2 - 15, bgY + 15, 30, 9);
-    ctx.fillRect(W / 2 - 15, bgY + 34, 30, 6);
-    // slit closing into black
-    if (R.povClose > 0.01) {
-      const cl = easeIO(R.povClose);
-      ctx.fillStyle = '#020304';
-      ctx.fillRect(0, slitY - 14 - cl * 700, W, 700);
-      ctx.fillRect(0, slitY + slitH + 14 - (1 - cl) * 700, W, 700 + (1 - cl) * 800);
-      ctx.fillStyle = 'rgba(226,234,240,' + (1 - cl) + ')';
-      ctx.fillRect(slitX - 26, slitY - 14, slitW + 52, 3);
-      ctx.fillRect(slitX - 26, slitY + slitH + 11, slitW + 52, 3);
-    }
+    ctx.fillRect(W / 2 - 16, bgY - 17, 32, 10);
+    ctx.fillRect(W / 2 - 16, bgY + 4, 32, 6);
     ctx.restore();
     ctx.fillStyle = 'rgba(0,0,0,0.2)';
     for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.4);
@@ -778,6 +943,11 @@
       keyGone: kfVal(S.keyGone, t, 0),
       cctvLive: kfVal(S.cctvLive, t, 0),
       cctvAlert: kfVal(S.cctvAlert, t, 0),
+      cctvZoom: kfValLin(S.cctvZoom, t, 1),
+      cctvFx: S.cctvFx ? kfValLin(S.cctvFx, t, 960) : 960,
+      cctvFy: S.cctvFy ? kfValLin(S.cctvFy, t, 520) : 520,
+      cctvKey: kfVal(S.cctvKey, t, 0),
+      cctvLabel: (S.cctvLabels || []).reduce((a, l) => (t >= l[0] ? l[1] : a), null),
       cctvX: kfValLin(S.cctvX, t, -200),
       cctvWalk: kfVal(S.cctvWalk, t, 0),
       cctvDir: kfVal(S.cctvDir, t, -1),
@@ -792,6 +962,14 @@
       doorsOpen: kfVal(S.doorsOpen, t, 0),
       exitGlow: kfVal(S.exitGlow, t, 0),
       badgeGlow: kfVal(S.badgeGlow, t, 0),
+      gurneyPark: kfValLin(S.gurneyPark, t, -1),
+      keyTaken: kfVal(S.keyTaken, t, 0),
+      tagHang: kfVal(S.tagHang, t, 0),
+      samHide: kfVal(S.samHide, t, 0),
+      engrave: kfValLin(S.engrave, t, 0),
+      penlight: kfVal(S.penlight, t, 0),
+      povLeoX: kfValLin(S.povLeoX, t, -999),
+      clipboard: kfVal(S.clipboard, t, 0),
     };
     let knock = 0;
     for (const kt of S.knocks || []) {
@@ -840,6 +1018,7 @@
       }
       const bRaw = c.badgeKf ? kfVal(c.badgeKf, t, 0) : 0;
       const accs = (c.acc || []).slice();
+      const gPark = kfValLin(S.gurneyPark, t, -1);
       if (c.hammerKf && kfVal(c.hammerKf, t, 0) > 0.5) accs.push('hammer');
       if (c.paperKf && kfVal(c.paperKf, t, 0) > 0.5) accs.push('ticket');
       chars[name] = {
@@ -850,6 +1029,8 @@
         face: c.faceKf ? (kfVal(c.faceKf, t, 0) > 0.5 ? 'smile' : null) : null,
         badge: bRaw < 0.5 ? 0 : bRaw < 1.5 ? 1 : 2,
         acc: accs,
+        gurneyPark: gPark,
+        coatCol: c.coatCol,
         hair: c.hair, dress: c.dress,
         breathRate: c.breathRate || 1.5,
       };
@@ -866,8 +1047,28 @@
         const c = chars[name];
         if (!c || c.visible <= 0.01) continue;
         const sx = (c.x - cam.cx) * cam.z + W / 2, sy = FLOOR - (FLOOR - c.y) * cam.z;
-        const pal = name === 'sam' ? KEEPER_PAL : name === 'leo' ? STAFF_PAL : DARK_PAL;
-        drawStick(ctx, { ...c, x: sx, y: sy, h: c.h * cam.z }, pal, t, name === 'sam' ? 5 : name === 'leo' ? 11 : 9);
+        const dark = R.power < 0.5;
+        const pal = name === 'sam' ? KEEPER_PAL : name === 'leo' ? STAFF_PAL : (dark ? ORD_PAL : DARK_PAL);
+        const extra = {};
+        if (name === 'collector' && dark) {
+          extra.eyesGlow = 1;                       // two pale points in the dark — the only way to hold his position on screen
+          extra.coatCol = 'rgba(40,52,74,0.95)';    // rim-lit coat instead of black-on-black
+        }
+        if (name === 'sam' && R.keyTaken > 0.5 && R.chainOff < 0.5) {
+          extra.acc = [...(c.acc || []), 'key'];    // the stolen brass key rides in Sam's hand until it hits the padlock
+        }
+        drawStick(ctx, { ...c, ...extra, x: sx, y: sy, h: c.h * cam.z }, pal, t, name === 'sam' ? 5 : name === 'leo' ? 11 : 9);
+      }
+      // desk front panel occludes whoever hides behind it
+      if (R.samHide > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, R.samHide);
+        const dkx2 = (480 - cam.cx) * cam.z + W / 2, dkT2 = FLOOR - (FLOOR - 660) * cam.z;
+        ctx.fillStyle = '#10151c';
+        ctx.fillRect(dkx2, dkT2, 350 * cam.z, (FLOOR - 660) * cam.z);
+        ctx.fillStyle = '#161c25';
+        ctx.fillRect(dkx2, dkT2, 350 * cam.z, 14 * cam.z);
+        ctx.restore();
       }
     } else if (cam.world === 'cctv') {
       drawCctv(ctx, t, R);
@@ -945,6 +1146,65 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
     drawRuleCards(ctx, t, S);
+    drawNoteCards(ctx, t, S);
+  }
+
+  // ── paper note/tag cards: the physical note blows up into a readable frame ──
+  function drawNoteCards(ctx, t, S) {
+    for (const c of S.noteCards || []) {
+      const d = c.d || 4;
+      if (t < c.t || t > c.t + d) continue;
+      const a = clamp((t - c.t) / 0.28, 0, 1) * clamp((c.t + d - t) / 0.4, 0, 1);
+      if (a <= 0.01) continue;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(2,4,7,0.74)'; ctx.fillRect(0, 0, W, H);
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(-0.012 + Math.sin(t * 0.9) * 0.004);
+      const pw = 1020, ph = c.lines.length > 2 ? 470 : 380;
+      // paper
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 30;
+      ctx.fillStyle = '#d9d2bf';
+      ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(120,110,88,0.18)';
+      ctx.fillRect(-pw / 2, -ph / 2, pw, 10); ctx.fillRect(-pw / 2, ph / 2 - 10, pw, 10);
+      ctx.strokeStyle = 'rgba(150,60,60,0.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-pw / 2 + 90, -ph / 2); ctx.lineTo(-pw / 2 + 90, ph / 2); ctx.stroke();
+      // faded fold creases
+      ctx.strokeStyle = 'rgba(90,84,66,0.25)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-pw / 2, -ph * 0.1); ctx.lineTo(pw / 2, -ph * 0.14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-pw / 2, ph * 0.22); ctx.lineTo(pw / 2, ph * 0.18); ctx.stroke();
+      ctx.textAlign = 'left';
+      if (c.title) {
+        ctx.fillStyle = '#7c7462';
+        ctx.font = 'bold 24px Arial';
+        ctx.fillText(c.title, -pw / 2 + 120, -ph / 2 + 64);
+      }
+      ctx.fillStyle = '#23282f';
+      ctx.font = 'bold ' + (c.big ? 54 : 46) + 'px Arial';
+      const y0 = c.title ? -ph / 2 + 130 : -ph / 2 + 96;
+      (c.lines || []).forEach((ln, i) => {
+        ctx.fillText(ln, -pw / 2 + 120, y0 + i * 62);
+      });
+      if (c.stamp) {
+        ctx.save();
+        ctx.translate(pw / 2 - 190, ph / 2 - 90);
+        ctx.rotate(-0.14);
+        ctx.strokeStyle = 'rgba(190,40,40,0.85)'; ctx.lineWidth = 3;
+        ctx.strokeRect(-150, -40, 300, 80);
+        ctx.fillStyle = 'rgba(190,40,40,0.85)';
+        ctx.font = 'bold 26px Courier New'; ctx.textAlign = 'center';
+        ctx.fillText(c.stamp, 0, -4);
+        if (c.stamp2) { ctx.font = 'bold 20px Courier New'; ctx.fillText(c.stamp2, 0, 26); }
+        ctx.restore();
+      }
+      if (c.hand) {
+        ctx.fillStyle = '#8b8272'; ctx.font = 'italic 26px Arial'; ctx.textAlign = 'right';
+        ctx.fillText(c.hand, pw / 2 - 60, ph / 2 - 46);
+      }
+      ctx.restore();
+    }
   }
 
   const API = { renderFrame, W, H };

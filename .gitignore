@@ -1,0 +1,7 @@
+node_modules/
+*.log
+morgue/stills/
+morgue/short-stills/
+morgue/*.wav
+morgue/render.done
+morgue/short.done

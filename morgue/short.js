@@ -1,10 +1,11 @@
 'use strict';
-// THE MORGUE SHIFT (DRAWER 0) — YouTube Short (1080x1920, 35s).
-// Not a straight crop of the first seconds: a time-warp cut of the film's
-// hottest beats (counting -> knocking -> toe tag -> 5:58 smash -> tray ->
-// betrayal -> POV inside Drawer 0), rendered at 2x supersample with a 608px
-// crop window that follows the action, plus massive output-space captions so
-// every beat reads on mute on a phone. Ends on the ERROR 0000 card.
+// THE MORGUE SHIFT (DRAWER 0) — YouTube Short (1080x1920, 35s), v3 merged master.
+// Time-warp cut of the film's hottest beats: counting -> knocking in Drawer 0 ->
+// toe tag -> the gurney key heist (TING / BANG x3 / CLICK) -> the badge betrayal ->
+// POV inside Drawer 0 (ceiling engraving) -> 6:00 AM slit -> ERROR outro.
+// Rendered at 2x supersample with a 608px crop window that follows the action,
+// massive output-space captions, and full-width output "paper to text" cards so
+// every written prop is readable on a phone. Ends on ERROR 0000: BADGE SWAPPED.
 //   node short.js              -> morgue-short.mp4
 //   node short.js --still 3,24 -> composited preview stills to ./short-stills
 const fs = require('fs'), path = require('path'), spawn = require('child_process').spawn;
@@ -27,12 +28,13 @@ const WIN_W = 608;                     // crop width in 1920-space (9:16 of 1080
 // ── time-warp: short seconds -> film seconds (piecewise, monotonic) ──
 // [shortStart, longStart, shortEnd, longEnd]
 const MAP = [
-  [0,    28,    6,  42  ],   // count the drawers + Drawer 0 close-up + knocks
-  [6,    72,    13, 84.5],   // toe tag under the door + pickup + tag text
-  [13,   205,   15.5, 207.6],// clock 5:58 + hammer smashes the fire box
-  [15.5, 231.8, 20, 239.5],  // tray rolls out + Leo (RED badge) revealed
-  [20,   257.6, 27, 271.5],  // rise + badge rip + shove onto the tray
-  [27,   276.5, 33, 296.2],  // POV inside Drawer 0: slam, chain, 6:00, collector
+  [0,    43,   2.199, 53   ],  // Sam counts the wall — 12 highlighted
+  [2.2,  2,    4.999, 10   ],  // CUT: cold open — Drawer 0 shakes under the chain
+  [5,    76,   10.999, 95  ],  // toe tag slides out, pickup, knock reply
+  [11,   204,  17.999, 249.5], // lights off, gurney parked, key heist, TING, BANG x3, CLICK
+  [18,   252,  24.999, 269  ], // tray out, Leo rises — the badge rip + shove
+  [25,   269,  31.999, 292  ], // POV inside Drawer 0: slam, chain, penlight, engraving
+  [32,   292,  33,    298.5],  // the slit: clock flips 6:00, the Collector stops outside
 ];
 function mapT(st) {
   if (st <= MAP[0][0]) return MAP[0][1];
@@ -43,18 +45,22 @@ function mapT(st) {
 }
 
 // knock events in FILM time so the engine's door/chain jitter fires on cue
-// (short 2.7/4.7 -> Drawer 0 close-up; 7.8/9.2 -> tag; 29.6/30.0 -> fists in POV)
 const S2 = Object.assign({}, story, {
-  rules: [], chapters: [], captions: [],
-  knocks: [34.3, 39.0, 75.2, 77.7, 283.8, 284.9],
+  rules: [], chapters: [], captions: [], noteCards: [],   // papers are re-drawn output-space below
+  knocks: [3.5, 5.2, 8.5, 90.6, 93.6, 232.2, 232.9, 233.6, 293.9, 295.1],
 });
 
 // crop-window centers (1920-space) — follows the action, snaps on cuts
 const WIN = [
-  [0, 1140], [2.4, 1180], [4.6, 1300], [6, 1050], [8, 1100],
-  [12.8, 940], [13, 940], [15.5, 900], [17.5, 980], [20, 1000],
-  [22, 1000], [24, 980], [27, 960], [29.4, 430], [30.5, 900],
-  [31.2, 900], [32.6, 960], [33, 960],
+  [0, 1100], [2.199, 1450],           // count walk tracks right with Sam
+  [2.2, 1400], [4.999, 1400],         // Drawer 0 close-up
+  [5, 1250], [7.4, 1300], [10.999, 1250], // tag on the floor / pickup / knock reply
+  [11, 680], [12.2, 1050],            // dark desk, then the gurney parks
+  [13.2, 900], [14.45, 1000],         // the reach, TING + the turn
+  [15.4, 1330], [16.9, 1000],         // Leo pounds / the Collector steps out
+  [17.5, 1150], [17.999, 1350],       // sprint + CLICK
+  [18, 1350], [23, 1300], [24.999, 1250], // tray, Leo, the rip, the shove
+  [25.2, 840], [33, 840],             // POV: clock slit left, penlight + engraving center
 ];
 function winCenter(t) {
   for (let i = 0; i < WIN.length - 1; i++) {
@@ -72,19 +78,19 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 
 // ── massive output-space captions (readable on mute, safe-zone centered) ──
 const CAPS = [
-  { t: 0.4, d: 2.2, txt: 'COUNT THEM: 12.' },
-  { t: 2.7, d: 2.6, txt: 'NEVER OPEN DRAWER 0.', red: true },
-  { t: 6.6, d: 2.4, txt: 'A TAG SLIDES OUT.' },
-  { t: 9.6, d: 2.8, txt: '"HELP ME." — LEO' },
-  { t: 12.9, d: 1.2, txt: '5:58 AM.', red: true },
-  { t: 14.1, d: 1.4, txt: 'RULE BROKEN.' },
-  { t: 16.2, d: 2.6, txt: 'THE TRAY ROLLS OUT.' },
-  { t: 20.6, d: 1.8, txt: '"MY SHIFT IS OVER."' },
-  { t: 22.6, d: 1.8, txt: '"YOUR SHIFT NOW."' },
-  { t: 24.6, d: 2.2, txt: '"HE ONLY TAKES RED."', red: true },
-  { t: 27.4, d: 2.2, txt: 'LOCKED INSIDE.' },
-  { t: 31.1, d: 1.3, txt: "6:00 AM. HE'S HERE.", red: true },
-  { t: 32.4, d: 0.6, txt: 'KNOCK. KNOCK.', red: true },
+  { t: 0.3, d: 1.8, txt: 'COUNT THEM: 12.' },
+  { t: 2.4, d: 2.5, txt: 'NEVER OPEN DRAWER 0.', red: true },
+  { t: 5.4, d: 1.8, txt: 'A TAG SLIDES OUT.' },
+  { t: 11.6, d: 2.1, txt: '5:55 AM. HE STAYS.', red: true },
+  { t: 13.9, d: 1.5, txt: 'STEAL THE KEY.' },
+  { t: 15.0, d: 0.8, txt: 'TING.', red: true },
+  { t: 15.9, d: 1.3, txt: 'BANG! BANG! BANG.' },
+  { t: 17.4, d: 1.5, txt: '5:58 — RULE 2 BROKEN.', red: true },
+  { t: 19.0, d: 1.2, txt: 'HELP HIM UP\u2026' },
+  { t: 20.5, d: 1.4, txt: 'THE RIP.', red: true },
+  { t: 25.8, d: 1.9, txt: 'LOCKED INSIDE.' },
+  { t: 31.0, d: 1.2, txt: '"TRICK THE NEXT GUARD."' },
+  { t: 32.3, d: 0.7, txt: '6:00 AM.', red: true },
 ];
 function drawCaption(octx, t) {
   const c = CAPS.find(c => t >= c.t && t < c.t + c.d);
@@ -105,31 +111,88 @@ function drawCaption(octx, t) {
   octx.restore();
 }
 
+// ── full-width output "paper to text" cards — the written props, phone-readable ──
+const PAPERS = [
+  { t: 7.4, d: 3.1, title: 'TOE TAG — UNFOLDED', lines: ['I AM LEO (THE LAST GUARD).', 'I AM ALIVE INSIDE DRAWER 0.'], stamp: 'LEO', stamp2: 'SPECIMEN #00' },
+  { t: 22.3, d: 2.4, title: 'LEO — 5:59 AM', lines: ['"HE ONLY TAKES WHOEVER', 'WEARS THE RED BADGE."', '"IT WAS YOU OR ME."'], stamp: 'BADGE SWAP', stamp2: '5:59 AM' },
+  { t: 28.6, d: 2.2, steel: true, title: 'SCRATCHED INTO THE CEILING', lines: ['RULE 5: THE ONLY WAY OUT', 'OF DRAWER 0 IS TO TRICK', 'THE NEXT GUARD INTO', 'OPENING IT.'] },
+];
+function drawPaper(octx, t) {
+  const p = PAPERS.find(p => t >= p.t && t < p.t + p.d);
+  if (!p) return;
+  const a = clamp((t - p.t) / 0.16, 0, 1) * clamp((p.t + p.d - t) / 0.14, 0, 1);
+  const w = 980, ph = 200 + p.lines.length * 76 + (p.stamp ? 118 : 0);
+  const cx0 = OW / 2, cy0 = OH * 0.40;
+  octx.save();
+  octx.globalAlpha = a;
+  octx.translate(cx0, cy0); octx.rotate(-0.012 + Math.sin(t * 0.7) * 0.004); octx.translate(-cx0, -cy0);
+  const x0 = cx0 - w / 2, y0 = cy0 - ph / 2;
+  if (p.steel) {
+    octx.fillStyle = '#12181f'; octx.fillRect(x0, y0, w, ph);
+    octx.strokeStyle = '#2c3a4c'; octx.lineWidth = 5; octx.strokeRect(x0 + 3, y0 + 3, w - 6, ph - 6);
+    octx.strokeStyle = 'rgba(60,74,92,0.35)'; octx.lineWidth = 1.5;
+    for (let by = y0 + 26; by < y0 + ph - 10; by += 22) { octx.beginPath(); octx.moveTo(x0 + 12, by); octx.lineTo(x0 + w - 12, by); octx.stroke(); }
+  } else {
+    octx.fillStyle = '#d9d2bf'; octx.fillRect(x0, y0, w, ph);
+    octx.strokeStyle = 'rgba(122,110,88,0.5)'; octx.lineWidth = 3; octx.strokeRect(x0 + 4, y0 + 4, w - 8, ph - 8);
+    octx.strokeStyle = 'rgba(180,80,70,0.5)'; octx.lineWidth = 2;
+    octx.beginPath(); octx.moveTo(x0 + 74, y0 + 10); octx.lineTo(x0 + 74, y0 + ph - 10); octx.stroke();
+    octx.strokeStyle = 'rgba(90,80,60,0.35)'; octx.lineWidth = 1.5;
+    octx.beginPath(); octx.moveTo(x0 + 10, y0 + ph * 0.46); octx.lineTo(x0 + w - 10, y0 + ph * 0.46); octx.stroke();
+  }
+  octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  octx.fillStyle = p.steel ? '#5d6b7d' : '#7c7462';
+  octx.font = 'bold 27px Arial';
+  octx.fillText(p.title, cx0, y0 + 44);
+  octx.font = 'bold 52px Arial';
+  p.lines.forEach((ln, i) => {
+    octx.fillStyle = p.steel ? (i === 0 ? '#e03434' : '#aeb9c6') : '#23282f';
+    octx.fillText(ln, cx0, y0 + 108 + i * 76);
+  });
+  if (p.stamp) {
+    octx.save();
+    octx.translate(cx0 + 300, y0 + ph - 74); octx.rotate(-0.14);
+    octx.strokeStyle = 'rgba(196,52,44,0.85)'; octx.lineWidth = 5;
+    octx.strokeRect(-150, -36, 300, 72);
+    octx.fillStyle = 'rgba(196,52,44,0.9)';
+    octx.font = 'bold 34px Courier New';
+    octx.fillText(p.stamp, 0, -12);
+    octx.font = 'bold 24px Courier New';
+    octx.fillText(p.stamp2, 0, 20);
+    octx.restore();
+  }
+  octx.restore();
+}
+
 // ── audio: hand-mapped cue track for the warped cut + 2s ERROR tail ──
 function filmAudioCfg() {
   return {
     duration: FILM_S,
     audio: {
       hum: 0.05, drone: 0.035, hiss: 0.012, tick: 0.02, rumble: 0,
-      heartbeat: [[20, 1.9], [24, 2.2], [27, 2]],
+      heartbeat: [[19, 1.9], [23, 2.2], [26, 2]],
       cues: [
-        // counting + knocking inside Drawer 0
-        [0.8, 'step'], [1.6, 'knock'], [2.7, 'knock'], [4.7, 'knock'],
-        [5.4, 'knock'],
-        // toe tag
-        [7.5, 'paper'], [7.8, 'knock'], [9.2, 'knock'], [10.6, 'paper'],
-        // 5:58 + hammer
-        [12.9, 'mech'], [13.9, 'glassCrack'], [14.6, 'glassCrack'],
-        // tray + Leo
-        [16.0, 'mech'], [16.5, 'gurney'], [17.4, 'gurney'], [18.3, 'boomSoft'],
-        // betrayal
-        [22.4, 'whisper'], [23.9, 'badgeRip'], [24.05, 'sting'], [25.8, 'thud'],
-        // POV: slam, chain, steps, fists, 6:00, collector
-        [27.3, 'slam'], [27.9, 'lockClunk'], [28.2, 'lockClunk'],
-        [28.5, 'step'], [28.9, 'step'], [29.3, 'step'],
-        [29.6, 'knock'], [30.0, 'knock'],
-        [31.2, 'doorCreak'], [31.3, 'gurney'], [32.0, 'gurney'],
-        [32.6, 'gurney'], [32.7, 'boomSoft'],
+        // counting the wall (latches, steps)
+        [0.4, 'step'], [1.1, 'step'], [1.9, 'mech'],
+        // Drawer 0 shakes — knocks from inside
+        [2.71, 'knock'], [3.22, 'knock'], [4.21, 'knock'], [4.8, 'knock'],
+        // toe tag out + pickup
+        [5.6, 'paper'], [6.9, 'paper'],
+        [9.61, 'knock'], [10.56, 'knock'],
+        // lights off, Collector parks the gurney, steps to Drawer 0
+        [11.3, 'mech'], [12.0, 'gurney'], [12.6, 'step'], [13.0, 'gurney'], [13.5, 'step'],
+        // the heist: key off the hook — TING — Leo covers — sprint — CLICK
+        [14.42, 'ting'], [15.0, 'step'],
+        [15.34, 'knock'], [15.45, 'knock'], [15.55, 'knock'],
+        [16.0, 'step'], [16.5, 'gurney'], [17.2, 'step'],
+        [17.56, 'mech'], [17.8, 'clank'],
+        // the betrayal: rip, sting, shove onto the tray
+        [20.14, 'badgeRip'], [20.2, 'sting'], [20.6, 'thud'],
+        // POV: tray shoved home, chain, padlock, penlight, engraving
+        [25.1, 'slam'], [25.5, 'lockClunk'], [25.8, 'lockClunk'],
+        [26.1, 'flick'], [26.8, 'screech'], [27.6, 'screech'],
+        // the slit: steps, door, gurney wheels stop right outside
+        [31.8, 'step'], [32.2, 'doorCreak'], [32.5, 'gurney'], [32.9, 'boomSoft'],
       ],
     },
   };
@@ -181,10 +244,10 @@ function errorFrame(octx, t) {
   octx.shadowColor = '#000'; octx.shadowBlur = 14;
   octx.fillStyle = '#e9edf2';
   octx.font = 'bold 56px Arial';
-  octx.fillText('BADGE TRANSFERRED', OW / 2, OH * 0.40 + 108);
+  octx.fillText('BADGE SWAPPED', OW / 2, OH * 0.40 + 108);
   octx.fillStyle = '#7d8a96';
   octx.font = 'bold 34px Arial';
-  octx.fillText('RESTARTING NIGHT 1…', OW / 2, OH * 0.40 + 186);
+  octx.fillText('RESTARTING NIGHT 1\u2026', OW / 2, OH * 0.40 + 186);
   octx.restore();
   // handle + red dot
   octx.save();
@@ -221,6 +284,7 @@ function errorFrame(octx, t) {
       if (t < FILM_S) {
         octx.drawImage(big, x0, 0, WIN_W * SS, RH, 0, 0, OW, OH);
         drawCaption(octx, t);
+        drawPaper(octx, t);
       } else errorFrame(octx, t - FILM_S);
       const f = path.join(__dirname, 'short-stills', `s${String(st).replace('.', '_')}.png`);
       fs.writeFileSync(f, out.toBufferSync('png'));
@@ -259,6 +323,7 @@ function errorFrame(octx, t) {
       octx.setTransform(1, 0, 0, 1, 0, 0);
       octx.drawImage(big, x0, 0, WIN_W * SS, RH, 0, 0, OW, OH);
       drawCaption(octx, t);
+      drawPaper(octx, t);
     } else {
       octx.setTransform(1, 0, 0, 1, 0, 0);
       errorFrame(octx, t - FILM_S);
