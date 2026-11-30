@@ -20,8 +20,8 @@ const checks = [
   { t: 166.7, what: 'phone pickup: hand on the phone body', mode: 'near', part: 'handR', target: [724, 700], tol: 30 },
   { t: 168,  what: 'staring at the phone: feet planted', mode: 'feetY', target: 880, tol: 8 },
   { t: 216,  what: 'flashlight approach: feet planted', mode: 'feetY', target: 880, tol: 8 },
-  { t: 235,  what: 'trapped: standing inside the recess', mode: 'inX', x0: 1560, x1: 1800 },
-  { t: 262,  what: 'flaps closing: still inside the recess', mode: 'inX', x0: 1560, x1: 1800 },
+  { t: 235,  what: 'trapped: standing inside the recess', mode: 'inX', x0: 1530, x1: 1860 },
+  { t: 262,  what: 'flaps closing: still inside the recess', mode: 'inX', x0: 1530, x1: 1860 },
 ];
 
 const cv = new Canvas(W, H);
@@ -128,7 +128,7 @@ const white = (r, g, b) => r > 110 && g > 110 && b > 110;   // world whites read
 }
 // pixel: the three copies + NIGHT labels in the beam (t=220)
 {
-  const n = countWorldBand(220, 1540, 560, 280, 260, (r, g, b) => r > 120 && g > 120 && b > 120);
+  const n = countWorldBand(220, 1530, 560, 340, 260, (r, g, b) => r > 120 && g > 120 && b > 120);
   if (n >= 400) { console.log(`PASS t=220 copies + labels lit (px ${n})`); pass++; }
   else { console.log(`FAIL t=220 copies + labels lit (px ${n})`); fail++; }
 }

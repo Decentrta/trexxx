@@ -42,7 +42,7 @@ function tracked(ctx, txt, x, y, tr) {
 const SEAMS = [330, 780, 1450, 1860];           // the four counted corners
 const NUM_POS = [[330, 560], [780, 560], [1450, 560], [1860, 560]];
 const FIVE = { x: 1680, y: 560 };               // the 5 ?
-const CREASE = { a: 1560, b: 1800, c: 1680 };   // the split wall (fold center 1680)
+const CREASE = { a: 1530, b: 1860, c: 1695 };   // the split wall (fold center 1695)
 const WINDOW = { x0: 240, x1: 420, y0: 520, y1: 680 };
 const DESK = { x0: 520, x1: 740, top: 742 };
 const NSTAND = { x0: 790, x1: 875, top: 770 };
@@ -54,7 +54,7 @@ const TAPE_L = 1365, TAPE_R = 1535;             // the white tape L-marks
 const MARK = { x: 1665, y: 762 };               // "4 CORNERS ONLY" in marker (write-hand height)
 const DOOR = { x0: 1890, x1: 2030, top: 540 };
 const ROOM_X1 = 2100;
-const COPIES = [1620, 1680, 1740];              // NIGHT 1 · 2 · 3 inside the crease
+const COPIES = [1650, 1732, 1814];              // NIGHT 1 · 2 · 3 inside the crease
 const TRIPOD = { x: 700, y: 742 };              // the phone on the desk tripod
 
 const PALC = {
@@ -139,19 +139,14 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fillStyle = 'rgba(160,175,195,0.04)';
     ctx.fillRect(s(CREASE.c) - 26 * z, sy(CEIL), 24 * z, (GY - CEIL) * z);
   }
-  // the marker line split down the middle when the wall opens
-  if (R.markerText > 0.5) {
+  // the marker line — once the wall splits open, the text folds away with it
+  if (R.markerText > 0.5 && R.crease <= 0.5) {
     ctx.save();
     ctx.translate(s(MARK.x), sy(MARK.y)); ctx.rotate(-0.012);
+    ctx.textAlign = 'center';
     ctx.font = `bold ${Math.round(30 * z)}px Arial`;
     ctx.fillStyle = '#dfe3ea';
-    if (R.crease > 0.5) {
-      ctx.textAlign = 'right'; ctx.fillText('4 CORNERS', -br * 1.2, 0);
-      ctx.textAlign = 'left'; ctx.fillText('ONLY', br * 1.2, 0);
-    } else {
-      ctx.textAlign = 'center';
-      ctx.fillText('4 CORNERS ONLY', 0, 0);
-    }
+    ctx.fillText('4 CORNERS ONLY', 0, 0);
     ctx.restore();
   }
 
@@ -266,13 +261,13 @@ function drawCopies(ctx, t, S, R, toS, toY, z) {
     ctx.beginPath(); ctx.moveTo(hp[0] - 9 * s2, hp[1] - 1 * s2); ctx.lineTo(hp[0] - 1 * s2, hp[1] - 1 * s2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(hp[0] + 2 * s2, hp[1] - 1 * s2); ctx.lineTo(hp[0] + 10 * s2, hp[1] - 1 * s2); ctx.stroke();
     ctx.restore();
-    // the label on the chest
-    ctx.font = `bold ${Math.round(24 * z)}px Arial`;
+    // the label on the chest — narrow plate, staggered to never collide
+    ctx.font = `bold ${Math.round(19 * z)}px Arial`;
     ctx.textAlign = 'center';
-    const lx = toS(COPIES[i]), ly = toY(GY - 300 * 0.62 + br);
+    const lx = toS(COPIES[i]), ly = toY(GY - 300 * 0.62 + br) - (i - 1) * 30 * z;
     const tw = ctx.measureText(`NIGHT ${i + 1}`).width;
     ctx.globalAlpha = 0.82;
-    ctx.fillStyle = 'rgba(4,6,10,0.75)'; ctx.fillRect(lx - tw / 2 - 10 * z, ly - 20 * z, tw + 20 * z, 28 * z);
+    ctx.fillStyle = 'rgba(4,6,10,0.75)'; ctx.fillRect(lx - tw / 2 - 7 * z, ly - 16 * z, tw + 14 * z, 22 * z);
     ctx.fillStyle = lit ? '#e8ecf4' : '#b9bfc9';
     ctx.fillText(`NIGHT ${i + 1}`, lx, ly);
     ctx.globalAlpha = 1;

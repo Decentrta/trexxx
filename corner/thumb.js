@@ -40,21 +40,21 @@ async function main() {
   renderFrame(ctx, T, S);
   const out = new Canvas(1280, 720); const octx = out.getContext('2d');
   // the world is ~97% black by design — lift so the figures read on mobile
-  octx.filter = 'brightness(1.9) contrast(1.02)';
+  octx.filter = 'brightness(2.05) contrast(1.04)';
   octx.drawImage(cv, 0, 0, 1280, 720);
   octx.filter = 'none';
-  const vg = octx.createRadialGradient(640, 360, 260, 640, 360, 720);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+  const vg = octx.createRadialGradient(640, 360, 320, 640, 360, 720);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.4)');
   octx.fillStyle = vg; octx.fillRect(0, 0, 1280, 720);
   // title banner — creates a question, gives away no twist
   octx.textAlign = 'center';
-  octx.font = 'bold 84px Arial';
+  octx.font = 'bold 96px Arial';
   octx.fillStyle = 'rgba(4,6,10,0.72)';
   const t1 = 'HE COUNTED 5 CORNERS';
   const w1 = octx.measureText(t1).width;
-  octx.fillRect(640 - w1 / 2 - 26, 52, w1 + 52, 104);
+  octx.fillRect(640 - w1 / 2 - 26, 44, w1 + 52, 118);
   octx.fillStyle = '#eef1f6';
-  octx.fillText(t1, 640, 126);
+  octx.fillText(t1, 640, 132);
   octx.font = 'bold 56px Arial';
   octx.fillStyle = '#ff2222';
   octx.shadowColor = 'rgba(255,34,34,0.8)'; octx.shadowBlur = 18;
