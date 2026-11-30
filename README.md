@@ -146,3 +146,22 @@ pixel-identical, probe-verified). See `chalk/README.md`.
 - `chalk/chalk.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 6:00.00
 - `chalk/player.html` — self-contained player (canvas + `__CHALKaudio`)
 - QA: sweep 0 errors · probe1 24/24 PASS · thumb probe PASS
+
+## nightshift/ — NIGHT SHIFT: 5 RULES
+
+A 5:30 procedural stickman horror film on the Midnight Error style contract:
+dark slate/charcoal `#0d1117`, cold fluorescent cyan `#a8c7db`, red only for
+danger, one navy `#1a2b4c` reserved exclusively for the Coat. Five nights,
+five rules for the night guard — *don't serve the man in the blue coat ·
+count to 10 with your eyes shut · never check CAM 04 after 3 AM · never
+answer your own voice on the intercom · don't leave before relief arrives.*
+Each rule tested, each night worse. On night five the relief guard arrives —
+it is the man in the blue coat, smiling: *"My shift is finally over."* A 6th
+rule appears in wet ink (**HE IS ALLOWED TO LEAVE NOW. YOU ARE NOT.**), the
+exit doors are welded, the guard's reflection wears the coat, the lights die
+one by one — **ERROR 0006: CYCLE RESTARTED** — and the film loops to its
+first frame (pixel-identical, probe-verified). See `nightshift/README.md`.
+
+- `nightshift/nightshift.mp4` — 1920×1080, 30 fps, h264 + AAC, exactly 5:30.00
+- `nightshift/player.html` — self-contained player (canvas + `__NSaudio`)
+- QA: sweep 0 errors · probe1 25/25 PASS · thumb probe PASS
