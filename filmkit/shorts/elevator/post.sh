@@ -15,11 +15,12 @@ ffmpeg -y -i filmkit.mp4 \
   -c:a copy \
   out_vertical.mp4
 
-echo "=== [3/4] Voice mux ==="
+echo "=== [3/4] Voice mux (PA filter + tiny echo) ==="
 if [ -f voice.mp3 ]; then
   ffmpeg -y -i out_vertical.mp4 -i voice.mp3 \
     -filter_complex "[0:a]volume=0.6[bg];\
-                     [1:a]highpass=f=80,lowpass=f=4000,\
+                     [1:a]highpass=f=300,lowpass=f=3200,\
+                          aecho=0.8:0.85:40:0.08,\
                           adelay=1500|1500,volume=0.95[v];\
                      [bg][v]amix=inputs=2:duration=first:\
                           dropout_transition=0" \

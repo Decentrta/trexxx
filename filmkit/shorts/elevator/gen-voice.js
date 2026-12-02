@@ -17,7 +17,7 @@ function loadApiKey() {
   process.exit(1);
 }
 const API_KEY = loadApiKey();
-const VOICE_ID = '21m00Tcm4TlvDq8ikWAM'; // Adam — deep male
+const VOICE_ID = 'EkK5I93UQWFDigLMpZcX';
 const MODEL_ID = 'eleven_multilingual_v2';
 
 const text = fs.readFileSync(path.join(__dirname, 'voice.txt'), 'utf8').trim();

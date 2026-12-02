@@ -20,8 +20,10 @@ const {
 
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
 function drawRoom(ctx, t, S, R, toS, toY, z) {
-  // ELEVATOR INTERIOR
-  // All props in x=780-1020 world range (visible in 608px crop).
+  // ELEVATOR INTERIOR (v2)
+  // All props in x=780-1020 world range.
+  // Door at x=970 (right). Character at x=860 (left).
+  // They do NOT overlap. Corridor is visible.
 
   // Back wall: brushed steel
   ctx.fillStyle = '#1a1f2a';
@@ -36,7 +38,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.lineTo(toS(px), toY(880));
     ctx.stroke();
   }
-  // Panel seam: horizontal (mid-wall)
+  // Panel seam: horizontal
   ctx.beginPath();
   ctx.moveTo(toS(780), toY(670));
   ctx.lineTo(toS(1020), toY(670));
@@ -59,7 +61,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillRect(toS(780), toY(440), 240 * z, 24 * z);
 
   // CEILING LIGHT + CONE
-  const lightX = 900, lightY = 452;
+  const lightX = 880, lightY = 452;
   const lightOn = (R.lamp || 0) > 0.5;
 
   if (lightOn) {
@@ -94,8 +96,8 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fillRect(toS(780), toY(464), 240 * z, toY(880) - toY(464));
   }
 
-  // FLOOR INDICATOR (the horror device)
-  const indX = 900, indY = 490;
+  // FLOOR INDICATOR (above the door, right side)
+  const indX = 970, indY = 490;
   ctx.fillStyle = '#0a0c10';
   ctx.fillRect(toS(indX - 30), toY(indY), 60 * z, 28 * z);
   ctx.strokeStyle = '#1e242d';
@@ -115,10 +117,13 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillText(indText, toS(indX), toY(indY + 22));
   ctx.textAlign = 'left';
 
-  // ELEVATOR DOORS
-  const doorOpen = (R.door || 0) > 0.5;
-  const doorX = 900, doorY = 530, doorW = 80, doorH = 320;
-  const gap = doorOpen ? 70 : 4;
+  // ELEVATOR DOORS (right side, x=970)
+  // Smooth opening over 2 seconds (t=24 to t=26)
+  const doorX = 970, doorY = 530, doorW = 80, doorH = 320;
+  let doorT = 0;
+  if (t >= 24 && t < 26) doorT = (t - 24) / 2;
+  else if (t >= 26) doorT = 1;
+  const gap = 4 + doorT * 66;
 
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 3 * z;
@@ -132,7 +137,8 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillRect(toS(doorX - doorW / 2), toY(doorY), panelW, doorH * z);
   ctx.fillRect(toS(doorX + gap / 2), toY(doorY), panelW, doorH * z);
 
-  if (gap > 10) {
+  // Corridor visible through the gap (only when gap > 20)
+  if (gap > 20) {
     ctx.fillStyle = '#050608';
     ctx.fillRect(
       toS(doorX - gap / 2), toY(doorY),
@@ -145,11 +151,11 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     cl.addColorStop(0, 'rgba(180,200,220,0.18)');
     cl.addColorStop(1, 'rgba(180,200,220,0)');
     ctx.fillStyle = cl;
-    ctx.fillRect(toS(doorX) - 40, toY(doorY + doorH * 0.4), 80, 80);
+    ctx.fillRect(toS(doorX) - 40, toY(doorY + doorH * 0.65) - 40, 80, 80);
   }
 
-  // BUTTON PANEL (left wall)
-  const bpX = 810, bpY = 620;
+  // BUTTON PANEL (left wall, x=800)
+  const bpX = 800, bpY = 620;
   ctx.fillStyle = '#1e2430';
   ctx.fillRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
   ctx.strokeStyle = '#2a3040';
