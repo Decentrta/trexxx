@@ -348,14 +348,19 @@ function drawStick(ctx, st, pose, pal, t) {
   const armB = armDraw(-1, Ls, Le, pal.dark);
   const armF = armDraw(1, Rs, Re, pal.line);
 
-  // sweat
+  // sweat — teardrop streaks flying off the head (not round dots)
   if (st.sweat > 0.05) {
-    ctx.fillStyle = 'rgba(190,220,240,0.85)';
-    for (let i = 0; i < 3; i++) {
-      const a = rnd() * TAU, d = r * (1.1 + rnd() * 0.5);
+    ctx.strokeStyle = `rgba(190,220,240,${0.85 * Math.min(1, st.sweat * 1.3)})`;
+    ctx.lineWidth = 1.7 * s; ctx.lineCap = 'round';
+    for (let i = 0; i < 2; i++) {
+      const a = -0.4 - rnd() * 2.4;
+      const d0 = r * (1.18 + rnd() * 0.4);
+      const x0 = hx + Math.cos(a) * d0, y0 = hy + Math.sin(a) * d0 - 4;
+      const ln = (3.5 + rnd() * 3.5) * s;
       ctx.beginPath();
-      ctx.arc(hx + Math.cos(a) * d, hy + Math.sin(a) * d - 4, 2.2 * s, 0, TAU);
-      ctx.fill();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0 + Math.cos(a) * ln, y0 + Math.sin(a) * ln + 1.2 * s);
+      ctx.stroke();
     }
   }
 
