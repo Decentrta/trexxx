@@ -21,12 +21,23 @@ module.exports = {
       yk: [[0, 880], [48, 880]],
       // One pose. Head turns only. No arm flailing.
       kfs: [
-        [0,  'stand', { headTurn: 0.15 }],
-        [8,  'stand', { headTurn: 0.4 }],
-        [16, 'stand', { headTurn: -0.3 }],
-        [24, 'stand', { headTurn: 0.5 }],
-        [32, 'stand', { headTurn: -0.4 }],
-        [40, 'stand', { headTurn: 0.2 }],
+        [0,    'stand',  { headTurn: 0.15 }],
+        [8,    'stand',  { headTurn: 0.4 }],
+        [16,   'stand',  { headTurn: -0.3 }],
+        [24,   'stand',  { headTurn: 0.5 }],
+        [32,   'stand',  { headTurn: -0.4 }],
+        // He ACTUALLY presses the buttons: repeated left-arm jabs at the
+        // panel (x=800, to his left). Voice seg5 runs 33.3-37.9s.
+        [33,   'reachL', { headTurn: -0.4, Ls: -80, Le: -6 }],
+        [33.9, 'stand',  { headTurn: -0.4 }],
+        [34.7, 'reachL', { headTurn: -0.4, Ls: -85, Le: -12 }],
+        [35.5, 'stand',  { headTurn: -0.4 }],
+        [36.2, 'reachL', { headTurn: -0.4, Ls: -76, Le: -2 }],
+        [36.9, 'reachL', { headTurn: -0.4, Ls: -88, Le: -15 }],
+        [37.6, 'stand',  { headTurn: -0.4 }],
+        [38.4, 'reachL', { headTurn: -0.4, Ls: -82, Le: -8 }],
+        [40,   'stand',  { headTurn: -0.35 }],
+        [44,   'stand',  { headTurn: -0.2 }],
       ],
       // Character disappears during the darkness (t=44 to t=46)
       vis: [[0, 1], [44, 1], [45, 0], [48, 0]],
