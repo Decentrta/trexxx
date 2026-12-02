@@ -12,7 +12,7 @@ module.exports = {
 
   chars: {
     hero: {
-      h: 340,
+      h: 300, // shorter than the 350-tall door: real-life ratio
       pal: 'hero',
       acc: ['hair'],
       seed: 5,

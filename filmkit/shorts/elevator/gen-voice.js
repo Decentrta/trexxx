@@ -20,11 +20,27 @@ const API_KEY = loadApiKey();
 const VOICE_ID = 'EkK5I93UQWFDigLMpZcX';
 const MODEL_ID = 'eleven_multilingual_v2';
 
-const text = fs.readFileSync(path.join(__dirname, 'voice.txt'), 'utf8').trim();
+// Narration is generated in SEGMENTS so the PA voice runs through the whole
+// 48s instead of ending at ~26s. Each segment is muxed at a fixed offset in
+// post.sh (see DELAYS there), aligned to the story beats:
+//   seg1 1.5s  intro            seg2 6.5s  no Floor Zero
+//   seg3 14.5s flicker          seg4 24.6s doors open
+//   seg5 33.3s presses buttons  seg6 42.8s light goes out
+//   seg7 45.4s he is gone
+const SEGMENTS = [
+  'Service elevator. Three forty-one AM.',
+  'The indicator reads zero. There is no Floor Zero. This building has four floors.',
+  'The indicator flickers. Zero. Minus one. Zero. He does not look at it. He does not move.',
+  'The doors open. Empty corridor. A light at the far end.',
+  'He presses every button. All of them at once. Nothing happens.',
+  'The light hums. Then it goes out.',
+  'When it comes back, he is gone.',
+];
 
-async function main() {
+async function synth(text, outFile) {
   const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
+    'https://api.elevenlabs.io/v1/text-to-speech/' +
+    VOICE_ID + '?output_format=mp3_44100_128',
     {
       method: 'POST',
       headers: {
@@ -46,14 +62,19 @@ async function main() {
 
   if (!res.ok) {
     const err = await res.text();
-    console.error('ElevenLabs API error:', res.status, err);
+    console.error('ElevenLabs error:', res.status, err);
     process.exit(1);
   }
 
   const buf = Buffer.from(await res.arrayBuffer());
-  const out = path.join(__dirname, 'voice.mp3');
-  fs.writeFileSync(out, buf);
-  console.log(`voice.mp3 written: ${(buf.length / 1024).toFixed(0)} KB`);
+  fs.writeFileSync(path.join(__dirname, outFile), buf);
+  console.log(outFile + ': ' + (buf.length / 1024).toFixed(0) + ' KB');
+}
+
+async function main() {
+  for (let i = 0; i < SEGMENTS.length; i++) {
+    await synth(SEGMENTS[i], 'voice_' + (i + 1) + '.mp3');
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

@@ -119,11 +119,11 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 
   // ELEVATOR DOORS (right side, x=970)
   // Smooth opening over 2 seconds (t=24 to t=26)
-  const doorX = 970, doorY = 530, doorW = 80, doorH = 320;
+  const doorX = 970, doorY = 530, doorW = 100, doorH = 350; // floor-to-top: real 2.1m door, character h=300 is shorter
   let doorT = 0;
   if (t >= 24 && t < 26) doorT = (t - 24) / 2;
   else if (t >= 26) doorT = 1;
-  const gap = 4 + doorT * 66;
+  const gap = 4 + doorT * 86;
 
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 3 * z;
@@ -139,19 +139,46 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 
   // Corridor visible through the gap (only when gap > 20)
   if (gap > 20) {
+    const cgX0 = toS(doorX - gap / 2), cgY0 = toY(doorY);
     ctx.fillStyle = '#050608';
-    ctx.fillRect(
-      toS(doorX - gap / 2), toY(doorY),
-      gap * z, doorH * z
-    );
+    ctx.fillRect(cgX0, cgY0, gap * z, doorH * z);
+
+    // One-point perspective: corridor floor + side walls recede to a vanishing point
+    const vpX = toS(doorX), vpY = toY(doorY + doorH * 0.55);
+    ctx.strokeStyle = 'rgba(120,140,165,0.14)';
+    ctx.lineWidth = 1.2 * z;
+    // floor edge lines
+    ctx.beginPath(); ctx.moveTo(cgX0, toY(880)); ctx.lineTo(vpX - 10 * z, vpY + 30 * z); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(doorX + gap / 2), toY(880)); ctx.lineTo(vpX + 10 * z, vpY + 30 * z); ctx.stroke();
+    // wall junction lines
+    ctx.beginPath(); ctx.moveTo(cgX0, cgY0); ctx.lineTo(vpX - 10 * z, vpY - 10 * z); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(doorX + gap / 2), cgY0); ctx.lineTo(vpX + 10 * z, vpY - 10 * z); ctx.stroke();
+    // receding floor seams
+    for (let k = 1; k <= 3; k++) {
+      const fx = 1 - k * 0.22;
+      ctx.strokeStyle = 'rgba(120,140,165,' + (0.10 - k * 0.02) + ')';
+      ctx.beginPath();
+      ctx.moveTo(vpX - (vpX - cgX0) * fx, toY(880) - (toY(880) - (vpY + 30 * z)) * fx);
+      ctx.lineTo(toS(doorX + gap / 2) + (cgX0 - toS(doorX + gap / 2)) * fx, toY(880) - (toY(880) - (vpY + 30 * z)) * fx);
+      ctx.stroke();
+    }
+
+    // Far-end glow: bigger, centered on the light source
     const cl = ctx.createRadialGradient(
-      toS(doorX), toY(doorY + doorH * 0.65), 2 * z,
-      toS(doorX), toY(doorY + doorH * 0.65), 35 * z
+      vpX, vpY, 2 * z,
+      vpX, vpY, 55 * z
     );
-    cl.addColorStop(0, 'rgba(180,200,220,0.18)');
+    cl.addColorStop(0, 'rgba(200,220,240,0.30)');
+    cl.addColorStop(0.4, 'rgba(180,200,225,0.12)');
     cl.addColorStop(1, 'rgba(180,200,220,0)');
     ctx.fillStyle = cl;
-    ctx.fillRect(toS(doorX) - 40, toY(doorY + doorH * 0.65) - 40, 80, 80);
+    ctx.fillRect(vpX - 60 * z, vpY - 60 * z, 120 * z, 120 * z);
+
+    // The light itself: a small cool fixture at the far end
+    ctx.fillStyle = 'rgba(210,230,250,0.75)';
+    ctx.beginPath();
+    ctx.arc(vpX, vpY, 2.5 * z, 0, TAU);
+    ctx.fill();
   }
 
   // BUTTON PANEL (left wall, x=800)
@@ -192,7 +219,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   // CHARACTER SHADOW
   if (S._chars && S._chars.hero) {
     const ch = S._chars.hero;
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
     ctx.ellipse(toS(ch.x + 12), toY(878), 35 * z, 7 * z, 0, 0, TAU);
     ctx.fill();

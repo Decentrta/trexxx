@@ -15,21 +15,26 @@ ffmpeg -y -i filmkit.mp4 \
   -c:a copy \
   out_vertical.mp4
 
-echo "=== [3/4] Voice mux (PA filter + tiny echo) ==="
-if [ -f voice.mp3 ]; then
-  ffmpeg -y -i out_vertical.mp4 -i voice.mp3 \
+echo "=== [3/4] Voice mux (7 segments, PA filter + echo, beat-aligned) ==="
+if [ -f voice_1.mp3 ]; then
+  ffmpeg -y -i out_vertical.mp4 \
+    -i voice_1.mp3 -i voice_2.mp3 -i voice_3.mp3 -i voice_4.mp3 \
+    -i voice_5.mp3 -i voice_6.mp3 -i voice_7.mp3 \
     -filter_complex "[0:a]volume=0.6[bg];\
-                     [1:a]highpass=f=300,lowpass=f=3200,\
-                          aecho=0.8:0.85:40:0.08,\
-                          adelay=1500|1500,volume=0.95[v];\
-                     [bg][v]amix=inputs=2:duration=first:\
-                          dropout_transition=0" \
+                     [1:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=1500|1500,volume=0.95[v1];\
+                     [2:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=6500|6500,volume=0.95[v2];\
+                     [3:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=14500|14500,volume=0.95[v3];\
+                     [4:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=24800|24800,volume=0.95[v4];\
+                     [5:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=33300|33300,volume=0.95[v5];\
+                     [6:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=42400|42400,volume=0.95[v6];\
+                     [7:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=45400|45400,volume=0.95[v7];\
+                     [bg][v1][v2][v3][v4][v5][v6][v7]amix=inputs=8:duration=first:dropout_transition=0:normalize=0" \
     -c:v copy -c:a aac -b:a 192k \
     out_final.mp4
   echo "Voice muxed."
 else
   cp out_vertical.mp4 out_final.mp4
-  echo "No voice.mp3. Procedural audio only."
+  echo "No voice segments. Procedural audio only."
 fi
 
 echo "=== [4/4] ffprobe ==="
