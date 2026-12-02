@@ -30,16 +30,18 @@ module.exports = {
         [17,   'stand',  { headTurn: -0.35, headTilt: 0.16 }],   // chin down: refuses to look
         [24,   'stand',  { headTurn: 0.5,  headTilt: -0.11 }],   // doors open: head snaps up
         [32,   'stand',  { headTurn: -0.4, headTilt: 0.05 }],
-        // He ACTUALLY presses the buttons: repeated left-arm jabs at the
-        // panel (x=800, to his left). Voice seg5 runs 33.3-37.9s.
-        [33,   'reachL', { headTurn: -0.4, headTilt: 0.08, Ls: -80, Le: -6 }],
-        [33.9, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
-        [34.7, 'reachL', { headTurn: -0.4, headTilt: 0.1, Ls: -85, Le: -12 }],
-        [35.5, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
-        [36.2, 'reachL', { headTurn: -0.4, headTilt: 0.07, Ls: -76, Le: -2 }],
-        [36.9, 'reachL', { headTurn: -0.4, headTilt: 0.12, Ls: -88, Le: -15 }],
-        [37.6, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
-        [38.4, 'reachL', { headTurn: -0.4, headTilt: 0.09, Ls: -82, Le: -8 }],
+        // He ACTUALLY presses the buttons: the hand walks DOWN the panel,
+        // one calibrated Ls/Le per button so the fingertip lands ON each
+        // button (panel x=800, buttons y=692+13i). Voice seg5 runs 33.3-37.9s.
+        [33,   'reachL', { headTurn: -0.4, headTilt: 0.08, Ls: -113, Le: 132 }], // btn1 (692)
+        [33.8, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
+        [34.6, 'reachL', { headTurn: -0.4, headTilt: 0.10, Ls: -98,  Le: 120 }], // btn2 (705)
+        [35.3, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
+        [36.0, 'reachL', { headTurn: -0.4, headTilt: 0.07, Ls: -86,  Le: 108 }], // btn3 (718)
+        [36.7, 'reachL', { headTurn: -0.4, headTilt: 0.12, Ls: -74,  Le: 93  }], // btn4 (731)
+        [37.4, 'reachL', { headTurn: -0.4, headTilt: 0.09, Ls: -59,  Le: 69  }], // btn5 (744)
+        [38.1, 'reachL', { headTurn: -0.4, headTilt: 0.12, Ls: -44,  Le: 42  }], // btn6 (757)
+        [38.8, 'reachL', { headTurn: -0.4, headTilt: 0.09, Ls: -20,  Le: -3  }], // btn7 (770, lit red)
         [40,   'stand',  { headTurn: -0.35, headTilt: 0.02 }],
         [42,   'stand',  { headTurn: -0.2, headTilt: -0.12 }],   // looks up: the light is dying
         [44,   'shock',  { headTurn: -0.15, headTilt: -0.16 }],  // blackout: flinches back

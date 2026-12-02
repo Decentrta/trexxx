@@ -181,39 +181,49 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fill();
   }
 
-  // BUTTON PANEL (left wall, x=800)
-  const bpX = 800, bpY = 620;
+  // BUTTON PANEL (left wall, x=800) — lowered so every button is inside
+  // the character's natural reach band (y 692-800), widened + buttons
+  // enlarged so all 7 read clearly on a phone.
+  const bpX = 800, bpY = 676;
   ctx.fillStyle = '#2a3240';
-  ctx.fillRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
-  ctx.strokeStyle = '#3d4759';
-  ctx.lineWidth = 1 * z;
-  ctx.strokeRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
+  ctx.fillRect(toS(bpX - 16), toY(bpY), 32 * z, 110 * z);
+  ctx.strokeStyle = '#4a556c';
+  ctx.lineWidth = 1.5 * z;
+  ctx.strokeRect(toS(bpX - 16), toY(bpY), 32 * z, 110 * z);
 
   for (let i = 0; i < 7; i++) {
-    const by = bpY + 15 + i * 18;
+    const by = bpY + 16 + i * 13;
     const isZero = (i === 6);
-    ctx.fillStyle = isZero ? '#c4463a' : '#2a3040';
+    // glow halo behind every button so the row reads as a column of lights
+    ctx.fillStyle = isZero ? 'rgba(196,70,58,0.30)' : 'rgba(110,130,165,0.14)';
     ctx.beginPath();
-    ctx.arc(toS(bpX), toY(by), 3.5 * z, 0, TAU);
+    ctx.arc(toS(bpX), toY(by), 10 * z, 0, TAU);
     ctx.fill();
+    ctx.fillStyle = isZero ? '#c4463a' : '#5d6a86';
+    ctx.beginPath();
+    ctx.arc(toS(bpX), toY(by), 5 * z, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = isZero ? '#ff8a78' : '#7d8aa6';
+    ctx.lineWidth = 1.2 * z;
+    ctx.stroke();
     if (isZero) {
       const bg = ctx.createRadialGradient(
         toS(bpX), toY(by), 1 * z,
-        toS(bpX), toY(by), 12 * z
+        toS(bpX), toY(by), 14 * z
       );
-      bg.addColorStop(0, 'rgba(196,70,58,0.35)');
+      bg.addColorStop(0, 'rgba(196,70,58,0.40)');
       bg.addColorStop(1, 'rgba(196,70,58,0)');
       ctx.fillStyle = bg;
-      ctx.fillRect(toS(bpX) - 15, toY(by) - 15, 30, 30);
+      ctx.fillRect(toS(bpX) - 16, toY(by) - 16, 32, 32);
     }
   }
 
-  // HANDRAIL (left wall)
+  // HANDRAIL (left wall, left of the button panel)
   ctx.strokeStyle = '#414c60';
   ctx.lineWidth = 4 * z;
   ctx.beginPath();
-  ctx.moveTo(toS(785), toY(700));
-  ctx.lineTo(toS(785), toY(830));
+  ctx.moveTo(toS(762), toY(700));
+  ctx.lineTo(toS(762), toY(830));
   ctx.stroke();
 
   // CHARACTER SHADOW
@@ -368,7 +378,11 @@ function renderFrame(ctx, t, S) {
     const c = Array.isArray(c0) ? { t: c0[0], txt: c0[1], d: c0[2], col: c0[3] } : c0;
     if (t >= c.t && t < c.t + c.d) {
       const a = clamp(Math.min((t - c.t) / 0.35, (c.t + c.d - t) / 0.35), 0, 1);
-      ctx.font = 'bold 40px Arial';
+      // shrink-to-fit: the vertical crop is only 608 master px wide, so the
+      // caption (plus its 26px box padding) must stay under ~550px
+      let fs = 40;
+      ctx.font = 'bold ' + fs + 'px Arial';
+      while (fs > 24 && ctx.measureText(c.txt).width > 545) { fs -= 2; ctx.font = 'bold ' + fs + 'px Arial'; }
       const tw = ctx.measureText(c.txt).width;
       // backing box so text survives daylight phones; sits at the TOP, off the body
       ctx.globalAlpha = a * 0.72;
