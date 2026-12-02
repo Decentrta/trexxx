@@ -20,41 +20,177 @@ const {
 
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
 function drawRoom(ctx, t, S, R, toS, toY, z) {
-  ctx.fillStyle = '#171b22'; ctx.fillRect(0, toY(CEIL), W, toY(GY) - toY(CEIL));
-  ctx.fillStyle = '#0d0f13'; ctx.fillRect(0, toY(GY), W, H - toY(GY));
-  // window with moonlight
-  ctx.fillStyle = '#0a0e16'; ctx.fillRect(toS(950), toY(540), 150 * z, 160 * z);
-  ctx.strokeStyle = '#232a35'; ctx.lineWidth = 3;
-  ctx.strokeRect(toS(950), toY(540), 150 * z, 160 * z);
-  ctx.strokeStyle = '#1b2029'; ctx.beginPath();
-  ctx.moveTo(toS(1025), toY(540)); ctx.lineTo(toS(1025), toY(700)); ctx.stroke();
-  if (R.lamp > 0.5) {
-    const lg = ctx.createRadialGradient(toS(1025), toY(560), 4, toS(1025), toY(560), 240 * z);
-    lg.addColorStop(0, 'rgba(225,225,180,0.14)'); lg.addColorStop(1, 'rgba(225,225,180,0)');
-    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  // ELEVATOR INTERIOR
+  // All props in x=780-1020 world range (visible in 608px crop).
+
+  // Back wall: brushed steel
+  ctx.fillStyle = '#1a1f2a';
+  ctx.fillRect(toS(780), toY(464), 240 * z, toY(880) - toY(464));
+
+  // Panel seams: vertical
+  ctx.strokeStyle = '#252b38';
+  ctx.lineWidth = 1.5 * z;
+  for (let px = 800; px <= 1000; px += 40) {
+    ctx.beginPath();
+    ctx.moveTo(toS(px), toY(464));
+    ctx.lineTo(toS(px), toY(880));
+    ctx.stroke();
   }
-  // desk
-  ctx.fillStyle = '#181d24'; ctx.fillRect(toS(300), toY(762), 260 * z, 12 * z);
-  ctx.fillStyle = '#12161c'; ctx.fillRect(toS(310), toY(774), 10 * z, 106 * z);
-  ctx.fillRect(toS(540), toY(774), 10 * z, 106 * z);
-  // desk lamp
-  ctx.strokeStyle = '#26292f'; ctx.lineWidth = 3 * z;
-  ctx.beginPath(); ctx.moveTo(toS(330), toY(762)); ctx.lineTo(toS(330), toY(700));
-  ctx.lineTo(toS(352), toY(688)); ctx.stroke();
-  if (R.lamp > 0.5) {
-    ctx.fillStyle = 'rgba(235,230,190,0.85)';
-    ctx.beginPath(); ctx.arc(toS(354), toY(690), 4.5 * z, 0, TAU); ctx.fill();
+  // Panel seam: horizontal (mid-wall)
+  ctx.beginPath();
+  ctx.moveTo(toS(780), toY(670));
+  ctx.lineTo(toS(1020), toY(670));
+  ctx.stroke();
+
+  // Floor: dark rubber
+  ctx.fillStyle = '#11151c';
+  ctx.fillRect(toS(780), toY(880), 240 * z, 120 * z);
+  ctx.strokeStyle = '#1a1f28';
+  ctx.lineWidth = 1 * z;
+  for (let py = 895; py <= 990; py += 18) {
+    ctx.beginPath();
+    ctx.moveTo(toS(780), toY(py));
+    ctx.lineTo(toS(1020), toY(py));
+    ctx.stroke();
   }
-  // chair
-  ctx.fillStyle = '#141920';
-  ctx.fillRect(toS(660), toY(830), 60 * z, 10 * z);
-  ctx.fillRect(toS(712), toY(700), 9 * z, 136 * z);
-  ctx.fillRect(toS(664), toY(840), 6 * z, 40 * z);
-  ctx.fillRect(toS(714), toY(840), 6 * z, 40 * z);
-  // door
-  ctx.fillStyle = '#221d15'; ctx.fillRect(toS(1200), toY(570), 60 * z, 310 * z);
-  ctx.strokeStyle = '#0b0906'; ctx.lineWidth = 2.4;
-  ctx.strokeRect(toS(1200), toY(570), 60 * z, 310 * z);
+
+  // Ceiling
+  ctx.fillStyle = '#141820';
+  ctx.fillRect(toS(780), toY(440), 240 * z, 24 * z);
+
+  // CEILING LIGHT + CONE
+  const lightX = 900, lightY = 452;
+  const lightOn = (R.lamp || 0) > 0.5;
+
+  if (lightOn) {
+    ctx.fillStyle = '#3a3530';
+    ctx.fillRect(toS(lightX - 18), toY(lightY - 4), 36 * z, 8 * z);
+
+    const lg = ctx.createRadialGradient(
+      toS(lightX), toY(lightY), 4 * z,
+      toS(lightX), toY(lightY), 380 * z
+    );
+    lg.addColorStop(0, 'rgba(255,225,160,0.22)');
+    lg.addColorStop(0.4, 'rgba(255,215,140,0.08)');
+    lg.addColorStop(1, 'rgba(255,200,100,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255,225,160,0.05)';
+    ctx.beginPath();
+    ctx.moveTo(toS(lightX - 12), toY(lightY));
+    ctx.lineTo(toS(lightX + 12), toY(lightY));
+    ctx.lineTo(toS(lightX + 90), toY(880));
+    ctx.lineTo(toS(lightX - 90), toY(880));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,240,200,0.85)';
+    ctx.beginPath();
+    ctx.arc(toS(lightX), toY(lightY + 6), 4 * z, 0, TAU);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(toS(780), toY(464), 240 * z, toY(880) - toY(464));
+  }
+
+  // FLOOR INDICATOR (the horror device)
+  const indX = 900, indY = 490;
+  ctx.fillStyle = '#0a0c10';
+  ctx.fillRect(toS(indX - 30), toY(indY), 60 * z, 28 * z);
+  ctx.strokeStyle = '#1e242d';
+  ctx.lineWidth = 1.5 * z;
+  ctx.strokeRect(toS(indX - 30), toY(indY), 60 * z, 28 * z);
+
+  const flickerPhase = Math.floor(t * 3);
+  let indText = '0';
+  let indColor = '#c4463a';
+  if (t >= 14 && t < 18) {
+    indText = (flickerPhase % 2 === 0) ? '0' : '-1';
+    indColor = (flickerPhase % 2 === 0) ? '#c4463a' : '#ff4444';
+  }
+  ctx.fillStyle = indColor;
+  ctx.font = 'bold ' + (20 * z) + 'px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(indText, toS(indX), toY(indY + 22));
+  ctx.textAlign = 'left';
+
+  // ELEVATOR DOORS
+  const doorOpen = (R.door || 0) > 0.5;
+  const doorX = 900, doorY = 530, doorW = 80, doorH = 320;
+  const gap = doorOpen ? 70 : 4;
+
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 3 * z;
+  ctx.strokeRect(
+    toS(doorX - doorW / 2 - 6), toY(doorY),
+    (doorW + 12) * z, doorH * z
+  );
+
+  const panelW = Math.max(1, (doorW / 2 - gap / 2) * z);
+  ctx.fillStyle = '#222835';
+  ctx.fillRect(toS(doorX - doorW / 2), toY(doorY), panelW, doorH * z);
+  ctx.fillRect(toS(doorX + gap / 2), toY(doorY), panelW, doorH * z);
+
+  if (gap > 10) {
+    ctx.fillStyle = '#050608';
+    ctx.fillRect(
+      toS(doorX - gap / 2), toY(doorY),
+      gap * z, doorH * z
+    );
+    const cl = ctx.createRadialGradient(
+      toS(doorX), toY(doorY + doorH * 0.65), 2 * z,
+      toS(doorX), toY(doorY + doorH * 0.65), 35 * z
+    );
+    cl.addColorStop(0, 'rgba(180,200,220,0.18)');
+    cl.addColorStop(1, 'rgba(180,200,220,0)');
+    ctx.fillStyle = cl;
+    ctx.fillRect(toS(doorX) - 40, toY(doorY + doorH * 0.4), 80, 80);
+  }
+
+  // BUTTON PANEL (left wall)
+  const bpX = 810, bpY = 620;
+  ctx.fillStyle = '#1e2430';
+  ctx.fillRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 1 * z;
+  ctx.strokeRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
+
+  for (let i = 0; i < 7; i++) {
+    const by = bpY + 15 + i * 18;
+    const isZero = (i === 6);
+    ctx.fillStyle = isZero ? '#c4463a' : '#2a3040';
+    ctx.beginPath();
+    ctx.arc(toS(bpX), toY(by), 3.5 * z, 0, TAU);
+    ctx.fill();
+    if (isZero) {
+      const bg = ctx.createRadialGradient(
+        toS(bpX), toY(by), 1 * z,
+        toS(bpX), toY(by), 12 * z
+      );
+      bg.addColorStop(0, 'rgba(196,70,58,0.35)');
+      bg.addColorStop(1, 'rgba(196,70,58,0)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(toS(bpX) - 15, toY(by) - 15, 30, 30);
+    }
+  }
+
+  // HANDRAIL (left wall)
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 4 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(785), toY(700));
+  ctx.lineTo(toS(785), toY(830));
+  ctx.stroke();
+
+  // CHARACTER SHADOW
+  if (S._chars && S._chars.hero) {
+    const ch = S._chars.hero;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(toS(ch.x + 12), toY(878), 35 * z, 7 * z, 0, 0, TAU);
+    ctx.fill();
+  }
 }
 
 // ── generic handheld-prop helper (uses the rig's hand debug points) ──

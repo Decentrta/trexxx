@@ -144,7 +144,7 @@ function drawStick(ctx, st, pose, pal, t) {
   const hipY = lerp(-(150 * s) * cr, -pose.hipDrop * s, sitW);
   const neckY = hipY - 80 * s * cr + breathe;
   const headY = neckY - 44 * s * cr;
-  const r = 32 * s;
+  const r = 40 * s;
   const shW = 10 * s, hipW = 10 * s;
   const UL = 56 * s, FA = 52 * s, TH = 78 * s, SH = 70 * s;
 
@@ -250,7 +250,7 @@ function drawStick(ctx, st, pose, pal, t) {
       foot = [lerp(foot[0], gf[0], gaitW), lerp(foot[1], gf[1], gaitW)];
     }
     ctx.strokeStyle = side > 0 ? pal.line : pal.dark;
-    ctx.lineWidth = 7 * s;
+    ctx.lineWidth = 11.5 * s;
     ctx.beginPath();
     ctx.moveTo(hp[0], hp[1]); ctx.lineTo(knee[0], knee[1]); ctx.lineTo(foot[0], foot[1]);
     ctx.stroke();
@@ -259,8 +259,20 @@ function drawStick(ctx, st, pose, pal, t) {
   const legB = legDraw(-1);
   const legF = legDraw(1);
 
+  // Joint dots: knees + hip
+  ctx.fillStyle = pal.line;
+  ctx.beginPath();
+  ctx.arc(legB.knee[0], legB.knee[1], 4 * s, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(legF.knee[0], legF.knee[1], 4 * s, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, hipY, 5 * s, 0, TAU);
+  ctx.fill();
+
   // torso
-  ctx.strokeStyle = pal.line; ctx.lineWidth = 8.5 * s;
+  ctx.strokeStyle = pal.line; ctx.lineWidth = 12 * s;
   ctx.beginPath(); ctx.moveTo(0, hipY); ctx.lineTo(0, neckY); ctx.stroke();
   // shoulders hint
   ctx.lineWidth = 6 * s;
@@ -339,7 +351,7 @@ function drawStick(ctx, st, pose, pal, t) {
     const sh = [side * shW, neckY + 8 * s];
     const el = [sh[0] + Math.sin(d2r(aS)) * UL, sh[1] + Math.cos(d2r(aS)) * UL];
     const ha = [el[0] + Math.sin(d2r(aS + aE)) * FA, el[1] + Math.cos(d2r(aS + aE)) * FA];
-    ctx.strokeStyle = col; ctx.lineWidth = 6.5 * s;
+    ctx.strokeStyle = col; ctx.lineWidth = 11 * s;
     ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.lineTo(ha[0], ha[1]); ctx.stroke();
     return { sh, el, ha };
   };
@@ -351,6 +363,29 @@ function drawStick(ctx, st, pose, pal, t) {
   let Re = pose.Re + jD;
   const armB = armDraw(-1, Ls, Le, pal.dark);
   const armF = armDraw(1, Rs, Re, pal.line);
+
+  // Joint dots: elbows + hands
+  ctx.fillStyle = pal.line;
+  ctx.beginPath();
+  ctx.arc(armB.el[0], armB.el[1], 3.5 * s, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(armF.el[0], armF.el[1], 3.5 * s, 0, TAU);
+  ctx.fill();
+  // Hands
+  ctx.beginPath();
+  ctx.arc(armB.ha[0], armB.ha[1], 4.5 * s, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(armF.ha[0], armF.ha[1], 4.5 * s, 0, TAU);
+  ctx.fill();
+  // Feet
+  ctx.beginPath();
+  ctx.ellipse(legB.foot[0], legB.foot[1], 6 * s, 3 * s, 0, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(legF.foot[0], legF.foot[1], 6 * s, 3 * s, 0, 0, TAU);
+  ctx.fill();
 
   // sweat — teardrop streaks flying off the head (not round dots)
   if (st.sweat > 0.05) {
