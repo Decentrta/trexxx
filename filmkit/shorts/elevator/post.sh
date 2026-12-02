@@ -10,10 +10,12 @@ echo "=== [2/4] Vertical crop + retro grade ==="
 ffmpeg -y -i filmkit.mp4 \
   -vf "crop=608:1080:(iw-608)/2:0,\
        scale=1080:1920:flags=lanczos,\
+       eq=brightness=0.10:contrast=1.15:gamma=1.40,\
+       colorbalance=rs=0.02:bs=-0.03,\
        rgbashift=rh=2:bh=-2,\
-       drawgrid=w=iw:h=4:t=1:c=black@0.08,\
-       noise=alls=5:allf=t+u,\
-       eq=contrast=1.06:brightness=-0.02" \
+       drawgrid=w=iw:h=4:t=1:c=black@0.04,\
+       noise=alls=2:allf=t+u,\
+       colorlevels=rimin=0.04:gimin=0.04:bimin=0.04" \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
   -c:a copy \
   out_vertical_retro.mp4

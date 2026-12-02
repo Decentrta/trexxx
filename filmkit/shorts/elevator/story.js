@@ -11,12 +11,16 @@ module.exports = {
 
   chars: {
     hero: {
-      h: 280, pal: 'hero', acc: ['hair'], seed: 5,
-      xk: [[0, 900], [12, 870], [24, 920], [36, 880], [48, 900]],
+      h: 340, pal: 'hero', acc: ['hair'], seed: 5,
+      xk: [[0, 900], [48, 900]],
       yk: [[0, 880], [48, 880]],
       kfs: [
-        [0, 'stand'], [8, 'walk'], [12, 'stare'], [18, 'stand'],
-        [24, 'shock'], [30, 'cower'], [38, 'stare'], [48, 'frozen'],
+        [0,  'stand', { headTurn: 0.15 }],
+        [8,  'stand', { headTurn: 0.35 }],
+        [16, 'stand', { headTurn: -0.2 }],
+        [24, 'stand', { headTurn: 0.45 }],
+        [32, 'stand', { headTurn: -0.35 }],
+        [40, 'stand', { headTurn: 0.2 }],
       ],
       vis: [[0, 1]],
       sweat: [[0, 0], [24, 0.3], [32, 0.8], [40, 0.6], [48, 0.9]],
@@ -27,6 +31,8 @@ module.exports = {
   scene: [[0, 0]],
 
   flags: {
+    lamp: [[0, 1]],
+    gear: [[0, 1]],
     door: [[0, 0], [24, 1], [48, 1]],
   },
 
