@@ -9,7 +9,7 @@ echo "=== [2/4] Crop to vertical + light grade ==="
 ffmpeg -y -i filmkit.mp4 \
   -vf "crop=608:1080:(iw-608)/2:0,\
        scale=1080:1920:flags=lanczos,\
-       eq=brightness=0.04:contrast=1.08:gamma=1.25,\
+       eq=brightness=0.06:contrast=1.10:gamma=1.32,\
        unsharp=5:5:0.3:5:5:0.0" \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
   -c:a copy \

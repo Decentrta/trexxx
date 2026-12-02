@@ -25,14 +25,14 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   // Door at x=970 (right). Character at x=860 (left).
   // They do NOT overlap. Corridor is visible.
 
-  // Back wall: brushed steel
-  ctx.fillStyle = '#1a1f2a';
-  ctx.fillRect(toS(780), toY(464), 240 * z, toY(880) - toY(464));
+  // Back wall: brushed steel (extended past frame so no set edge shows)
+  ctx.fillStyle = '#2a3140';
+  ctx.fillRect(toS(500), toY(464), 800 * z, toY(880) - toY(464));
 
   // Panel seams: vertical
-  ctx.strokeStyle = '#252b38';
+  ctx.strokeStyle = '#3a4353';
   ctx.lineWidth = 1.5 * z;
-  for (let px = 800; px <= 1000; px += 40) {
+  for (let px = 560; px <= 1240; px += 40) {
     ctx.beginPath();
     ctx.moveTo(toS(px), toY(464));
     ctx.lineTo(toS(px), toY(880));
@@ -40,25 +40,25 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   }
   // Panel seam: horizontal
   ctx.beginPath();
-  ctx.moveTo(toS(780), toY(670));
-  ctx.lineTo(toS(1020), toY(670));
+  ctx.moveTo(toS(500), toY(670));
+  ctx.lineTo(toS(1300), toY(670));
   ctx.stroke();
 
-  // Floor: dark rubber
-  ctx.fillStyle = '#11151c';
-  ctx.fillRect(toS(780), toY(880), 240 * z, 120 * z);
-  ctx.strokeStyle = '#1a1f28';
+  // Floor: dark rubber (extended)
+  ctx.fillStyle = '#1d232e';
+  ctx.fillRect(toS(500), toY(880), 800 * z, 120 * z);
+  ctx.strokeStyle = '#2a3140';
   ctx.lineWidth = 1 * z;
   for (let py = 895; py <= 990; py += 18) {
     ctx.beginPath();
-    ctx.moveTo(toS(780), toY(py));
-    ctx.lineTo(toS(1020), toY(py));
+    ctx.moveTo(toS(500), toY(py));
+    ctx.lineTo(toS(1300), toY(py));
     ctx.stroke();
   }
 
-  // Ceiling
-  ctx.fillStyle = '#141820';
-  ctx.fillRect(toS(780), toY(440), 240 * z, 24 * z);
+  // Ceiling (extended)
+  ctx.fillStyle = '#1e2530';
+  ctx.fillRect(toS(500), toY(440), 800 * z, 24 * z);
 
   // CEILING LIGHT + CONE
   const lightX = 880, lightY = 452;
@@ -72,13 +72,13 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       toS(lightX), toY(lightY), 4 * z,
       toS(lightX), toY(lightY), 380 * z
     );
-    lg.addColorStop(0, 'rgba(255,225,160,0.22)');
-    lg.addColorStop(0.4, 'rgba(255,215,140,0.08)');
+    lg.addColorStop(0, 'rgba(255,228,165,0.34)');
+    lg.addColorStop(0.4, 'rgba(255,218,145,0.13)');
     lg.addColorStop(1, 'rgba(255,200,100,0)');
     ctx.fillStyle = lg;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = 'rgba(255,225,160,0.05)';
+    ctx.fillStyle = 'rgba(255,225,160,0.09)';
     ctx.beginPath();
     ctx.moveTo(toS(lightX - 12), toY(lightY));
     ctx.lineTo(toS(lightX + 12), toY(lightY));
@@ -93,7 +93,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fill();
   } else {
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.fillRect(toS(780), toY(464), 240 * z, toY(880) - toY(464));
+    ctx.fillRect(toS(500), toY(464), 800 * z, toY(880) - toY(464));
   }
 
   // FLOOR INDICATOR (above the door, right side)
@@ -125,7 +125,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   else if (t >= 26) doorT = 1;
   const gap = 4 + doorT * 86;
 
-  ctx.strokeStyle = '#2a3040';
+  ctx.strokeStyle = '#3d4759';
   ctx.lineWidth = 3 * z;
   ctx.strokeRect(
     toS(doorX - doorW / 2 - 6), toY(doorY),
@@ -133,7 +133,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   );
 
   const panelW = Math.max(1, (doorW / 2 - gap / 2) * z);
-  ctx.fillStyle = '#222835';
+  ctx.fillStyle = '#2f3745';
   ctx.fillRect(toS(doorX - doorW / 2), toY(doorY), panelW, doorH * z);
   ctx.fillRect(toS(doorX + gap / 2), toY(doorY), panelW, doorH * z);
 
@@ -168,8 +168,8 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       vpX, vpY, 2 * z,
       vpX, vpY, 55 * z
     );
-    cl.addColorStop(0, 'rgba(200,220,240,0.30)');
-    cl.addColorStop(0.4, 'rgba(180,200,225,0.12)');
+    cl.addColorStop(0, 'rgba(205,225,245,0.45)');
+    cl.addColorStop(0.4, 'rgba(185,205,230,0.18)');
     cl.addColorStop(1, 'rgba(180,200,220,0)');
     ctx.fillStyle = cl;
     ctx.fillRect(vpX - 60 * z, vpY - 60 * z, 120 * z, 120 * z);
@@ -183,9 +183,9 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 
   // BUTTON PANEL (left wall, x=800)
   const bpX = 800, bpY = 620;
-  ctx.fillStyle = '#1e2430';
+  ctx.fillStyle = '#2a3240';
   ctx.fillRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
-  ctx.strokeStyle = '#2a3040';
+  ctx.strokeStyle = '#3d4759';
   ctx.lineWidth = 1 * z;
   ctx.strokeRect(toS(bpX - 10), toY(bpY), 20 * z, 140 * z);
 
@@ -209,7 +209,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   }
 
   // HANDRAIL (left wall)
-  ctx.strokeStyle = '#2a3040';
+  ctx.strokeStyle = '#414c60';
   ctx.lineWidth = 4 * z;
   ctx.beginPath();
   ctx.moveTo(toS(785), toY(700));
@@ -235,6 +235,22 @@ function drawProps(ctx, t, S, R, toS, toY, z) {
     ctx.fillStyle = '#2c313a'; ctx.fillRect(rx - 5 * z, ry, 10 * z, 24 * z);
     ctx.fillStyle = 'rgba(235,240,220,0.75)';
     ctx.beginPath(); ctx.arc(rx, ry, 4.4 * z, 0, TAU); ctx.fill();
+  }
+}
+
+function drawForeground(ctx, t) {
+  // Dust motes drifting PAST the camera (parallax faster than the set)
+  const rnd2 = mulberry32(777);
+  ctx.fillStyle = 'rgba(205,220,240,0.14)';
+  for (let i = 0; i < 30; i++) {
+    const bx = rnd2() * 1920, by0 = rnd2() * 1080;
+    const sp = 10 + rnd2() * 26;
+    const par = 1.3 + rnd2() * 1.7;
+    const y = (by0 + t * sp) % 1080;
+    const x = (bx + t * sp * par * 0.45) % 1920;
+    ctx.beginPath();
+    ctx.arc(x, y, (1 + rnd2() * 2.2) * 1.5, 0, TAU);
+    ctx.fill();
   }
 }
 
@@ -345,17 +361,23 @@ function renderFrame(ctx, t, S) {
       ctx.fillRect(0, 0, W, H);
     }
   }
+  drawForeground(ctx, t);
   // captions: [t, txt, d, col]
   ctx.textAlign = 'center';
   for (const c0 of S.captions || []) {
     const c = Array.isArray(c0) ? { t: c0[0], txt: c0[1], d: c0[2], col: c0[3] } : c0;
     if (t >= c.t && t < c.t + c.d) {
       const a = clamp(Math.min((t - c.t) / 0.35, (c.t + c.d - t) / 0.35), 0, 1);
-      ctx.font = '26px Arial';
-      ctx.fillStyle = c.col || '#cfd4c9';
-      ctx.globalAlpha = a * 0.92;
+      ctx.font = 'bold 40px Arial';
+      const tw = ctx.measureText(c.txt).width;
+      // backing box so text survives daylight phones; sits at the TOP, off the body
+      ctx.globalAlpha = a * 0.72;
+      ctx.fillStyle = 'rgba(4,6,10,0.78)';
+      ctx.fillRect(960 - tw / 2 - 26, 96, tw + 52, 64);
+      ctx.globalAlpha = a * 0.98;
+      ctx.fillStyle = c.col || '#e8e4d6';
       ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
-      ctx.fillText(c.txt, 960, 1006);
+      ctx.fillText(c.txt, 960, 142);
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
   }

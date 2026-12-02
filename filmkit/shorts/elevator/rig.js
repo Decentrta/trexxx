@@ -124,7 +124,7 @@ function poseAt(kfs, t) {
 
 // ── palettes ────────────────────────────────────────────────────────────
 const PAL = {
-  hero:     { line: '#d6d2c4', dark: '#8f8c80', face: '#15171d', blush: null },
+  hero:     { line: '#f7f3e6', dark: '#c2beb0', face: '#15171d', blush: null },
   keeper:   { line: '#cfc8b4', dark: '#8a8474', face: '#15171d', blush: null },
   chan:     { line: '#b9b4ac', dark: '#7d786f', face: '#15171d', blush: null },
   chan2:    { line: '#c8cdd2', dark: '#8b949c', face: '#15171d', blush: null },

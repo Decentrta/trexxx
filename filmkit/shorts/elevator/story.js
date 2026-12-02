@@ -21,23 +21,30 @@ module.exports = {
       yk: [[0, 880], [48, 880]],
       // One pose. Head turns only. No arm flailing.
       kfs: [
-        [0,    'stand',  { headTurn: 0.15 }],
-        [8,    'stand',  { headTurn: 0.4 }],
-        [16,   'stand',  { headTurn: -0.3 }],
-        [24,   'stand',  { headTurn: 0.5 }],
-        [32,   'stand',  { headTurn: -0.4 }],
+        // Expression beats: headTilt/headTurn change every few seconds,
+        // sharply at the flicker and the blackout.
+        [0,    'stand',  { headTurn: 0.15, headTilt: 0.03 }],
+        [8,    'stand',  { headTurn: 0.4,  headTilt: -0.07 }],   // looks UP at the indicator
+        [14,   'stand',  { headTurn: -0.1, headTilt: 0.12 }],    // flicker: flinch, head drops
+        [15,   'stand',  { headTurn: -0.3, headTilt: -0.09 }],   // quick glance
+        [17,   'stand',  { headTurn: -0.35, headTilt: 0.16 }],   // chin down: refuses to look
+        [24,   'stand',  { headTurn: 0.5,  headTilt: -0.11 }],   // doors open: head snaps up
+        [32,   'stand',  { headTurn: -0.4, headTilt: 0.05 }],
         // He ACTUALLY presses the buttons: repeated left-arm jabs at the
         // panel (x=800, to his left). Voice seg5 runs 33.3-37.9s.
-        [33,   'reachL', { headTurn: -0.4, Ls: -80, Le: -6 }],
-        [33.9, 'stand',  { headTurn: -0.4 }],
-        [34.7, 'reachL', { headTurn: -0.4, Ls: -85, Le: -12 }],
-        [35.5, 'stand',  { headTurn: -0.4 }],
-        [36.2, 'reachL', { headTurn: -0.4, Ls: -76, Le: -2 }],
-        [36.9, 'reachL', { headTurn: -0.4, Ls: -88, Le: -15 }],
-        [37.6, 'stand',  { headTurn: -0.4 }],
-        [38.4, 'reachL', { headTurn: -0.4, Ls: -82, Le: -8 }],
-        [40,   'stand',  { headTurn: -0.35 }],
-        [44,   'stand',  { headTurn: -0.2 }],
+        [33,   'reachL', { headTurn: -0.4, headTilt: 0.08, Ls: -80, Le: -6 }],
+        [33.9, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
+        [34.7, 'reachL', { headTurn: -0.4, headTilt: 0.1, Ls: -85, Le: -12 }],
+        [35.5, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
+        [36.2, 'reachL', { headTurn: -0.4, headTilt: 0.07, Ls: -76, Le: -2 }],
+        [36.9, 'reachL', { headTurn: -0.4, headTilt: 0.12, Ls: -88, Le: -15 }],
+        [37.6, 'stand',  { headTurn: -0.4, headTilt: 0.05 }],
+        [38.4, 'reachL', { headTurn: -0.4, headTilt: 0.09, Ls: -82, Le: -8 }],
+        [40,   'stand',  { headTurn: -0.35, headTilt: 0.02 }],
+        [42,   'stand',  { headTurn: -0.2, headTilt: -0.12 }],   // looks up: the light is dying
+        [44,   'shock',  { headTurn: -0.15, headTilt: -0.16 }],  // blackout: flinches back
+        [44.7, 'frozen', { headTurn: -0.1 }],                    // frozen in the dark
+        [46,   'frozen', { headTurn: -0.1 }],
       ],
       // Character disappears during the darkness (t=44 to t=46)
       vis: [[0, 1], [44, 1], [45, 0], [48, 0]],
@@ -54,20 +61,22 @@ module.exports = {
   },
 
   // 13 shots. Camera pans RIGHT toward the door at t=24-28.
+  // Tighter framing: character + elevator fill the frame, feet never cropped.
+  // Rule: cy >= 880 - 495/z keeps feet above the bottom edge at zoom z.
   shots: [
-    [0,  860, 560, 1.5],
-    [4,  840, 580, 1.3],
-    [8,  860, 540, 1.6],
-    [12, 820, 600, 1.2],
-    [16, 860, 560, 1.5],
-    [20, 900, 550, 1.4],
-    [24, 920, 600, 1.2],
-    [28, 970, 580, 1.5],
-    [32, 860, 580, 1.2],
-    [36, 900, 550, 1.5],
-    [40, 860, 570, 1.4],
-    [44, 900, 600, 1.1],
-    [46, 900, 580, 1.3],
+    [0,  900, 640, 1.8],
+    [4,  880, 650, 1.7],
+    [8,  910, 630, 1.9],
+    [12, 870, 660, 1.6],
+    [16, 910, 640, 1.8],
+    [20, 920, 650, 1.7],
+    [24, 930, 660, 1.6],
+    [28, 960, 640, 1.8],
+    [32, 870, 660, 1.6],
+    [36, 880, 650, 1.7],
+    [40, 900, 640, 1.8],
+    [44, 920, 660, 1.6],
+    [46, 910, 650, 1.8],
   ],
 
   captions: [
