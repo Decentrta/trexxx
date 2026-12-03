@@ -60,6 +60,7 @@ module.exports = {
   flags: {
     lamp: [[0, 1], [44, 0], [46, 1]],
     door: [[0, 0], [24, 1], [48, 1]],
+    gear: [[0, 1]],
   },
 
   // 13 shots. Camera pans RIGHT toward the door at t=24-28.

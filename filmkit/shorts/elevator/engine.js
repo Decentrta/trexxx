@@ -20,13 +20,20 @@ const {
 
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
 function drawRoom(ctx, t, S, R, toS, toY, z) {
-  // ELEVATOR INTERIOR (v2)
-  // All props in x=780-1020 world range.
-  // Door at x=970 (right). Character at x=860 (left).
-  // They do NOT overlap. Corridor is visible.
+  // ELEVATOR INTERIOR — 2.5D pass
+  // Depth model: gradient back wall + receding side walls + ambient
+  // occlusion seams + directional light from the ceiling lamp.
+  const camX = (S._dbg && S._dbg.cam) ? S._dbg.cam.cx : 900;
+  // side-wall junctions, clamped so they never swallow the panel/door
+  const jL = Math.min(camX - 185, 772), jR = Math.max(camX + 185, 1035);
 
-  // Back wall: brushed steel (extended past frame so no set edge shows)
-  ctx.fillStyle = '#2a3140';
+  // BACK WALL — vertical gradient (lit band mid-wall, dark at top/bottom)
+  const bwg = ctx.createLinearGradient(0, toY(464), 0, toY(880));
+  bwg.addColorStop(0, '#1c222e');
+  bwg.addColorStop(0.35, '#2f3745');
+  bwg.addColorStop(0.75, '#2a3140');
+  bwg.addColorStop(1, '#151a24');
+  ctx.fillStyle = bwg;
   ctx.fillRect(toS(500), toY(464), 800 * z, toY(880) - toY(464));
 
   // Panel seams: vertical
@@ -60,6 +67,49 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillStyle = '#1e2530';
   ctx.fillRect(toS(500), toY(440), 800 * z, 24 * z);
 
+  // SIDE WALLS — receding planes that close the box (the core 2.5D cue):
+  // darker toward the camera, lighter at the back-wall junction.
+  const lwg = ctx.createLinearGradient(toS(jL), 0, 0, 0);
+  lwg.addColorStop(0, '#262e3c');
+  lwg.addColorStop(1, '#0c0f16');
+  ctx.fillStyle = lwg;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(toS(jL), toY(464));
+  ctx.lineTo(toS(jL), toY(880));
+  ctx.lineTo(0, 1080);
+  ctx.closePath();
+  ctx.fill();
+  const rwg = ctx.createLinearGradient(toS(jR), 0, 1920, 0);
+  rwg.addColorStop(0, '#262e3c');
+  rwg.addColorStop(1, '#0c0f16');
+  ctx.fillStyle = rwg;
+  ctx.beginPath();
+  ctx.moveTo(1920, 0);
+  ctx.lineTo(toS(jR), toY(464));
+  ctx.lineTo(toS(jR), toY(880));
+  ctx.lineTo(1920, 1080);
+  ctx.closePath();
+  ctx.fill();
+
+  // Junction seams: lit vertical edges where side walls meet the back wall
+  ctx.strokeStyle = 'rgba(140,160,190,0.22)';
+  ctx.lineWidth = 2 * z;
+  ctx.beginPath(); ctx.moveTo(toS(jL), toY(464)); ctx.lineTo(toS(jL), toY(880)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(jR), toY(464)); ctx.lineTo(toS(jR), toY(880)); ctx.stroke();
+
+  // AMBIENT OCCLUSION — dark contact seams (wall/floor + wall/ceiling)
+  let ao = ctx.createLinearGradient(0, toY(880), 0, toY(880) - 46 * z);
+  ao.addColorStop(0, 'rgba(0,0,0,0.55)');
+  ao.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ao;
+  ctx.fillRect(toS(500), toY(880) - 46 * z, 800 * z, 46 * z);
+  ao = ctx.createLinearGradient(0, toY(464), 0, toY(464) + 34 * z);
+  ao.addColorStop(0, 'rgba(0,0,0,0.45)');
+  ao.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ao;
+  ctx.fillRect(toS(500), toY(464), 800 * z, 34 * z);
+
   // CEILING LIGHT + CONE
   const lightX = 880, lightY = 452;
   const lightOn = (R.lamp || 0) > 0.5;
@@ -91,18 +141,33 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.beginPath();
     ctx.arc(toS(lightX), toY(lightY + 6), 4 * z, 0, TAU);
     ctx.fill();
+
+    // light pool on the rubber floor (2.5D contact of the cone)
+    const pool = ctx.createRadialGradient(toS(lightX), toY(908), 4 * z, toS(lightX), toY(908), 150 * z);
+    pool.addColorStop(0, 'rgba(255,220,150,0.17)');
+    pool.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.save();
+    ctx.translate(toS(lightX), toY(908)); ctx.scale(1, 0.3); ctx.translate(-toS(lightX), -toY(908));
+    ctx.fillStyle = pool;
+    ctx.fillRect(toS(lightX) - 160 * z, toY(908) - 160 * z, 320 * z, 320 * z);
+    ctx.restore();
   } else {
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(toS(500), toY(464), 800 * z, toY(880) - toY(464));
   }
 
-  // FLOOR INDICATOR (above the door, right side)
+  // FLOOR INDICATOR (above the door, right side) — bevelled housing
   const indX = 970, indY = 490;
-  ctx.fillStyle = '#0a0c10';
+  const ig = ctx.createLinearGradient(0, toY(indY), 0, toY(indY + 28));
+  ig.addColorStop(0, '#161b24');
+  ig.addColorStop(1, '#07090d');
+  ctx.fillStyle = ig;
   ctx.fillRect(toS(indX - 30), toY(indY), 60 * z, 28 * z);
   ctx.strokeStyle = '#1e242d';
   ctx.lineWidth = 1.5 * z;
   ctx.strokeRect(toS(indX - 30), toY(indY), 60 * z, 28 * z);
+  ctx.fillStyle = 'rgba(190,205,230,0.18)';
+  ctx.fillRect(toS(indX - 30), toY(indY), 60 * z, 1.5 * z);
 
   const flickerPhase = Math.floor(t * 3);
   let indText = '0';
@@ -133,9 +198,17 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   );
 
   const panelW = Math.max(1, (doorW / 2 - gap / 2) * z);
-  ctx.fillStyle = '#2f3745';
+  // door panels: vertical gradient + lit leading edges (2.5D metal)
+  const dg = ctx.createLinearGradient(0, toY(doorY), 0, toY(doorY + doorH));
+  dg.addColorStop(0, '#3b4453');
+  dg.addColorStop(0.5, '#2f3745');
+  dg.addColorStop(1, '#222935');
+  ctx.fillStyle = dg;
   ctx.fillRect(toS(doorX - doorW / 2), toY(doorY), panelW, doorH * z);
   ctx.fillRect(toS(doorX + gap / 2), toY(doorY), panelW, doorH * z);
+  ctx.fillStyle = 'rgba(175,195,220,0.32)';
+  ctx.fillRect(toS(doorX - gap / 2) - 2.5 * z, toY(doorY), 2.5 * z, doorH * z);
+  ctx.fillRect(toS(doorX + gap / 2), toY(doorY), 2.5 * z, doorH * z);
 
   // Corridor visible through the gap (only when gap > 20)
   if (gap > 20) {
@@ -179,17 +252,42 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.beginPath();
     ctx.arc(vpX, vpY, 2.5 * z, 0, TAU);
     ctx.fill();
+
+    // inner shadow on the door reveal (depth of the doorway)
+    const shL = ctx.createLinearGradient(cgX0, 0, cgX0 + 15 * z, 0);
+    shL.addColorStop(0, 'rgba(0,0,0,0.6)');
+    shL.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shL;
+    ctx.fillRect(cgX0, cgY0, 15 * z, doorH * z);
+    const shR = ctx.createLinearGradient(cgX0 + gap * z, 0, cgX0 + gap * z - 15 * z, 0);
+    shR.addColorStop(0, 'rgba(0,0,0,0.6)');
+    shR.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shR;
+    ctx.fillRect(cgX0 + gap * z - 15 * z, cgY0, 15 * z, doorH * z);
+
+    // threshold shadow on the floor in front of the open door
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(toS(doorX), toY(886), (gap / 2 + 14) * z, 6 * z, 0, 0, TAU);
+    ctx.fill();
   }
 
   // BUTTON PANEL (left wall, x=800) — lowered so every button is inside
   // the character's natural reach band (y 692-800), widened + buttons
   // enlarged so all 7 read clearly on a phone.
   const bpX = 800, bpY = 676;
-  ctx.fillStyle = '#2a3240';
+  const bpg = ctx.createLinearGradient(toS(bpX - 16), 0, toS(bpX + 16), 0);
+  bpg.addColorStop(0, '#343d4d');
+  bpg.addColorStop(1, '#222935');
+  ctx.fillStyle = bpg;
   ctx.fillRect(toS(bpX - 16), toY(bpY), 32 * z, 110 * z);
-  ctx.strokeStyle = '#4a556c';
-  ctx.lineWidth = 1.5 * z;
-  ctx.strokeRect(toS(bpX - 16), toY(bpY), 32 * z, 110 * z);
+  // bevel: top/left highlight, bottom/right shadow
+  ctx.fillStyle = 'rgba(190,205,230,0.28)';
+  ctx.fillRect(toS(bpX - 16), toY(bpY), 32 * z, 1.5 * z);
+  ctx.fillRect(toS(bpX - 16), toY(bpY), 1.5 * z, 110 * z);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(toS(bpX - 16), toY(bpY + 110) - 1.5 * z, 32 * z, 1.5 * z);
+  ctx.fillRect(toS(bpX + 16) - 1.5 * z, toY(bpY), 1.5 * z, 110 * z);
 
   for (let i = 0; i < 7; i++) {
     const by = bpY + 16 + i * 13;
@@ -206,6 +304,11 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.strokeStyle = isZero ? '#ff8a78' : '#7d8aa6';
     ctx.lineWidth = 1.2 * z;
     ctx.stroke();
+    // specular dot (button dome catching the lamp)
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(toS(bpX) - 1.8 * z, toY(by) - 1.8 * z, 1.4 * z, 0, TAU);
+    ctx.fill();
     if (isZero) {
       const bg = ctx.createRadialGradient(
         toS(bpX), toY(by), 1 * z,
@@ -226,12 +329,60 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.lineTo(toS(762), toY(830));
   ctx.stroke();
 
-  // CHARACTER SHADOW
+  // SUITCASE — 2.5D object on the floor (cast shadow, gradient body,
+  // rim light on the lamp side, worn leather)
+  const scX = 888, scW = 62, scTop = 824, scBot = 882;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(toS(scX + 8), toY(884), 46 * z, 7 * z, 0, 0, TAU);
+  ctx.fill();
+  const scg = ctx.createLinearGradient(0, toY(scTop), 0, toY(scBot));
+  scg.addColorStop(0, '#57452f');
+  scg.addColorStop(0.5, '#483927');
+  scg.addColorStop(1, '#2d2417');
+  ctx.fillStyle = scg;
+  ctx.fillRect(toS(scX - scW / 2), toY(scTop), scW * z, (scBot - scTop) * z);
+  // top face hint
+  ctx.fillStyle = '#6d5840';
+  ctx.fillRect(toS(scX - scW / 2), toY(scTop), scW * z, 3.5 * z);
+  // horizontal seam + stitches
+  ctx.strokeStyle = '#241c11';
+  ctx.lineWidth = 1.2 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(scX - scW / 2), toY(852));
+  ctx.lineTo(toS(scX + scW / 2), toY(852));
+  ctx.stroke();
+  // corner brackets
+  ctx.strokeStyle = '#1c150c';
+  ctx.lineWidth = 2 * z;
+  for (const [cxr, cyr, dxr, dyr] of [[-scW / 2, scTop, 1, 1], [scW / 2, scTop, -1, 1], [-scW / 2, scBot, 1, -1], [scW / 2, scBot, -1, -1]]) {
+    ctx.beginPath();
+    ctx.moveTo(toS(scX + cxr), toY(cyr + dyr * 9));
+    ctx.lineTo(toS(scX + cxr), toY(cyr));
+    ctx.lineTo(toS(scX + cxr + dxr * 9), toY(cyr));
+    ctx.stroke();
+  }
+  // handle
+  ctx.strokeStyle = '#1c150c';
+  ctx.lineWidth = 3 * z;
+  ctx.beginPath();
+  ctx.arc(toS(scX), toY(scTop), 7 * z, Math.PI, 0);
+  ctx.stroke();
+  // rim light on the lamp side (right edge)
+  ctx.fillStyle = 'rgba(215,185,135,0.30)';
+  ctx.fillRect(toS(scX + scW / 2) - 2 * z, toY(scTop), 2 * z, (scBot - scTop) * z);
+
+  // CHARACTER SHADOW — soft wide + dark contact (two-layer 2.5D shadow)
   if (S._chars && S._chars.hero) {
     const ch = S._chars.hero;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    const cal = (ch.alpha === undefined) ? 1 : ch.alpha;
+    ctx.fillStyle = `rgba(0,0,0,${0.28 * cal})`;
     ctx.beginPath();
-    ctx.ellipse(toS(ch.x + 12), toY(878), 35 * z, 7 * z, 0, 0, TAU);
+    ctx.ellipse(toS(ch.x + 12), toY(878), 48 * z, 8 * z, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = `rgba(0,0,0,${0.4 * cal})`;
+    ctx.beginPath();
+    ctx.ellipse(toS(ch.x + 8), toY(879), 24 * z, 4.5 * z, 0, 0, TAU);
     ctx.fill();
   }
 }
@@ -240,12 +391,143 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 function drawProps(ctx, t, S, R, toS, toY, z) {
   const v = S._chars ? S._chars.hero : null;
   const hv = S._dbg && S._dbg.hands ? S._dbg.hands.hero : null;
-  if (v && hv && R.gear > 0.5) {
-    const rx = toS(v.x + hv.handR[0]), ry = toY(v.y + hv.handR[1]);
-    ctx.fillStyle = '#2c313a'; ctx.fillRect(rx - 5 * z, ry, 10 * z, 24 * z);
-    ctx.fillStyle = 'rgba(235,240,220,0.75)';
-    ctx.beginPath(); ctx.arc(rx, ry, 4.4 * z, 0, TAU); ctx.fill();
+  if (!v || !hv || (v.alpha || 0) < 0.05 || !(R.gear > 0.5)) return;
+  const rx = toS(v.x + hv.handR[0]), ry = toY(v.y + hv.handR[1]);
+  // 2.5D flashlight: gradient cylinder + head ring + warm lens glow + grip rings
+  const fg = ctx.createLinearGradient(rx - 5 * z, 0, rx + 5 * z, 0);
+  fg.addColorStop(0, '#161a21');
+  fg.addColorStop(0.4, '#3f4754');
+  fg.addColorStop(1, '#1f242c');
+  ctx.fillStyle = fg;
+  ctx.fillRect(rx - 5 * z, ry, 10 * z, 26 * z);
+  ctx.fillStyle = '#4c5668';
+  ctx.fillRect(rx - 6.5 * z, ry - 3 * z, 13 * z, 5 * z);
+  const lens = ctx.createRadialGradient(rx, ry - 3 * z, 0.5 * z, rx, ry - 3 * z, 13 * z);
+  lens.addColorStop(0, 'rgba(255,228,165,0.95)');
+  lens.addColorStop(0.3, 'rgba(255,212,135,0.4)');
+  lens.addColorStop(1, 'rgba(255,200,110,0)');
+  ctx.fillStyle = lens;
+  ctx.beginPath();
+  ctx.arc(rx, ry - 3 * z, 13 * z, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1 * z;
+  for (let k = 1; k <= 3; k++) {
+    ctx.beginPath();
+    ctx.moveTo(rx - 5 * z, ry + k * 6 * z);
+    ctx.lineTo(rx + 5 * z, ry + k * 6 * z);
+    ctx.stroke();
   }
+}
+
+// ── 2.5D clothes & accessories ──
+// Overlays anchored to the rig's debug joints (head/neck/hip/hands/feet),
+// so they follow every pose automatically. Shaded with the scene's light
+// (ceiling lamp above, slightly to the character's right).
+function drawAccessories(ctx, t, S, R, toS, toY, z) {
+  const v = S._chars ? S._chars.hero : null;
+  const hv = (S._dbg && S._dbg.hands) ? S._dbg.hands.hero : null;
+  if (!v || !hv || (v.alpha || 0) < 0.05) return;
+  const P = (p) => [toS(v.x + p[0]), toY(v.y + p[1])];
+  const [nx, ny] = P(hv.neck), [hx, hy] = P(hv.hip), [bx, by] = P(hv.head);
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, v.alpha);
+
+  // JACKET — tapered torso shell, lamp-side rim light, hem shadow, zip, collar
+  {
+    const sw = 17 * z, hw = 15 * z, midY = ny + (hy - ny) * 0.5;
+    const jg = ctx.createLinearGradient(nx - sw, 0, nx + sw, 0);
+    jg.addColorStop(0, '#1f2530');
+    jg.addColorStop(0.55, '#39414f');
+    jg.addColorStop(0.82, '#4d5666');
+    jg.addColorStop(1, '#2b323e');
+    ctx.fillStyle = jg;
+    ctx.beginPath();
+    ctx.moveTo(nx - sw, ny + 8 * z);
+    ctx.quadraticCurveTo(nx - sw - 3 * z, midY, hx - hw, hy - 4 * z);
+    ctx.lineTo(hx + hw, hy - 4 * z);
+    ctx.quadraticCurveTo(nx + sw + 3 * z, midY, nx + sw, ny + 8 * z);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(hx - hw, hy - 6 * z, hw * 2, 3 * z);
+    ctx.strokeStyle = 'rgba(150,165,190,0.5)';
+    ctx.lineWidth = 1.2 * z;
+    ctx.beginPath(); ctx.moveTo(nx, ny + 9 * z); ctx.lineTo(hx, hy - 6 * z); ctx.stroke();
+    ctx.fillStyle = '#2a303c';
+    ctx.beginPath();
+    ctx.moveTo(nx - 9 * z, ny - 2 * z);
+    ctx.lineTo(nx, ny + 9 * z);
+    ctx.lineTo(nx + 9 * z, ny - 2 * z);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // SCARF — deep-red wrap + hanging tail (accent tied to the indicator red)
+  {
+    const scy = ny - 2 * z;
+    const sg2 = ctx.createLinearGradient(nx, scy - 8 * z, nx, scy + 30 * z);
+    sg2.addColorStop(0, '#8c3a34');
+    sg2.addColorStop(1, '#5e2723');
+    ctx.fillStyle = sg2;
+    ctx.beginPath();
+    ctx.ellipse(nx, scy, 13 * z, 7 * z, 0, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(nx - 10 * z, scy + 2 * z);
+    ctx.lineTo(nx - 3 * z, scy + 2 * z);
+    ctx.lineTo(nx - 6 * z, scy + 30 * z);
+    ctx.lineTo(nx - 13 * z, scy + 27 * z);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 1 * z;
+    ctx.beginPath(); ctx.moveTo(nx - 11 * z, scy + 14 * z); ctx.lineTo(nx - 5 * z, scy + 16 * z); ctx.stroke();
+  }
+
+  // BEANIE — dome + fold band on the head debug point
+  {
+    const r = 42 * z;
+    ctx.fillStyle = '#343b48';
+    ctx.beginPath(); ctx.arc(bx, by - 2 * z, r, Math.PI, 0); ctx.closePath(); ctx.fill();
+    const bgd = ctx.createLinearGradient(bx - r, 0, bx + r, 0);
+    bgd.addColorStop(0, 'rgba(0,0,0,0.30)');
+    bgd.addColorStop(0.7, 'rgba(0,0,0,0)');
+    bgd.addColorStop(1, 'rgba(190,205,230,0.22)');
+    ctx.fillStyle = bgd;
+    ctx.beginPath(); ctx.arc(bx, by - 2 * z, r, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#282e39';
+    ctx.fillRect(bx - r, by - 12 * z, r * 2, 11 * z);
+    ctx.fillStyle = 'rgba(190,205,230,0.18)';
+    ctx.fillRect(bx - r, by - 12 * z, r * 2, 2.2 * z);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(bx - r, by - 1 * z, r * 2, 4 * z);
+  }
+
+  // GLOVES — shaded mitts with specular, on both hand points
+  for (const k of ['handL', 'handR']) {
+    const [gx, gy] = P(hv[k]);
+    const g = ctx.createRadialGradient(gx - 2.5 * z, gy - 2.5 * z, 1 * z, gx, gy, 9 * z);
+    g.addColorStop(0, '#f4f0e4');
+    g.addColorStop(0.7, '#d8d2c0');
+    g.addColorStop(1, '#a8a190');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(gx, gy, 8.5 * z, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.arc(gx - 2.5 * z, gy - 3 * z, 1.6 * z, 0, TAU); ctx.fill();
+  }
+
+  // SHOES — dark leather with sole line + toe highlight
+  for (const k of ['footL', 'footR']) {
+    const [fx2, fy2] = P(hv[k]);
+    ctx.fillStyle = '#20242c';
+    ctx.beginPath(); ctx.ellipse(fx2 + 4 * z, fy2 - 1 * z, 13 * z, 5.5 * z, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#12151b';
+    ctx.beginPath(); ctx.ellipse(fx2 + 4 * z, fy2 + 2.5 * z, 13 * z, 2.2 * z, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(200,215,235,0.30)';
+    ctx.beginPath(); ctx.ellipse(fx2 + 8 * z, fy2 - 3 * z, 4 * z, 1.6 * z, -0.2, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawForeground(ctx, t) {
@@ -293,6 +575,7 @@ function drawWorld(ctx, t, S, R) {
     ctx.restore();
     S._dbg.hands[name] = dbg;
   }
+  drawAccessories(ctx, t, S, R, toS, toY, cam.z);
   drawProps(ctx, t, S, R, toS, toY, cam.z);
 }
 
