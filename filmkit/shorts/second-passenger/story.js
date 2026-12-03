@@ -130,6 +130,7 @@ module.exports = {
     { type: 'shake',  t: 44, d: 0.4, amp: 5 },
     { type: 'flash',  t: 44, d: 0.1, a: 0.2 },
     { type: 'glitch', t: 47, d: 0.3 },
+    { type: 'flash',  t: 52, d: 0.12, a: 0.25 },  // doors-locked clunk
   ],
 
   audio: {
@@ -149,6 +150,7 @@ module.exports = {
       { t: 41, kind: 'thud' },
       { t: 44, kind: 'sting' },
       { t: 51, kind: 'thud' },
+      { t: 52.1, kind: 'thud' },  // lock clunk on the flash
     ],
   },
 };

@@ -18,6 +18,15 @@ const {
   poseAt, drawStick, PAL,
 } = require('./rig.js');
 
+// ── streetlight pass factor: rhythmic warm light sweeping over the car.
+// While driving, poles pass every ~2.4s. Parked: one steady light (0.55).
+function streetLight(t, driving) {
+  if (!driving) return 0.55;
+  const ph = (t * 0.42 + 0.35) % 1;
+  const v = clamp(1 - Math.abs(ph - 0.5) * 2.2, 0, 1);
+  return v * v;
+}
+
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
 function drawRoom(ctx, t, S, R, toS, toY, z) {
   // CAR INTERIOR — 2.5D, camera in the back seat looking forward.
@@ -29,6 +38,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   const doorOpen = (R.doorOpen || 0) > 0.5;
   const backDoor = (R.backDoor || 0) > 0.5;
   const tail = (R.taillights || 0) > 0.5;
+  const street = streetLight(t, driving);
 
   // ── EXTERIOR MODE (ending): car drives away, seen from the road ──
   if (tail) {
@@ -55,9 +65,11 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       ctx.stroke();
     }
 
-    const shift = (t - 51) * 20;
-    const s2 = 1 - Math.min(0.12, (t - 51) * 0.02);
-    const fade = Math.max(0, Math.min(1, 1 - (t - 51) / 4));
+    const dt2 = t - 51;
+    const shift = 20 * dt2 + 10 * dt2 * dt2;   // car accelerates away
+    const lockFlash = (dt2 > 0.95 && dt2 < 1.08) || (dt2 > 1.2 && dt2 < 1.33);
+    const s2 = 1 - Math.min(0.12, dt2 * 0.02);
+    const fade = Math.max(0, Math.min(1, 1 - dt2 / 4));
     const cx0 = 895 + shift;   // car centre in world x
     // car: roof y~505, wheels y~835 — matches the 340-tall characters
     const roof = 505, floorY = 835;
@@ -76,20 +88,31 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     // rear window glint
     ctx.fillStyle = 'rgba(60,75,100,0.20)';
     ctx.fillRect(toS(cx0 - 160 * s2), toY(roof + 30), 110 * s2 * z, 46 * s2 * z);
-    // wheels
-    ctx.fillStyle = '#040506';
-    ctx.beginPath(); ctx.ellipse(toS(cx0 - 130 * s2), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(toS(cx0 + 145 * s2), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
+    // wheels + rotating spokes (motion you can SEE)
+    const wr = shift / 30;
+    for (const wx of [cx0 - 130 * s2, cx0 + 145 * s2]) {
+      ctx.fillStyle = '#040506';
+      ctx.beginPath(); ctx.ellipse(toS(wx), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#3a4150';
+      ctx.lineWidth = 1.5 * z;
+      for (let k = 0; k < 3; k++) {
+        const an = wr + k * (TAU / 3);
+        ctx.beginPath();
+        ctx.moveTo(toS(wx), toY(floorY));
+        ctx.lineTo(toS(wx + 18 * Math.cos(an) * s2), toY(floorY + 9 * Math.sin(an) * s2));
+        ctx.stroke();
+      }
+    }
 
     // taillights + glow + wet reflection
     const lx = cx0 - 188 * s2;
     const ly = roof + 120;
     const tg = ctx.createRadialGradient(toS(lx), toY(ly), 2 * z, toS(lx), toY(ly), 70 * z);
-    tg.addColorStop(0, 'rgba(196,70,58,' + (0.4 * fade).toFixed(3) + ')');
+    tg.addColorStop(0, 'rgba(196,70,58,' + Math.min(1, 0.4 * fade * (lockFlash ? 1.8 : 1)).toFixed(3) + ')');
     tg.addColorStop(1, 'rgba(196,70,58,0)');
     ctx.fillStyle = tg;
     ctx.fillRect(toS(lx) - 80 * z, toY(ly) - 80 * z, 160 * z, 160 * z);
-    ctx.fillStyle = 'rgba(210,60,48,' + (0.55 + 0.45 * fade).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(210,60,48,' + Math.min(1, (0.55 + 0.45 * fade) * (lockFlash ? 1.5 : 1)).toFixed(3) + ')';
     ctx.fillRect(toS(lx), toY(ly - 14), 11 * s2 * z, 22 * s2 * z);
     ctx.fillRect(toS(lx), toY(ly + 30), 11 * s2 * z, 22 * s2 * z);
     const refl = ctx.createLinearGradient(0, toY(floorY + 10), 0, toY(floorY + 210));
@@ -103,6 +126,22 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.beginPath();
     ctx.ellipse(toS(724), toY(905), 46 * z, 8 * z, 0, 0, TAU);
     ctx.fill();
+
+    // roadside streetlight + warm pool over the stranded driver
+    ctx.strokeStyle = '#232a34';
+    ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo(toS(620), toY(300)); ctx.lineTo(toS(620), toY(838)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(620), toY(310)); ctx.lineTo(toS(690), toY(322)); ctx.stroke();
+    const pl = ctx.createRadialGradient(toS(690), toY(326), 2 * z, toS(690), toY(326), 110 * z);
+    pl.addColorStop(0, 'rgba(255,190,110,0.30)');
+    pl.addColorStop(1, 'rgba(255,190,110,0)');
+    ctx.fillStyle = pl;
+    ctx.fillRect(toS(580), toY(216), 220 * z, 220 * z);
+    const pool = ctx.createRadialGradient(toS(720), toY(885), 4 * z, toS(720), toY(885), 150 * z);
+    pool.addColorStop(0, 'rgba(255,195,120,0.10)');
+    pool.addColorStop(1, 'rgba(255,195,120,0)');
+    ctx.fillStyle = pool;
+    ctx.fillRect(toS(570), toY(735), 300 * z, 300 * z);
     return;
   }
 
@@ -142,6 +181,18 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.beginPath(); ctx.moveTo(toS(870), toY(531)); ctx.lineTo(toS(870), toY(539)); ctx.stroke();
   ctx.beginPath(); ctx.arc(toS(890), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(toS(890), toY(531)); ctx.lineTo(toS(890), toY(539)); ctx.stroke();
+  // swaying air freshener under the mirror (micro-motion, damped when parked)
+  const swA = Math.sin(t * 3.1) * (driving ? 5 : 0.8);
+  ctx.strokeStyle = '#4a5462';
+  ctx.lineWidth = 1 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(880), toY(544));
+  ctx.lineTo(toS(880 + swA * 0.4), toY(555));
+  ctx.stroke();
+  ctx.fillStyle = '#3d4652';
+  ctx.beginPath();
+  ctx.arc(toS(880 + swA * 0.4), toY(557), 2.5 * z, 0, TAU);
+  ctx.fill();
 
   // ── Windshield: perspective trapezoid ──
   const wTLx = 835, wTRx = 1005, wTop = 545, wBLx = 770, wBRx = 1070, wBot = 700;
@@ -193,6 +244,41 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fillStyle = 'rgba(150,170,195,' + (0.14 + 0.22 * p).toFixed(3) + ')';
     ctx.fillRect(toS(vpx - halfW), toY(yy), 2 * halfW * z, dh * z);
   }
+  // headlight beam washing the road ahead
+  if (driving) {
+    const beam = ctx.createLinearGradient(0, toY(wBot), 0, toY(hzY));
+    beam.addColorStop(0, 'rgba(205,220,240,0.10)');
+    beam.addColorStop(1, 'rgba(205,220,240,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(toS(vpx - 250), toY(wBot));
+    ctx.lineTo(toS(vpx - 38), toY(hzY));
+    ctx.lineTo(toS(vpx + 38), toY(hzY));
+    ctx.lineTo(toS(vpx + 250), toY(wBot));
+    ctx.closePath();
+    ctx.fill();
+  }
+  // streetlight poles passing (perspective: far small, near tall + warm lamp glow)
+  for (let i = 0; i < 6; i++) {
+    const p = (i / 6 + (driving ? t * 0.5 : 0)) % 1;
+    const side = i % 2 === 0 ? -1 : 1;
+    const px2 = vpx + side * (50 + 170 * p * p);
+    const py2 = hzY + (wBot - hzY) * p * p;
+    const hgt = 8 + 46 * p * p;
+    ctx.strokeStyle = 'rgba(80,95,115,' + (0.2 + 0.35 * p).toFixed(3) + ')';
+    ctx.lineWidth = 1 + 2.2 * p;
+    ctx.beginPath();
+    ctx.moveTo(toS(px2), toY(py2 - hgt));
+    ctx.lineTo(toS(px2), toY(py2));
+    ctx.stroke();
+    if (p > 0.25) {
+      const pg = ctx.createRadialGradient(toS(px2), toY(py2 - hgt), 1 * z, toS(px2), toY(py2 - hgt), (14 + 30 * p) * z);
+      pg.addColorStop(0, 'rgba(255,190,110,' + (0.30 * p * street).toFixed(3) + ')');
+      pg.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.fillStyle = pg;
+      ctx.fillRect(toS(px2) - 60 * z, toY(py2 - hgt) - 60 * z, 120 * z, 120 * z);
+    }
+  }
   // rain streaks on the glass (longer near the bottom = closer)
   ctx.strokeStyle = 'rgba(180,200,220,0.13)';
   ctx.lineWidth = 1;
@@ -237,6 +323,19 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.quadraticCurveTo(toS(920), toY(682), toS(1092), toY(706));
   ctx.stroke();
 
+  // streetlight sweep across the glass + dash (the world lighting the cabin)
+  if (street > 0.03) {
+    ctx.fillStyle = 'rgba(255,185,105,' + (0.09 * street).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(toS(wTLx), toY(wTop));
+    ctx.lineTo(toS(wTRx), toY(wTop));
+    ctx.lineTo(toS(wBRx), toY(wBot));
+    ctx.lineTo(toS(wBLx), toY(wBot));
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(toS(748), toY(682), 344 * z, 76 * z);
+  }
+
   // Speedometer + needle + red light (spec anchors)
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 1.5 * z;
@@ -257,7 +356,10 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.stroke();
   ctx.fillStyle = '#2a3040';
   ctx.beginPath(); ctx.arc(toS(872), toY(712), 4 * z, 0, TAU); ctx.fill();
-  for (const ang of [-2.4, -1.57, -0.75]) {
+  // spokes rotate while driving
+  const wrot = driving ? t * 2.0 : 0.6;
+  for (let k = 0; k < 3; k++) {
+    const ang = wrot + k * (TAU / 3);
     ctx.beginPath();
     ctx.moveTo(toS(872), toY(712));
     ctx.lineTo(toS(872 + 24 * Math.cos(ang)), toY(712 + 12 * Math.sin(ang)));
@@ -551,11 +653,21 @@ function drawForeground(ctx, t) {
 // ── world switch + camera + character drawing ──
 function drawWorld(ctx, t, S, R) {
   const shots = S.shots;
-  let cam = { cx: shots[0][1], cy: shots[0][2], z: shots[0][3] };
-  for (let i = 0; i < shots.length; i++) {
-    if (t >= shots[i][0]) {
-      const drift = 8 * i, zg = 1 + 0.012 * i;
-      cam = { cx: shots[i][1] + drift, cy: shots[i][2], z: shots[i][3] * zg };
+  let idx = 0;
+  for (let i = 0; i < shots.length; i++) if (t >= shots[i][0]) idx = i;
+  const drift = 8 * idx, zg = 1 + 0.012 * idx;
+  let cam = { cx: shots[idx][1] + drift, cy: shots[idx][2], z: shots[idx][3] * zg };
+  // eased dolly: 0.9s smoothstep blend from the previous shot (no hard cuts)
+  if (idx > 0) {
+    const e0 = clamp((t - shots[idx][0]) / 0.9, 0, 1);
+    if (e0 < 1) {
+      const e = e0 * e0 * (3 - 2 * e0);
+      const pd = 8 * (idx - 1), pzg = 1 + 0.012 * (idx - 1);
+      cam = {
+        cx: lerp(shots[idx - 1][1] + pd, cam.cx, e),
+        cy: lerp(shots[idx - 1][2], cam.cy, e),
+        z: lerp(shots[idx - 1][3] * pzg, cam.z, e),
+      };
     }
   }
   S._dbg.cam = cam;
@@ -570,7 +682,10 @@ function drawWorld(ctx, t, S, R) {
     if (!c) continue;
     const pal = PAL[c.pal] || PAL.hero;
     ctx.save();
-    ctx.globalAlpha = c.alpha;
+    // streetlight reveal: the drowned figure brightens as light sweeps past
+    ctx.globalAlpha = c.alpha * (name === 'passenger'
+      ? 0.4 + 0.6 * streetLight(t, (R.driving || 0) > 0.5)
+      : 1);
     ctx.translate(toS(c.x), toY(c.y));
     ctx.scale(cam.z, cam.z);
     const dbg = drawStick(ctx, c, c.pose, pal, t);
@@ -579,6 +694,14 @@ function drawWorld(ctx, t, S, R) {
   }
   drawAccessories(ctx, t, S, R, toS, toY, cam.z);
   drawProps(ctx, t, S, R, toS, toY, cam.z);
+  // warm streetlight wash over the whole cabin (chars included)
+  if (!(R.taillights > 0.5)) {
+    const st = streetLight(t, (R.driving || 0) > 0.5);
+    if (st > 0.03) {
+      ctx.fillStyle = 'rgba(255,185,105,' + (0.05 * st).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
 }
 
 // ── frame composer ──
