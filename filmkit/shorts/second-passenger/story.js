@@ -118,7 +118,7 @@ module.exports = {
     [41,  'I check the back. Empty.', 3],
     [44,  'I turn to the driver\'s side.', 3],
     [47,  'Someone is in the driver\'s seat.', 3, '#c4463a'],
-    [50,  'It is me.', 2.5, '#c4463a'],
+    [50,  'It is me.', 2.0, '#c4463a'],
     [52,  'The doors are locked.', 2.5, '#c4463a'],
   ],
 

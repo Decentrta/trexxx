@@ -20,287 +20,370 @@ const {
 
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
 function drawRoom(ctx, t, S, R, toS, toY, z) {
-  // CAR INTERIOR — SIDE-VIEW CROSS-SECTION (cutaway diagram)
-  // Car body: x=750-1050, roof y=500, floor y=820. Windshield right, rear left.
-  // Everything important lives in x=750-1050 (608px crop shows x=656-1264).
+  // CAR INTERIOR — 2.5D, camera in the back seat looking forward.
+  // Depth model: far (windshield/road/dash) -> mid (front seatbacks) -> chars.
+  // Anchors preserved from the spec so story.js shots still frame:
+  //   mirror (860-900, 520-544), driver seat x=840, passenger seat x=940,
+  //   dashboard band y~690-758, floor/feet line y=820.
+  const driving = (R.driving || 0) > 0.5;
+  const doorOpen = (R.doorOpen || 0) > 0.5;
+  const backDoor = (R.backDoor || 0) > 0.5;
+  const tail = (R.taillights || 0) > 0.5;
 
+  // ── EXTERIOR MODE (ending): car drives away, seen from the road ──
+  if (tail) {
+    ctx.fillStyle = '#04050a';
+    ctx.fillRect(0, 0, W, H);
+    // wet road
+    ctx.fillStyle = '#07080c';
+    ctx.fillRect(0, toY(838), W, H - toY(838));
+    ctx.strokeStyle = 'rgba(90,105,130,0.18)';
+    ctx.lineWidth = 2 * z;
+    for (let i = 0; i < 5; i++) {
+      const ly = toY(900 + i * 46);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
+    }
+    // faint rain
+    ctx.strokeStyle = 'rgba(180,200,220,0.10)';
+    ctx.lineWidth = 1;
+    const roff = (t * 40) % 200;
+    for (let i = 0; i < 14; i++) {
+      const bx = ((i * 131) % 1240) - 100;
+      const by = 300 + ((i * 71 + roff) % 700);
+      ctx.beginPath();
+      ctx.moveTo(bx, by); ctx.lineTo(bx + 14, by + 26);
+      ctx.stroke();
+    }
+
+    const shift = (t - 51) * 20;
+    const s2 = 1 - Math.min(0.12, (t - 51) * 0.02);
+    const fade = Math.max(0, Math.min(1, 1 - (t - 51) / 4));
+    const cx0 = 895 + shift;   // car centre in world x
+    // car: roof y~505, wheels y~835 — matches the 340-tall characters
+    const roof = 505, floorY = 835;
+
+    // car silhouette (rear 3/4, rounded)
+    ctx.fillStyle = '#0b0d13';
+    ctx.beginPath();
+    ctx.moveTo(toS(cx0 - 195 * s2), toY(floorY));                   // rear bumper L
+    ctx.lineTo(toS(cx0 - 195 * s2), toY(roof + 105));
+    ctx.quadraticCurveTo(toS(cx0 - 180 * s2), toY(roof + 28), toS(cx0 - 120 * s2), toY(roof)); // rear pillar
+    ctx.lineTo(toS(cx0 + 150 * s2), toY(roof));                     // roof
+    ctx.quadraticCurveTo(toS(cx0 + 195 * s2), toY(roof + 45), toS(cx0 + 198 * s2), toY(roof + 130)); // windshield slope
+    ctx.lineTo(toS(cx0 + 198 * s2), toY(floorY));
+    ctx.closePath();
+    ctx.fill();
+    // rear window glint
+    ctx.fillStyle = 'rgba(60,75,100,0.20)';
+    ctx.fillRect(toS(cx0 - 160 * s2), toY(roof + 30), 110 * s2 * z, 46 * s2 * z);
+    // wheels
+    ctx.fillStyle = '#040506';
+    ctx.beginPath(); ctx.ellipse(toS(cx0 - 130 * s2), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(toS(cx0 + 145 * s2), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
+
+    // taillights + glow + wet reflection
+    const lx = cx0 - 188 * s2;
+    const ly = roof + 120;
+    const tg = ctx.createRadialGradient(toS(lx), toY(ly), 2 * z, toS(lx), toY(ly), 70 * z);
+    tg.addColorStop(0, 'rgba(196,70,58,' + (0.4 * fade).toFixed(3) + ')');
+    tg.addColorStop(1, 'rgba(196,70,58,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(toS(lx) - 80 * z, toY(ly) - 80 * z, 160 * z, 160 * z);
+    ctx.fillStyle = 'rgba(210,60,48,' + (0.55 + 0.45 * fade).toFixed(3) + ')';
+    ctx.fillRect(toS(lx), toY(ly - 14), 11 * s2 * z, 22 * s2 * z);
+    ctx.fillRect(toS(lx), toY(ly + 30), 11 * s2 * z, 22 * s2 * z);
+    const refl = ctx.createLinearGradient(0, toY(floorY + 10), 0, toY(floorY + 210));
+    refl.addColorStop(0, 'rgba(196,70,58,' + (0.22 * fade).toFixed(3) + ')');
+    refl.addColorStop(1, 'rgba(196,70,58,0)');
+    ctx.fillStyle = refl;
+    ctx.fillRect(toS(lx - 6), toY(floorY + 10), 28 * z, 200 * s2 * z);
+
+    // puddle under the driver (hero drawn by engine at 720,880)
+    ctx.fillStyle = 'rgba(25,32,44,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(toS(724), toY(905), 46 * z, 8 * z, 0, 0, TAU);
+    ctx.fill();
+    return;
+  }
+
+  // ── INTERIOR MODE ──
   // Full-frame base (prevent crop-edge bars)
-  ctx.fillStyle = '#06070a';
+  ctx.fillStyle = '#07080c';
   ctx.fillRect(0, 0, W, H);
 
-  // Night ground below the road line
-  ctx.fillStyle = '#050608';
-  ctx.fillRect(0, toY(820), W, H - toY(820));
-
-  // ── Road dashes (world space, do NOT shift with the car) ──
-  const driving = (R.driving || 0) > 0.5;
-  const roadOff = driving ? (t * 140) % 60 : 0;
-  ctx.fillStyle = 'rgba(100,120,140,0.2)';
-  for (let rx = 540; rx < 1260; rx += 60) {
-    const x0 = rx - roadOff;
-    ctx.fillRect(x0, toY(750) - 1.5 * z, 20 * z, 3 * z);
-  }
-
-  // ── Car shift for the drive-away ending (t >= 51) ──
-  const shift = Math.max(0, t - 51) * 20;
-  ctx.save();
-  ctx.translate(shift * z, 0);
-
-  // ── RAIN (outside, through windshield + rear window) ──
-  const rainOff = (t * 40) % 200;
-  ctx.strokeStyle = 'rgba(180,200,220,0.12)';
-  ctx.lineWidth = 1;
-  // windshield rain: 12 diagonal lines (30deg) in x=1050-1080
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(toS(1050), toY(500));
-  ctx.lineTo(toS(1080), toY(620));
-  ctx.lineTo(toS(1080), toY(820));
-  ctx.lineTo(toS(1050), toY(820));
-  ctx.closePath();
-  ctx.clip();
-  ctx.beginPath();
-  for (let i = 0; i < 12; i++) {
-    const bx = 1048 + (i * 17) % 34;
-    const by = 490 + ((i * 73 + rainOff) % 340);
-    ctx.moveTo(toS(bx), toY(by));
-    ctx.lineTo(toS(bx + 40), toY(by + 70));
-  }
-  ctx.stroke();
-  ctx.restore();
-  // rear-window rain: 10 diagonal lines in x=720-750
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(toS(750), toY(500));
-  ctx.lineTo(toS(720), toY(620));
-  ctx.lineTo(toS(720), toY(820));
-  ctx.lineTo(toS(750), toY(820));
-  ctx.closePath();
-  ctx.clip();
-  ctx.strokeStyle = 'rgba(180,200,220,0.12)';
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const bx = 722 + (i * 15) % 30;
-    const by = 490 + ((i * 61 + rainOff) % 340);
-    ctx.moveTo(toS(bx), toY(by));
-    ctx.lineTo(toS(bx + 40), toY(by + 70));
-  }
-  ctx.stroke();
-  ctx.restore();
-
-  // ── CAR BODY ──
-  // Rear window (back glass): diagonal (750,500)->(720,620)->(720,820)
-  ctx.fillStyle = '#0a0e14';
-  ctx.beginPath();
-  ctx.moveTo(toS(750), toY(500));
-  ctx.lineTo(toS(720), toY(620));
-  ctx.lineTo(toS(720), toY(820));
-  ctx.lineTo(toS(750), toY(820));
-  ctx.closePath();
-  ctx.fill();
-
-  // Windshield (front glass): diagonal (1050,500)->(1080,620)->(1080,820)
-  ctx.fillStyle = '#0a0e14';
-  ctx.beginPath();
-  ctx.moveTo(toS(1050), toY(500));
-  ctx.lineTo(toS(1080), toY(620));
-  ctx.lineTo(toS(1080), toY(820));
-  ctx.lineTo(toS(1050), toY(820));
-  ctx.closePath();
-  ctx.fill();
-
-  // Cabin fill (between roof and floor)
-  ctx.fillStyle = '#0c0f15';
-  ctx.fillRect(toS(750), toY(500), 300 * z, toY(820) - toY(500));
-
-  // Roof
-  ctx.strokeStyle = '#2a3040';
-  ctx.lineWidth = 4 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(750), toY(500));
-  ctx.lineTo(toS(1050), toY(500));
-  ctx.stroke();
-
-  // Floor
-  ctx.fillStyle = '#0f1218';
-  ctx.fillRect(toS(750), toY(820) - 6 * z, 300 * z, 6 * z);
-
-  // Left wall (driver's door) — opens by shifting left
-  const doorOpen = (R.doorOpen || 0) > 0.5;
-  const doorShift = doorOpen ? 24 : 0;
-  ctx.strokeStyle = '#2a3040';
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(750 - doorShift), toY(500));
-  ctx.lineTo(toS(750 - doorShift), toY(820));
-  ctx.stroke();
-
-  // Right wall (windshield frame)
-  ctx.beginPath();
-  ctx.moveTo(toS(1050), toY(500));
-  ctx.lineTo(toS(1050), toY(820));
-  ctx.stroke();
-
-  // Back door — vertical line at x=770, shifts left when open
-  const backDoor = (R.backDoor || 0) > 0.5;
-  const backShift = backDoor ? 16 : 0;
-  ctx.strokeStyle = '#1e242d';
+  // Ceiling band
+  ctx.fillStyle = '#0a0c11';
+  ctx.fillRect(0, 0, W, toY(545));
+  ctx.strokeStyle = '#151a24';
   ctx.lineWidth = 2 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(770 - backShift), toY(520));
-  ctx.lineTo(toS(770 - backShift), toY(800));
-  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(700), toY(545)); ctx.lineTo(toS(1140), toY(545)); ctx.stroke();
 
-  // Door line + handle (driver's door, x=880)
-  ctx.beginPath();
-  ctx.moveTo(toS(880), toY(520));
-  ctx.lineTo(toS(880), toY(800));
-  ctx.stroke();
-  ctx.fillStyle = '#2a3040';
-  ctx.fillRect(toS(885), toY(680), 8 * z, 4 * z);
+  // Dome light + soft glow (always on)
+  ctx.fillStyle = '#3a3530';
+  ctx.fillRect(toS(910), toY(524), 30 * z, 7 * z);
+  const dg = ctx.createRadialGradient(toS(925), toY(530), 3 * z, toS(925), toY(530), 120 * z);
+  dg.addColorStop(0, 'rgba(255,230,180,0.10)');
+  dg.addColorStop(1, 'rgba(255,230,180,0)');
+  ctx.fillStyle = dg;
+  ctx.fillRect(toS(805), toY(410), 240 * z, 240 * z);
 
-  // ── DASHBOARD ──
-  ctx.strokeStyle = '#1e242d';
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(820), toY(720));
-  ctx.lineTo(toS(1040), toY(720));
-  ctx.stroke();
-  // Speedometer
-  ctx.strokeStyle = '#2a3040';
-  ctx.lineWidth = 1.5 * z;
-  ctx.beginPath();
-  ctx.arc(toS(960), toY(700), 12 * z, 0, TAU);
-  ctx.stroke();
-  // Needle (slow rotation)
-  const na = Math.PI * 0.75 + 0.25 * Math.sin(t * 0.5);
-  ctx.beginPath();
-  ctx.moveTo(toS(960), toY(700));
-  ctx.lineTo(toS(960 + 9 * Math.cos(na)), toY(700 + 9 * Math.sin(na)));
-  ctx.stroke();
-  // Red light
-  ctx.fillStyle = '#c4463a';
-  ctx.beginPath();
-  ctx.arc(toS(1000), toY(710), 3 * z, 0, TAU);
-  ctx.fill();
-
-  // ── STEERING WHEEL ──
-  ctx.strokeStyle = '#2a3040';
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.arc(toS(870), toY(700), 22 * z, 0, TAU);
-  ctx.stroke();
-  ctx.fillStyle = '#2a3040';
-  ctx.beginPath();
-  ctx.arc(toS(870), toY(700), 4 * z, 0, TAU);
-  ctx.fill();
-  for (let a = 0; a < 3; a++) {
-    const ang = a * TAU / 3;
-    ctx.beginPath();
-    ctx.moveTo(toS(870), toY(700));
-    ctx.lineTo(toS(870 + 22 * Math.cos(ang)), toY(700 + 22 * Math.sin(ang)));
-    ctx.stroke();
-  }
-
-  // ── DRIVER'S SEAT (left, x=800-870) ──
-  ctx.strokeStyle = '#1e242d';
-  ctx.lineWidth = 4 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(800), toY(650));
-  ctx.lineTo(toS(800), toY(800));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(toS(800), toY(800));
-  ctx.lineTo(toS(870), toY(800));
-  ctx.stroke();
-  ctx.fillStyle = '#1e242d';
-  ctx.fillRect(toS(800), toY(640), 12 * z, 16 * z);
-
-  // ── PASSENGER SEAT (right, x=910-980) ──
-  ctx.beginPath();
-  ctx.moveTo(toS(980), toY(650));
-  ctx.lineTo(toS(980), toY(800));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(toS(910), toY(800));
-  ctx.lineTo(toS(980), toY(800));
-  ctx.stroke();
-  ctx.fillRect(toS(975), toY(640), 12 * z, 16 * z);
-
-  // ── BACK SEAT (behind driver, x=760-800) ──
-  ctx.strokeStyle = '#1a1f28';
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(760), toY(650));
-  ctx.lineTo(toS(760), toY(800));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(toS(760), toY(800));
-  ctx.lineTo(toS(800), toY(800));
-  ctx.stroke();
-
-  // ── REARVIEW MIRROR (top center) — always TWO silhouettes ──
+  // ── Rear-view mirror (spec anchor) — always TWO silhouettes ──
+  ctx.strokeStyle = '#3a4250';
+  ctx.lineWidth = 2 * z;
+  ctx.beginPath(); ctx.moveTo(toS(880), toY(520)); ctx.lineTo(toS(880), toY(512)); ctx.stroke();
   ctx.fillStyle = 'rgba(100,120,150,0.12)';
   ctx.fillRect(toS(860), toY(520), 40 * z, 24 * z);
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 2 * z;
   ctx.strokeRect(toS(860), toY(520), 40 * z, 24 * z);
-  // Left silhouette (head circle + body line)
   ctx.strokeStyle = '#57646f';
   ctx.lineWidth = 1.5 * z;
+  ctx.beginPath(); ctx.arc(toS(870), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(870), toY(531)); ctx.lineTo(toS(870), toY(539)); ctx.stroke();
+  ctx.beginPath(); ctx.arc(toS(890), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(890), toY(531)); ctx.lineTo(toS(890), toY(539)); ctx.stroke();
+
+  // ── Windshield: perspective trapezoid ──
+  const wTLx = 835, wTRx = 1005, wTop = 545, wBLx = 770, wBRx = 1070, wBot = 700;
+  const wsg = ctx.createLinearGradient(0, toY(wTop), 0, toY(wBot));
+  wsg.addColorStop(0, '#080d16');
+  wsg.addColorStop(0.75, '#0c1424');
+  wsg.addColorStop(1, '#0e1828');
+  ctx.fillStyle = wsg;
   ctx.beginPath();
-  ctx.arc(toS(870), toY(529), 2.5 * z, 0, TAU);
+  ctx.moveTo(toS(wTLx), toY(wTop));
+  ctx.lineTo(toS(wTRx), toY(wTop));
+  ctx.lineTo(toS(wBRx), toY(wBot));
+  ctx.lineTo(toS(wBLx), toY(wBot));
+  ctx.closePath();
+  ctx.fill();
+
+  // ── Road with perspective (converging dashes, motion toward camera) ──
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(toS(wTLx), toY(wTop));
+  ctx.lineTo(toS(wTRx), toY(wTop));
+  ctx.lineTo(toS(wBRx), toY(wBot));
+  ctx.lineTo(toS(wBLx), toY(wBot));
+  ctx.closePath();
+  ctx.clip();
+  const hzY = 600, vpx = 920;
+  // road surface wedge
+  ctx.fillStyle = 'rgba(24,30,42,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(toS(vpx - 42), toY(hzY));
+  ctx.lineTo(toS(vpx + 42), toY(hzY));
+  ctx.lineTo(toS(wBRx + 30), toY(wBot));
+  ctx.lineTo(toS(wBLx - 30), toY(wBot));
+  ctx.closePath();
+  ctx.fill();
+  // edge lines converging to the vanishing point
+  ctx.strokeStyle = 'rgba(90,110,135,0.25)';
+  ctx.lineWidth = 1.5 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(vpx - 42), toY(hzY)); ctx.lineTo(toS(wBLx - 30), toY(wBot));
+  ctx.moveTo(toS(vpx + 42), toY(hzY)); ctx.lineTo(toS(wBRx + 30), toY(wBot));
   ctx.stroke();
+  // centre dashes: depth p 0(far)->1(near), quadratic easing, moving
+  for (let i = 0; i < 8; i++) {
+    let p = (i / 8 + (driving ? t * 0.85 : 0)) % 1;
+    const yy = hzY + (wBot - hzY) * p * p;
+    const halfW = 1 + 13 * p * p;
+    const dh = 2.5 + 13 * p * p;
+    ctx.fillStyle = 'rgba(150,170,195,' + (0.14 + 0.22 * p).toFixed(3) + ')';
+    ctx.fillRect(toS(vpx - halfW), toY(yy), 2 * halfW * z, dh * z);
+  }
+  // rain streaks on the glass (longer near the bottom = closer)
+  ctx.strokeStyle = 'rgba(180,200,220,0.13)';
+  ctx.lineWidth = 1;
+  const roff2 = (t * 40) % 200;
+  for (let i = 0; i < 14; i++) {
+    const bx = wBLx + ((i * 23) % (wBRx - wBLx));
+    const q = ((i * 61 + roff2) % 150) / 150;
+    const by = wTop + q * (wBot - wTop);
+    const len = 8 + 22 * q;
+    ctx.beginPath();
+    ctx.moveTo(toS(bx), toY(by));
+    ctx.lineTo(toS(bx - 6), toY(by + len));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // A-pillars + windshield frame
+  ctx.strokeStyle = '#1c222e';
+  ctx.lineWidth = 5 * z;
   ctx.beginPath();
-  ctx.moveTo(toS(870), toY(531));
-  ctx.lineTo(toS(870), toY(539));
+  ctx.moveTo(toS(wTLx), toY(wTop)); ctx.lineTo(toS(wBLx), toY(wBot));
+  ctx.moveTo(toS(wTRx), toY(wTop)); ctx.lineTo(toS(wBRx), toY(wBot));
   ctx.stroke();
-  // Right silhouette — ALWAYS there. Even when the seat is empty.
+  ctx.lineWidth = 3 * z;
   ctx.beginPath();
-  ctx.arc(toS(890), toY(529), 2.5 * z, 0, TAU);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(toS(890), toY(531));
-  ctx.lineTo(toS(890), toY(539));
+  ctx.moveTo(toS(wTLx), toY(wTop)); ctx.lineTo(toS(wTRx), toY(wTop));
   ctx.stroke();
 
-  // ── CEILING LIGHT (always on) ──
-  ctx.fillStyle = '#3a3530';
-  ctx.fillRect(toS(865), toY(505), 30 * z, 6 * z);
-  const lg = ctx.createRadialGradient(
-    toS(880), toY(510), 4 * z, toS(880), toY(510), 200 * z
-  );
-  lg.addColorStop(0, 'rgba(255,230,180,0.08)');
-  lg.addColorStop(1, 'rgba(255,230,180,0)');
-  ctx.fillStyle = lg;
-  ctx.fillRect(toS(680), toY(310), 400 * z, 600 * z);
+  // ── Dashboard: curved foreground band ──
+  ctx.fillStyle = '#14161c';
+  ctx.beginPath();
+  ctx.moveTo(toS(748), toY(706));
+  ctx.quadraticCurveTo(toS(920), toY(682), toS(1092), toY(706));
+  ctx.lineTo(toS(1092), toY(758));
+  ctx.lineTo(toS(748), toY(758));
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#232733';
+  ctx.lineWidth = 2 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(748), toY(706));
+  ctx.quadraticCurveTo(toS(920), toY(682), toS(1092), toY(706));
+  ctx.stroke();
 
-  // ── TAILLIGHTS (the ending) ──
-  if ((R.taillights || 0) > 0.5) {
-    const fade = Math.max(0, Math.min(1, 1 - (t - 51) / 4));
-    ctx.fillStyle = 'rgba(196,70,58,' + (0.3 * fade).toFixed(3) + ')';
-    const tg = ctx.createRadialGradient(toS(740), toY(720), 2 * z, toS(740), toY(720), 30 * z);
-    tg.addColorStop(0, 'rgba(196,70,58,' + (0.3 * fade).toFixed(3) + ')');
-    tg.addColorStop(1, 'rgba(196,70,58,0)');
-    ctx.fillStyle = tg;
-    ctx.fillRect(toS(710), toY(690), 60 * z, 60 * z);
-    ctx.fillStyle = 'rgba(196,70,58,' + (0.4 + 0.6 * fade).toFixed(3) + ')';
-    ctx.fillRect(toS(740), toY(700), 8 * z, 12 * z);
-    ctx.fillRect(toS(740), toY(740), 8 * z, 12 * z);
+  // Speedometer + needle + red light (spec anchors)
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 1.5 * z;
+  ctx.beginPath(); ctx.arc(toS(960), toY(702), 11 * z, 0, TAU); ctx.stroke();
+  const na = Math.PI * 0.75 + 0.25 * Math.sin(t * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(toS(960), toY(702));
+  ctx.lineTo(toS(960 + 8 * Math.cos(na)), toY(702 + 8 * Math.sin(na)));
+  ctx.stroke();
+  ctx.fillStyle = '#c4463a';
+  ctx.beginPath(); ctx.arc(toS(1000), toY(712), 3 * z, 0, TAU); ctx.fill();
+
+  // ── Steering wheel: perspective ellipse ──
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth = 3 * z;
+  ctx.beginPath();
+  ctx.ellipse(toS(872), toY(712), 24 * z, 12 * z, 0, 0, TAU);
+  ctx.stroke();
+  ctx.fillStyle = '#2a3040';
+  ctx.beginPath(); ctx.arc(toS(872), toY(712), 4 * z, 0, TAU); ctx.fill();
+  for (const ang of [-2.4, -1.57, -0.75]) {
+    ctx.beginPath();
+    ctx.moveTo(toS(872), toY(712));
+    ctx.lineTo(toS(872 + 24 * Math.cos(ang)), toY(712 + 12 * Math.sin(ang)));
+    ctx.stroke();
   }
 
-  ctx.restore(); // end car shift
+  // ── Side windows + door panels ──
+  // left (driver) window
+  ctx.fillStyle = doorOpen ? '#030405' : '#0c1220';
+  ctx.beginPath();
+  ctx.moveTo(toS(700), toY(560));
+  ctx.lineTo(toS(768), toY(553));
+  ctx.lineTo(toS(768), toY(690));
+  ctx.lineTo(toS(700), toY(660));
+  ctx.closePath();
+  ctx.fill();
+  if (doorOpen) { // lit edge of the swung-open door
+    ctx.strokeStyle = '#3a4254';
+    ctx.lineWidth = 2 * z;
+    ctx.beginPath();
+    ctx.moveTo(toS(700), toY(560)); ctx.lineTo(toS(700), toY(820));
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = 'rgba(180,200,220,0.10)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const bx = 704 + ((i * 11) % 60);
+      const by = 562 + ((i * 47 + roff2) % 120);
+      ctx.beginPath();
+      ctx.moveTo(toS(bx), toY(by)); ctx.lineTo(toS(bx - 4), toY(by + 14));
+      ctx.stroke();
+    }
+  }
+  // left door panel + handle
+  ctx.fillStyle = '#101318';
+  ctx.beginPath();
+  ctx.moveTo(toS(695), toY(690));
+  ctx.lineTo(toS(770), toY(690));
+  ctx.lineTo(toS(770), toY(830));
+  ctx.lineTo(toS(695), toY(840));
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2a3040';
+  ctx.fillRect(toS(748), toY(700), 8 * z, 4 * z);
 
-  // Character shadows (hero + passenger when inside the car)
+  // right (passenger) window + panel
+  ctx.fillStyle = '#0c1220';
+  ctx.beginPath();
+  ctx.moveTo(toS(1072), toY(553));
+  ctx.lineTo(toS(1140), toY(560));
+  ctx.lineTo(toS(1140), toY(660));
+  ctx.lineTo(toS(1072), toY(690));
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#101318';
+  ctx.beginPath();
+  ctx.moveTo(toS(1072), toY(690));
+  ctx.lineTo(toS(1145), toY(690));
+  ctx.lineTo(toS(1145), toY(840));
+  ctx.lineTo(toS(1072), toY(830));
+  ctx.closePath();
+  ctx.fill();
+
+  // back door (nearest the camera): opening swallows the bottom-left when open
+  if (backDoor) {
+    ctx.fillStyle = '#020304';
+    ctx.beginPath();
+    ctx.moveTo(0, toY(700));
+    ctx.lineTo(toS(660), toY(700));
+    ctx.lineTo(toS(640), toY(840));
+    ctx.lineTo(0, toY(840));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#3a4254';
+    ctx.lineWidth = 2 * z;
+    ctx.beginPath();
+    ctx.moveTo(toS(660), toY(700)); ctx.lineTo(toS(640), toY(840));
+    ctx.stroke();
+  }
+
+  // ── Front seats seen from behind (drawn before chars: bodies sit IN them) ──
+  const seat = (sx) => {
+    // headrest + posts
+    ctx.fillStyle = '#1b2029';
+    ctx.beginPath();
+    ctx.ellipse(toS(sx), toY(606), 15 * z, 11 * z, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#141821';
+    ctx.fillRect(toS(sx - 7), toY(614), 4 * z, 10 * z);
+    ctx.fillRect(toS(sx + 3), toY(614), 4 * z, 10 * z);
+    // backrest (trapezoid, wider at top)
+    ctx.fillStyle = '#171b23';
+    ctx.beginPath();
+    ctx.moveTo(toS(sx - 29), toY(622));
+    ctx.lineTo(toS(sx + 29), toY(622));
+    ctx.lineTo(toS(sx + 22), toY(814));
+    ctx.lineTo(toS(sx - 22), toY(814));
+    ctx.closePath();
+    ctx.fill();
+    // side bolsters + centre seam
+    ctx.fillStyle = '#12151d';
+    ctx.fillRect(toS(sx - 27), toY(630), 7 * z, 176 * z);
+    ctx.fillRect(toS(sx + 20), toY(630), 7 * z, 176 * z);
+    ctx.strokeStyle = '#10141b';
+    ctx.lineWidth = 1.5 * z;
+    ctx.beginPath();
+    ctx.moveTo(toS(sx), toY(626)); ctx.lineTo(toS(sx), toY(808));
+    ctx.stroke();
+    // cushion
+    ctx.fillStyle = '#1b2029';
+    ctx.beginPath();
+    ctx.ellipse(toS(sx), toY(812), 38 * z, 11 * z, 0, 0, TAU);
+    ctx.fill();
+  };
+  seat(840);   // driver
+  seat(940);   // passenger
+
+  // ── Character shadows on the cushions ──
   if (S._chars) {
     for (const name of ['hero', 'passenger']) {
       const c = S._chars[name];
       if (!c || c.vis === 0) continue;
-      const inside = c.x >= 740 && c.x <= 1060 && c.y <= 900;
-      if (!inside) continue;
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      if (c.x < 740 || c.x > 1060 || c.y > 860) continue;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
-      ctx.ellipse(toS(c.x + 8), toY(817), 24 * z, 4.5 * z, 0, 0, TAU);
+      ctx.ellipse(toS(c.x), toY(812), 30 * z, 6 * z, 0, 0, TAU);
       ctx.fill();
     }
   }
