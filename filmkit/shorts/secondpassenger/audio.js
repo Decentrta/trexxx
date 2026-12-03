@@ -1,0 +1,146 @@
+// ═══════════════════════════════════════════════════════════════════════
+// FILMKIT — audio synthesis skeleton
+//
+// Beds: looping/continuous layers, mixed by S.audio.beds envs (gain 0..1
+// over time at 100 ms resolution). Cues: one-shot sounds at S.audio.cues
+// times. Add your own beds + cue kinds below, following the examples.
+// API (used by render.js, DO NOT CHANGE): synth(S) → {data, SR},
+// writeWav(path, {data, SR}), SR.
+// ═══════════════════════════════════════════════════════════════════════
+'use strict';
+const fs = require('fs');
+const TAU = Math.PI * 2;
+const SR = 44100;
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function envArray(kf, n, def) {
+  const out = new Float32Array(n);
+  let v = def, ki = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / 100;
+    while (ki < kf.length && t >= kf[ki][0]) { v = kf[ki][1]; ki++; }
+    out[i] = v;
+  }
+  return out;
+}
+
+function synth(S) {
+  const dur = S.duration;
+  const N = Math.ceil(dur * SR);
+  const mixL = new Float32Array(N), mixR = new Float32Array(N);
+  const rnd = mulberry32(1234);
+  const noise = () => rnd() * 2 - 1;
+
+  const add = (t0, len, fn, gain = 1, pan = 0) => {
+    const i0 = Math.max(0, Math.floor(t0 * SR));
+    const i1 = Math.min(N, Math.ceil((t0 + len) * SR));
+    for (let i = i0; i < i1; i++) {
+      const tt = (i - t0 * SR) / SR;
+      const p = tt / len;
+      const v = fn(tt, p) * gain;
+      if (v) {
+        mixL[i] += v * (1 - Math.max(0, pan));
+        mixR[i] += v * (1 + Math.min(0, pan));
+      }
+    }
+  };
+
+  // ── beds ──────────────────────────────────────────────────────────
+  const beds = {};
+  const bed = (name, len, fn) => {
+    const b = new Float32Array(Math.ceil(len * SR));
+    let st = 0;
+    for (let i = 0; i < b.length; i++) {
+      const tt = i / SR;
+      const r = fn(tt, () => { const n = noise(); const o = st + 0.02 * (n - st); st = o; return o; });
+      b[i] = r;
+    }
+    beds[name] = b;
+  };
+
+  bed('hum', dur, (tt, lp) =>                       // room tone / electrical hum
+    Math.sin(TAU * 60 * tt) * 0.02 + Math.sin(TAU * 120 * tt) * 0.008 + lp() * 0.03);
+  bed('wind', dur, (tt, lp) => {                    // low howling wind
+    const slow = 0.5 + 0.5 * Math.sin(TAU * 0.13 * tt) * Math.sin(TAU * 0.07 * tt + 1);
+    return lp() * (0.05 + 0.16 * slow) + Math.sin(TAU * 55 * tt) * 0.02 * slow;
+  });
+  bed('pad', dur, (tt, lp) =>                       // dread chord pad
+    (Math.sin(TAU * 220 * tt) * 0.3 + Math.sin(TAU * 261.6 * tt) * 0.2 + Math.sin(TAU * 329.6 * tt) * 0.13)
+      * 0.055 * (0.75 + 0.25 * Math.sin(TAU * 0.05 * tt)) + lp() * 0.02);
+  bed('car_rumble', dur, (tt, lp) =>                // low car engine rumble
+    lp() * 0.06 + Math.sin(TAU * 40 * tt) * 0.015);
+  bed('road_whoosh', dur, (tt, lp) =>               // road / passing-surface whoosh
+    lp() * 0.04 * (0.6 + 0.4 * Math.sin(TAU * 0.2 * tt)));
+
+  // mix beds by env
+  if (S.audio && S.audio.beds) {
+    for (const key of Object.keys(S.audio.beds)) {
+      if (!beds[key]) continue;
+      const e = envArray(S.audio.beds[key], Math.ceil(dur * 100), 0);
+      const b = beds[key];
+      const step = SR / 100;
+      for (let i = 0; i < N; i++) {
+        const g = e[Math.min(e.length - 1, Math.floor(i / step))];
+        const v = b[i] * g;
+        mixL[i] += v; mixR[i] += v;
+      }
+    }
+  }
+
+  // ── cue kinds ─────────────────────────────────────────────────────
+  // Each kind: (ct) => add(ct, len, (tt, p) => sample, gain, pan)
+  const kinds = {
+    ping: (ct) => {   // soft UI/notification ping
+      add(ct, 0.09, (tt, p) => Math.sin(TAU * 1568 * tt) * Math.exp(-p * 16) * 0.5, 0.11, 0.12);
+    },
+    thud: (ct) => {   // heavy impact / body fall / door
+      add(ct, 0.32, (tt, p) => (Math.sin(TAU * (62 - 30 * p) * tt) * 0.9 + noise() * 0.25) * Math.exp(-p * 9), 0.5);
+    },
+    sting: (ct) => {  // horror sting — rising dissonant cluster
+      add(ct, 1.6, (tt, p) => {
+        const env = Math.min(1, p * 6) * Math.exp(-Math.max(0, p - 0.7) * 3);
+        return (Math.sin(TAU * 466 * tt) + 0.7 * Math.sin(TAU * 622 * tt) + 0.4 * noise()) * env * 0.06;
+      }, 1, -0.1);
+    },
+  };
+
+  if (S.audio && S.audio.cues) {
+    for (const c of S.audio.cues) {
+      if (kinds[c.kind]) kinds[c.kind](c.t);
+      else console.warn('unknown cue kind:', c.kind, 'at t=' + c.t);
+    }
+  }
+
+  // master: soft clip + fade out
+  for (let i = 0; i < N; i++) {
+    const fade = Math.min(1, (dur - i / SR) / 1.5);
+    mixL[i] = Math.tanh(mixL[i] * 1.1) * fade;
+    mixR[i] = Math.tanh(mixR[i] * 1.1) * fade;
+  }
+  return { data: { L: mixL, R: mixR, N }, SR };
+}
+
+function writeWav(path, { data }) {
+  const { L, R, N } = data;
+  const buf = Buffer.alloc(44 + N * 4);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVE', 8);
+  buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28);
+  buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
+  for (let i = 0; i < N; i++) {
+    buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(L[i] * 32767))), 44 + i * 4);
+    buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(R[i] * 32767))), 46 + i * 4);
+  }
+  fs.writeFileSync(path, buf);
+}
+
+module.exports = { synth, writeWav, SR };
