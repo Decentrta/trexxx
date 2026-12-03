@@ -615,6 +615,9 @@ function renderFrame(ctx, t, S) {
       flip: !!c.flip, clip: c.clip || null,
       tremble: kfVal(c.tremble, lt, 0),
       sweat: kfVal(c.sweat, lt, 0),
+      // horror reveal — the reflection stops pretending (evaluated in the
+      // present, NOT the lagged past: the change is supernatural)
+      horror: (c.mirrorX != null && R.horror != null) ? R.horror : 0,   // R.* flags are already evaluated values
       seed: c.seed || 5,
     };
   }

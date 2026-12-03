@@ -322,6 +322,32 @@ function drawStick(ctx, st, pose, pal, t) {
   }
   // face
   const fx0 = hx + pose.headTurn * r * 0.42;
+  const hInt = st.horror || 0;
+  if (hInt > 0.02) {
+    // NOT YOUR REFLECTION ANYMORE — hollow glowing eyes, smile spreading
+    // too wide. Grows in with hInt (0→1) over ~0.7s.
+    const ea = Math.min(1, hInt * 1.4);
+    for (const ex of [fx0 - r * 0.3, fx0 + r * 0.3]) {
+      const eg = ctx.createRadialGradient(ex, hy - r * 0.12, 0.5 * s, ex, hy - r * 0.12, (7 + 10 * ea) * s);
+      eg.addColorStop(0, `rgba(215,246,255,${0.9 * ea})`);
+      eg.addColorStop(0.35, `rgba(150,222,255,${0.38 * ea})`);
+      eg.addColorStop(1, 'rgba(150,222,255,0)');
+      ctx.fillStyle = eg;
+      ctx.beginPath(); ctx.arc(ex, hy - r * 0.12, (7 + 10 * ea) * s, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(242,252,255,${0.95 * ea})`;
+    for (const ex of [fx0 - r * 0.3, fx0 + r * 0.3]) {
+      ctx.beginPath(); ctx.arc(ex, hy - r * 0.12, (1.6 + 2.6 * ea) * s, 0, TAU); ctx.fill();
+    }
+    // the smile — starts normal, ends wider than the head
+    ctx.strokeStyle = pal.face; ctx.lineCap = 'round';
+    ctx.lineWidth = (2.2 + 1.8 * ea) * s;
+    ctx.beginPath();
+    ctx.moveTo(fx0 - r * (0.22 + 0.42 * ea), hy + r * (0.3 - 0.06 * ea));
+    ctx.quadraticCurveTo(fx0, hy + r * (0.5 + 0.34 * ea), fx0 + r * (0.22 + 0.42 * ea), hy + r * (0.3 - 0.06 * ea));
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  } else {
   ctx.fillStyle = pal.face;
   if (pose.headTurn > 0.22) {
     ctx.beginPath(); ctx.arc(fx0 + r * 0.18, hy - r * 0.12, 2.6 * s, 0, TAU); ctx.fill();
@@ -349,6 +375,7 @@ function drawStick(ctx, st, pose, pal, t) {
     ctx.beginPath(); ctx.moveTo(fx0 - r * 0.2, hy + r * 0.38);
     ctx.quadraticCurveTo(fx0, hy + r * 0.5, fx0 + r * 0.2, hy + r * 0.38); ctx.stroke();
   }
+  } // end normal-face else
   ctx.restore(); // head rotation
 
   // arms — left (back, darker) then right (front)

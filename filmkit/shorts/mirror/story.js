@@ -114,6 +114,10 @@ module.exports = {
   flags: {
     water: [[0, 0], [8.5, 0], [9, 1], [12.5, 0], [60, 0]],   // water only after he turns the tap
     lamp: [[0, 1]],
+    // the reveal — as 'It is not your reflection anymore' lands, its face
+    // turns: hollow glowing eyes, smile spreading too wide. Staircase track
+    // (flags are step-hold) = the smile creeps open over ~0.7s.
+    horror: [[0, 0], [54.7, 0], [54.9, 0.25], [55.1, 0.55], [55.25, 0.85], [55.4, 1], [60, 1]],
   },
 
   // 14 shots. Director pass: when he looks up, the CAMERA TILTS UP and the
@@ -161,6 +165,7 @@ module.exports = {
     { type: 'glitch', t: 40.2, d: 0.3 },
     { type: 'shake',  t: 44,   d: 0.45, amp: 6 },
     { type: 'flash',  t: 55.2, d: 0.12, a: 0.25 },
+    { type: 'glitch', t: 55.1, d: 0.3 },   // the face turns
     { type: 'glitch', t: 56.5, d: 0.5 },
   ],
 
@@ -179,6 +184,7 @@ module.exports = {
       { t: 33.5, kind: 'ping' },
       { t: 40.3, kind: 'sting' },  // it is looking at you
       { t: 44.1, kind: 'sting' },  // flinch
+      { t: 54.9, kind: 'sting' },  // the face turns
       { t: 56.2, kind: 'sting' },  // final image
     ],
   },
