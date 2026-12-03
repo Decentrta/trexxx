@@ -40,6 +40,105 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   const tail = (R.taillights || 0) > 0.5;
   const street = streetLight(t, driving);
 
+  // ── EXTERIOR SIDE-VIEW (establishing): the whole car in its world ──
+  // Opening reveal: tight on the driver -> camera dollies out to the full car
+  // on the road (body, wheels, lane dashes, passing streetlights).
+  if ((R.extCar || 0) > 0.5) {
+    // road surface line = wheel contact (wheel bottoms at y=865)
+    const GND = 866;
+    const sky = ctx.createLinearGradient(0, 0, 0, toY(GND));
+    sky.addColorStop(0, '#05070d');
+    sky.addColorStop(0.6, '#0a141c');
+    sky.addColorStop(1, '#05080b');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, toY(GND));
+    // ground + road
+    ctx.fillStyle = '#101720';
+    ctx.fillRect(0, toY(GND), W, H - toY(GND));
+    // horizon edge so the ground reads
+    ctx.strokeStyle = 'rgba(95,115,140,0.35)';
+    ctx.lineWidth = 2 * z;
+    ctx.beginPath(); ctx.moveTo(0, toY(GND)); ctx.lineTo(W, toY(GND)); ctx.stroke();
+    // moving lane dashes (world space)
+    const dist = driving ? t * 140 : 5180;
+    ctx.fillStyle = '#2e3d47';
+    for (let i = 0; i < 14; i++) {
+      const dx = (((i * 130 - dist) % 1560) + 1560) % 1560 - 500;
+      ctx.fillRect(toS(dx), toY(918), 60 * z, 7 * z);
+      ctx.fillRect(toS(dx + 65), toY(990), 40 * z, 5 * z);
+    }
+    // streetlight poles passing (behind the car)
+    for (let i = 0; i < 5; i++) {
+      const px = ((((i * 360 - dist + 200) % 1800) + 1800) % 1800) - 500;
+      ctx.strokeStyle = '#2b3a44';
+      ctx.lineWidth = 6 * z;
+      ctx.beginPath();
+      ctx.moveTo(toS(px), toY(GND));
+      ctx.lineTo(toS(px), toY(300));
+      ctx.lineTo(toS(px + 40), toY(310));
+      ctx.stroke();
+      const pg = ctx.createRadialGradient(toS(px + 40), toY(315), 2 * z, toS(px + 40), toY(315), 90 * z);
+      pg.addColorStop(0, 'rgba(255,190,90,0.8)');
+      pg.addColorStop(1, 'rgba(255,190,90,0)');
+      ctx.fillStyle = pg;
+      ctx.fillRect(toS(px - 60), toY(225), 200 * z, 200 * z);
+    }
+    // car body (side view, cutaway cabin)
+    ctx.fillStyle = '#14233a';
+    ctx.beginPath();
+    ctx.moveTo(toS(700), toY(835));
+    ctx.lineTo(toS(700), toY(610));
+    ctx.lineTo(toS(760), toY(505));
+    ctx.lineTo(toS(1010), toY(505));
+    ctx.lineTo(toS(1075), toY(615));
+    ctx.lineTo(toS(1090), toY(835));
+    ctx.closePath();
+    ctx.fill();
+    // cabin cutaway (occupants are drawn over this by the engine)
+    ctx.fillStyle = '#0a1018';
+    ctx.fillRect(toS(762), toY(520), 246 * z, 300 * z);
+    // seat + wheel hints
+    ctx.strokeStyle = '#4d4a40';
+    ctx.lineWidth = 8 * z;
+    ctx.beginPath(); ctx.moveTo(toS(800), toY(560)); ctx.lineTo(toS(800), toY(700)); ctx.lineTo(toS(830), toY(700)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(985), toY(560)); ctx.lineTo(toS(985), toY(700)); ctx.lineTo(toS(955), toY(700)); ctx.stroke();
+    ctx.strokeStyle = '#778899';
+    ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo(toS(838), toY(640)); ctx.lineTo(toS(852), toY(690)); ctx.stroke();
+    // headlight beam
+    ctx.fillStyle = 'rgba(255,230,160,0.10)';
+    ctx.beginPath();
+    ctx.moveTo(toS(1085), toY(660));
+    ctx.lineTo(toS(1180), toY(600));
+    ctx.lineTo(toS(1180), toY(760));
+    ctx.closePath();
+    ctx.fill();
+    // wheels + rotating spokes
+    const wr2 = dist / 30;
+    for (const wx of [765, 1040]) {
+      ctx.fillStyle = '#050505';
+      ctx.strokeStyle = '#556070';
+      ctx.lineWidth = 4 * z;
+      ctx.beginPath(); ctx.ellipse(toS(wx), toY(835), 36 * z, 30 * z, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#778899';
+      ctx.lineWidth = 3 * z;
+      for (let k = 0; k < 3; k++) {
+        const an = wr2 + k * (TAU / 3);
+        ctx.beginPath();
+        ctx.moveTo(toS(wx), toY(835));
+        ctx.lineTo(toS(wx + 26 * Math.cos(an)), toY(835 + 22 * Math.sin(an)));
+        ctx.stroke();
+      }
+    }
+    // warm streetlight wash on the body
+    const st2 = streetLight(t, driving);
+    if (st2 > 0.03) {
+      ctx.fillStyle = 'rgba(255,185,105,' + (0.07 * st2).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    return;
+  }
+
   // ── EXTERIOR MODE (ending): car drives away, seen from the road ──
   if (tail) {
     ctx.fillStyle = '#04050a';

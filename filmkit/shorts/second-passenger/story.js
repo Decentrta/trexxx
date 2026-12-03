@@ -80,10 +80,14 @@ module.exports = {
     taillights: [[0, 0], [51, 1]],
     // Car is moving (road dashes animate) until t=37
     driving: [[0, 1], [37, 0]],
+    // Exterior side-view establishing shot: t=3-6 (dolly-out reveal)
+    extCar: [[0, 0], [3, 1], [6, 0]],
   },
 
   shots: [
-    [0,  870, 525, 2.5],
+    // OPENING: extreme close-up on the driver at the wheel (fills the frame);
+    // the 0.9s dolly blend then pulls OUT to the exterior side-view wide (t=3)
+    [0,  840, 640, 3.0],
     [3,  880, 660, 1.0],
     [6,  850, 700, 1.5],
     [9,  870, 525, 2.5],
