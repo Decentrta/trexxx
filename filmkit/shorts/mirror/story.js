@@ -2,8 +2,10 @@
 // THE MIRROR, THE LAG — 60 s vertical Short. Bathroom. 2.5D set, 2D hero.
 // The reflection (chars.refl) lives in the past: engine evaluates its pose
 // and position at t - lag(t). The lag GROWS over the film.
-// The reflection mirrors around mirrorX=900, is flipped, and is clipped
-// to the mirror glass (world rect 810,480 → 180x220).
+// The reflection mirrors around mirrorX=980, is flipped, and is clipped
+// to the wide vanity glass (world rect 840,480 → 280x220). He stands at
+// the basin LEFT of the mirror's centre, so the reflection reads as a
+// second entity clearly BESIDE him in the glass (real off-centre geometry).
 // Real ratios: hero h=300 ≈ 1.7 m; counter top 0.9 m ≈ y 722.
 // ═══════════════════════════════════════════════════════════════════════
 module.exports = {
@@ -17,13 +19,14 @@ module.exports = {
       pal: 'hero',
       acc: ['hair'],
       seed: 5,
-      // walks in from the left, stops at the sink (x=880, mirror at 900)
-      xk: [[0, 660], [6, 880], [60, 880]],
+      // walks in from the left, stops at the basin (x=895; mirror centre 980)
+      xk: [[0, 660], [6, 895], [60, 895]],
       yk: [[0, 880], [60, 880]],
       kfs: [
         [0,    'walkL'],
         [6,    'stand',   { headTilt: 0.06 }],                       // at the sink
-        [8,    'reachR',  { Rs: 145, Re: -105, headTilt: 0.02 }],    // turns the tap
+        [8,    'reachR',  { Rs: 165, Re: -140, headTilt: 0.02 }],    // turns the tap (calibrated to handle 929,650)
+        [9.3,  'reachR',  { Rs: 165, Re: -140, headTilt: 0.02 }],    // hand stays on the handle through the turn
         [10,   'stand'],
         [10.5, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],   // splashes face — hands calibrated to cheeks
         [12.4, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],   // hold the wash
@@ -64,17 +67,18 @@ module.exports = {
       acc: ['hair'],
       seed: 5,
       lag: [[0, 0.5], [18, 0.85], [30, 1.3], [42, 2.0], [52, 2.9]],
-      mirrorX: 900,          // drawn at 2*900 - x  →  920 when hero is at 880
+      mirrorX: 980,          // drawn at 2*980 - x  →  1065 when hero is at 895
       flip: true,            // mirrored left-right
-      clip: [810, 480, 180, 220],  // inside the mirror glass only
-      xk: [[0, 660], [6, 880], [60, 880]],
+      clip: [840, 480, 280, 220],  // inside the wide vanity glass only
+      xk: [[0, 660], [6, 895], [60, 895]],
       yk: [[0, 880], [60, 880]],
       al: [[0, 0.88]],
       vis: [[0, 0], [5.5, 0], [7, 1], [60, 1]],
       kfs: [
         [0,    'walkL'],
         [6,    'stand',   { headTilt: 0.06 }],
-        [8,    'reachR',  { Rs: 145, Re: -105, headTilt: 0.02 }],
+        [8,    'reachR',  { Rs: 165, Re: -140, headTilt: 0.02 }],
+        [9.3,  'reachR',  { Rs: 165, Re: -140, headTilt: 0.02 }],
         [10,   'stand'],
         [10.5, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],
         [12.4, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],
@@ -113,23 +117,27 @@ module.exports = {
   },
 
   // 14 shots. Director pass: when he looks up, the CAMERA TILTS UP and the
-  // ceiling is shown (flush light, water stain, vent). Wide walk-in with
-  // feet in frame, then mirror close-ups and two ceiling reveals.
+  // ceiling is shown (flush light, water stain, vent). Framing holds BOTH
+  // entities — him at the basin (895) and the reflection in the glass
+  // (1065). cx values are pre-compensated for the engine's +8px-per-shot
+  // drift so both heads stay inside the 608px vertical crop; z_eff is kept
+  // <= ~2.3 because two heads 255px apart cannot both fit a tighter frame.
+  // t=30 is an intentional SINGLE: close-up on the glass while it stares.
   shots: [
-    [0,   790, 640, 1.35],
-    [5,   880, 610, 1.55],
-    [10,  900, 580, 1.8],
-    [14,  895, 570, 1.9],
-    [18.5, 900, 510, 1.95],   // camera starts rising with his eyes
-    [20,  900, 468, 2.0],     // LOOKING UP: ceiling + flush light in frame
-    [24,  900, 560, 2.0],     // back level at the glass
-    [26,  900, 455, 2.05],    // he stares at the ceiling — full reveal
-    [30,  902, 458, 2.12],    // slow push-in while it looks at him
-    [32,  890, 565, 1.95],    // he snaps back to the mirror
-    [38,  900, 462, 2.1],     // up again — ceiling, stain, vent
-    [44,  895, 560, 2.0],     // flinch down
-    [50,  900, 482, 2.2],     // final: ceiling + mirror + him
-    [56,  900, 470, 2.3],
+    [0,   810, 640, 1.35],
+    [5,   920, 610, 1.55],
+    [10,  960, 580, 1.8],
+    [14,  958, 570, 1.9],
+    [18.5, 950, 510, 1.95],   // camera starts rising with his eyes
+    [20,  940, 468, 2.0],     // LOOKING UP: ceiling + flush light in frame
+    [24,  934, 560, 2.0],     // back level at the glass
+    [26,  926, 455, 2.05],    // he stares at the ceiling — full reveal
+    [30,  1006, 560, 2.2],    // SINGLE on the glass: it is looking at him
+    [32,  910, 565, 1.95],    // he snaps back to the mirror — two-shot again
+    [38,  892, 462, 1.85],    // up again — ceiling, stain, vent
+    [44,  858, 560, 1.7],     // flinch down (he leans back — head drifts left, frame wider)
+    [50,  850, 482, 1.7],     // final: ceiling + mirror + him
+    [56,  846, 470, 1.7],
   ],
 
   captions: [

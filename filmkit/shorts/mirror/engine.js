@@ -134,7 +134,10 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 
   // ══ MIRROR (glass first — the reflection character draws into it later,
   //    then a glass overlay pass finishes it) ══
-  const mX = 810, mY = 480, mW = 180, mH = 220;
+  // Wide vanity mirror (x 850-1110): he stands at the basin LEFT of its
+  // centre, so his reflection appears clearly BESIDE him in the glass —
+  // real off-centre bathroom geometry, two readable entities.
+  const mX = 840, mY = 480, mW = 280, mH = 220;
   // frame: outer bevel + inner lip
   ctx.fillStyle = '#4d5a6e';
   ctx.fillRect(toS(mX - 8), toY(mY - 8), (mW + 16) * z, (mH + 16) * z);
@@ -151,7 +154,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillRect(toS(mX), toY(mY), mW * z, mH * z);
 
   // ══ COUNTER + CABINET (real ratio: top at 0.9m ≈ y 722) ══
-  const ctTop = 706, ctBot = 726, cX0 = 724, cX1 = 1076;
+  const ctTop = 706, ctBot = 726, cX0 = 724, cX1 = 1130;
   // cabinet front
   const cfg = ctx.createLinearGradient(0, toY(ctBot), 0, toY(880));
   cfg.addColorStop(0, '#2e3641');
@@ -161,10 +164,10 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   // cabinet door seam + handles
   ctx.strokeStyle = '#141922';
   ctx.lineWidth = 1.5 * z;
-  ctx.beginPath(); ctx.moveTo(toS(900), toY(ctBot + 4)); ctx.lineTo(toS(900), toY(876)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(885), toY(ctBot + 4)); ctx.lineTo(toS(885), toY(876)); ctx.stroke();
   ctx.fillStyle = '#5a6575';
-  ctx.fillRect(toS(874), toY(786), 14 * z, 3 * z);
-  ctx.fillRect(toS(912), toY(786), 14 * z, 3 * z);
+  ctx.fillRect(toS(859), toY(786), 14 * z, 3 * z);
+  ctx.fillRect(toS(897), toY(786), 14 * z, 3 * z);
   // countertop slab (slight overhang)
   const ctg = ctx.createLinearGradient(0, toY(ctTop), 0, toY(ctBot));
   ctg.addColorStop(0, '#556174');
@@ -174,55 +177,55 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillStyle = 'rgba(215,230,245,0.25)';
   ctx.fillRect(toS(cX0 - 6), toY(ctTop), (cX1 - cX0 + 12) * z, 1.5 * z);
 
-  // SINK BASIN inset (x 845-955)
+  // SINK BASIN inset (x 830-940) — centred under the hero at x=885
   ctx.fillStyle = '#1f252e';
   ctx.beginPath();
-  ctx.ellipse(toS(900), toY(716), 52 * z, 9 * z, 0, 0, TAU);
+  ctx.ellipse(toS(885), toY(716), 52 * z, 9 * z, 0, 0, TAU);
   ctx.fill();
   ctx.strokeStyle = 'rgba(190,205,225,0.3)';
   ctx.lineWidth = 1.5 * z;
   ctx.beginPath();
-  ctx.ellipse(toS(900), toY(715), 52 * z, 9 * z, 0, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.ellipse(toS(885), toY(715), 52 * z, 9 * z, 0, Math.PI * 1.05, Math.PI * 1.95);
   ctx.stroke();
   // drain
   ctx.fillStyle = '#10141a';
-  ctx.beginPath(); ctx.arc(toS(900), toY(717), 3 * z, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(toS(885), toY(717), 3 * z, 0, TAU); ctx.fill();
 
-  // FAUCET (behind basin, x=920) — brushed metal
+  // FAUCET (behind basin, x=905) — brushed metal
   const met = ctx.createLinearGradient(0, 0, 10 * z, 0);
   met.addColorStop(0, '#78828f');
   met.addColorStop(0.5, '#a7b1bd');
   met.addColorStop(1, '#5d6773');
   ctx.fillStyle = met;
-  ctx.fillRect(toS(908), toY(708), 24 * z, 6 * z);          // base plate
-  ctx.fillRect(toS(916), toY(648), 8 * z, 62 * z);          // riser
+  ctx.fillRect(toS(893), toY(708), 24 * z, 6 * z);          // base plate
+  ctx.fillRect(toS(901), toY(648), 8 * z, 62 * z);          // riser
   ctx.strokeStyle = '#98a2ae';
   ctx.lineWidth = 7 * z;
   ctx.lineCap = 'round';
   ctx.beginPath();                                          // spout curve
-  ctx.moveTo(toS(920), toY(652));
-  ctx.quadraticCurveTo(toS(920), toY(640), toS(905), toY(642));
-  ctx.lineTo(toS(903), toY(652));
+  ctx.moveTo(toS(905), toY(652));
+  ctx.quadraticCurveTo(toS(905), toY(640), toS(890), toY(642));
+  ctx.lineTo(toS(888), toY(652));
   ctx.stroke();
   ctx.lineCap = 'butt';
   // highlight on riser
   ctx.fillStyle = 'rgba(230,240,250,0.35)';
-  ctx.fillRect(toS(917.5), toY(650), 1.5 * z, 58 * z);
+  ctx.fillRect(toS(902.5), toY(650), 1.5 * z, 58 * z);
   // handle lever (hero turns this)
   ctx.strokeStyle = '#8b95a3';
   ctx.lineWidth = 5 * z;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(toS(924), toY(662));
-  ctx.lineTo(toS(944), toY(650));
+  ctx.moveTo(toS(909), toY(662));
+  ctx.lineTo(toS(929), toY(650));
   ctx.stroke();
   ctx.lineCap = 'butt';
   ctx.fillStyle = '#c23b31';
-  ctx.beginPath(); ctx.arc(toS(944), toY(650), 3.5 * z, 0, TAU); ctx.fill(); // hot dot
+  ctx.beginPath(); ctx.arc(toS(929), toY(650), 3.5 * z, 0, TAU); ctx.fill(); // hot dot
 
   // WATER — stream + splash + ripples when the tap is on
   if ((R.water || 0) > 0.5) {
-    const wx0 = toS(903), wy0 = toY(654), wy1 = toY(714);
+    const wx0 = toS(888), wy0 = toY(654), wy1 = toY(714);
     const wob = Math.sin(t * 21) * 1.2 * z;
     ctx.strokeStyle = 'rgba(160,205,230,0.32)';
     ctx.lineWidth = 4.5 * z;
@@ -243,15 +246,15 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       ctx.strokeStyle = `rgba(190,220,240,${0.3 * (1 - rp)})`;
       ctx.lineWidth = 1 * z;
       ctx.beginPath();
-      ctx.ellipse(toS(903) + wob, toY(715), (4 + rp * 26) * z, (1 + rp * 4) * z, 0, 0, TAU);
+      ctx.ellipse(toS(888) + wob, toY(715), (4 + rp * 26) * z, (1 + rp * 4) * z, 0, 0, TAU);
       ctx.stroke();
     }
   }
 
   // LIGHT BAR above the mirror + warm glow + counter pool
-  const lbY = 452, lbX = 900;
+  const lbY = 452, lbX = 980;   // centred over the wide vanity mirror
   ctx.fillStyle = '#3d3831';
-  ctx.fillRect(toS(lbX - 95), toY(lbY - 5), 190 * z, 9 * z);
+  ctx.fillRect(toS(lbX - 140), toY(lbY - 5), 280 * z, 9 * z);
   const lg = ctx.createRadialGradient(toS(lbX), toY(lbY), 6 * z, toS(lbX), toY(lbY), 400 * z);
   lg.addColorStop(0, 'rgba(255,232,175,0.30)');
   lg.addColorStop(0.45, 'rgba(255,222,150,0.10)');
@@ -259,7 +262,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillStyle = lg;
   ctx.fillRect(0, 0, 1920, 1080);
   ctx.fillStyle = 'rgba(255,240,205,0.8)';
-  ctx.fillRect(toS(lbX - 88), toY(lbY + 2), 176 * z, 2.5 * z);
+  ctx.fillRect(toS(lbX - 130), toY(lbY + 2), 260 * z, 2.5 * z);
   // pool on the countertop
   const pool = ctx.createRadialGradient(toS(lbX), toY(712), 4 * z, toS(lbX), toY(712), 170 * z);
   pool.addColorStop(0, 'rgba(255,222,150,0.14)');
@@ -296,7 +299,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   // towel on a ring (right wall)
   ctx.strokeStyle = '#4d5a6e';
   ctx.lineWidth = 3 * z;
-  ctx.beginPath(); ctx.ellipse(toS(1120), toY(596), 16 * z, 5 * z, 0, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(toS(1160), toY(596), 16 * z, 5 * z, 0, 0, TAU); ctx.stroke();
   const twg = ctx.createLinearGradient(0, toY(598), 0, toY(700));
   twg.addColorStop(0, '#5d6a78');
   twg.addColorStop(1, '#3c4653');
@@ -551,7 +554,7 @@ function drawWorld(ctx, t, S, R) {
 // ── mirror glass overlay: cool tint + sheen + inner edge shading ──
 // (drawn AFTER the reflection character so it reads as behind glass)
 function drawMirrorGlass(ctx, t, S, R, toS, toY, z) {
-  const mX = 810, mY = 480, mW = 180, mH = 220;
+  const mX = 840, mY = 480, mW = 280, mH = 220;
   ctx.save();
   ctx.beginPath();
   ctx.rect(toS(mX), toY(mY), mW * z, mH * z);
