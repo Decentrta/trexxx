@@ -25,8 +25,9 @@ module.exports = {
         [6,    'stand',   { headTilt: 0.06 }],                       // at the sink
         [8,    'reachR',  { Rs: 145, Re: -105, headTilt: 0.02 }],    // turns the tap
         [10,   'stand'],
-        [10.5, 'hands',   { headTilt: 0.3 }],                        // splashes face
-        [13,   'stand',   { headTilt: 0.04 }],                       // looks up at the glass
+        [10.5, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],   // splashes face — hands calibrated to cheeks
+        [12.4, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],   // hold the wash
+        [13.2, 'stand',   { headTilt: 0.04 }],                      // looks up at the glass
         // THE WAVE
         [14,   'reachR',  { Rs: -150, Re: -30, headTilt: 0.02, headTurn: 0.15 }],
         [14.6, 'reachR',  { Rs: -166, Re: -48 }],
@@ -34,12 +35,17 @@ module.exports = {
         [15.8, 'reachR',  { Rs: -168, Re: -52 }],
         [16.4, 'reachR',  { Rs: -152, Re: -34 }],
         [17,   'stand',   { headTilt: 0.04, headTurn: 0.15 }],       // he stops. it doesn't.
-        [20,   'stand',   { headTilt: -0.42, headTurn: 0 }],         // looks up
+        [19.4, 'stand',   { headTilt: 0.12 }],                       // anticipation dip
+        [20,   'stand',   { headTilt: -0.42, headTurn: 0 }],         // looks up (camera rises with him)
+        [22.8, 'stand',   { headTilt: -0.42, headTurn: 0 }],         // hold the look
         [24,   'stand',   { headTilt: -0.05, headTurn: 0.1 }],
+        [25.3, 'stand',   { headTilt: 0.12 }],                       // beat before committing
         [26,   'stand',   { headTilt: -0.55, headTurn: 0 }],         // looks at the ceiling
         [30,   'stand',   { headTilt: -0.55, headTurn: 0 }],
+        [31,   'stand',   { headTilt: -0.2, headTurn: -0.05 }],      // coming back down
         [32,   'stand',   { headTilt: 0.06, headTurn: -0.15 }],      // looks back at the mirror
         [36,   'stand',   { headTilt: 0.06, headTurn: -0.15 }],
+        [37.3, 'stand',   { headTilt: 0.14 }],                       // anticipation dip
         [38,   'stand',   { headTilt: -0.58, headTurn: 0 }],         // looks up again
         [44,   'shock',   { headTilt: -0.3, headTurn: -0.1 }],       // flinch
         [46,   'frozen',  { headTilt: -0.55, headTurn: 0 }],         // frozen, staring up
@@ -70,8 +76,9 @@ module.exports = {
         [6,    'stand',   { headTilt: 0.06 }],
         [8,    'reachR',  { Rs: 145, Re: -105, headTilt: 0.02 }],
         [10,   'stand'],
-        [10.5, 'hands',   { headTilt: 0.3 }],
-        [13,   'stand',   { headTilt: 0.04 }],
+        [10.5, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],
+        [12.4, 'hands',   { Ls: -98, Le: -142, Rs: 98, Re: 138, headTilt: 0.3 }],
+        [13.2, 'stand',   { headTilt: 0.04 }],
         [14,   'reachR',  { Rs: -150, Re: -30, headTilt: 0.02, headTurn: 0.15 }],
         [14.6, 'reachR',  { Rs: -166, Re: -48 }],
         [15.2, 'reachR',  { Rs: -150, Re: -30 }],
@@ -101,25 +108,28 @@ module.exports = {
   scene: [[0, 0]],
 
   flags: {
-    water: [[0, 0], [4, 1], [9, 0], [60, 0]],
+    water: [[0, 0], [8.5, 0], [9, 1], [12.5, 0], [60, 0]],   // water only after he turns the tap
     lamp: [[0, 1]],
   },
 
-  // 13 shots. Wide walk-in (feet in frame), then mirror medium-close-ups.
+  // 14 shots. Director pass: when he looks up, the CAMERA TILTS UP and the
+  // ceiling is shown (flush light, water stain, vent). Wide walk-in with
+  // feet in frame, then mirror close-ups and two ceiling reveals.
   shots: [
-    [0,  790, 640, 1.35],
-    [5,  880, 610, 1.55],
-    [10, 900, 580, 1.8],
-    [14, 895, 570, 1.9],
-    [18, 900, 565, 1.95],
-    [24, 905, 560, 2.0],
-    [26, 900, 545, 2.1],
-    [32, 890, 570, 1.9],
-    [38, 900, 548, 2.1],
-    [44, 895, 562, 2.0],
-    [50, 900, 556, 2.15],
-    [55, 900, 560, 2.25],
-    [58, 900, 565, 2.3],
+    [0,   790, 640, 1.35],
+    [5,   880, 610, 1.55],
+    [10,  900, 580, 1.8],
+    [14,  895, 570, 1.9],
+    [18.5, 900, 510, 1.95],   // camera starts rising with his eyes
+    [20,  900, 468, 2.0],     // LOOKING UP: ceiling + flush light in frame
+    [24,  900, 560, 2.0],     // back level at the glass
+    [26,  900, 455, 2.05],    // he stares at the ceiling — full reveal
+    [30,  902, 458, 2.12],    // slow push-in while it looks at him
+    [32,  890, 565, 1.95],    // he snaps back to the mirror
+    [38,  900, 462, 2.1],     // up again — ceiling, stain, vent
+    [44,  895, 560, 2.0],     // flinch down
+    [50,  900, 482, 2.2],     // final: ceiling + mirror + him
+    [56,  900, 470, 2.3],
   ],
 
   captions: [

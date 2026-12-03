@@ -44,6 +44,59 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.beginPath(); ctx.moveTo(toS(450), toY(py)); ctx.lineTo(toS(1350), toY(py)); ctx.stroke();
   }
 
+  // ══ CEILING — receding plane with real content, revealed when the
+  //    camera tilts up with him (director: "looking up must SHOW it") ══
+  {
+    const ceY = 268, ceY2 = 430;
+    const ceg = ctx.createLinearGradient(0, toY(ceY), 0, toY(ceY2));
+    ceg.addColorStop(0, '#11151d');   // far edge (dark, away from light)
+    ceg.addColorStop(1, '#2b3341');   // near the light junction
+    ctx.fillStyle = ceg;
+    ctx.beginPath();
+    ctx.moveTo(toS(470), toY(ceY2));
+    ctx.lineTo(toS(1330), toY(ceY2));
+    ctx.lineTo(toS(1240), toY(ceY));
+    ctx.lineTo(toS(560), toY(ceY));
+    ctx.closePath();
+    ctx.fill();
+    // ceiling/wall junction shadow
+    const cao = ctx.createLinearGradient(0, toY(ceY2), 0, toY(ceY2) - 22 * z);
+    cao.addColorStop(0, 'rgba(0,0,0,0.5)');
+    cao.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cao;
+    ctx.fillRect(toS(470), toY(ceY2) - 22 * z, 860 * z, 22 * z);
+    // flush-mount ceiling light (on) — the room's second source
+    ctx.fillStyle = '#4a463e';
+    ctx.beginPath(); ctx.ellipse(toS(700), toY(352), 34 * z, 10 * z, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,238,190,0.9)';
+    ctx.beginPath(); ctx.ellipse(toS(700), toY(354), 27 * z, 6.5 * z, 0, 0, TAU); ctx.fill();
+    const cglow = ctx.createRadialGradient(toS(700), toY(354), 4 * z, toS(700), toY(354), 150 * z);
+    cglow.addColorStop(0, 'rgba(255,230,170,0.16)');
+    cglow.addColorStop(1, 'rgba(255,230,170,0)');
+    ctx.fillStyle = cglow;
+    ctx.fillRect(toS(700) - 160 * z, toY(354) - 90 * z, 320 * z, 180 * z);
+    // water stain (old damage, top right)
+    ctx.fillStyle = 'rgba(96,78,52,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(toS(1090), toY(330), 46 * z, 15 * z, 0.1, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(70,56,36,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(toS(1096), toY(333), 24 * z, 8 * z, 0.1, 0, TAU);
+    ctx.fill();
+    // air vent (left)
+    ctx.fillStyle = '#39424f';
+    ctx.fillRect(toS(585), toY(316), 70 * z, 26 * z);
+    ctx.strokeStyle = '#1b212b';
+    ctx.lineWidth = 2 * z;
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      ctx.moveTo(toS(590), toY(321 + k * 6));
+      ctx.lineTo(toS(650), toY(321 + k * 6));
+      ctx.stroke();
+    }
+  }
+
   // SIDE WALLS — receding planes (2.5D box)
   const lwg = ctx.createLinearGradient(toS(jL), 0, 0, 0);
   lwg.addColorStop(0, '#272f3d');
@@ -273,6 +326,33 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
 function drawProps(ctx, t, S, R, toS, toY, z) {
   const v = S._chars ? S._chars.hero : null;
   const hv = S._dbg && S._dbg.hands ? S._dbg.hands.hero : null;
+  // ── face-wash splash: droplets kick up while his hands are at his face ──
+  if (v && hv && (v.alpha || 0) > 0.05 && v.pose && v.pose.name === 'hands') {
+    const hxp = toS(v.x + hv.head[0]), hyp = toY(v.y + hv.head[1]);
+    const rndS = mulberry32(Math.floor(t * 30) * 13 + 5);
+    ctx.fillStyle = 'rgba(205,235,250,0.7)';
+    for (let i = 0; i < 7; i++) {
+      const a = -0.4 - rndS() * 2.2;
+      const d0 = (30 + rndS() * 26) * z;
+      const dx = hxp + Math.cos(a) * d0;
+      const dy = hyp + Math.sin(a) * d0 * 0.5 + 8 * z;
+      ctx.beginPath(); ctx.arc(dx, dy, (1 + rndS() * 1.8) * z, 0, TAU); ctx.fill();
+    }
+  }
+  // ── drips from the chin after washing (he didn't dry his face) ──
+  if (v && hv && (v.alpha || 0) > 0.05 && t > 12.4 && t < 16.5) {
+    const hxp = toS(v.x + hv.head[0]), hyp = toY(v.y + hv.head[1]);
+    const fall = ((t - 12.4) % 0.55) / 0.55;
+    ctx.strokeStyle = 'rgba(190,225,245,0.6)';
+    ctx.lineWidth = 1.6 * z;
+    for (const off of [-0.25, 0.1, 0.3]) {
+      const dy = hyp + (28 + fall * 46) * z;
+      ctx.beginPath();
+      ctx.moveTo(hxp + off * 60 * z, dy - 5 * z);
+      ctx.lineTo(hxp + off * 60 * z, dy);
+      ctx.stroke();
+    }
+  }
   if (!v || !hv || (v.alpha || 0) < 0.05 || !(R.gear > 0.5)) return;
   const rx = toS(v.x + hv.handR[0]), ry = toY(v.y + hv.handR[1]);
   // 2.5D flashlight: gradient cylinder + head ring + warm lens glow + grip rings
