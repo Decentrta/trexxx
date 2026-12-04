@@ -1,17 +1,23 @@
-Before sunrise, before the harbour wakes, one man keeps three hundred ships off the rocks.
+THE LIGHTHOUSE KEEPER — narration (15 segments)
+Delivery: warm documentary voice, measured, a little wonder. First line is a
+question — actually ask it. Line 14 ("The tower still shines.") lands soft.
+Each line must START at the time shown and fit inside the window.
 
-Two hundred and sixty-six steps. Every morning. Rain or ice.
+ 1   0.4s –  4.0s   What did a Roman lighthouse keeper actually do all day?
+ 2   4.2s –  6.9s   This is the Tower of Hercules, in Spain.
+ 3   7.1s – 10.6s   Roman-built. Nearly 57 metres tall. Still lit today.
+ 4  11.0s – 14.8s   Historians think the fire burned wood, carried up by hand.
+ 5  15.2s – 19.4s   A ramp spiralled around the tower. Fuel was likely carried up it.
+ 6  19.8s – 22.7s   Nearly 57 metres of climbing. Every load.
+ 7  24.4s – 28.1s   Three levels. Four chambers each. Supplies, maybe. Or the keepers.
+ 8  28.9s – 32.5s   At the top, he stacked the wood and waited for dusk.
+ 9  33.6s – 37.0s   Nothing to do but watch the horizon.
+10  38.0s – 40.2s   Dusk. He lights the fire.
+11  41.0s – 43.9s   Out at sea, ships steered by that light.
+12  44.9s – 47.5s   All night. Every night. For years.
+13  49.0s – 51.0s   Today the ramp is gone.
+14  51.6s – 53.9s   The tower still shines.
+15  55.0s – 57.6s   Follow for more forgotten jobs.
 
-Miss one night, and a ship misses the light.
-
-He trims the wick. He refills the whale oil by hand.
-
-Forty panes of glass, polished every night.
-
-One smudge, and the light blurs into nothing.
-
-Get it wrong, and a season of cargo meets the rocks.
-
-Three hundred ships depended on this flame.
-
-Tomorrow, he climbs the same steps again. That was the job.
+Silent stretches (no voice, let the sound design carry): 47.5–49.0 s (the
+roman-to-modern cut), 53.9–55.0 s (beams), 57.6 s on (black).

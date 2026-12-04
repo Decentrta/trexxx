@@ -1,4 +1,4 @@
-// FILMKIT — geometry probes for LIGHTHOUSE DEMO
+// FILMKIT — geometry probes for THE LIGHTHOUSE KEEPER
 const { Canvas, FontLibrary } = require('skia-canvas');
 FontLibrary.use('Arial', [
   require.resolve('dejavu-fonts-ttf/ttf/DejaVuSans.ttf'),
@@ -8,17 +8,17 @@ const eng = require('./engine.js');
 const S = require('./story.js');
 const { W, H, renderFrame } = eng;
 
-// World: rock plateau y=880, gallery deck y=420, wick (1160,275),
-// oil can (1112,272), pane (1205,262).
+// World: ground GY=1000, spiral ramp surface follows keeperPos(t),
+// summit platform PLAT=-8000 (parapet lip -8040..-7996), bronze basin
+// rim (205, -8100), log pile (176..228, -8108..-8122).
 const checks = [
-  { t: 6,    who: 'keeper', what: 'cold open: standing on the rock', hand: 'plant', target: [950, 880], tolY: 10 },
-  { t: 20.2, who: 'keeper', what: 'starts the climb at the stair foot', hand: 'plant', target: [1120, 880], tolY: 12 },
-  { t: 30,   who: 'keeper', what: 'mid-climb: inside the cutaway', hand: 'plant', target: [1140, 686], tolY: 15 },
-  { t: 58,   who: 'keeper', what: 'trim: handR on the wick', hand: 'handR', target: [1160, 275], tol: 16 },
-  { t: 68,   who: 'keeper', what: 'pour: handR on the oil can', hand: 'handR', target: [1112, 272], tol: 16 },
-  { t: 78,   who: 'keeper', what: 'polish: handR on the pane', hand: 'handR', target: [1205, 262], tol: 16 },
-  { t: 88,   who: 'keeper', what: 'alarm: planted on the gallery', hand: 'plant', target: [1100, 420], tolY: 10 },
-  { t: 116,  who: 'keeper', what: 'close: back on the rock', hand: 'plant', target: [1135, 880], tolY: 12 },
+  { t: 5,     who: 'keeper', what: 'arrival: feet on the ground', hand: 'plant', target: [-905, 1000], tolY: 10 },
+  { t: 13,    who: 'keeper', what: 'climb: feet on ramp band 2', hand: 'plant', target: [-403, 876], tolY: 24 },
+  { t: 16.5,  who: 'keeper', what: 'climb: feet on ramp band 3', hand: 'plant', target: [321, 695], tolY: 24 },
+  { t: 29.85, who: 'keeper', what: 'stacking: right hand down to the log pile', hand: 'handR', target: [250, -8180], tol: 50 },
+  { t: 40.2,  who: 'keeper', what: 'ignite: right hand at the basin', hand: 'handR', target: [250, -8180], tol: 50 },
+  { t: 42,    who: 'keeper', what: 'watch: feet planted on the summit', hand: 'plant', target: [150, -8000], tolY: 10 },
+  { t: 44.5,  who: 'keeper', what: 'still watching: feet planted', hand: 'plant', target: [150, -8000], tolY: 10 },
 ];
 
 const cv = new Canvas(W, H);
