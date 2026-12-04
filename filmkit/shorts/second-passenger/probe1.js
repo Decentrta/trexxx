@@ -9,13 +9,13 @@ const S = require('./story.js');
 const { W, H, renderFrame } = eng;
 
 // SECOND PASSENGER geometry: car floor is y=820 (seated) / y=880 (outside),
-// steering wheel centre (872,712) rx 24 ry 12. Grip solved at Ls/Rs 85, Le/Re -119.
+// side-cutaway wheel centre (904,700) r26. Grip solved at Ls 130/Le -124, Rs 115.5/Re -78.
 const checks = [
   { t: 6,  who: 'hero', what: 'seated driving: feet on car floor', hand: 'plant', target: [700, 820], tolY: 8 },
   { t: 20, who: 'hero', what: 'seated: feet on car floor', hand: 'plant', target: [700, 820], tolY: 8 },
-  { t: 10, who: 'hero', what: 'grip: right hand on wheel rim', hand: 'handR', target: [883, 712], tol: 14 },
-  { t: 25, who: 'hero', what: 'grip held while looking back: left hand on rim', hand: 'handL', target: [861, 710], tol: 14 },
-  { t: 33, who: 'hero', what: 'grip released after stop? still seated hands on rim', hand: 'handR', target: [883, 712], tol: 14 },
+  { t: 10, who: 'hero', what: 'grip: right hand on wheel rim', hand: 'handR', target: [929, 706], tol: 14 },
+  { t: 25, who: 'hero', what: 'grip held while looking back: left hand on rim', hand: 'handL', target: [879, 701], tol: 14 },
+  { t: 33, who: 'hero', what: 'grip released after stop? still seated hands on rim', hand: 'handR', target: [929, 706], tol: 14 },
   { t: 45, who: 'hero', what: 'outside: feet on road', hand: 'plant', target: [700, 880], tolY: 8 },
 ];
 

@@ -103,50 +103,80 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       ctx.fillStyle = pg;
       ctx.fillRect(toS(px - 60), toY(225), 200 * z, 200 * z);
     }
-    // car body (side view, cutaway cabin)
+    // car body (side view facing right, cutaway cabin — 1.6px/cm world)
     ctx.fillStyle = '#14233a';
     ctx.beginPath();
-    ctx.moveTo(toS(700), toY(835));
-    ctx.lineTo(toS(700), toY(610));
-    ctx.lineTo(toS(760), toY(505));
-    ctx.lineTo(toS(1010), toY(505));
-    ctx.lineTo(toS(1075), toY(615));
-    ctx.lineTo(toS(1090), toY(835));
+    ctx.moveTo(toS(618), toY(835));
+    ctx.lineTo(toS(626), toY(716));
+    ctx.quadraticCurveTo(toS(630), toY(660), toS(668), toY(640));
+    ctx.quadraticCurveTo(toS(706), toY(580), toS(775), toY(571));
+    ctx.lineTo(toS(940), toY(571));
+    ctx.quadraticCurveTo(toS(1005), toY(580), toS(1030), toY(648));
+    ctx.quadraticCurveTo(toS(1070), toY(668), toS(1088), toY(710));
+    ctx.quadraticCurveTo(toS(1096), toY(740), toS(1096), toY(775));
+    ctx.lineTo(toS(1096), toY(835));
     ctx.closePath();
     ctx.fill();
+    // wheel wells (dark arches so the wheels sit IN the body)
+    ctx.fillStyle = '#07090d';
+    for (const wx of [715, 975]) {
+      ctx.beginPath();
+      ctx.arc(toS(wx), toY(835), 42 * z, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
     // cabin cutaway (occupants are drawn over this by the engine)
     ctx.fillStyle = '#0a1018';
-    ctx.fillRect(toS(762), toY(520), 246 * z, 300 * z);
-    // seat + wheel hints
-    ctx.strokeStyle = '#4d4a40';
-    ctx.lineWidth = 8 * z;
-    ctx.beginPath(); ctx.moveTo(toS(800), toY(560)); ctx.lineTo(toS(800), toY(700)); ctx.lineTo(toS(830), toY(700)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(toS(985), toY(560)); ctx.lineTo(toS(985), toY(700)); ctx.lineTo(toS(955), toY(700)); ctx.stroke();
-    ctx.strokeStyle = '#778899';
+    ctx.fillRect(toS(660), toY(585), 345 * z, 235 * z);
+    // glass band + pillars + beltline (so the shell reads as a car)
+    ctx.fillStyle = '#0d1420';
+    ctx.fillRect(toS(662), toY(587), 341 * z, 58 * z);
+    ctx.strokeStyle = '#1a202c';
     ctx.lineWidth = 5 * z;
-    ctx.beginPath(); ctx.moveTo(toS(838), toY(640)); ctx.lineTo(toS(852), toY(690)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(toS(800), toY(587)); ctx.lineTo(toS(800), toY(645));
+    ctx.moveTo(toS(955), toY(587)); ctx.lineTo(toS(988), toY(645));
+    ctx.moveTo(toS(692), toY(587)); ctx.lineTo(toS(665), toY(645));
+    ctx.stroke();
+    ctx.strokeStyle = '#1c2430';
+    ctx.lineWidth = 3 * z;
+    ctx.beginPath(); ctx.moveTo(toS(660), toY(645)); ctx.lineTo(toS(1005), toY(645)); ctx.stroke();
+    ctx.strokeStyle = '#243040';
+    ctx.lineWidth = 3 * z;
+    ctx.beginPath(); ctx.moveTo(toS(700), toY(571)); ctx.lineTo(toS(955), toY(571)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(800), toY(645)); ctx.lineTo(toS(800), toY(820)); ctx.stroke();
+    ctx.fillStyle = '#2a3040';
+    ctx.fillRect(toS(928), toY(700), 10 * z, 4 * z);
+    // seat + wheel hints (match the interior cutaway anchors)
+    ctx.strokeStyle = '#4d4a40';
+    ctx.lineWidth = 6 * z;
+    ctx.beginPath(); ctx.moveTo(toS(792), toY(810)); ctx.lineTo(toS(783), toY(656)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toS(712), toY(810)); ctx.lineTo(toS(703), toY(656)); ctx.stroke();
+    ctx.strokeStyle = '#778899';
+    ctx.lineWidth = 3 * z;
+    ctx.beginPath(); ctx.arc(toS(904), toY(700), 20 * z, 0, TAU); ctx.stroke();
     // headlight beam
     ctx.fillStyle = 'rgba(255,230,160,0.10)';
     ctx.beginPath();
-    ctx.moveTo(toS(1085), toY(660));
-    ctx.lineTo(toS(1180), toY(600));
-    ctx.lineTo(toS(1180), toY(760));
+    ctx.moveTo(toS(1088), toY(678));
+    ctx.lineTo(toS(1300), toY(640));
+    ctx.lineTo(toS(1300), toY(760));
     ctx.closePath();
     ctx.fill();
     // wheels + rotating spokes
     const wr2 = dEx / 100;
-    for (const wx of [765, 1040]) {
+    for (const wx of [715, 975]) {
       ctx.fillStyle = '#050505';
       ctx.strokeStyle = '#556070';
       ctx.lineWidth = 4 * z;
-      ctx.beginPath(); ctx.ellipse(toS(wx), toY(835), 36 * z, 30 * z, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(toS(wx), toY(835), 34 * z, 31 * z, 0, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#778899';
       ctx.lineWidth = 3 * z;
       for (let k = 0; k < 3; k++) {
         const an = wr2 + k * (TAU / 3);
         ctx.beginPath();
         ctx.moveTo(toS(wx), toY(835));
-        ctx.lineTo(toS(wx + 26 * Math.cos(an)), toY(835 + 22 * Math.sin(an)));
+        ctx.lineTo(toS(wx + 24 * Math.cos(an)), toY(835 + 22 * Math.sin(an)));
         ctx.stroke();
       }
     }
@@ -190,8 +220,8 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     const s2 = 1 - Math.min(0.12, dt2 * 0.02);
     const fade = Math.max(0, Math.min(1, 1 - dt2 / 4));
     const cx0 = 895 + shift;   // car centre in world x
-    // car: roof y~505, wheels y~835 — matches the 280-tall characters
-    const roof = 505, floorY = 835;
+    // car: roof y~571, wheels y~835 — matches the 280-tall characters
+    const roof = 571, floorY = 835;
 
     // car silhouette (rear 3/4, rounded)
     ctx.fillStyle = '#0b0d13';
@@ -209,16 +239,16 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.fillRect(toS(cx0 - 160 * s2), toY(roof + 30), 110 * s2 * z, 46 * s2 * z);
     // wheels + rotating spokes (motion you can SEE)
     const wr = shift / 30;
-    for (const wx of [cx0 - 130 * s2, cx0 + 145 * s2]) {
+    for (const wx of [cx0 - 140 * s2, cx0 + 148 * s2]) {
       ctx.fillStyle = '#040506';
-      ctx.beginPath(); ctx.ellipse(toS(wx), toY(floorY), 26 * s2 * z, 15 * s2 * z, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(toS(wx), toY(floorY), 31 * s2 * z, 27 * s2 * z, 0, 0, TAU); ctx.fill();
       ctx.strokeStyle = '#3a4150';
       ctx.lineWidth = 1.5 * z;
       for (let k = 0; k < 3; k++) {
         const an = wr + k * (TAU / 3);
         ctx.beginPath();
         ctx.moveTo(toS(wx), toY(floorY));
-        ctx.lineTo(toS(wx + 18 * Math.cos(an) * s2), toY(floorY + 9 * Math.sin(an) * s2));
+        ctx.lineTo(toS(wx + 22 * Math.cos(an) * s2), toY(floorY + 19 * Math.sin(an) * s2));
         ctx.stroke();
       }
     }
@@ -264,349 +294,244 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     return;
   }
 
-  // ── INTERIOR MODE ──
-  // Full-frame base (prevent crop-edge bars)
+  // ── INTERIOR MODE — side cutaway (the reference look) ──
+  // World at 1.6px/cm: person 280px = 175cm. Cabin: roof 585, beltline 645,
+  // floor 820. Car faces right: wheel (904,700) r26, driver x=840,
+  // passenger bench x=760, rear bench x=680. Seated head top 605 -> 20px
+  // of headroom, wheel at chest height, big car around a small figure.
   ctx.fillStyle = '#07080c';
   ctx.fillRect(0, 0, W, H);
 
-  // Ceiling band
-  ctx.fillStyle = '#0a0c11';
-  ctx.fillRect(0, 0, W, toY(545));
-  ctx.strokeStyle = '#151a24';
-  ctx.lineWidth = 2 * z;
-  ctx.beginPath(); ctx.moveTo(toS(700), toY(545)); ctx.lineTo(toS(1140), toY(545)); ctx.stroke();
+  const ROOF = 585, BELT = 645, FLR = 820;
+  const dIn = dist(t);
+  const roff2 = (t * 40) % 200;
+  const streetI = lampLight(t);
 
-  // Dome light + soft glow (always on)
+  // body shell (fills the frame; the cabin is carved into it below)
+  ctx.fillStyle = '#0f151e';
+  ctx.fillRect(0, 0, W, H);
+
+  // ── glass band: night outside, passing lamps, rain ──
+  ctx.fillStyle = '#080d16';
+  ctx.fillRect(0, toY(ROOF), W, toY(BELT) - toY(ROOF));
+  for (let k = -1; k < 12; k++) {
+    const lx = CARC + LAMP_SP * k - dIn;
+    if (lx < -300 || lx > 1800) continue;
+    const a = Math.exp(-Math.pow((lx - CARC) / 300, 2));
+    const pg = ctx.createRadialGradient(toS(lx), toY(615), 2 * z, toS(lx), toY(615), 130 * z);
+    pg.addColorStop(0, 'rgba(255,190,105,' + (0.34 * a).toFixed(3) + ')');
+    pg.addColorStop(1, 'rgba(255,190,105,0)');
+    ctx.fillStyle = pg;
+    ctx.fillRect(toS(lx) - 140 * z, toY(615) - 90 * z, 280 * z, 180 * z);
+    ctx.strokeStyle = 'rgba(160,175,200,' + (0.25 * a).toFixed(3) + ')';
+    ctx.lineWidth = 3 * z;
+    ctx.beginPath();
+    ctx.moveTo(toS(lx), toY(ROOF));
+    ctx.lineTo(toS(lx), toY(BELT));
+    ctx.stroke();
+  }
+  // rain streaks in the glass band
+  ctx.strokeStyle = 'rgba(180,200,220,0.12)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 16; i++) {
+    const bx = 620 + ((i * 97) % 520);
+    const q = ((i * 61 + roff2) % 120) / 120;
+    const by = ROOF + q * (BELT - ROOF - 14);
+    ctx.beginPath();
+    ctx.moveTo(toS(bx), toY(by));
+    ctx.lineTo(toS(bx - 5), toY(by + 12));
+    ctx.stroke();
+  }
+
+  // ── roof + headliner + dome light ──
+  ctx.fillStyle = '#141a24';
+  ctx.fillRect(0, 0, W, toY(ROOF));
   ctx.fillStyle = '#3a3530';
-  ctx.fillRect(toS(910), toY(524), 30 * z, 7 * z);
-  const dg = ctx.createRadialGradient(toS(925), toY(530), 3 * z, toS(925), toY(530), 120 * z);
+  ctx.fillRect(toS(852), toY(572), 26 * z, 6 * z);
+  const dg = ctx.createRadialGradient(toS(865), toY(580), 3 * z, toS(865), toY(580), 110 * z);
   dg.addColorStop(0, 'rgba(255,230,180,0.10)');
   dg.addColorStop(1, 'rgba(255,230,180,0)');
   ctx.fillStyle = dg;
-  ctx.fillRect(toS(805), toY(410), 240 * z, 240 * z);
+  ctx.fillRect(toS(755), toY(470), 220 * z, 220 * z);
 
-  // ── Rear-view mirror (spec anchor) — always TWO silhouettes ──
+  // ── pillars ──
+  ctx.strokeStyle = '#1a202c';
+  ctx.lineWidth = 6 * z;
+  ctx.beginPath();
+  ctx.moveTo(toS(800), toY(ROOF)); ctx.lineTo(toS(800), toY(BELT));          // B-pillar
+  ctx.moveTo(toS(955), toY(ROOF)); ctx.lineTo(toS(990), toY(BELT));          // A-pillar
+  ctx.moveTo(toS(690), toY(ROOF)); ctx.lineTo(toS(662), toY(BELT));          // C-pillar
+  ctx.stroke();
+
+  // ── rear-view mirror: ALWAYS two silhouettes (the horror) ──
   ctx.strokeStyle = '#3a4250';
   ctx.lineWidth = 2 * z;
-  ctx.beginPath(); ctx.moveTo(toS(880), toY(520)); ctx.lineTo(toS(880), toY(512)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(940), toY(ROOF)); ctx.lineTo(toS(940), toY(590)); ctx.stroke();
   ctx.fillStyle = 'rgba(100,120,150,0.12)';
-  ctx.fillRect(toS(860), toY(520), 40 * z, 24 * z);
+  ctx.fillRect(toS(920), toY(590), 40 * z, 22 * z);
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 2 * z;
-  ctx.strokeRect(toS(860), toY(520), 40 * z, 24 * z);
+  ctx.strokeRect(toS(920), toY(590), 40 * z, 22 * z);
   ctx.strokeStyle = '#57646f';
   ctx.lineWidth = 1.5 * z;
-  ctx.beginPath(); ctx.arc(toS(870), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(toS(870), toY(531)); ctx.lineTo(toS(870), toY(539)); ctx.stroke();
-  ctx.beginPath(); ctx.arc(toS(890), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(toS(890), toY(531)); ctx.lineTo(toS(890), toY(539)); ctx.stroke();
-  // swaying air freshener under the mirror (micro-motion, damped when parked)
+  ctx.beginPath(); ctx.arc(toS(931), toY(598), 2.5 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(931), toY(600)); ctx.lineTo(toS(931), toY(607)); ctx.stroke();
+  ctx.beginPath(); ctx.arc(toS(949), toY(598), 2.5 * z, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toS(949), toY(600)); ctx.lineTo(toS(949), toY(607)); ctx.stroke();
+  // swaying air freshener (damped when parked)
   const swA = Math.sin(t * 3.1) * (0.8 + 4.2 * vel(t) / V0);
   ctx.strokeStyle = '#4a5462';
   ctx.lineWidth = 1 * z;
   ctx.beginPath();
-  ctx.moveTo(toS(880), toY(544));
-  ctx.lineTo(toS(880 + swA * 0.4), toY(555));
+  ctx.moveTo(toS(940), toY(612));
+  ctx.lineTo(toS(940 + swA * 0.4), toY(622));
   ctx.stroke();
   ctx.fillStyle = '#3d4652';
   ctx.beginPath();
-  ctx.arc(toS(880 + swA * 0.4), toY(557), 2.5 * z, 0, TAU);
+  ctx.arc(toS(940 + swA * 0.4), toY(624), 2.5 * z, 0, TAU);
   ctx.fill();
 
-  // ── Windshield: perspective trapezoid ──
-  const wTLx = 835, wTRx = 1005, wTop = 545, wBLx = 770, wBRx = 1070, wBot = 700;
-  const wsg = ctx.createLinearGradient(0, toY(wTop), 0, toY(wBot));
-  wsg.addColorStop(0, '#080d16');
-  wsg.addColorStop(0.75, '#0c1424');
-  wsg.addColorStop(1, '#0e1828');
-  ctx.fillStyle = wsg;
+  // ── below the beltline: door panels, floor, rocker ──
+  ctx.fillStyle = '#10141c';
+  ctx.fillRect(0, toY(BELT), W, toY(856) - toY(BELT));
+  ctx.strokeStyle = '#202734';
+  ctx.lineWidth = 2.5 * z;
+  ctx.beginPath(); ctx.moveTo(toS(630), toY(FLR)); ctx.lineTo(toS(1008), toY(FLR)); ctx.stroke();
+  // footwell shade under the dash
+  ctx.fillStyle = '#0b0e14';
+  ctx.fillRect(toS(950), toY(748), 58 * z, toY(820) - toY(748));
+  // door shut-lines + handles
+  ctx.strokeStyle = '#1d2430';
+  ctx.lineWidth = 2 * z;
   ctx.beginPath();
-  ctx.moveTo(toS(wTLx), toY(wTop));
-  ctx.lineTo(toS(wTRx), toY(wTop));
-  ctx.lineTo(toS(wBRx), toY(wBot));
-  ctx.lineTo(toS(wBLx), toY(wBot));
-  ctx.closePath();
-  ctx.fill();
-
-  // ── Road with perspective (converging dashes, motion toward camera) ──
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(toS(wTLx), toY(wTop));
-  ctx.lineTo(toS(wTRx), toY(wTop));
-  ctx.lineTo(toS(wBRx), toY(wBot));
-  ctx.lineTo(toS(wBLx), toY(wBot));
-  ctx.closePath();
-  ctx.clip();
-  const hzY = 600, vpx = 920;
-  // road surface wedge
-  ctx.fillStyle = 'rgba(24,30,42,0.55)';
-  ctx.beginPath();
-  ctx.moveTo(toS(vpx - 42), toY(hzY));
-  ctx.lineTo(toS(vpx + 42), toY(hzY));
-  ctx.lineTo(toS(wBRx + 30), toY(wBot));
-  ctx.lineTo(toS(wBLx - 30), toY(wBot));
-  ctx.closePath();
-  ctx.fill();
-  // edge lines converging to the vanishing point
-  ctx.strokeStyle = 'rgba(90,110,135,0.25)';
-  ctx.lineWidth = 1.5 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(vpx - 42), toY(hzY)); ctx.lineTo(toS(wBLx - 30), toY(wBot));
-  ctx.moveTo(toS(vpx + 42), toY(hzY)); ctx.lineTo(toS(wBRx + 30), toY(wBot));
+  ctx.moveTo(toS(800), toY(BELT)); ctx.lineTo(toS(800), toY(845));
+  ctx.moveTo(toS(666), toY(BELT)); ctx.lineTo(toS(666), toY(845));
+  ctx.moveTo(toS(666), toY(845)); ctx.lineTo(toS(1090), toY(845));
   ctx.stroke();
-  // centre dashes: depth p 0(far)->1(near), quadratic easing, moving
-  for (let i = 0; i < 8; i++) {
-    let p = (i / 8 + dist(t) / 565) % 1;
-    const yy = hzY + (wBot - hzY) * p * p;
-    const halfW = 1 + 13 * p * p;
-    const dh = 2.5 + 13 * p * p;
-    ctx.fillStyle = 'rgba(150,170,195,' + (0.14 + 0.22 * p).toFixed(3) + ')';
-    ctx.fillRect(toS(vpx - halfW), toY(yy), 2 * halfW * z, dh * z);
+  ctx.fillStyle = '#2a3040';
+  ctx.fillRect(toS(928), toY(700), 10 * z, 4 * z);
+  ctx.fillRect(toS(694), toY(700), 10 * z, 4 * z);
+  if (doorOpen) {   // driver's door swung open: dark opening + lit edge
+    ctx.fillStyle = '#020304';
+    ctx.fillRect(toS(802), toY(BELT), 146 * z, toY(843) - toY(BELT));
+    ctx.strokeStyle = '#3a4254';
+    ctx.lineWidth = 2 * z;
+    ctx.beginPath(); ctx.moveTo(toS(802), toY(BELT)); ctx.lineTo(toS(802), toY(843)); ctx.stroke();
   }
-  // headlight beam washing the road ahead
-  if (driving) {
-    const beam = ctx.createLinearGradient(0, toY(wBot), 0, toY(hzY));
-    beam.addColorStop(0, 'rgba(205,220,240,0.10)');
-    beam.addColorStop(1, 'rgba(205,220,240,0)');
-    ctx.fillStyle = beam;
-    ctx.beginPath();
-    ctx.moveTo(toS(vpx - 250), toY(wBot));
-    ctx.lineTo(toS(vpx - 38), toY(hzY));
-    ctx.lineTo(toS(vpx + 38), toY(hzY));
-    ctx.lineTo(toS(vpx + 250), toY(wBot));
-    ctx.closePath();
-    ctx.fill();
+  if (backDoor) {
+    ctx.fillStyle = '#020304';
+    ctx.fillRect(toS(668), toY(BELT), 130 * z, toY(843) - toY(BELT));
+    ctx.strokeStyle = '#3a4254';
+    ctx.lineWidth = 2 * z;
+    ctx.beginPath(); ctx.moveTo(toS(668), toY(BELT)); ctx.lineTo(toS(668), toY(843)); ctx.stroke();
   }
-  // streetlight poles passing (perspective: far small, near tall + warm lamp glow)
-  for (let i = 0; i < 6; i++) {
-    const p = (i / 6 + dist(t) / 960) % 1;
-    const side = i % 2 === 0 ? -1 : 1;
-    const px2 = vpx + side * (50 + 170 * p * p);
-    const py2 = hzY + (wBot - hzY) * p * p;
-    const hgt = 8 + 46 * p * p;
-    ctx.strokeStyle = 'rgba(80,95,115,' + (0.2 + 0.35 * p).toFixed(3) + ')';
-    ctx.lineWidth = 1 + 2.2 * p;
-    ctx.beginPath();
-    ctx.moveTo(toS(px2), toY(py2 - hgt));
-    ctx.lineTo(toS(px2), toY(py2));
-    ctx.stroke();
-    if (p > 0.25) {
-      const pg = ctx.createRadialGradient(toS(px2), toY(py2 - hgt), 1 * z, toS(px2), toY(py2 - hgt), (14 + 30 * p) * z);
-      pg.addColorStop(0, 'rgba(255,190,110,' + (0.30 * p * street).toFixed(3) + ')');
-      pg.addColorStop(1, 'rgba(255,190,110,0)');
-      ctx.fillStyle = pg;
-      ctx.fillRect(toS(px2) - 60 * z, toY(py2 - hgt) - 60 * z, 120 * z, 120 * z);
-    }
-  }
-  // rain streaks on the glass (longer near the bottom = closer)
-  ctx.strokeStyle = 'rgba(180,200,220,0.13)';
-  ctx.lineWidth = 1;
-  const roff2 = (t * 40) % 200;
-  for (let i = 0; i < 14; i++) {
-    const bx = wBLx + ((i * 23) % (wBRx - wBLx));
-    const q = ((i * 61 + roff2) % 150) / 150;
-    const by = wTop + q * (wBot - wTop);
-    const len = 8 + 22 * q;
-    ctx.beginPath();
-    ctx.moveTo(toS(bx), toY(by));
-    ctx.lineTo(toS(bx - 6), toY(by + len));
-    ctx.stroke();
-  }
-  ctx.restore();
 
-  // A-pillars + windshield frame
-  ctx.strokeStyle = '#1c222e';
-  ctx.lineWidth = 5 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(wTLx), toY(wTop)); ctx.lineTo(toS(wBLx), toY(wBot));
-  ctx.moveTo(toS(wTRx), toY(wTop)); ctx.lineTo(toS(wBRx), toY(wBot));
-  ctx.stroke();
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(wTLx), toY(wTop)); ctx.lineTo(toS(wTRx), toY(wTop));
-  ctx.stroke();
-
-  // ── Dashboard: curved foreground band ──
+  // ── dashboard + instrument cluster with live speed readout ──
   ctx.fillStyle = '#14161c';
   ctx.beginPath();
-  ctx.moveTo(toS(748), toY(706));
-  ctx.quadraticCurveTo(toS(920), toY(682), toS(1092), toY(706));
-  ctx.lineTo(toS(1092), toY(758));
-  ctx.lineTo(toS(748), toY(758));
+  ctx.moveTo(toS(898), toY(668));
+  ctx.lineTo(toS(1005), toY(662));
+  ctx.lineTo(toS(1005), toY(748));
+  ctx.lineTo(toS(898), toY(748));
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#232733';
   ctx.lineWidth = 2 * z;
-  ctx.beginPath();
-  ctx.moveTo(toS(748), toY(706));
-  ctx.quadraticCurveTo(toS(920), toY(682), toS(1092), toY(706));
-  ctx.stroke();
-
-  // streetlight sweep across the glass + dash (the world lighting the cabin)
-  if (street > 0.03) {
-    ctx.fillStyle = 'rgba(255,185,105,' + (0.09 * street).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.moveTo(toS(wTLx), toY(wTop));
-    ctx.lineTo(toS(wTRx), toY(wTop));
-    ctx.lineTo(toS(wBRx), toY(wBot));
-    ctx.lineTo(toS(wBLx), toY(wBot));
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillRect(toS(748), toY(682), 344 * z, 76 * z);
-  }
-
-  // Speedometer + needle + red light (spec anchors)
+  ctx.beginPath(); ctx.moveTo(toS(898), toY(668)); ctx.lineTo(toS(1005), toY(662)); ctx.stroke();
   ctx.strokeStyle = '#2a3040';
   ctx.lineWidth = 1.5 * z;
-  ctx.beginPath(); ctx.arc(toS(960), toY(702), 11 * z, 0, TAU); ctx.stroke();
-  const na = Math.PI * 0.75 + 0.25 * Math.sin(t * 0.5);
+  ctx.beginPath(); ctx.arc(toS(952), toY(700), 13 * z, 0, TAU); ctx.stroke();
+  const na = Math.PI * 0.75 + (vel(t) / V0) * Math.PI * 0.5;
   ctx.beginPath();
-  ctx.moveTo(toS(960), toY(702));
-  ctx.lineTo(toS(960 + 8 * Math.cos(na)), toY(702 + 8 * Math.sin(na)));
+  ctx.moveTo(toS(952), toY(700));
+  ctx.lineTo(toS(952 + 9 * Math.cos(na)), toY(700 + 9 * Math.sin(na)));
   ctx.stroke();
+  const kmh = Math.round((vel(t) / V0) * 40);
+  ctx.fillStyle = '#8d9ab2';
+  ctx.font = (11 * z).toFixed(1) + 'px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(kmh), toS(952), toY(726));
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#c4463a';
-  ctx.beginPath(); ctx.arc(toS(1000), toY(712), 3 * z, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(toS(982), toY(712), 3 * z, 0, TAU); ctx.fill();
 
-  // ── Steering wheel: perspective ellipse ──
+  // ── steering wheel: face-on circle at chest height (reference) ──
   ctx.strokeStyle = '#2a3040';
-  ctx.lineWidth = 3 * z;
-  ctx.beginPath();
-  ctx.ellipse(toS(872), toY(712), 24 * z, 12 * z, 0, 0, TAU);
-  ctx.stroke();
+  ctx.lineWidth = 3.5 * z;
+  ctx.beginPath(); ctx.ellipse(toS(904), toY(700), 26 * z, 26 * z, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = '#2a3040';
-  ctx.beginPath(); ctx.arc(toS(872), toY(712), 4 * z, 0, TAU); ctx.fill();
-  // spokes rotate while driving
-  const wrot = 0.6 + dist(t) / 240;
+  ctx.beginPath(); ctx.arc(toS(904), toY(700), 4 * z, 0, TAU); ctx.fill();
+  const wrot = 0.6 + dIn / 240;
   for (let k = 0; k < 3; k++) {
     const ang = wrot + k * (TAU / 3);
     ctx.beginPath();
-    ctx.moveTo(toS(872), toY(712));
-    ctx.lineTo(toS(872 + 24 * Math.cos(ang)), toY(712 + 12 * Math.sin(ang)));
+    ctx.moveTo(toS(904), toY(700));
+    ctx.lineTo(toS(904 + 26 * Math.cos(ang)), toY(700 + 26 * Math.sin(ang)));
     ctx.stroke();
   }
 
-  // ── Side windows + door panels ──
-  // left (driver) window
-  ctx.fillStyle = doorOpen ? '#030405' : '#0c1220';
+  // ── hood, headlight, tail (body details beyond the cabin) ──
+  ctx.strokeStyle = '#1a212c';
+  ctx.lineWidth = 2.5 * z;
   ctx.beginPath();
-  ctx.moveTo(toS(700), toY(560));
-  ctx.lineTo(toS(768), toY(553));
-  ctx.lineTo(toS(768), toY(690));
-  ctx.lineTo(toS(700), toY(660));
-  ctx.closePath();
-  ctx.fill();
-  if (doorOpen) { // lit edge of the swung-open door
-    ctx.strokeStyle = '#3a4254';
-    ctx.lineWidth = 2 * z;
+  ctx.moveTo(toS(1005), toY(645)); ctx.lineTo(toS(1078), toY(668)); ctx.lineTo(toS(1090), toY(720));
+  ctx.moveTo(toS(645), toY(645)); ctx.lineTo(toS(620), toY(690)); ctx.lineTo(toS(618), toY(760));
+  ctx.stroke();
+  ctx.fillStyle = '#3d4450';
+  ctx.beginPath(); ctx.arc(toS(1082), toY(690), 5 * z, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#5a2622';
+  ctx.beginPath(); ctx.arc(toS(624), toY(690), 4 * z, 0, TAU); ctx.fill();
+  if (driving) {   // headlight beam reaching out front
+    ctx.fillStyle = 'rgba(255,230,160,0.08)';
     ctx.beginPath();
-    ctx.moveTo(toS(700), toY(560)); ctx.lineTo(toS(700), toY(820));
-    ctx.stroke();
-  } else {
-    ctx.strokeStyle = 'rgba(180,200,220,0.10)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 5; i++) {
-      const bx = 704 + ((i * 11) % 60);
-      const by = 562 + ((i * 47 + roff2) % 120);
-      ctx.beginPath();
-      ctx.moveTo(toS(bx), toY(by)); ctx.lineTo(toS(bx - 4), toY(by + 14));
-      ctx.stroke();
-    }
-  }
-  // left door panel + handle
-  ctx.fillStyle = '#101318';
-  ctx.beginPath();
-  ctx.moveTo(toS(695), toY(690));
-  ctx.lineTo(toS(770), toY(690));
-  ctx.lineTo(toS(770), toY(830));
-  ctx.lineTo(toS(695), toY(840));
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#2a3040';
-  ctx.fillRect(toS(748), toY(700), 8 * z, 4 * z);
-
-  // right (passenger) window + panel
-  ctx.fillStyle = '#0c1220';
-  ctx.beginPath();
-  ctx.moveTo(toS(1072), toY(553));
-  ctx.lineTo(toS(1140), toY(560));
-  ctx.lineTo(toS(1140), toY(660));
-  ctx.lineTo(toS(1072), toY(690));
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#101318';
-  ctx.beginPath();
-  ctx.moveTo(toS(1072), toY(690));
-  ctx.lineTo(toS(1145), toY(690));
-  ctx.lineTo(toS(1145), toY(840));
-  ctx.lineTo(toS(1072), toY(830));
-  ctx.closePath();
-  ctx.fill();
-
-  // back door (nearest the camera): opening swallows the bottom-left when open
-  if (backDoor) {
-    ctx.fillStyle = '#020304';
-    ctx.beginPath();
-    ctx.moveTo(0, toY(700));
-    ctx.lineTo(toS(660), toY(700));
-    ctx.lineTo(toS(640), toY(840));
-    ctx.lineTo(0, toY(840));
+    ctx.moveTo(toS(1088), toY(678));
+    ctx.lineTo(toS(1300), toY(640));
+    ctx.lineTo(toS(1300), toY(760));
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#3a4254';
-    ctx.lineWidth = 2 * z;
-    ctx.beginPath();
-    ctx.moveTo(toS(660), toY(700)); ctx.lineTo(toS(640), toY(840));
-    ctx.stroke();
   }
 
-  // ── Front seats seen from behind (drawn before chars: bodies sit IN them) ──
-  const seat = (sx) => {
-    // headrest + posts
-    ctx.fillStyle = '#1b2029';
+  // ── seats in profile (sitters are drawn INTO them by the engine) ──
+  // cushion top at hip height (chair pose sits the hip 74*s above yk=820)
+  const seatProf = (bx, hr) => {
+    ctx.fillStyle = '#161b24';
+    ctx.fillRect(toS(bx + 14), toY(762), 20 * z, toY(820) - toY(762));   // pedestal
+    ctx.strokeStyle = '#20262f';
+    ctx.lineWidth = 9 * z;
     ctx.beginPath();
-    ctx.ellipse(toS(sx), toY(606), 15 * z, 11 * z, 0, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = '#141821';
-    ctx.fillRect(toS(sx - 7), toY(614), 4 * z, 10 * z);
-    ctx.fillRect(toS(sx + 3), toY(614), 4 * z, 10 * z);
-    // backrest (trapezoid, wider at top)
-    ctx.fillStyle = '#171b23';
-    ctx.beginPath();
-    ctx.moveTo(toS(sx - 29), toY(622));
-    ctx.lineTo(toS(sx + 29), toY(622));
-    ctx.lineTo(toS(sx + 22), toY(814));
-    ctx.lineTo(toS(sx - 22), toY(814));
-    ctx.closePath();
-    ctx.fill();
-    // side bolsters + centre seam
-    ctx.fillStyle = '#12151d';
-    ctx.fillRect(toS(sx - 27), toY(630), 7 * z, 176 * z);
-    ctx.fillRect(toS(sx + 20), toY(630), 7 * z, 176 * z);
-    ctx.strokeStyle = '#10141b';
-    ctx.lineWidth = 1.5 * z;
-    ctx.beginPath();
-    ctx.moveTo(toS(sx), toY(626)); ctx.lineTo(toS(sx), toY(808));
+    ctx.moveTo(toS(bx), toY(810));
+    ctx.lineTo(toS(bx - 9), toY(hr + 16));
     ctx.stroke();
-    // cushion
-    ctx.fillStyle = '#1b2029';
+    ctx.fillStyle = '#232a34';
     ctx.beginPath();
-    ctx.ellipse(toS(sx), toY(812), 38 * z, 11 * z, 0, 0, TAU);
+    ctx.ellipse(toS(bx - 11), toY(hr), 9 * z, 8 * z, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#1b212b';
+    ctx.beginPath();
+    ctx.ellipse(toS(bx + 34), toY(766), 36 * z, 7 * z, 0, 0, TAU);
     ctx.fill();
   };
-  seat(840);   // driver
-  seat(940);   // passenger
+  seatProf(640, 668);   // rear bench
+  seatProf(712, 640);   // passenger seat
+  seatProf(792, 640);   // driver seat
 
-  // ── Character shadows on the cushions ──
+  // character shadows on the cushions
   if (S._chars) {
     for (const name of ['hero', 'passenger']) {
       const c = S._chars[name];
       if (!c || c.vis === 0) continue;
-      if (c.x < 740 || c.x > 1060 || c.y > 860) continue;
+      if (c.x < 600 || c.x > 1000 || c.y > 860) continue;
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
-      ctx.ellipse(toS(c.x), toY(812), 30 * z, 6 * z, 0, 0, TAU);
+      ctx.ellipse(toS(c.x), toY(760), 26 * z, 5 * z, 0, 0, TAU);
       ctx.fill();
     }
+  }
+
+  // the world lighting the cabin: warm streetlight sweep
+  if (streetI > 0.03) {
+    ctx.fillStyle = 'rgba(255,185,105,' + (0.09 * streetI).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, H);
   }
 }
 
