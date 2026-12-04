@@ -21,7 +21,7 @@ const rig = require('./rig.js');
 const { TAU, clamp, lerp, mulberry32, kfValSmooth, poseAt, drawStick, gaitPhase, gaitPhAt } = rig;
 
 const W = 1080, H = 1920, FPS = 30;
-const DEEP = true;                     // 2.5D: parallax planes + shading + glow
+const DEEP = (typeof process !== 'undefined' && process.env && process.env.FILMKIT_LOOK === 'flat') ? false : true; // 2.5D: parallax planes + shading + glow (FILMKIT_LOOK=flat -> 2D flat)
 
 // scratch canvas for the rim-lit shadow figures (browser-safe fallback)
 let _createCanvas = null;
@@ -172,7 +172,8 @@ function drawPerson(ctx, L, P) {
     const c2 = off.getContext('2d'); c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, W, H);
     paint(c2, 1);
     ctx.save(); ctx.globalAlpha = P.alpha == null ? 1 : P.alpha; ctx.shadowColor = 'rgba(150,185,255,0.9)';
-    ctx.shadowBlur = 16; ctx.drawImage(off, 0, 0); ctx.shadowBlur = 4; ctx.drawImage(off, 0, 0);
+    if (DEEP) { ctx.shadowBlur = 16; ctx.drawImage(off, 0, 0); ctx.shadowBlur = 4; ctx.drawImage(off, 0, 0); }
+    else { for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) { ctx.shadowOffsetX = dx; ctx.shadowOffsetY = dy; ctx.drawImage(off, 0, 0); } ctx.shadowOffsetX = ctx.shadowOffsetY = 0; ctx.drawImage(off, 0, 0); }
     ctx.restore();
   } else paint(ctx, P.alpha == null ? 1 : P.alpha);
   const loc = { head: dbg.head, neck: dbg.neck, hip: dbg.hip, handL: dbg.handL, handR: dbg.handR, footL: dbg.footL, footR: dbg.footR, kneeL: dbg.kneeL, kneeR: dbg.kneeR };
@@ -466,7 +467,8 @@ function lampsOnCar(ctx, cam, t) {
     const lx = lampX(k, t); if (lx < -500 || lx > 1300) continue;
     const a = Math.exp(-Math.pow((lx - CARC) / 300, 2));
     if (a < 0.02) continue;
-    const x = L.sx(lx + 40), y = L.sy(640), r = 420 * L.zl; const g = ctx.createRadialGradient(x, y, 20, x, y, r); g.addColorStop(0, `rgba(255,196,120,${0.42 * a})`); g.addColorStop(1, 'rgba(255,196,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    if (DEEP) { const x = L.sx(lx + 40), y = L.sy(640), r = 420 * L.zl; const g = ctx.createRadialGradient(x, y, 20, x, y, r); g.addColorStop(0, `rgba(255,196,120,${0.42 * a})`); g.addColorStop(1, 'rgba(255,196,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    else { ctx.fillStyle = `rgba(255,196,120,${0.16 * a})`; ctx.fillRect(0, 0, W, H); }
   }
   ctx.restore();
 }
@@ -475,8 +477,8 @@ function domeLight(ctx, cam, t) {
   const L = layer(cam, 1), a = ramp(t, B.door, B.door + 0.3) * (0.8 + 0.2 * Math.sin(t * 3));
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const x = L.sx(420), y = L.sy(660), r = 300 * L.zl; const g = ctx.createRadialGradient(x, y, 10, x, y, r);
-  g.addColorStop(0, `rgba(255,214,150,${0.42 * a})`); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  if (frontDoorAng(t) > 0.05) { // warm spill onto the wet ground through the open door
+  g.addColorStop(0, `rgba(255,214,150,${(DEEP ? 0.42 : 0.22) * a})`); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  if (DEEP && frontDoorAng(t) > 0.05) { // warm spill onto the wet ground through the open door
     const gx = L.sx(440), gy = L.sy(880), gg = ctx.createRadialGradient(gx, gy, 10, gx, gy, 260 * L.zl); gg.addColorStop(0, `rgba(255,200,130,${0.3 * a})`); gg.addColorStop(1, 'rgba(255,200,130,0)'); ctx.fillStyle = gg; ctx.fillRect(gx - 300 * L.zl, gy - 80, 600 * L.zl, 300 * L.zl);
   }
   ctx.restore();
@@ -494,6 +496,7 @@ function rain(ctx, t, amt) {
   }
 }
 function dust(ctx, cam, t) {
+  if (!DEEP) return;
   const rnd = mulberry32(77);
   for (let i = 0; i < 20; i++) {
     const p = 1.5 + rnd() * 0.8, Fd = layer(cam, p), wx0 = rnd() * 1800, wy0 = rnd() * 900, ph = rnd() * 6.28;
@@ -520,7 +523,7 @@ function drawMirror(ctx, t, cfg) {
   ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, W, H);
   const bk = mulberry32(5);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 11; i++) { const bx = bk() * W, by = 120 + bk() * 420 + (i % 3) * 700, br = 30 + bk() * 70; const g = ctx.createRadialGradient(bx, by, 2, bx, by, br); g.addColorStop(0, `rgba(255,${150 + (i % 3) * 30},80,${0.28})`); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(bx - br, by - br, br * 2, br * 2); }
+  for (let i = 0; i < 11; i++) { const bx = bk() * W, by = 120 + bk() * 420 + (i % 3) * 700, br = 30 + bk() * 70; const g = ctx.createRadialGradient(bx, by, 2, bx, by, br); g.addColorStop(0, `rgba(255,${150 + (i % 3) * 30},80,${DEEP ? 0.28 : 0.16})`); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(bx - br, by - br, br * 2, br * 2); }
   ctx.restore();
   const sh = u < 0 ? 0 : cfg.shake ? cfg.shake(u) : 1.2 * Math.sin(t * 9);
   ctx.save(); ctx.translate(sh, sh * 0.6);
@@ -544,7 +547,7 @@ function drawMirror(ctx, t, cfg) {
     ctx.beginPath(); ctx.ellipse(fx, fy - R * 0.43, R * 0.9, R * 0.1, 0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = 'rgba(150,180,235,0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, R, 0.05, 6.2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(fx, fy + R * 2.15, R * 2.3, R * 1.45, 0, Math.PI, 0); ctx.stroke();
-    ctx.save(); ctx.shadowColor = 'rgba(190,215,255,0.95)'; ctx.shadowBlur = 26; ctx.fillStyle = '#e8f1ff';
+    ctx.save(); ctx.shadowColor = 'rgba(190,215,255,0.95)'; ctx.shadowBlur = DEEP ? 26 : 0; ctx.fillStyle = '#e8f1ff';
     for (const dx of [-0.38, 0.38]) { ctx.beginPath(); ctx.ellipse(fx + dx * R, fy - R * 0.02, R * 0.17, R * 0.12, 0, 0, 6.283); ctx.fill(); }
     ctx.restore(); ctx.restore();
   }
@@ -578,7 +581,7 @@ function hud(ctx, t, mirror) {
     const pv = paxVis(t) || (t > 14.9 && t < 33.0), on = pv && ((t - 15.3) % 1.05) < 0.55;
     ctx.strokeStyle = on ? '#ff3b30' : 'rgba(120,60,60,0.5)'; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(x + 292, y + 50, 10, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 292, y + 62); ctx.lineTo(x + 292, y + 98); ctx.moveTo(x + 266, y + 66); ctx.lineTo(x + 316, y + 96); ctx.stroke();
-    if (on) glow(ctx, x + 292, y + 78, 70, 'rgba(255,50,40,A)', 0.4);
+    if (on && DEEP) glow(ctx, x + 292, y + 78, 70, 'rgba(255,50,40,A)', 0.4);
   }
   ctx.restore();
 }
@@ -647,7 +650,7 @@ function renderFrame(ctx, t, S) {
     }
     SC._dbg.cam = { cx: cam.x, cy: cam.y, z: cam.z };
   }
-  const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,3,7,0.46)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(2,3,7,${DEEP ? 0.46 : 0.3})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   hud(ctx, t, mir1 || mir2);
   captions(ctx, t);
 }
