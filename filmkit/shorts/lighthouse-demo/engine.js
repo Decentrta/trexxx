@@ -123,6 +123,33 @@ function drawPerson(ctx, L, P) {
   const m = ctx.getTransform();
   dbg = drawStick(dressed(ctx, pal, s, P.face, o), st, P.pose, pal, P.t);
   ctx.setTransform(m);
+  if (o.tunic) {
+    const n = dbg.neck, p = dbg.hip;
+    let ux = p[0] - n[0], uy = p[1] - n[1];
+    const ul = Math.max(1, Math.hypot(ux, uy)); ux /= ul; uy /= ul;
+    const vx = -uy, vy = ux;
+    const hemX = p[0] + ux * 58 * s, hemY = p[1] + uy * 58 * s;
+    ctx.fillStyle = o.tunic.body;
+    ctx.beginPath();
+    ctx.moveTo(n[0] + vx * 22 * s, n[1] + vy * 22 * s);
+    ctx.lineTo(hemX + vx * 48 * s, hemY + vy * 48 * s);
+    ctx.quadraticCurveTo(hemX, hemY + 8 * s, hemX - vx * 48 * s, hemY - vy * 48 * s);
+    ctx.lineTo(n[0] - vx * 22 * s, n[1] - vy * 22 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(60,50,30,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(n[0] - vx * 22 * s, n[1] - vy * 22 * s);
+    ctx.lineTo(hemX - vx * 48 * s, hemY - vy * 48 * s);
+    ctx.quadraticCurveTo(hemX - vx * 16 * s, hemY - vy * 16 * s + 6 * s, n[0] - vx * 4 * s, n[1] - vy * 4 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = o.tunic.stripe; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(n[0] + ux * 4 * s, n[1] + uy * 4 * s);
+    ctx.lineTo(hemX + ux * 2 * s, hemY + uy * 2 * s); ctx.stroke();
+    const bx = p[0] + ux * 10 * s, by = p[1] + uy * 10 * s;
+    ctx.strokeStyle = o.tunic.belt; ctx.lineWidth = 9 * s;
+    ctx.beginPath(); ctx.moveTo(bx + vx * 30 * s, by + vy * 30 * s);
+    ctx.lineTo(bx - vx * 30 * s, by - vy * 30 * s); ctx.stroke();
+  }
   if (P.bundle) {
     const nk = dbg.neck;
     ctx.lineCap = 'round';
@@ -197,7 +224,8 @@ function keeperFace(t) {
   if (t >= 40.9) { pitch = -0.04; gx = 0.7; smile = 0.16; }
   return { psi, pitch, gx, gy, blink: blinkAmt(t), fear, smile };
 }
-const KEEPER_O = { skin: '#eedcbb', skinD: '#c6b191', shirt: '#c9a35a', shirtD: '#96762f', pants: '#8a7454', pantsD: '#6b583c', hair: '#3a2c20', cap: null, shoe: '#4a3a28', torsoW: 25, legW: 11, armW: 10 };
+const KEEPER_O = { skin: '#eedcbb', skinD: '#c6b191', shirt: '#d9cfb4', shirtD: '#b9ac8e', pants: '#a8825c', pantsD: '#7d5f40', hair: '#3a2c20', cap: null, shoe: '#6b5232', torsoW: 25, legW: 11, armW: 10,
+  tunic: { body: '#d9cfb4', shade: '#b9ac8e', belt: '#4f3a20', stripe: '#8a6b46' } };
 
 // ── camera ────────────────────────────────────────────────────────────────
 function getCam(t) {
@@ -403,18 +431,18 @@ function drawFire(ctx, t, L, LP) {
   const x = L.sx(205), y = L.sy(PLAT - 100);
   const fl = 0.75 + 0.25 * Math.sin(t * 11) * Math.sin(t * 5.3);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const r1 = (520 + 90 * fl) * L.zl;
+  const r1 = (820 + 140 * fl) * L.zl;
   let g = ctx.createRadialGradient(x, y, 10, x, y, r1);
-  g.addColorStop(0, `rgba(255,150,60,${0.30 * lit * fl})`); g.addColorStop(1, 'rgba(255,150,60,0)');
+  g.addColorStop(0, `rgba(255,150,60,${0.38 * lit * fl})`); g.addColorStop(1, 'rgba(255,150,60,0)');
   ctx.fillStyle = g; ctx.fillRect(x - r1, y - r1, 2 * r1, 2 * r1);
-  const r2 = 1700 * L.zl;
+  const r2 = 2600 * L.zl;
   g = ctx.createRadialGradient(x, y, 10, x, y, r2);
-  g.addColorStop(0, `rgba(255,140,60,${0.10 * lit})`); g.addColorStop(1, 'rgba(255,140,60,0)');
+  g.addColorStop(0, `rgba(255,140,60,${0.16 * lit})`); g.addColorStop(1, 'rgba(255,140,60,0)');
   ctx.fillStyle = g; ctx.fillRect(x - r2, y - r2, 2 * r2, 2 * r2);
   ctx.restore();
   const rnd = mulberry32(Math.floor(t * 24));
-  for (let i = 0; i < 5; i++) {
-    const fx = x + (rnd() - 0.5) * 46 * L.zl, h = (60 + rnd() * 110) * lit * L.zl, w2 = (14 + rnd() * 12) * L.zl;
+  for (let i = 0; i < 6; i++) {
+    const fx = x + (rnd() - 0.5) * 92 * L.zl, h = (120 + rnd() * 210) * lit * L.zl, w2 = (26 + rnd() * 22) * L.zl;
     const grd = ctx.createLinearGradient(fx, y, fx, y - h);
     grd.addColorStop(0, 'rgba(255,120,30,0.9)'); grd.addColorStop(0.6, 'rgba(255,190,70,0.85)'); grd.addColorStop(1, 'rgba(255,240,170,0)');
     ctx.fillStyle = grd;
@@ -423,8 +451,8 @@ function drawFire(ctx, t, L, LP) {
     ctx.quadraticCurveTo(fx + w2 * 0.5, y - h * 0.5, fx + w2, y);
     ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = `rgba(255,200,110,${0.7 * lit})`;
-  for (let i = 0; i < 4; i++) { ctx.fillRect(x + (rnd() - 0.5) * 90 * L.zl, y - (20 + rnd() * 160) * L.zl, 2.5, 2.5); }
+  ctx.fillStyle = `rgba(255,200,110,${0.75 * lit})`;
+  for (let i = 0; i < 8; i++) { ctx.fillRect(x + (rnd() - 0.5) * 150 * L.zl, y - (30 + rnd() * 330) * L.zl, 3, 3); }
   ctx.fillStyle = `rgba(150,150,160,${0.05 * lit})`;
   for (let i = 0; i < 3; i++) {
     const p = (t * 0.35 + i * 0.33) % 1;
