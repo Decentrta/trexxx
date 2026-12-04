@@ -24,7 +24,7 @@ const {
 } = require('./rig.js');
 
 // ── style (School A paper) ────────────────────────────────────────────────
-const PAPER = '#FAF9F6', INK = '#0A0D14', ACCENT = '#c1452f';
+const BG = '#020304', PALE = '#d6d2c4', ACCENT = '#c1452f';
 
 // ── geometry ──────────────────────────────────────────────────────────────
 const FLOOR = 880, SEA = 896;
@@ -70,8 +70,8 @@ function drawSky(ctx, t, S, R, cam) {
   const toY = (wy) => (wy - c.cy) * c.z + 580;
   const rain = R.storm || 0;
   ctx.save();
-  // drifting gulls — two slow ink arcs
-  ctx.strokeStyle = 'rgba(10,13,20,0.5)';
+  // drifting gulls — two slow pale arcs
+  ctx.strokeStyle = 'rgba(200,210,225,0.35)';
   ctx.lineWidth = 2 * c.z;
   for (let g = 0; g < 2; g++) {
     const gx = toS(500 + g * 260 + ((t * (7 + g * 3)) % 500));
@@ -85,7 +85,7 @@ function drawSky(ctx, t, S, R, cam) {
   }
   // cloud hatching
   const cl = mulberry32(77);
-  ctx.strokeStyle = `rgba(10,13,20,${0.10 + 0.16 * rain})`;
+  ctx.strokeStyle = `rgba(190,205,220,${0.10 + 0.16 * rain})`;
   ctx.lineWidth = 1.4 * c.z;
   for (let i = 0; i < 14; i++) {
     const bx = cl() * 2400, by = 120 + cl() * 180, bw = 90 + cl() * 160;
@@ -109,16 +109,16 @@ function drawSea(ctx, t, S, R, cam) {
   const toY = (wy) => (wy - c.cy) * c.z + 580;
   const rain = R.storm || 0;
   const sy = toY(SEA);
-  ctx.fillStyle = `rgba(10,13,20,${0.06 + 0.05 * rain})`;
+  ctx.fillStyle = `rgba(10,16,26,${0.55 + 0.15 * rain})`;
   ctx.fillRect(toS(-1400), sy, 4600 * c.z, (1500 - SEA) * c.z);
-  ctx.strokeStyle = 'rgba(10,13,20,0.55)';
+  ctx.strokeStyle = 'rgba(150,170,190,0.4)';
   ctx.lineWidth = 2.2 * c.z;
   ctx.beginPath(); ctx.moveTo(toS(-1400), sy); ctx.lineTo(toS(3200), sy); ctx.stroke();
 
   // wave arcs — two rows, phase-animated, storm raises them
   const rnd = mulberry32(4242);
   for (let row = 0; row < 2; row++) {
-    ctx.strokeStyle = `rgba(10,13,20,${0.28 - row * 0.1 + 0.14 * rain})`;
+    ctx.strokeStyle = `rgba(120,150,180,${0.26 - row * 0.1 + 0.14 * rain})`;
     ctx.lineWidth = (1.6 - row * 0.4) * c.z;
     for (let i = 0; i < 26; i++) {
       const wx0 = rnd() * 3200 - 900;
@@ -140,7 +140,9 @@ function drawSea(ctx, t, S, R, cam) {
     ctx.globalAlpha = clamp(rain * 1.2, 0, 1);
     const shx = toS(620), bob = Math.sin(t * 1.4) * 4 * c.z * (1 + rain);
     const shy = toY(880) + bob;
-    ctx.fillStyle = 'rgba(10,13,20,0.82)';
+    ctx.fillStyle = 'rgba(4,6,10,0.95)';
+    ctx.strokeStyle = 'rgba(160,180,200,0.3)';
+    ctx.lineWidth = 1.2 * c.z;
     ctx.beginPath();                                  // hull
     ctx.moveTo(shx - 55 * c.z, shy);
     ctx.quadraticCurveTo(shx, shy + 16 * c.z, shx + 55 * c.z, shy);
@@ -164,7 +166,7 @@ function drawIsland(ctx, t, S, R, cam) {
   const rain = R.storm || 0;
 
   // rock island: plateau at FLOOR, slopes to the sea
-  ctx.fillStyle = `rgba(10,13,20,${0.14 + 0.04 * rain})`;
+  ctx.fillStyle = `rgba(11,15,22,${0.9})`;
   ctx.beginPath();
   ctx.moveTo(toS(1000), toY(SEA + 4));
   ctx.lineTo(toS(1050), toY(830));
@@ -173,7 +175,7 @@ function drawIsland(ctx, t, S, R, cam) {
   ctx.lineTo(toS(1320), toY(840));
   ctx.lineTo(toS(1360), toY(SEA + 4));
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(10,13,20,0.65)';
+  ctx.strokeStyle = 'rgba(170,185,200,0.45)';
   ctx.lineWidth = 2.4 * cam.z;
   ctx.beginPath();
   ctx.moveTo(toS(1000), toY(SEA + 4));
@@ -183,29 +185,29 @@ function drawIsland(ctx, t, S, R, cam) {
   ctx.lineTo(toS(1320), toY(840));
   ctx.lineTo(toS(1360), toY(SEA + 4));
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(10,13,20,0.25)';
+  ctx.strokeStyle = 'rgba(170,185,200,0.18)';
   ctx.lineWidth = 1.2 * cam.z;
   for (const [ax, ay, bx, by] of [[1080, 870, 1105, 850], [1240, 875, 1268, 858], [1090, 845, 1075, 835]]) {
     ctx.beginPath(); ctx.moveTo(toS(ax), toY(ay)); ctx.lineTo(toS(bx), toY(by)); ctx.stroke();
   }
 
   // tower body (tapering), stone bands, door
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = '#171c26';
   ctx.beginPath();
   ctx.moveTo(toS(TX - TW_B), toY(FLOOR));
   ctx.lineTo(toS(TX - TW_T), toY(GALLERY));
   ctx.lineTo(toS(TX + TW_T), toY(GALLERY));
   ctx.lineTo(toS(TX + TW_B), toY(FLOOR));
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = INK; ctx.lineWidth = 3 * cam.z; ctx.stroke();
-  ctx.strokeStyle = 'rgba(10,13,20,0.3)';
+  ctx.strokeStyle = 'rgba(200,210,220,0.5)'; ctx.lineWidth = 3 * cam.z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(200,210,220,0.12)';
   ctx.lineWidth = 1.2 * cam.z;
   for (let by = 830; by > GALLERY + 20; by -= 55) {
     const w = lerp(TW_B, TW_T, (FLOOR - by) / (FLOOR - GALLERY));
     ctx.beginPath(); ctx.moveTo(toS(TX - w), toY(by)); ctx.lineTo(toS(TX + w), toY(by)); ctx.stroke();
   }
   // door at the base
-  ctx.fillStyle = 'rgba(10,13,20,0.85)';
+  ctx.fillStyle = '#05070c';
   ctx.beginPath();
   ctx.moveTo(toS(TX - 16), toY(FLOOR));
   ctx.lineTo(toS(TX - 16), toY(FLOOR - 46));
@@ -214,12 +216,12 @@ function drawIsland(ctx, t, S, R, cam) {
   ctx.closePath(); ctx.fill();
 
   // cutaway opening + staircase
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = '#0a0e15';
   ctx.fillRect(toS(STAIR.x0 - 26), toY(STAIR.y1 - 14), 78 * cam.z, (STAIR.y0 - STAIR.y1 + 40) * cam.z);
-  ctx.strokeStyle = 'rgba(10,13,20,0.5)';
+  ctx.strokeStyle = 'rgba(200,210,220,0.25)';
   ctx.lineWidth = 1.4 * cam.z;
   ctx.strokeRect(toS(STAIR.x0 - 26), toY(STAIR.y1 - 14), 78 * cam.z, (STAIR.y0 - STAIR.y1 + 40) * cam.z);
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = 'rgba(200,210,220,0.7)';
   ctx.lineWidth = 2.2 * cam.z;
   const NSTEP = 20;
   for (let i = 0; i < NSTEP; i++) {
@@ -234,9 +236,9 @@ function drawIsland(ctx, t, S, R, cam) {
   }
 
   // gallery deck + rail
-  ctx.fillStyle = INK;
+  ctx.fillStyle = 'rgba(190,200,215,0.8)';
   ctx.fillRect(toS(TX - TW_T - 22), toY(GALLERY), (TW_T + 22) * 2 * cam.z, 9 * cam.z);
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = 'rgba(190,200,215,0.8)';
   ctx.lineWidth = 2.4 * cam.z;
   ctx.beginPath();
   ctx.moveTo(toS(TX - TW_T - 22), toY(GALLERY - 42)); ctx.lineTo(toS(TX - TW_T - 22), toY(GALLERY));
@@ -245,29 +247,30 @@ function drawIsland(ctx, t, S, R, cam) {
   ctx.beginPath(); ctx.moveTo(toS(TX - TW_T - 22), toY(GALLERY - 42)); ctx.lineTo(toS(TX + TW_T + 22), toY(GALLERY - 42)); ctx.stroke();
 
   // lantern room: glass box + mullions + roof cone
-  ctx.fillStyle = 'rgba(10,13,20,0.05)';
+  ctx.fillStyle = 'rgba(150,180,220,0.06)';
   ctx.fillRect(toS(GLASS.x0), toY(GLASS.y0), (GLASS.x1 - GLASS.x0) * cam.z, (GLASS.y1 - GLASS.y0) * cam.z);
-  ctx.strokeStyle = INK; ctx.lineWidth = 2.6 * cam.z;
+  ctx.strokeStyle = 'rgba(200,210,220,0.55)'; ctx.lineWidth = 2.6 * cam.z;
   ctx.strokeRect(toS(GLASS.x0), toY(GLASS.y0), (GLASS.x1 - GLASS.x0) * cam.z, (GLASS.y1 - GLASS.y0) * cam.z);
   ctx.lineWidth = 1.4 * cam.z;
   for (let i = 1; i < 4; i++) {
     const mx = GLASS.x0 + ((GLASS.x1 - GLASS.x0) * i) / 4;
     ctx.beginPath(); ctx.moveTo(toS(mx), toY(GLASS.y0)); ctx.lineTo(toS(mx), toY(GLASS.y1)); ctx.stroke();
   }
-  ctx.fillStyle = INK;
+  ctx.fillStyle = '#0b0f16';
   ctx.beginPath();
   ctx.moveTo(toS(GLASS.x0 - 8), toY(GLASS.y0));
   ctx.lineTo(toS(TX), toY(T_TOP));
   ctx.lineTo(toS(GLASS.x1 + 8), toY(GLASS.y0));
   ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,210,220,0.4)'; ctx.lineWidth = 1.6 * cam.z; ctx.stroke();
 
   // lamp pedestal (the flame itself draws AFTER the characters — drawFlame)
-  ctx.fillStyle = INK;
+  ctx.fillStyle = 'rgba(195,205,218,0.85)';
   ctx.fillRect(toS(TX - 13), toY(330), 26 * cam.z, (GLASS.y1 - 330) * cam.z);
   ctx.fillRect(toS(TX - 20), toY(330), 40 * cam.z, 7 * cam.z);
 
   // props: oil can on its wall bracket + polishing cloth on the rail
-  ctx.fillStyle = INK;
+  ctx.fillStyle = 'rgba(195,205,218,0.85)';
   ctx.fillRect(toS(1095), toY(282), 34 * cam.z, 5 * cam.z);
   ctx.fillRect(toS(1095), toY(282), 4 * cam.z, 16 * cam.z);
   ctx.fillRect(toS(1104), toY(258), 16 * cam.z, 24 * cam.z);           // can body
@@ -315,7 +318,7 @@ function drawFlame(ctx, t, R, cam) {
     ctx.fillStyle = hg;
     ctx.fillRect(fx - 62 * cam.z, fy - 62 * cam.z, 124 * cam.z, 124 * cam.z);
   } else {
-    ctx.strokeStyle = INK; ctx.lineWidth = 2 * cam.z; ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,210,220,0.7)'; ctx.lineWidth = 2 * cam.z; ctx.stroke();
   }
   ctx.restore();
 }
@@ -325,7 +328,7 @@ function drawRain(ctx, t, R) {
   const rain = R.storm || 0;
   if (rain < 0.02) return;
   const rnd = mulberry32(Math.floor(t * 24) * 31 + 7);
-  ctx.strokeStyle = `rgba(10,13,20,${0.16 * rain})`;
+  ctx.strokeStyle = `rgba(180,200,220,${0.18 * rain})`;
   ctx.lineWidth = 1.1;
   for (let i = 0; i < 90; i++) {
     const x = rnd() * W, y = rnd() * H, l = 14 + rnd() * 20;
@@ -350,7 +353,7 @@ function drawFace(ctx, t, S, cam) {
   const hx = (k.x + dbg.head[0] - cam.cx) * cam.z + 960;
   const hy = (k.y + dbg.head[1] - cam.cy) * cam.z + 580;
   ctx.save();
-  ctx.strokeStyle = PAPER;
+  ctx.strokeStyle = PAL[k.pal] ? PAL[k.pal].face : '#15171d';
   ctx.lineCap = 'round';
   ctx.lineWidth = 2.2 * s * cam.z;
   if (expr === 'strain') {
@@ -400,7 +403,7 @@ function drawOverlays(ctx, t, S) {
       ctx.fillStyle = ACCENT;
       ctx.fillRect(672, 962, 4, 52);
       ctx.font = 'italic 23px Arial';
-      ctx.fillStyle = 'rgba(10,13,20,0.78)';
+      ctx.fillStyle = 'rgba(220,225,232,0.8)';
       const words = o.cite.split(' ');
       let line = '', ly = 982;
       for (const w of words) {
@@ -412,7 +415,7 @@ function drawOverlays(ctx, t, S) {
       ctx.font = 'bold 54px Arial';
       ctx.textAlign = 'center';
       const tw = ctx.measureText(o.text).width;
-      ctx.fillStyle = INK;
+      ctx.fillStyle = PALE;
       ctx.fillText(o.text, 960, 218);
       ctx.fillStyle = ACCENT;
       ctx.fillRect(960 - tw / 2, 236, tw, 6);
@@ -430,7 +433,7 @@ function drawCards(ctx, t, S) {
     const p = clamp(Math.min((t - win[0]) / 0.5, (win[1] - t) / 0.5), 0, 1);
     ctx.save();
     ctx.globalAlpha = alpha * p;
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = p;
     fn();
@@ -439,19 +442,19 @@ function drawCards(ctx, t, S) {
   };
   card(S.titleCard, 0.97, () => {
     ctx.textAlign = 'center';
-    ctx.fillStyle = INK;
+    ctx.fillStyle = PALE;
     ctx.font = 'bold 60px Arial';
     ctx.fillText('What Did a Roman Lighthouse', 960, 470);
     ctx.fillText('Keeper Actually Do All Day?', 960, 548);
     ctx.fillStyle = ACCENT;
     ctx.fillRect(810, 584, 300, 7);
     ctx.font = '26px Arial';
-    ctx.fillStyle = 'rgba(10,13,20,0.6)';
+    ctx.fillStyle = 'rgba(214,210,196,0.6)';
     ctx.fillText('a 2-minute demo', 960, 642);
   });
   card(S.endCard, 0.94, () => {
     ctx.textAlign = 'center';
-    ctx.fillStyle = INK;
+    ctx.fillStyle = PALE;
     ctx.font = 'bold 56px Arial';
     ctx.fillText('That was the job.', 960, 500);
     ctx.fillStyle = ACCENT;
@@ -523,7 +526,7 @@ function renderFrame(ctx, t, S) {
   S._dbg = { t, cam: null, hands: {} };
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
   ctx.save();
   let shake = 0;
   for (const f of S.fx || []) {
@@ -534,7 +537,7 @@ function renderFrame(ctx, t, S) {
   drawWorld(ctx, t, S, R);
   ctx.restore();
 
-  // tone gate: the paper tone takes NO grade, NO grain, NO vignette
+  // standard kit grade + grain + vignette (tone 'paper' would gate these off)
   if ((S.tone || 'night') !== 'paper') {
     ctx.fillStyle = 'rgba(5,8,14,0.16)'; ctx.fillRect(0, 0, W, H);
     const gm2 = mulberry32(Math.floor(t * 30) * 53 + 11);
@@ -566,13 +569,13 @@ function renderFrame(ctx, t, S) {
       while (fs > 24 && ctx.measureText(c.txt).width > 545) { fs -= 2; ctx.font = 'bold ' + fs + 'px Arial'; }
       const tw = ctx.measureText(c.txt).width;
       ctx.globalAlpha = a * 0.9;
-      ctx.fillStyle = 'rgba(250,249,246,0.92)';
+      ctx.fillStyle = 'rgba(2,3,6,0.78)';
       ctx.fillRect(960 - tw / 2 - 26, 96, tw + 52, 64);
-      ctx.strokeStyle = 'rgba(10,13,20,0.85)';
+      ctx.strokeStyle = 'rgba(120,130,145,0.4)';
       ctx.lineWidth = 2;
       ctx.strokeRect(960 - tw / 2 - 26, 96, tw + 52, 64);
       ctx.globalAlpha = a;
-      ctx.fillStyle = c.col || INK;
+      ctx.fillStyle = c.col || PALE;
       ctx.fillText(c.txt, 960, 142);
       ctx.globalAlpha = 1;
     }

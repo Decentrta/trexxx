@@ -204,9 +204,8 @@ rewriting `story.js` + `drawRoom()` per the rules above. The gallery
   IK, gauge cluster, profile seats.
 - `shorts/security-feed/` — SECURITY FEED (55 s): CCTV feed shows him sleeping
   in the nap chair while he sits at the desk; the feed ends with two of him.
-- `shorts/lighthouse-demo/` — THE LIGHTHOUSE KEEPER (120 s): non-horror
-  paper-and-ink explainer demo (`tone: 'paper'` gates off the dark
-  grade/grain/vignette; `PAL.ink` figures; face track; 3-plane parallax;
-  one accent colour `#c1452f` reserved for flame/alarm; number + citation
-  overlays; hard cuts + never-static smoothed camera). Proves the kit works
-  for neutral School-A explainers, not only horror.
+- `shorts/lighthouse-demo/` — THE LIGHTHOUSE KEEPER (120 s): explainer demo
+  (non-horror content, standard dark kit look) with a face track, number +
+  citation overlays, 3-plane parallax, one accent colour `#c1452f` reserved
+  for flame/alarm, hard cuts + never-static smoothed camera. Proves the kit
+  works for neutral explainers, not only horror.

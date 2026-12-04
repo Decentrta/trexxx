@@ -1,8 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LIGHTHOUSE DEMO — "What Did a Roman Lighthouse Keeper Actually Do All Day?"
-// 120s School A (paper & ink) explainer demo. tone: 'paper' gates off the
-// dark grade/grain/vignette in engine.js; one accent colour (#c1452f) on
-// flame / alarm / cards only.
+// 120s explainer demo in the kit's standard dark night look; one accent
+// colour (#c1452f) on flame / alarm / cards only.
 //
 // Structure: cold open (0-12) · title card (12-20) · ACT 1 the climb
 // (20-55) · ACT 2 the work (55-85) · ACT 3 the stakes (85-105) · close
@@ -13,7 +12,6 @@ module.exports = {
   title: 'What Did a Roman Lighthouse Keeper Actually Do All Day?',
   duration: 120,
   fps: 30,
-  tone: 'paper',
 
   chars: {
     // THE KEEPER — the only character. h 280 = 175 cm at 1.6 px/cm.
@@ -25,7 +23,7 @@ module.exports = {
     // hand motion (wipe / tilt / pinch) instead of a frozen hold.
     keeper: {
       h: 280,
-      pal: 'ink',
+      pal: 'keeper',
       acc: ['coat'],
       seed: 7,
       xk: [
@@ -111,7 +109,7 @@ module.exports = {
     [0,    940, 700, 1.05],   // cold open: keeper on the rock, tower right
     [5,    920, 690, 1.2],
     [11.9, 905, 685, 1.25],
-    [12,   960, 620, 0.9],    // title card (paper covers the frame)
+    [12,   960, 620, 0.9],    // title card (card covers the frame)
     [19.9, 960, 620, 0.9],
     [20,   1115, 800, 1.5],   // HARD CUT: the stairs, climb starts
     [26,   1130, 700, 1.35],
@@ -168,7 +166,7 @@ module.exports = {
     beds: {
       hum:   [[0, 0]],                               // no room tone outdoors
       wind:  [[0, 0.1], [120, 0.1]],
-      pad:   [[0, 0]],                               // no dread pad — paper tone
+      pad:   [[0, 0]],                               // calm explainer — no dread pad
       waves: [[0, 0], [2, 0.16], [84, 0.16], [86, 0.3], [104, 0.24], [120, 0.16]],
     },
     cues: [

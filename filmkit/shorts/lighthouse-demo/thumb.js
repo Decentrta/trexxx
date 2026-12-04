@@ -19,10 +19,10 @@ const T = 58; // frame to use
   renderFrame(ctx, T, story);
   ctx.textAlign = 'center';
   ctx.font = 'bold 92px Arial';
-  ctx.fillStyle = 'rgba(250,249,246,0.82)';
+  ctx.fillStyle = 'rgba(2,3,6,0.82)';
   ctx.fillRect(0, 830, W, 250);
-  ctx.fillStyle = '#0A0D14';
-  ctx.shadowColor = 'rgba(10,13,20,0.35)'; ctx.shadowBlur = 8;
+  ctx.fillStyle = '#e5e0d1';
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 8;
   ctx.fillText(TITLE, 960, 905);
   ctx.font = '34px Arial';
   ctx.fillStyle = '#c1452f';
