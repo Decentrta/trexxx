@@ -190,7 +190,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     const s2 = 1 - Math.min(0.12, dt2 * 0.02);
     const fade = Math.max(0, Math.min(1, 1 - dt2 / 4));
     const cx0 = 895 + shift;   // car centre in world x
-    // car: roof y~505, wheels y~835 — matches the 340-tall characters
+    // car: roof y~505, wheels y~835 — matches the 280-tall characters
     const roof = 505, floorY = 835;
 
     // car silhouette (rear 3/4, rounded)

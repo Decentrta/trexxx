@@ -6,7 +6,7 @@ module.exports = {
   chars: {
     // THE DRIVER
     hero: {
-      h: 340,
+      h: 280,
       pal: 'hero',
       acc: ['hair'],
       seed: 7,
@@ -20,16 +20,16 @@ module.exports = {
         [55, 880]
       ],
       kfs: [
-        [0,  'chair', { headTurn: 0, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [6,  'chair', { headTurn: 0.1, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [9,  'chair', { headTurn: 0.3, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [12, 'chair', { headTurn: 0.5, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [15, 'chair', { headTurn: 0.5, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [18, 'chair', { headTurn: 0.3, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [21, 'chair', { headTurn: 0.5, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [25, 'chair', { headTurn: -0.4, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [29, 'chair', { headTurn: -0.4, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
-        [33, 'chair', { headTurn: 0.1, Ls: 85, Le: -119, Rs: 85, Re: -119 }],
+        [0,  'chair', { headTurn: 0, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [6,  'chair', { headTurn: 0.1, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [9,  'chair', { headTurn: 0.3, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [12, 'chair', { headTurn: 0.5, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [15, 'chair', { headTurn: 0.5, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [18, 'chair', { headTurn: 0.3, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [21, 'chair', { headTurn: 0.5, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [25, 'chair', { headTurn: -0.4, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [29, 'chair', { headTurn: -0.4, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
+        [33, 'chair', { headTurn: 0.1, Ls: 112, Le: -137, Rs: 113.5, Re: -133.5 }],
         [37, 'stand', { headTurn: 0.2 }],
         [41, 'stand', { headTurn: 0.3 }],
         [44, 'stand', { headTurn: 0.5 }],
@@ -43,7 +43,7 @@ module.exports = {
 
     // THE SECOND PASSENGER (drowned palette, dark blue-grey)
     passenger: {
-      h: 340,
+      h: 280,
       pal: 'ghost',
       acc: [],
       seed: 13,
