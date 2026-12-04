@@ -1,0 +1,13 @@
+EPISODE 1 — ElevenLabs voice cue sheet (Brian, eleven_multilingual_v2)
+Delivery: first person documentary, low and even. Each segment maps to one section.
+
+voice_1.mp3  starts at 0.0s (+0.6s lead)  window 50.4s  853 chars
+voice_2.mp3  starts at 51.5s (+0.6s lead)  window 31.0s  500 chars
+voice_3.mp3  starts at 83.7s (+0.6s lead)  window 85.8s  1426 chars  [ESTIMATED]
+voice_4.mp3  starts at 170.6s (+0.6s lead)  window 58.0s  953 chars  [ESTIMATED]
+voice_5.mp3  starts at 229.7s (+0.6s lead)  window 66.4s  1096 chars  [ESTIMATED]
+voice_6.mp3  starts at 297.3s (+0.6s lead)  window 82.6s  1371 chars  [ESTIMATED]
+voice_7.mp3  starts at 381.0s (+0.6s lead)  window 65.7s  1083 chars  [ESTIMATED]
+voice_8.mp3  starts at 447.8s (+0.6s lead)  window 48.3s  788 chars  [ESTIMATED]
+voice_9.mp3  starts at 497.2s (+0.6s lead)  window 60.9s  1001 chars  [ESTIMATED]
+voice_10.mp3  starts at 559.2s (+0.6s lead)  window 35.6s  571 chars  [ESTIMATED]
