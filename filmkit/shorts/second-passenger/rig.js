@@ -129,6 +129,7 @@ const PAL = {
   chan:     { line: '#b9b4ac', dark: '#7d786f', face: '#15171d', blush: null },
   chan2:    { line: '#c8cdd2', dark: '#8b949c', face: '#15171d', blush: null },
   drowned:  { line: '#57646f', dark: '#454f59', face: '#57646f', blush: null },
+  ghost:    { line: '#07080c', dark: '#040508', face: '#eef5ff', blush: null },   // inverted: black silhouette, glowing pale face
 };
 
 // ── stick figure ────────────────────────────────────────────────────────

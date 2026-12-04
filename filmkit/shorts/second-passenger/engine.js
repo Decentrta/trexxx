@@ -18,13 +18,33 @@ const {
   poseAt, drawStick, PAL,
 } = require('./rig.js');
 
-// ── streetlight pass factor: rhythmic warm light sweeping over the car.
-// While driving, poles pass every ~2.4s. Parked: one steady light (0.55).
-function streetLight(t, driving) {
-  if (!driving) return 0.55;
-  const ph = (t * 0.42 + 0.35) % 1;
-  const v = clamp(1 - Math.abs(ph - 0.5) * 2.2, 0, 1);
-  return v * v;
+// ── DRIVE MODEL (v3): one continuous state every motion reads. ──
+// Cruise at V0 world px/s, linear brake T_BRAKE→T_STOP, then parked.
+// Road dashes, streetlight poles, wheel spokes and lamp light all derive
+// from dist(t) — so braking decelerates the whole world together.
+const V0 = 480, T_BRAKE = 35.0, T_STOP = 37.0;
+function vel(t) {
+  if (t < T_BRAKE) return V0;
+  if (t < T_STOP) return V0 * (T_STOP - t) / (T_STOP - T_BRAKE);
+  return 0;
+}
+function dist(t) {
+  if (t <= T_BRAKE) return V0 * t;
+  const u = Math.min(t, T_STOP) - T_BRAKE, D = T_STOP - T_BRAKE;
+  return V0 * T_BRAKE + V0 * (u - u * u / (2 * D));
+}
+// streetlight pass factor: lamps every LAMP_SP world px in road space;
+// light = gaussian of the nearest lamp's distance to the car. Continuous
+// under braking (poles slow with the car). Parked: one steady light (0.55).
+const LAMP_SP = 1152, CARC = 840;   // pass period 2.4 s at cruise
+function lampLight(t) {
+  if (vel(t) / V0 <= 0.02) return 0.55;
+  let m = 0;
+  for (let k = -1; k < 12; k++) {
+    const lx = CARC + LAMP_SP * k - dist(t);
+    m = Math.max(m, Math.exp(-Math.pow((lx - CARC) / 300, 2)));
+  }
+  return m;
 }
 
 // ── placeholder world: a bare room (desk, chair, window, lamp, door) ──
@@ -38,7 +58,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   const doorOpen = (R.doorOpen || 0) > 0.5;
   const backDoor = (R.backDoor || 0) > 0.5;
   const tail = (R.taillights || 0) > 0.5;
-  const street = streetLight(t, driving);
+  const street = lampLight(t);
 
   // ── EXTERIOR SIDE-VIEW (establishing): the whole car in its world ──
   // Opening reveal: tight on the driver -> camera dollies out to the full car
@@ -60,16 +80,16 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.lineWidth = 2 * z;
     ctx.beginPath(); ctx.moveTo(0, toY(GND)); ctx.lineTo(W, toY(GND)); ctx.stroke();
     // moving lane dashes (world space)
-    const dist = driving ? t * 140 : 5180;
+    const dEx = dist(t);
     ctx.fillStyle = '#2e3d47';
     for (let i = 0; i < 14; i++) {
-      const dx = (((i * 130 - dist) % 1560) + 1560) % 1560 - 500;
+      const dx = (((i * 445 - dEx) % 5340) + 5340) % 5340 - 500;
       ctx.fillRect(toS(dx), toY(918), 60 * z, 7 * z);
       ctx.fillRect(toS(dx + 65), toY(990), 40 * z, 5 * z);
     }
     // streetlight poles passing (behind the car)
     for (let i = 0; i < 5; i++) {
-      const px = ((((i * 360 - dist + 200) % 1800) + 1800) % 1800) - 500;
+      const px = ((((i * 1234 - dEx + 700) % 6170) + 6170) % 6170) - 500;
       ctx.strokeStyle = '#2b3a44';
       ctx.lineWidth = 6 * z;
       ctx.beginPath();
@@ -114,7 +134,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
     ctx.closePath();
     ctx.fill();
     // wheels + rotating spokes
-    const wr2 = dist / 30;
+    const wr2 = dEx / 100;
     for (const wx of [765, 1040]) {
       ctx.fillStyle = '#050505';
       ctx.strokeStyle = '#556070';
@@ -131,7 +151,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
       }
     }
     // warm streetlight wash on the body
-    const st2 = streetLight(t, driving);
+    const st2 = lampLight(t);
     if (st2 > 0.03) {
       ctx.fillStyle = 'rgba(255,185,105,' + (0.07 * st2).toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
@@ -281,7 +301,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.beginPath(); ctx.arc(toS(890), toY(529), 2.5 * z, 0, TAU); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(toS(890), toY(531)); ctx.lineTo(toS(890), toY(539)); ctx.stroke();
   // swaying air freshener under the mirror (micro-motion, damped when parked)
-  const swA = Math.sin(t * 3.1) * (driving ? 5 : 0.8);
+  const swA = Math.sin(t * 3.1) * (0.8 + 4.2 * vel(t) / V0);
   ctx.strokeStyle = '#4a5462';
   ctx.lineWidth = 1 * z;
   ctx.beginPath();
@@ -336,7 +356,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.stroke();
   // centre dashes: depth p 0(far)->1(near), quadratic easing, moving
   for (let i = 0; i < 8; i++) {
-    let p = (i / 8 + (driving ? t * 0.85 : 0)) % 1;
+    let p = (i / 8 + dist(t) / 565) % 1;
     const yy = hzY + (wBot - hzY) * p * p;
     const halfW = 1 + 13 * p * p;
     const dh = 2.5 + 13 * p * p;
@@ -359,7 +379,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   }
   // streetlight poles passing (perspective: far small, near tall + warm lamp glow)
   for (let i = 0; i < 6; i++) {
-    const p = (i / 6 + (driving ? t * 0.5 : 0)) % 1;
+    const p = (i / 6 + dist(t) / 960) % 1;
     const side = i % 2 === 0 ? -1 : 1;
     const px2 = vpx + side * (50 + 170 * p * p);
     const py2 = hzY + (wBot - hzY) * p * p;
@@ -456,7 +476,7 @@ function drawRoom(ctx, t, S, R, toS, toY, z) {
   ctx.fillStyle = '#2a3040';
   ctx.beginPath(); ctx.arc(toS(872), toY(712), 4 * z, 0, TAU); ctx.fill();
   // spokes rotate while driving
-  const wrot = driving ? t * 2.0 : 0.6;
+  const wrot = 0.6 + dist(t) / 240;
   for (let k = 0; k < 3; k++) {
     const ang = wrot + k * (TAU / 3);
     ctx.beginPath();
@@ -783,7 +803,7 @@ function drawWorld(ctx, t, S, R) {
     ctx.save();
     // streetlight reveal: the drowned figure brightens as light sweeps past
     ctx.globalAlpha = c.alpha * (name === 'passenger'
-      ? 0.4 + 0.6 * streetLight(t, (R.driving || 0) > 0.5)
+      ? 0.4 + 0.6 * lampLight(t)
       : 1);
     ctx.translate(toS(c.x), toY(c.y));
     ctx.scale(cam.z, cam.z);
@@ -795,7 +815,7 @@ function drawWorld(ctx, t, S, R) {
   drawProps(ctx, t, S, R, toS, toY, cam.z);
   // warm streetlight wash over the whole cabin (chars included)
   if (!(R.taillights > 0.5)) {
-    const st = streetLight(t, (R.driving || 0) > 0.5);
+    const st = lampLight(t);
     if (st > 0.03) {
       ctx.fillStyle = 'rgba(255,185,105,' + (0.05 * st).toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
