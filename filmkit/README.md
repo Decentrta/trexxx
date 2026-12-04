@@ -188,3 +188,25 @@ myPose: { lean: 0.05, headTilt: 0.05, headTurn: 0.1, crouch: 0, hipDrop: 0,
 Each has a full README section, a 48-shot 360 s story, and its own probes.
 Read `story.js` of any of them before writing yours — that is the most
 complete example of the schema in practice.
+
+## 11. Shorts built from this kit (in `shorts/`, delivered on vibe branches)
+
+Shorter films (55–120 s) built by copying this kit into `shorts/<name>/` and
+rewriting `story.js` + `drawRoom()` per the rules above. The gallery
+`index.html` links to each one's player page.
+
+- `shorts/mirror/` — THE MIRROR, THE LAG (60 s): lagged reflection stops
+  obeying the lag; glowing hollow eyes + over-wide smile at the payoff line.
+- `shorts/secondpassenger/` — SECOND PASSENGER v1 (55 s): spec-transcribed
+  car-interior build (frozen reference copy).
+- `shorts/second-passenger/` — SECOND PASSENGER v4 (55 s): side-view cutaway
+  rebuild at reference scale (1.6 px/cm, 175 cm person = 280 px), wheel-grip
+  IK, gauge cluster, profile seats.
+- `shorts/security-feed/` — SECURITY FEED (55 s): CCTV feed shows him sleeping
+  in the nap chair while he sits at the desk; the feed ends with two of him.
+- `shorts/lighthouse-demo/` — THE LIGHTHOUSE KEEPER (120 s): non-horror
+  paper-and-ink explainer demo (`tone: 'paper'` gates off the dark
+  grade/grain/vignette; `PAL.ink` figures; face track; 3-plane parallax;
+  one accent colour `#c1452f` reserved for flame/alarm; number + citation
+  overlays; hard cuts + never-static smoothed camera). Proves the kit works
+  for neutral School-A explainers, not only horror.
