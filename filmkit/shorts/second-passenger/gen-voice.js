@@ -20,34 +20,36 @@ const API_KEY = loadApiKey();
 const VOICE_ID = 'EkK5I93UQWFDigLMpZcX';
 const MODEL_ID = 'eleven_multilingual_v2';
 
-// Narration is generated in SEGMENTS so the PA voice runs through the whole
-// 48s instead of ending at ~26s. Each segment is muxed at a fixed offset in
-// post.sh (see DELAYS there), aligned to the story beats:
-//   seg1 0.5s  mirror shows two   seg2 4s  only I am in the car
-//   seg3 8s   two figures          seg4 12s look right / empty seat
-//   seg5 15s  seat empty           seg6 18s mirror two figures
-//   seg7 21s  passenger seat       seg8 25s back seat
-//   seg9 29s  gone                 seg10 33s I drive alone
-//   seg11 37s pull over / get out seg12 41s check the back
-//   seg13 44s driver's side       seg14 47s someone in the seat
-//   seg15 50s it is me            seg16 52s doors locked
+// Narration is generated in SEGMENTS so the voice runs through the whole 55s.
+// Each segment is muxed at a fixed offset in post.sh (see DELAYS there),
+// aligned to the caption times in story.js:
+//   seg1 0.4s  mirror shows two     seg2 3.8s  only I'm in the car
+//   seg3 6.2s  seat beside me       seg4 10.2s radio static
+//   seg5 13.3s a streetlight passed seg6 15.5s he was sitting next to me
+//   seg7 18.4s he didn't speak      seg8 21.9s looked in the mirror
+//   seg9 24.2s back seat            seg10 26.8s breathe on my neck
+//   seg11 30.4s didn't turn around  seg12 33.3s he was gone
+//   seg13 36.0s pulled over         seg14 45.2s checked the back seat
+//   seg15 47.9s someone in my seat  seg16 50.7s it was me
+//   seg17 52.0s doors locked
 const SEGMENTS = [
   'The mirror shows two people in the car.',
-  'Only I am in the car.',
-  'I check the mirror. Two figures.',
-  'I look to the right.',
-  'The seat is empty.',
-  'I look in the mirror. Two figures.',
-  'It is in the passenger seat.',
-  'It is in the back seat.',
-  'It is gone.',
-  'I drive. I am alone.',
-  'I pull over. I get out.',
-  'I check the back. Empty.',
-  'I turn to the drivers side.',
-  'Someone is in the drivers seat.',
-  'It is me.',
-  'The doors are locked.',
+  "Only I'm in the car.",
+  'I checked the seat beside me. Empty.',
+  'I turned on the radio. Static.',
+  'A streetlight passed.',
+  'And he was sitting next to me.',
+  "He didn't speak. He didn't move.",
+  'I looked in the mirror.',
+  'He was in the back seat.',
+  'Close enough to breathe on my neck.',
+  "I didn't turn around.",
+  'Then... he was gone.',
+  'I pulled over. I needed air.',
+  'I checked the back seat. Nobody.',
+  'I turned back. Someone was in my seat.',
+  'It was me.',
+  'The doors were locked. From the outside.',
 ];
 
 async function synth(text, outFile) {

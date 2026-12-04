@@ -8,15 +8,16 @@ const eng = require('./engine.js');
 const S = require('./story.js');
 const { W, H, renderFrame } = eng;
 
-// SECOND PASSENGER geometry: car floor is y=820 (seated) / y=880 (outside),
-// side-cutaway wheel centre (904,700) r26. Grip solved at Ls 130/Le -124, Rs 115.5/Re -78.
+// SECOND PASSENGER geometry: car floor is y=858 (seated), road y=880 (outside).
+// Steering-wheel rim centre (492,757), grip = GRIP overrides in story.js.
 const checks = [
-  { t: 6,  who: 'hero', what: 'seated driving: feet on car floor', hand: 'plant', target: [700, 820], tolY: 8 },
-  { t: 20, who: 'hero', what: 'seated: feet on car floor', hand: 'plant', target: [700, 820], tolY: 8 },
-  { t: 10, who: 'hero', what: 'grip: right hand on wheel rim', hand: 'handR', target: [929, 706], tol: 14 },
-  { t: 25, who: 'hero', what: 'grip held while looking back: left hand on rim', hand: 'handL', target: [879, 701], tol: 14 },
-  { t: 33, who: 'hero', what: 'grip released after stop? still seated hands on rim', hand: 'handR', target: [929, 706], tol: 14 },
-  { t: 45, who: 'hero', what: 'outside: feet on road', hand: 'plant', target: [700, 880], tolY: 8 },
+  { t: 6,  who: 'hero', what: 'seated driving: feet on car floor', hand: 'plant', target: [450, 858], tolY: 8 },
+  { t: 20, who: 'hero', what: 'seated: feet on car floor', hand: 'plant', target: [460, 858], tolY: 8 },
+  { t: 10, who: 'hero', what: 'grip: right hand on wheel rim', hand: 'handR', target: [492, 757], tol: 14 },
+  { t: 30, who: 'hero', what: 'grip held during the reveal: left hand on rim', hand: 'handL', target: [472, 762], tol: 14 },
+  { t: 33, who: 'hero', what: 'still seated after he is gone: right hand on rim', hand: 'handR', target: [492, 757], tol: 14 },
+  { t: 45, who: 'hero', what: 'outside: feet on road', hand: 'plant', target: [194, 880], tolY: 8 },
+  { t: 47, who: 'hero', what: 'back at the car: feet on road', hand: 'plant', target: [215, 880], tolY: 8 },
 ];
 
 const cv = new Canvas(W, H);

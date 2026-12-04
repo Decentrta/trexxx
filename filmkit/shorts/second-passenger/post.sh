@@ -2,35 +2,32 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-echo "=== [1/4] Render 1920x1080 ==="
+echo "=== [1/4] Render 1080x1920 (native vertical) ==="
 node render.js
 
-echo "=== [2/4] Crop to vertical + light grade ==="
+echo "=== [2/4] Light grade ==="
 ffmpeg -y -i filmkit.mp4 \
-  -vf "crop=608:1080:(iw-608)/2:0,\
-       scale=1080:1920:flags=lanczos,\
-       eq=brightness=0.04:contrast=1.08:gamma=1.25,\
-       unsharp=5:5:0.3:5:5:0.0" \
+  -vf "eq=brightness=0.06:contrast=1.10:gamma=1.32,unsharp=5:5:0.3:5:5:0.0" \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
   -c:a copy \
   out_vertical.mp4
 
-echo "=== [3/4] Voice mux (16 segments, PA filter + echo, beat-aligned) ==="
+echo "=== [3/4] Voice mux (17 segments, PA filter + echo, beat-aligned) ==="
 if [ -f voice_1.mp3 ]; then
-  # delays aligned to caption times: 0.5,4,8,12,15,18,21,25,29,33,37,41,44,47,50,52
-  DELAYS=(500 4000 8000 12000 15000 18000 21000 25000 29000 33000 37000 41000 44000 47000 50000 52000)
+  # delays aligned to caption times: 0.4,3.8,6.2,10.2,13.3,15.5,18.4,21.9,24.2,26.8,30.4,33.3,36.0,45.2,47.9,50.7,52.0
+  DELAYS=(400 3800 6200 10200 13300 15500 18400 21900 24200 26800 30400 33300 36000 45200 47900 50700 52000)
 
   INPUTS="-i out_vertical.mp4"
-  for i in $(seq 1 16); do INPUTS="$INPUTS -i voice_$i.mp3"; done
+  for i in $(seq 1 17); do INPUTS="$INPUTS -i voice_$i.mp3"; done
 
   FC="[0:a]volume=0.6[bg];"
   MIX="[bg]"
-  for i in $(seq 1 16); do
+  for i in $(seq 1 17); do
     d=${DELAYS[$((i-1))]}
     FC="$FC[$i:a]highpass=f=300,lowpass=f=3200,aecho=0.8:0.85:40:0.08,adelay=${d}|${d},volume=0.95[v$i];"
     MIX="$MIX[v$i]"
   done
-  FC="$FC${MIX}amix=inputs=17:duration=first:dropout_transition=0:normalize=0"
+  FC="$FC${MIX}amix=inputs=18:duration=first:dropout_transition=0:normalize=0"
 
   ffmpeg -y $INPUTS -filter_complex "$FC" \
     -c:v copy -c:a aac -b:a 192k \
