@@ -16,7 +16,7 @@ echo "=== [2/3] Light grade ==="
   out_vertical.mp4
 
 echo "=== [3/3] Voice mux (existing voice_N.mp3 only, delays from story.js) ==="
-N=$(ls voice_*.mp3 2>/dev/null | wc -l)
+N=$(ls voice_*.mp3 2>/dev/null | grep -Ec '^voice_[0-9]+\.mp3$')
 if [ "$N" -gt 0 ]; then
   mapfile -t DELAYS < <(node -e "
 const S=require('./story.js');
