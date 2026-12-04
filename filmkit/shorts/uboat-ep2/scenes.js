@@ -162,8 +162,8 @@ function s5(ctx, u, td, t, S) {
     ctx.strokeStyle = 'rgba(214,210,196,0.15)'; ctx.lineWidth = 3; ctx.stroke();
     txt(ctx, 'LISTEN. ABovE US: A HULL, AND SCREWS.', 960, 300, 36, `rgba(214,210,196,${0.6 * (1 - Math.abs(2 * kp - 1))})`);
   }
-  txt(ctx, 'SILENT RUNNING \u2014 NO TALKING. NO STEPS. NO CooKING.', 960, 180, 40, `rgba(214,210,196,${0.75 - dark * 0.5})`);
-  numReveal(ctx, 'LIE STILL. SLoW YOUR BREATH.', 'EVERY BREATH SPENDS THE BUDGET', 960, 1010, 46, ramp(u, 0.66, 0.7), td);
+  txt(ctx, 'SILENT RUNNING \u2014 NO TALKING. NO STEPS. NO CooKING.', 960, 236, 40, `rgba(214,210,196,${0.75 - dark * 0.5})`);
+  numReveal(ctx, 'LIE STILL. SLoW YOUR BREATH.', 'EVERY BREATH SPENDS THE BUDGET', 960, 860, 46, ramp(u, 0.66, 0.7), td);
 }
 function bunkStackLocal(ctx, x, y, n, w, t, u) {
   const { SAILOR_O, SAILOR2_O } = E();
@@ -265,12 +265,12 @@ function s7(ctx, u, td, t, S) {
       const gone = rnd() < 0.75;
       const px = 220 + c * 112, py = 250 + r * 140;
       const o = Object.assign({}, (r + c) % 2 ? SAILOR2_O : SAILOR_O);
-      drawPerson(ctx, { x: px, y: py, h: 100, pose: pose('stand'), face: faceOf(t, { psi: 1 }), o, t: 1 + r + c * 0.3, seed: r * 10 + c, alpha: a * 0.92 });
+      drawPerson(ctx, { x: px, y: py, h: 148, pose: pose('stand'), face: faceOf(t, { psi: 1 }), o, t: 1 + r + c * 0.3, seed: r * 10 + c, alpha: a * 0.92 });
       if (gone) { ctx.fillStyle = `rgba(6,10,18,${0.78 * a})`; ctx.beginPath(); ctx.arc(px, py - 52, 40, 0, TAU); ctx.fill(); }
     }
-    numReveal(ctx, '40,000 SERVED', null, 700, 940, 72, ramp(u, 0.14, 0.18), td);
-    numReveal(ctx, '\u2248 30,000 NEVER CAME HoME', null, 1360, 940, 52, ramp(u, 0.22, 0.26), td);
-    numReveal(ctx, '75%', 'HIGHEST LoSS RATE oF ANY GERMAN BRANCH', 960, 780, 110, ramp(u, 0.3, 0.34), td);
+    numReveal(ctx, '40,000 SERVED', null, 430, 890, 60, ramp(u, 0.14, 0.18), td);
+    numReveal(ctx, '\u2248 30,000 NEVER CAME HoME', null, 1490, 890, 44, ramp(u, 0.22, 0.26), td);
+    numReveal(ctx, '75%', 'HIGHEST LoSS RATE oF ANY BRANCH', 960, 730, 110, ramp(u, 0.3, 0.34), td);
     ctx.restore();
   }
   // patrol arithmetic
@@ -291,10 +291,11 @@ function s7(ctx, u, td, t, S) {
     penBG(ctx, t, { dawn: 0.25 });
     // same gangplank, nobody on it
     ctx.strokeStyle = '#4a3c2a'; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(620, 850); ctx.lineTo(860, 780); ctx.stroke();
-    // one small figure walking away
-    const wx = lerp(1100, 1750, ramp(u, 0.72, 0.98));
-    fig(ctx, { name: 'lastMan', x: wx, y: 905, h: 235, pose: pose('walk'), face: faceOf(t, { psi: 0.2 }), o: SAILOR_O, t, speed: 60, vx: 1, seed: 70 });
+    ctx.beginPath(); ctx.moveTo(400, 890); ctx.lineTo(870, 778); ctx.stroke();
+    // one small figure walking away (speed matched to his path)
+    const dur7 = S.sections[7].t1 - S.sections[7].t0;
+    const wx = lerp(1100, 1750, clamp((u - 0.72) / 0.26, 0, 1));
+    fig(ctx, { name: 'lastMan', x: wx, y: 905, h: 235, pose: pose('walk'), face: faceOf(t, { psi: 0.2 }), o: SAILOR_O, t, speed: Math.round(650 / (0.26 * dur7)), vx: 1, seed: 70 });
     txt(ctx, 'THE JoB WAS NoT THE ToRPEDOES.', 960, 210, 46, 'rgba(214,210,196,0.8)');
     txt(ctx, 'IT WAS oUTLASTING THE AIR, THE WATER, AND THE oDDS.', 960, 278, 42, PAL.amber);
     ctx.restore();

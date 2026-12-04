@@ -81,6 +81,25 @@ function sourceCard(ctx, s, a) {
   txt(ctx, s, 92, H - 80, 27, PAL.cream, 'left', 'bold');
   ctx.restore();
 }
+// amber "did you know" callout, top-left: brass rule, label, wrapped body
+function factChip(ctx, label, body, a, t) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1);
+  const size = 26, x0 = 54, y0 = 56, maxW = 540;
+  ctx.font = `bold ${size}px Arial`;
+  const bl = wrap(ctx, body, maxW - 44).slice(0, 3);
+  let w = txtW(ctx, label, size + 6);
+  for (const s of bl) w = Math.max(w, txtW(ctx, s, size));
+  w += 64;
+  const h = 78 + (bl.length - 1) * 34;
+  ctx.translate(x0, y0);
+  panel(ctx, 0, 0, w, h, 10, 'rgba(6,10,18,0.9)', 'rgba(255,179,71,0.5)', 2);
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(18, 16); ctx.lineTo(18, h - 16); ctx.stroke();
+  txt(ctx, label, 40, 26, size + 6, PAL.amber, 'left');
+  bl.forEach((s, i) => txt(ctx, s, 40, 58 + i * 34, size, 'rgba(233,228,214,0.95)', 'left'));
+  ctx.restore();
+}
 // static paper grain, 2.5% — one pre-rendered tile, no moving specks
 let grainCv = null;
 function grain(ctx) {
@@ -170,7 +189,7 @@ function dressed(ctx, pal, s, F, o) {
         const col = tg.fillStyle;
         if (col === pal.face) return;
         if (col === pal.line && lastArc && Math.abs(lastArc[4] - lastArc[3] - TAU) < 0.05) { headArc = [lastArc[0], lastArc[1], lastArc[2] * (32 / 24)]; return; }
-        if (col === pal.dark && lastArc && lastArc[2] > 20 && headArc) { drawHead(tg, headArc[0], headArc[1], headArc[2], s, F, o); return; }
+        if (col === pal.dark && headArc && lastArc && Math.abs(lastArc[2] - headArc[2] * 0.765) < headArc[2] * 0.22) { drawHead(tg, headArc[0], headArc[1], headArc[2], s, F, o); return; }
         return tg.fill(...a);
       };
       const v = tg[prop]; return typeof v === 'function' ? v.bind(tg) : v;
@@ -413,7 +432,7 @@ const drawToolIcon = (ctx, kind, x, y, s) => drawTool(ctx, kind, { x, y }, {}, s
 
 module.exports = {
   TAU, W, H, clamp, lerp, ramp, bump, mulberry32, PAL, rgbOf, mixC, mix, pose, drawToolIcon,
-  txt, txtW, wrap, numReveal, panel, sourceCard, grain,
+  txt, txtW, wrap, numReveal, panel, sourceCard, factChip, grain,
   rig, poseAt, drawStick, drawHead, dressed, drawPerson, IL,
   KEEPER_O, KATE_O, CHILD_O, faceOf,
   lensDrum, flame, beamCone, clockDial, fogBank, windStreaks,
