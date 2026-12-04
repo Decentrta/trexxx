@@ -222,7 +222,7 @@ function drawFeed(ctx, t, S, R, toS, toY, z) {
 
   // the sleeper's eyes catch the lens (final beat)
   if (sl && slDbg && (R.eyes || 0) > 0.5) {
-    const s = (sl.h || 280) / 300, r = 32 * s;
+    const s = (sl.h || 280) / 300, r = 24 * s;
     // face center follows the headTurn (the kit's own eye placement)
     const fxBase = sl.x + slDbg.head[0] + 0.42 * 0.5 * r, fyBase = sl.y + slDbg.head[1] - 0.12 * r;
     ctx.save();

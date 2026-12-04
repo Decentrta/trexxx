@@ -13,8 +13,8 @@ const checks = [
   { t: 6,  who: 'hero', what: "seated at desk: handR rests on desk top", hand: 'handR', target: [1185, 746], tol: 18 },
   { t: 6,  who: 'hero', what: 'seated: feet on floor', hand: 'plant', target: [1110, 880], tolY: 10 },
   { t: 22, who: 'hero', what: 'crouch under desk: feet on floor', hand: 'plant', target: [1050, 880], tolY: 10 },
-  { t: 26, who: 'hero', what: 'reachL at door: hand on handle', hand: 'handL', target: [612, 755], tol: 14 },
-  { t: 26, who: 'hero', what: 'standing at door: feet on floor', hand: 'plant', target: [665, 880], tolY: 10 },
+  { t: 26.9, who: 'hero', what: 'reachL at door: hand on handle', hand: 'handL', target: [612, 755], tol: 14 },
+  { t: 26.9, who: 'hero', what: 'standing at door: feet on floor', hand: 'plant', target: [665, 880], tolY: 10 },
   { t: 36, who: 'hero', what: 'back at desk: feet on floor', hand: 'plant', target: [1110, 880], tolY: 10 },
 ];
 

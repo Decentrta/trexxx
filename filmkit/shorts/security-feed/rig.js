@@ -143,8 +143,8 @@ function drawStick(ctx, st, pose, pal, t) {
   const breathe = still ? Math.sin(t * 1.5) * 1.3 : 0;
   const hipY = lerp(-(150 * s) * cr, -pose.hipDrop * s, sitW);
   const neckY = hipY - 80 * s * cr + breathe;
-  const headY = neckY - 44 * s * cr;
-  const r = 40 * s;
+  const headY = neckY - 30 * s * cr;
+  const r = 24 * s;
   const shW = 10 * s, hipW = 10 * s;
   const UL = 56 * s, FA = 52 * s, TH = 78 * s, SH = 70 * s;
 
