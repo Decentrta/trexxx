@@ -1,0 +1,10 @@
+EPISODE 3 — voice cue sheet
+Delivery: first person documentary, low and even. Each segment maps to one section.
+
+voice_1.mp3  starts at 0.0s (+0.6s lead)  window 96.6s  1725 chars
+voice_2.mp3  starts at 97.7s (+0.6s lead)  window 127.5s  2263 chars
+voice_3.mp3  starts at 226.3s (+0.6s lead)  window 121.5s  2218 chars
+voice_4.mp3  starts at 348.9s (+0.6s lead)  window 108.7s  2029 chars
+voice_5.mp3  starts at 458.7s (+0.6s lead)  window 119.0s  2297 chars
+voice_6.mp3  starts at 578.8s (+0.6s lead)  window 131.5s  2319 chars
+voice_7.mp3  starts at 711.5s (+0.6s lead)  window 110.1s  2163 chars
