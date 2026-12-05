@@ -1,0 +1,9 @@
+REJOIN — keeper_2_5d.mp4 (1920x1080 2.5D master, 11:36.67, 116.5 MB)
+keeper_2_5d_part0.mp4 (0–480 s, 84.5 MB) + keeper_2_5d_part1.mp4 (480–696.67 s, 32.1 MB)
+
+  cat keeper_2_5d_part0.mp4 keeper_2_5d_part1.mp4 > keeper_2_5d.joined.mp4
+
+or lossless concat demuxer (see rejoin.sh). Parts are -c copy stream copies;
+no re-encode, byte-identical streams. keeper_2d.mp4 (flat, 81.4 MB) is a
+single file, no split needed. keeper_sfx.wav is the SFX-only mix (guide §2:
+no spoken voice in the mp4s — mux via keeper_mix_voice.sh + Kokoro voice).
