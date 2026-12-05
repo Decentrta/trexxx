@@ -206,12 +206,34 @@ function dressed(ctx, pal, s, F, o) {
   });
 }
 const IL = { zl: 1, sx: x => x, sy: y => y };
+// gait phase accumulator: rig.js freezes its stride unless st.gaitPh advances at
+// the no-slip cadence, so derive that phase from (t, speed) per figure here —
+// deterministic forward in time, reset on seeks so sweeps stay sane.
+const _gaitAcc = new Map();
+function gaitPhFor(P, st, t) {
+  const spd = st.speed || 0;
+  if (spd <= 8 || st.noStep) return P.gaitPh || 0;
+  const L = (78 + 70) * ((st.h || 280) / 300);
+  const swing = 23 + clamp((spd - 150) * 0.04, 0, 7);
+  const cycRaw = (Math.PI * spd) / Math.max(1, 2 * L * Math.sin((swing * Math.PI) / 180));
+  const cyc = cycRaw < 1.2 ? 1.2 : Math.min(cycRaw, 11);
+  const key = (P.name || '') + '#' + (P.seed || 5);
+  const rec = _gaitAcc.get(key);
+  if (rec && t >= rec.t && t - rec.t <= 0.5) {
+    rec.ph += cyc * (t - rec.t);
+    rec.t = t;
+    return rec.ph;
+  }
+  _gaitAcc.set(key, { t, ph: P.gaitPh || 0 });
+  return P.gaitPh || 0;
+}
 // one figure; P = {x, y, h, pose, face, o, t, speed, vx, gaitPh, acc, coat, apron,
 // skirt, bundle, cans, tool, alpha, seed, tremble, sweat, noStep}
 function drawPerson(ctx, P) {
   const hs = (P.h || 280) / 300;
   const o = P.o, pal = { line: o.skin, dark: o.skinD, face: '#1b1d23' };
   const st = { h: P.h || 280, speed: P.speed || 0, vx: P.vx || 0, gaitPh: P.gaitPh || 0, acc: P.acc || ['hair'], noStep: !!P.noStep, tremble: P.tremble || 0, sweat: P.sweat || 0, seed: P.seed || 5 };
+  st.gaitPh = P.gaitPh != null ? P.gaitPh : gaitPhFor(P, st, P.t || 0);
   let dbg;
   ctx.save();
   ctx.globalAlpha = P.alpha == null ? 1 : P.alpha;

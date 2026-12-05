@@ -553,28 +553,36 @@ function captions(ctx, t) {
   for (const c of ST.S.captions) {
     if (t < c.t0 || t >= c.t1) continue;
     const al = clamp(Math.min((t - c.t0) / 0.14, (c.t1 - t) / 0.2), 0, 1);
-    const d = darkAt(t);
-    let size = 46, ls = null;
+    let size = 44, ls = null;
     for (;;) {
       ctx.font = `bold ${size}px Arial`;
-      ls = kit.wrap(ctx, c.txt, 1420 + (46 - size) * 12);
-      if (ls.length <= 4 || size <= 30) break;
+      ls = kit.wrap(ctx, c.txt, 1300 + (44 - size) * 12);
+      if (ls.length <= 3 || size <= 30) break;
       size -= 4;
     }
-    const lh = Math.round(size * 1.26), yb = 1040;
-    ctx.save(); ctx.globalAlpha = al; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const lh = Math.round(size * 1.3);
+    ctx.save(); ctx.globalAlpha = al;
+    let maxW = 0;
+    for (const ln of ls) {
+      ctx.font = `bold ${size}px Arial`;
+      let w = 0;
+      for (const [s2] of capSegs(ln)) w += ctx.measureText(s2).width;
+      maxW = Math.max(maxW, w);
+    }
+    const px = 84, pw = maxW + 118, ph2 = ls.length * lh + 40, py = 1056 - ph2;
+    panel(ctx, px, py, pw, ph2, 14, 'rgba(9,16,24,0.74)', 'rgba(246,249,251,0.22)', 2);
+    ctx.fillStyle = PAL.amber; ctx.fillRect(px + 22, py + 14, 7, ph2 - 28);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ls.forEach((ln, i) => {
-      const y = yb - (ls.length - 1 - i) * lh;
+      const y = py + 20 + (i + 0.5) * lh;
       const seg = capSegs(ln);
       ctx.font = `bold ${size}px Arial`;
-      let total = 0;
-      for (const s of seg) total += ctx.measureText(s[0]).width;
-      let x = W / 2 - total / 2;
+      let x = px + 56;
       for (const [s2, hot] of seg) {
-        ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(7, size * 0.22);
-        ctx.strokeStyle = mix('#f2efe6', 'rgba(4,8,14,0.92)', d);
+        ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(6, size * 0.16);
+        ctx.strokeStyle = 'rgba(6,10,16,0.88)';
         ctx.strokeText(s2, x, y);
-        ctx.fillStyle = hot ? mix(PAL.amberD, PAL.amber, d) : mix('#101820', '#f2efe6', d);
+        ctx.fillStyle = hot ? PAL.amber : '#f6f3ea';
         ctx.fillText(s2, x, y);
         x += ctx.measureText(s2).width;
       }
