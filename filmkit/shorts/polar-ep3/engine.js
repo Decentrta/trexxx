@@ -61,6 +61,22 @@ function dockBG(ctx, t, opts = {}) {
   ctx.beginPath(); ctx.moveTo(1210, 500); ctx.lineTo(1210, 210); ctx.lineTo(1470, 260); ctx.stroke();
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(1440, 258); ctx.lineTo(1440, 420); ctx.stroke();
+  // evening: a scattering of lit warehouse windows
+  if (d > 0.45) {
+    const lr = mulberry32(77);
+    for (let k = 0; k < 22; k++) {
+      const wx2 = lr() * W, wy2 = 220 + lr() * 240;
+      ctx.fillStyle = `rgba(255,206,120,${(0.2 + 0.35 * lr()).toFixed(3)})`;
+      ctx.fillRect(wx2, wy2, 26, 40);
+    }
+  }
+  // gulls working the quay
+  for (let i = 0; i < 3; i++) {
+    const gx = ((i * 640 + t * (26 + i * 9)) % (W + 300)) - 150, gy = 150 + 40 * Math.sin(t * 0.7 + i * 2) + i * 46;
+    const wv = Math.sin(t * 7 + i) * 6;
+    ctx.strokeStyle = `rgba(24,32,40,${(0.55 - d * 0.3).toFixed(3)})`; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(gx - 14, gy - wv); ctx.quadraticCurveTo(gx, gy + 6, gx + 14, gy - wv); ctx.stroke();
+  }
   // dock water below quay
   ctx.fillStyle = mixC(PAL.sea, PAL.seaN, d * 0.7); ctx.fillRect(0, 560, W, H - 560);
   for (let i = 0; i < 8; i++) {
@@ -68,6 +84,10 @@ function dockBG(ctx, t, opts = {}) {
     ctx.strokeStyle = `rgba(214,228,236,${0.16 + (i % 3) * 0.05})`; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(wx, 590 + (i % 4) * 40); ctx.quadraticCurveTo(wx + 80, 584 + (i % 4) * 40, wx + 160, 590 + (i % 4) * 40); ctx.stroke();
   }
+  // lamplight sheen on the water
+  const sheen = ctx.createLinearGradient(W * 0.72, 560, W * 0.72, H);
+  sheen.addColorStop(0, `rgba(255,224,160,${(0.12 - d * 0.06).toFixed(3)})`); sheen.addColorStop(1, 'rgba(255,224,160,0)');
+  ctx.fillStyle = sheen; ctx.fillRect(W * 0.72 - 70, 560, 140, H - 560);
 }
 // ship beset: floes packed tight around the hull
 function besetField(ctx, t, opts = {}) {
@@ -87,6 +107,16 @@ function besetField(ctx, t, opts = {}) {
     ctx.lineTo(fx + fw / 2, fy); ctx.lineTo(fx + fw * 0.2, fy + fh * 0.55); ctx.lineTo(fx - fw * 0.25, fy + fh * 0.5);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = `rgba(126,153,169,${0.4 - d * 0.2})`; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${(0.5 - d * 0.3).toFixed(3)})`; ctx.lineWidth = 2;   // top-lit edge
+    ctx.beginPath(); ctx.moveTo(fx - fw * 0.2, fy - fh * 0.5); ctx.lineTo(fx + fw * 0.25, fy - fh * 0.42); ctx.stroke();
+  }
+  // snow sparkle, twinkling
+  const spk = mulberry32((opts.seed || 53) + 5);
+  for (let i = 0; i < 40; i++) {
+    const sx2 = spk() * W, sy2 = hor + 40 + spk() * (H - hor - 60);
+    const tw = 0.4 + 0.6 * Math.sin(t * (1.5 + spk() * 2) + i * 1.7);
+    ctx.fillStyle = `rgba(255,255,255,${(0.35 * tw * (1 - d * 0.7)).toFixed(3)})`;
+    ctx.fillRect(sx2, sy2, 3, 3);
   }
   // pressure ridge wall in the far field
   ctx.fillStyle = mixC('#dde7ee', PAL.slate, 0.3 + d * 0.4);
@@ -638,10 +668,25 @@ function drawSources(ctx, t) {
 // ── frame ───────────────────────────────────────────────────
 const FN = [s0, s1, s2, s3, (c, u, td, t, S) => SCN.s4(c, u, td, t, S), (c, u, td, t, S) => SCN.s5(c, u, td, t, S), (c, u, td, t, S) => SCN.s6(c, u, td, t, S)];
 
+// lighthouse-style colour washes keyed to the story clock: London morning amber,
+// cold blue day on the pack, rust dusk as the ship sinks, indigo polar night
+function tintPass(ctx, t, d, sec) {
+  if (!sec) return;
+  const wash = (col, a) => { if (a > 0.004) { ctx.fillStyle = col.replace('A', a.toFixed(3)); ctx.fillRect(0, 0, W, H); } };
+  const i = sec.i, u = sec.u;
+  if (i === 0) wash('rgba(255,178,110,A)', 0.09 * (1 - u));
+  else if (i === 1) wash('rgba(150,190,235,A)', 0.08 * (1 - d));
+  else if (i === 3) wash('rgba(255,110,55,A)', 0.13 * ramp(u, 0.45, 0.75) * (1 - ramp(u, 0.85, 1)));
+  else if (i === 4) wash('rgba(30,55,110,A)', 0.1 * d);
+  else if (i === 5) wash('rgba(25,45,95,A)', 0.09 * d);
+  if (d > 0.55) wash('rgba(5,9,32,A)', 0.1 * (d - 0.55) / 0.45);
+}
+
 function renderFrame(ctx, t, S) {
   ST.S = S; ST.fig = {};
   ctx.fillStyle = PAL.paper; ctx.fillRect(0, 0, W, H);
   const sec = secAt(t);
+  const d = CUR.dark = darkAt(t);
   const shk = ST.shake; ST.shake = 0;
   if (sec) {
     ctx.save();
@@ -649,17 +694,18 @@ function renderFrame(ctx, t, S) {
       const r = mulberry32(Math.floor(t * 60));
       ctx.translate((r() - 0.5) * 2 * shk, (r() - 0.5) * 2 * shk);
     }
+    if (d > 0.5) { const k = (d - 0.5) / 0.5; ctx.translate(3.2 * k * Math.sin(t * 0.9), 2.6 * k * Math.sin(t * 1.23 + 1)); }
     FN[sec.i](ctx, sec.u, sec.td, t, S);
     ctx.restore();
   }
   grain(ctx);
+  tintPass(ctx, t, d, sec);
   let dip = 0;
   if (sec) {
     const ss = S.sections;
     for (const b of ss) dip = Math.max(dip, bump(t, b.t0 - 0.14, b.t0 + 0.14, 0.14));
   }
   if (dip > 0) { ctx.fillStyle = `rgba(6,10,16,${(0.9 * dip).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
-  const d = CUR.dark = darkAt(t);
   const vg = ctx.createRadialGradient(W / 2, H * 0.46, 620, W / 2, H * 0.5, 1500);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, d > 0.5 ? 'rgba(2,4,8,0.42)' : 'rgba(40,62,80,0.16)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);

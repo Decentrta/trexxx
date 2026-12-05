@@ -62,8 +62,22 @@ function synth(S) {
 
   // ── s0: London dock — gulls, crowd murmur, boot steps, ship bell ──
   const gull = (t0) => add(t0, 0.5, u => { const f = 2100 + 900 * Math.sin(u * 26); return 0.05 * Math.sin(TAU * f * u) * Math.sin(Math.PI * u / 0.5) * Math.exp(-u * 1.5); });
+  // footfall bursts at the same no-slip cadence the rig walks with:
+  // stride phase advances at cyc rad/s, so a foot plants every PI/cyc seconds.
+  const steps = (t0, t1, spd, amp, tone, seed = 3) => {
+    const r2 = mulberry32(seed);
+    const L2 = 148, swing = 23 + clamp((spd - 150) * 0.04, 0, 7);
+    const cyc = Math.max(1.2, Math.min((Math.PI * spd) / (2 * L2 * Math.sin((swing * Math.PI) / 180)), 11));
+    let side = 0;
+    for (let t = t0; t < t1; t += Math.PI / cyc, side ^= 1) {
+      const a2 = amp * (side ? 0.82 : 1) * (0.85 + 0.3 * r2());
+      add(t, 0.16, u => a2 * (r2() * 2 - 1) * Math.exp(-u * 26) + a2 * 0.4 * Math.sin(TAU * tone * u) * Math.exp(-u * 46));
+      add(t + 0.045, 0.12, u => a2 * 0.5 * (r2() * 2 - 1) * Math.exp(-u * 40));
+    }
+  };
   for (let t = s0.t0 + 3; t < s0.t0 + 60; t += 4.3 + rnd() * 3) gull(t);
   for (let t = s0.t0 + 4; t < s0.t0 + 56; t += 0.9) add(t, 0.1, u => 0.05 * noise() * Math.exp(-u * 30) + 0.03 * Math.sin(TAU * 160 * u) * Math.exp(-u * 40));
+  steps(s0.t0 + 8, s0.t0 + 55, 72, 0.055, 190, 11);   // boarding queue crossing the gangplank
   { // crowd murmur band
     for (let i = Math.floor((s0.t0 + 4) * SR); i < Math.floor((s0.t0 + 55) * SR); i++) {
       const t = i / SR, n = noise(); let lp = 0; lp += (n - lp) * 0.12;
@@ -88,6 +102,9 @@ function synth(S) {
   for (let t = s2.t0 + 4; t < s2.t0 + (s2.t1 - s2.t0) * 0.24; t += 2.1 + rnd() * 2.4) bark(t);
   for (let t = s2.t0 + 2; t < s2.t0 + (s2.t1 - s2.t0) * 0.24; t += 0.55) add(t, 0.14, u => 0.05 * noise() * Math.exp(-u * 20)); // runner hiss
   for (let t = s2.t0 + (s2.t1 - s2.t0) * 0.26; t < s2.t0 + (s2.t1 - s2.t0) * 0.5; t += 0.8) add(t, 0.12, u => 0.06 * noise() * Math.exp(-u * 26) + 0.02 * Math.sin(TAU * 300 * u) * Math.exp(-u * 50)); // boots in snow
+  const s2f = f => s2.t0 + (s2.t1 - s2.t0) * f;
+  steps(s2f(0.05), s2f(0.22), 260, 0.07, 260, 21);    // team hauling: run cadence
+  steps(s2f(0.28), s2f(0.42), 96, 0.06, 210, 22);     // hunter stalking the seal
   // store count: crate thunks
   for (let t = s2.t0 + (s2.t1 - s2.t0) * 0.78; t < s2.t1 - 4; t += 1.7) add(t, 0.2, u => 0.1 * Math.sin(TAU * 120 * u) * Math.exp(-u * 16) + 0.04 * noise() * Math.exp(-u * 30));
 
@@ -131,6 +148,7 @@ function synth(S) {
     add(t + 0.17, 0.22, u => 0.075 * Math.sin(TAU * 46 * u) * Math.exp(-u * 26));
   }
   boom(s5f(0.62), 0.4); crack(s5f(0.68), 0.35);
+  steps(s5f(0.82), s5f(0.96), 84, 0.05, 230, 31);     // roped climbers on the glacier
   // landfall bell + the whaling-station arrival
   add(s5f(0.79), 1.6, u => 0.15 * Math.sin(TAU * (780 - 16 * u) * u) * Math.exp(-u * 2.2) * Math.min(1, u * 80));
   add(s5f(0.95), 1.6, u => 0.15 * Math.sin(TAU * (780 - 16 * u) * u) * Math.exp(-u * 2.2) * Math.min(1, u * 80));

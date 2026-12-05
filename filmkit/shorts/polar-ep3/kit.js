@@ -160,10 +160,20 @@ function drawHead(tg, x, y, r, s, F, o) {
     const ex = r * 0.62 * Math.cos(az), ey = -r * 0.04, ew = 6.8 * s * (0.4 + 0.6 * vis);
     tg.fillStyle = '#f7f3ea'; tg.beginPath(); tg.ellipse(ex, ey, ew, 7.4 * s * open * wide, 0, 0, TAU); tg.fill();
     const px = ex + (F.gx || 0) * 2.3 * s * dir * (vis > 0.9 ? 0.7 : 1), py = ey + (F.gy || 0) * 2.4 * s;
-    tg.fillStyle = '#15171d'; tg.beginPath(); tg.ellipse(px, py, 3.3 * s, 3.5 * s * open, 0, 0, TAU); tg.fill();
+    const pr = 3.3 * s * ((F.fear || 0) > 0.8 ? 0.75 : 1);
+    tg.fillStyle = '#15171d'; tg.beginPath(); tg.ellipse(px, py, pr, pr * 1.06 * open, 0, 0, TAU); tg.fill();
     tg.strokeStyle = '#2a2420'; tg.lineWidth = 2.1 * s; tg.lineCap = 'round';
     const by = -r * 0.29 - (F.fear || 0) * r * 0.06, k = off > 0 ? 1 : -1;
     tg.beginPath(); tg.moveTo(ex - ew * 1.1, by + (F.fear || 0) * r * 0.05 * k); tg.lineTo(ex + ew * 1.1, by - (F.fear || 0) * r * 0.1 * k * dir); tg.stroke();
+  }
+  if (sn > -0.35 && Math.abs(c) > 0.4) { // profile nose
+    tg.fillStyle = o.skin; tg.beginPath();
+    tg.moveTo(dir * r * 0.94, -r * 0.08); tg.lineTo(dir * r * 1.17, r * 0.16); tg.lineTo(dir * r * 0.95, r * 0.25);
+    tg.closePath(); tg.fill();
+    tg.strokeStyle = mix(o.skin, -0.34); tg.lineWidth = 1.6 * s; tg.lineJoin = 'round'; tg.stroke();
+  } else if (sn > 0.2) { // frontal nose
+    tg.strokeStyle = mix(o.skin, -0.3); tg.lineWidth = 2 * s; tg.lineCap = 'round';
+    tg.beginPath(); tg.moveTo(c * r * 0.8, r * 0.02); tg.lineTo(c * r * 0.8 - 4 * s, r * 0.26); tg.lineTo(c * r * 0.8 + 3 * s, r * 0.27); tg.stroke();
   }
   if (sn > -0.2) {
     const xm = c * 0.7 * r, hl = r * (0.1 + 0.24 * Math.max(0, sn)), my = r * 0.5, sm = F.smile || 0;
