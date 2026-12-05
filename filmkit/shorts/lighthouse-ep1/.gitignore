@@ -1,0 +1,8 @@
+.env
+voice_*.mp3
+audio.wav
+out/
+qa/
+qa_final/
+*.mp4
+thumbnail.jpg
