@@ -20,6 +20,7 @@ function s4(ctx, u, td, t, S) {
     CUR.dark = 0.3;
     const a = ramp(u, 0.01, 0.05);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.06, 0.16), 1.2, 1000, 850);
     floeGround(ctx, t, { dark: 0.3, hor: 520, seed: 211 });
     // tents
     tentShape(ctx, 480, 850, 200, 145, 0.3);
@@ -71,6 +72,7 @@ function s4(ctx, u, td, t, S) {
     CUR.dark = 0.75;
     const a = ramp(u, 0.46, 0.5);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.5, 0.62), 1.18, 960, 760);
     // storm sea
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#2c3a48', '#0a111a', 0.5)); g.addColorStop(0.55, '#233240'); g.addColorStop(1, '#101c26');
@@ -214,6 +216,7 @@ function s5(ctx, u, td, t, S) {
     CUR.dark = 0.72;
     const a = ramp(u, 0.36, 0.4);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.4, 0.5), 1.18, 880, 720);
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#6a7d8c', '#16222e', 0.6)); g.addColorStop(1, '#1b2a36');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -335,6 +338,7 @@ function s6(ctx, u, td, t, S) {
     const d = CUR.dark;
     const a = ramp(u, 0.42, 0.46);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.5, 0.6), 1.22, 1050, 800);
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#7e93a5', '#16222e', d * 0.9)); g.addColorStop(1, mixC('#c2cfd8', '#2c3a48', d * 0.9));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -370,6 +374,7 @@ function s6(ctx, u, td, t, S) {
     CUR.dark = 0.25;
     const a = ramp(u, 0.72, 0.76);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.74, 0.84), 1.2, 800, 860);
     ctx.fillStyle = mixC('#dfe7ec', PAL.night, 0.12); ctx.fillRect(0, 0, W, H);
     // harbour
     ctx.fillStyle = mixC(PAL.sea, PAL.seaN, 0.25); ctx.fillRect(0, 700, W, H - 700);

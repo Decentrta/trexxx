@@ -367,16 +367,19 @@ function floeGround(ctx, t, opts = {}) {
   const g = ctx.createLinearGradient(0, 0, 0, hor);
   g.addColorStop(0, skyTop); g.addColorStop(1, mixC(PAL.skyD, PAL.storm, d * 0.8));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor);
-  if (d < 0.7 && opts.sun) {
-    ctx.save(); ctx.globalAlpha = (1 - d) * 0.85;
-    const sy2 = 150 + Math.sin(t * 0.05) * 12;
-    const rg = ctx.createRadialGradient(W * 0.76, sy2, 8, W * 0.76, sy2, 170);
-    rg.addColorStop(0, 'rgba(255,244,214,0.9)'); rg.addColorStop(1, 'rgba(255,244,214,0)');
-    ctx.fillStyle = rg; ctx.fillRect(W * 0.76 - 170, sy2 - 170, 340, 340);
-    ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(W * 0.76, sy2, 34, 0, TAU); ctx.fill();
+  const wantSun = opts.sun != null ? !!opts.sun : d < 0.55;
+  if (d < 0.7 && wantSun) sunGlow(ctx, t, d, W * 0.76, 150 + Math.sin(t * 0.05) * 12);
+  clouds(ctx, t, d);
+  ctx.fillStyle = mixC(PAL.sea, PAL.seaN, d * 0.75); ctx.fillRect(0, hor - 26, W, 40);
+  if (d < 0.7 && wantSun) {          // sun glitter shimmering on the water
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - d) * 0.55;
+    for (let i = 0; i < 14; i++) {
+      const gy2 = hor - 22 + i * 2.8, gw2 = 30 + i * 9 + Math.sin(t * 2.2 + i * 1.7) * 10;
+      ctx.fillStyle = 'rgba(255,206,130,0.4)';
+      ctx.fillRect(W * 0.76 - gw2 / 2 + Math.sin(t * 1.3 + i) * 6, gy2, gw2, 2.4);
+    }
     ctx.restore();
   }
-  ctx.fillStyle = mixC(PAL.sea, PAL.seaN, d * 0.75); ctx.fillRect(0, hor - 26, W, 40);
   ctx.fillStyle = mixC(PAL.ice, PAL.iceDD, d * 0.62); ctx.fillRect(0, hor + 8, W, H - hor);
   ctx.fillStyle = mixC('#ffffff', PAL.iceDD, d * 0.55);
   ctx.beginPath(); ctx.moveTo(0, hor + 8);
@@ -397,7 +400,7 @@ function floeGround(ctx, t, opts = {}) {
     for (let k = 1; k <= 5; k++) ctx.lineTo(cx0 + k * 70 - 35, cy0 + (rnd() - 0.5) * 46);
     ctx.stroke();
   }
-  for (const [bx, bw, bh] of [[190, 210, 90], [1490, 260, 120], [860, 140, 60]]) {
+  for (const [bx, bw, bh] of [[190, 210, 90], [1760, 230, 110], [860, 140, 60]]) {
     ctx.fillStyle = mixC('#eef4f8', PAL.slate, 0.25 + d * 0.35);
     ctx.beginPath(); ctx.moveTo(bx - bw / 2, hor - 4); ctx.lineTo(bx - bw * 0.18, hor - bh); ctx.lineTo(bx + bw * 0.14, hor - bh * 0.66); ctx.lineTo(bx + bw / 2, hor - 4); ctx.closePath(); ctx.fill();
   }
@@ -590,9 +593,42 @@ function windStreaks(ctx, t, a, dir = 1) {
 }
 const pose = (name, ov) => rig.poseAt([[0, name, ov]], 0);
 const drawToolIcon = (ctx, kind, x, y, s) => drawTool(ctx, kind, { x, y }, {}, s, 0);
+// lighthouse-style hero camera: slow push-in about a focal point. Call inside a
+// beat's save() block, before the scene draws; k 0..1 drives the push.
+function heroCam(ctx, k, zMax, fx, fy) {
+  const z = 1 + (zMax - 1) * clamp(k, 0, 1);
+  if (z > 1.001) { ctx.translate(fx, fy); ctx.scale(z, z); ctx.translate(-fx, -fy); }
+  return z;
+}
+// drifting cloud bands, tinted for daylight; shared by the polar skies
+function clouds(ctx, t, d, alpha = 1) {
+  const cl = alpha * (1 - d) * 0.55;
+  if (cl <= 0.03) return;
+  for (let i = 0; i < 6; i++) {
+    const cx2 = ((i * 340 + t * (8 + i * 3)) % (W + 500)) - 250;
+    const cy2 = 90 + (i % 3) * 90 + Math.sin(i * 2.2) * 20, sz = 130 + (i % 3) * 60;
+    ctx.fillStyle = `rgba(148,166,186,${(cl * 0.5).toFixed(3)})`;
+    for (const [dx, dy, rx, ry] of [[0, 9, sz, sz * 0.22], [-sz * 0.55, 16, sz * 0.6, sz * 0.16], [sz * 0.55, 17, sz * 0.5, sz * 0.15]]) {
+      ctx.beginPath(); ctx.ellipse(cx2 + dx, cy2 + dy, rx, ry, 0, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(252,253,255,${(cl * (0.95 + 0.2 * (i % 2))).toFixed(3)})`;
+    for (const [dx, dy, rx, ry] of [[0, 0, sz, sz * 0.22], [-sz * 0.55, 6, sz * 0.6, sz * 0.16], [sz * 0.55, 7, sz * 0.5, sz * 0.15]]) {
+      ctx.beginPath(); ctx.ellipse(cx2 + dx, cy2 + dy, rx, ry, 0, 0, TAU); ctx.fill();
+    }
+  }
+}
+// low polar sun with a big soft glow (lighthouse demo look)
+function sunGlow(ctx, t, d, x, y) {
+  ctx.save(); ctx.globalAlpha = (1 - d) * 0.9;
+  const rg = ctx.createRadialGradient(x, y, 10, x, y, 300);
+  rg.addColorStop(0, 'rgba(255,238,190,0.75)'); rg.addColorStop(0.35, 'rgba(255,214,150,0.28)'); rg.addColorStop(1, 'rgba(255,214,150,0)');
+  ctx.fillStyle = rg; ctx.fillRect(x - 300, y - 300, 600, 600);
+  ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(x, y, 40, 0, TAU); ctx.fill();
+  ctx.restore();
+}
 
 module.exports = {
-  TAU, W, H, clamp, lerp, ramp, bump, lin, mulberry32, PAL, CUR, rgbOf, mixC, mix, pose, drawToolIcon,
+  TAU, W, H, clamp, lerp, ramp, bump, lin, mulberry32, PAL, CUR, rgbOf, mixC, mix, pose, drawToolIcon, heroCam, clouds, sunGlow,
   txt, txtW, wrap, numReveal, panel, sourceCard, factChip, grain,
   rig, poseAt, drawStick, drawHead, dressed, drawPerson, IL, faceOf,
   floeGround, shipSide, dogSide, boatSide, tentShape, snowFall, clockDial, flame, windStreaks,

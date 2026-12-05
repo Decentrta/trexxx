@@ -95,6 +95,8 @@ function besetField(ctx, t, opts = {}) {
   const g = ctx.createLinearGradient(0, 0, 0, hor);
   g.addColorStop(0, mixC(PAL.sky, PAL.night, d * 0.9)); g.addColorStop(1, mixC(PAL.skyD, PAL.storm, d * 0.85));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor);
+  if (d < 0.55) kit.sunGlow(ctx, t, d, W * 0.3, 130 + Math.sin(t * 0.04) * 14);
+  kit.clouds(ctx, t, d);
   ctx.fillStyle = mixC(PAL.sea, PAL.seaN, d * 0.7); ctx.fillRect(0, hor - 10, W, H - hor + 10);
   // packed floes: irregular white plates with dark leads
   const rnd = mulberry32(opts.seed || 53);
@@ -350,6 +352,7 @@ function s2(ctx, u, td, t, S) {
     const prog = lin(u, 0.02, 0.21);
     const spd = Math.round(2300 / (0.19 * D));
     const bx = lerp(-350, 1950, prog);
+    kit.heroCam(ctx, ramp(u, 0.03, 0.1), 1.26, clamp(bx + 200, 500, 1420), 880);
     // sledge
     ctx.save(); ctx.translate(bx + 130, 950);
     ctx.fillStyle = '#7a5c3a'; ctx.fillRect(-90, -18, 180, 12);
@@ -375,6 +378,7 @@ function s2(ctx, u, td, t, S) {
     CUR.dark = 0.1;
     const a = ramp(u, 0.24, 0.28);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.28, 0.34), 1.22, 1000, 880);
     floeGround(ctx, t, { dark: 0.1, hor: 560, sun: 1, seed: 37 });
     snowFall(ctx, t, 0.35);
     // seal hauled out on the floe
@@ -472,6 +476,7 @@ function s3(ctx, u, td, t, S) {
   if (u >= 0.2 && u < 0.4) {
     const a = ramp(u, 0.2, 0.24) * (1 - ramp(u, 0.37, 0.4));
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.22, 0.3), 1.24, 1300, 780);
     besetField(ctx, t, { dark, seed: 149 });
     shipSide(ctx, 520, 660, 780, t, { dark, tilt: 0.06 });
     // pump chain + shoring party
@@ -489,6 +494,7 @@ function s3(ctx, u, td, t, S) {
   if (u >= 0.4 && u < 0.62) {
     const a = ramp(u, 0.4, 0.44);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.46, 0.56), 1.26, 1250, 870);
     floeGround(ctx, t, { dark, hor: 560, seed: 163 });
     shipSide(ctx, 500, 640, 700, t, { dark, tilt: 0.09 });
     tentShape(ctx, 1250, 880, 170, 120, dark);
@@ -529,6 +535,7 @@ function s3(ctx, u, td, t, S) {
   if (u >= 0.82) {
     const a = ramp(u, 0.82, 0.86);
     ctx.save(); ctx.globalAlpha = a;
+    kit.heroCam(ctx, ramp(u, 0.84, 0.92), 1.22, 550, 830);
     floeGround(ctx, t, { dark: Math.max(dark, 0.8), hor: 540, seed: 199 });
     const sp = ramp(u, 0.84, 0.98);
     const sink = sp * 210, tilt2 = -sp * 0.42;
