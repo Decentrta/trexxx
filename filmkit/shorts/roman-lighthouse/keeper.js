@@ -129,7 +129,7 @@ function drawPerson(ctx, L, P) {
     paint(c2, 1);
     ctx.save(); ctx.globalAlpha = P.alpha == null ? 1 : P.alpha; ctx.shadowColor = 'rgba(150,185,255,0.9)';
     if (DEEP) { ctx.shadowBlur = 16; ctx.drawImage(off, 0, 0); ctx.shadowBlur = 4; ctx.drawImage(off, 0, 0); }
-    else { ctx.shadowBlur = 0; for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) { ctx.shadowOffsetX = dx; ctx.shadowOffsetY = dy; ctx.drawImage(off, 0, 0); } ctx.shadowOffsetX = ctx.shadowOffsetY = 0; ctx.drawImage(off, 0, 0); }
+    else { ctx.shadowColor = 'rgba(8,12,22,0.6)'; ctx.shadowBlur = 8; ctx.drawImage(off, 0, 0); }
     ctx.restore();
   } else paint(ctx, P.alpha == null ? 1 : P.alpha);
   const w = p => [P.x + p[0], P.y + p[1]];
@@ -141,7 +141,7 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
 // ── timing: sections from measured Kokoro voice durations (narration-first) ──
 const LEAD = 8, GAP = 1.1, OUTRO = 8;
 const TAILS = [8, 7, 10, 9, 9, 12, 12, 7, 9, 6];                                        // visual beats after each voice segment
-const VDUR = [41.77, 37.46, 82.31, 59.27, 62.01, 76.46, 72.52, 44.64, 68.65, 36.68];     // measured from voice_N.mp3 (Kokoro bm_george @ 0.62)
+const VDUR = [41.8, 37.46, 83.46, 52.19, 62.01, 76.46, 72.52, 42.63, 68.65, 36.68];      // measured from voice_N.mp3 (Kokoro bm_george @ 0.62)
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
 const DUR = SEC[SEC.length - 1].t1 + OUTRO;
 const AS = i => (i === 0 ? 0 : SEC[i].t0 - GAP / 2), AE = i => (i === SEC.length - 1 ? DUR : SEC[i].t1 + GAP / 2);
@@ -252,7 +252,7 @@ function camAt(t) {
   if (sec === 9) {                                                        // S10 conclusion
     if (shot === 0) return C(0.9, 480, -430);
     if (shot === 1) { const u = ramp(ft, 0, 1); return C(lerp(0.55, 0.46, u), lerp(-60, -120, u), lerp(-880, -930, u)); }
-    return C(0.8, 480, -430);
+    return C(1.05, 480, -430);
   }
   return C(1, 0, cy0(1));
 }
@@ -761,11 +761,11 @@ function kpos(t) {
     return { x: 540, y: 0, vis: 1 };
   }
   if (sec === 9) {
-    if (shot === 0) return { x: 480, y: -160, vis: 1 };
-    if (shot === 1) return { x: 470, y: -160, vis: 1 };
-    if (shot === 2) return { x: 430, y: -160, vis: 1 };
-    if (shot === 3) return { x: 470, y: -160, vis: 1 };
-    return { x: 560, y: -160, vis: 1 };
+    if (shot === 0) return { x: 480, y: 0, vis: 1 };
+    if (shot === 1) return { x: 470, y: 0, vis: 1 };
+    if (shot === 2) return { x: 430, y: 0, vis: 1 };
+    if (shot === 3) return { x: 470, y: 0, vis: 1 };
+    return { x: 560, y: 0, vis: 1 };
   }
   return { x: 480, y: -160, vis: 1 };
 }
@@ -865,7 +865,7 @@ function label(ctx, name, txt, x, y, size, col, a, t, align) { if (a < 0.02) ret
 function wrap(ctx, txt, maxW) { const ws = txt.split(' '), out = []; let cur = ''; for (const w of ws) { const tr = cur ? cur + ' ' + w : w; if (ctx.measureText(tr).width > maxW && cur) { out.push(cur); cur = w; } else cur = tr; } out.push(cur); return out; }
 function captions(ctx, t) {
   for (const c of LINES) {
-    if (t < c.t || t >= c.t + c.max) continue; const a = clamp(Math.min((t - c.t) / 0.12, (c.t + c.max - t) / 0.18), 0, 1);
+    if (t < c.t || t >= c.t + c.max) continue; const a = clamp(Math.min((t - c.t) / 0.12, (c.t + c.max - 0.24 - t) / 0.18), 0, 1); if (a <= 0) continue;
     ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
     const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
     ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
@@ -874,7 +874,7 @@ function captions(ctx, t) {
 }
 
 // ── 24-hour clock (top-right, 160 px) ──
-const CLOCK_LBL = ['2 A.M.', 'SUNRISE', 'MORNING', 'MIDDAY', 'AFTERNOON', 'FOG', 'SUNSET', 'APR 18 1906', 'ROBBINS REEF', 'TODAY'];
+const CLOCK_LBL = ['AFTER MIDNIGHT', 'SUNRISE', 'MORNING', 'MIDDAY', 'AFTERNOON', 'FOG', 'SUNSET', 'APR 18 1906', 'ROBBINS REEF', 'TODAY'];
 const CLOCK_PROG = [0.083, 0.25, 0.35, 0.5, 0.62, 0.083, 0.8, 0.21, 0.5, 0.1];
 function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
   if (a < 0.02) return; claim('clock', cx - r - 12, cy - r - 12, 2 * r + 24, 2 * r + 24, t); ctx.save(); ctx.globalAlpha = a;
@@ -891,17 +891,17 @@ const NUMS = [
   { sec: 0, f0: 0.15, f1: 0.25, main: () => '170-POUND WEIGHT', sub: 'PULLS THE CLOCKWORK', col: ORG },
   { sec: 0, f0: 0.58, f1: 0.74, main: () => 'REWOUND EVERY 2 H 20 MIN', sub: 'DAY AND NIGHT', col: '#ffffff' },
   { sec: 1, f0: 0.5, f1: 0.7, main: () => 'ONE FLASH EVERY 5 SECONDS', sub: 'ALL NIGHT, EVERY NIGHT', col: ORG },
-  { sec: 2, f0: 0.28, f1: 0.42, main: () => 'WICKS TRIMMED EVERY 4 HOURS', sub: '4 KEEPERS · 6-HOUR WATCHES', col: '#ffffff', tag: 'TYPICAL PRACTICE' },
-  { sec: 2, f0: 0.72, f1: 0.9, main: () => 'POLISHED 3× A DAY', sub: 'BRASS BRIGHTWORK 7× A WEEK', col: ORG, tag: 'TYPICAL PRACTICE' },
+  { sec: 2, f0: 0.28, f1: 0.42, main: () => 'WICKS TRIMMED EVERY 4 HOURS', sub: '4 KEEPERS · 6-HOUR WATCHES', col: '#ffffff' },
+  { sec: 2, f0: 0.72, f1: 0.9, main: () => 'LENS CLEANED 3 TIMES', sub: 'BRIGHTWORK 7 TIMES', col: ORG, tag: 'ONE DAY, 21 OCT 1888' },
   { sec: 3, f0: 0.3, f1: 0.62, main: u => `${Math.round(216 * clamp(u * 1.6, 0, 1))} STEPS`, sub: 'CARRIED UP BY HAND', col: ORG },
   { sec: 3, f0: 0.64, f1: 0.82, main: () => '2 × 5-GALLON CANS', sub: '≈ 45 LB EACH', col: '#ffffff', tag: 'MAY HAVE' },
-  { sec: 4, f0: 0.14, f1: 0.32, main: () => 'POLISHED 3× A DAY', sub: 'BRASS BRIGHTWORK 7× A WEEK', col: ORG },
-  { sec: 4, f0: 0.78, f1: 0.97, main: () => '226 SACKS OF COAL', sub: 'A YEAR AT POINT REYES', col: '#ffffff', tag: 'KEEPER\'S LOG, 1888' },
+  { sec: 4, f0: 0.14, f1: 0.32, main: () => 'LENS CLEANED 3 TIMES', sub: 'BRIGHTWORK 7 TIMES', col: ORG, tag: 'ONE DAY, 21 OCT 1888' },
+  { sec: 4, f0: 0.78, f1: 0.97, main: () => '226 SACKS OF COAL', sub: 'ONE ENTRY, 16 MARCH 1888', col: '#ffffff', tag: 'KEEPER\'S LOG, 1888' },
   { sec: 5, f0: 0.535, f1: 0.625, main: () => '60 MPH', sub: 'COMMON ON THE POINT', col: ORG },
   { sec: 5, f0: 0.635, f1: 0.73, main: () => '133 MPH', sub: 'HIGHEST RECORDED', col: '#ffffff' },
   { sec: 6, f0: 0.42, f1: 0.6, main: () => '1 REV EVERY 2 MINUTES', sub: 'THE CLOCKWORK\'S WHOLE JOB', col: ORG },
   { sec: 7, f0: 0.55, f1: 0.75, main: () => 'ONLY 13 MINUTES', sub: 'THE LIGHT WAS DARK', col: ORG },
-  { sec: 8, f0: 0.52, f1: 0.74, main: () => '≈ 50 RESCUES', sub: 'BY HER OWN ESTIMATE', col: ORG, tag: 'SHE ESTIMATED' },
+  { sec: 8, f0: 0.52, f1: 0.74, main: () => '≈ 50 RESCUES', sub: 'SHE ESTIMATED', col: ORG },
   { sec: 8, f0: 0.78, f1: 0.95, main: () => 'WOUND EVERY 3 HOURS', sub: 'THE PRICE OF THE LIGHT', col: '#ffffff' },
 ];
 function drawNum(ctx, n, a, t) {
@@ -919,9 +919,9 @@ function drawCmp(ctx, c, a, t) {
   claim('cmp' + c.sec, 72, 100, w + 44, 92, t); outlined(ctx, c.txt, 94, 146, 40, '#ffd9a8', 'left', a);
 }
 const LOGC = [
-  { f0: 29.3, f1: 31.3, txt: '"2 A.M. — FOG THICK AS PAINT."' },
-  { f0: 31.5, f1: 33.5, txt: '"SOUTH SIREN GOING. WIND 60 MPH."' },
-  { f0: 33.6, f1: 35.8, txt: '"CRAWLED TO THE SIREN ON HANDS AND KNEES."' },
+  { f0: 29.3, f1: 31.3, txt: '"AT 2 AM THE SOUTH SIREN GOT BUNGED UP ON HUSSEY AND CHANGED OFF TO THE RIGHT ONE."' },
+  { f0: 31.5, f1: 33.5, txt: '"IT HAD FOUR COGS BROKE."' },
+  { f0: 33.6, f1: 35.8, txt: '"WORKED TILL 12 MID."' },
 ];
 function drawLogCards(ctx, t) {
   const ft = f6(t);
@@ -1070,24 +1070,36 @@ function drawSc2(ctx, cam, t) {
   ctx.fillStyle = `rgba(8,14,34,${DEEP ? 0.16 : 0.1})`; ctx.fillRect(0, 0, W, H);
 }
 
-// ── Fresnel lens (kit-flavoured prop) ──
+// ── Fresnel lens drum (brass frame, prism rings, sweeping bright panel) ──
 function drawLens(ctx, cam, t, lit) {
   const L = layer(cam, 1), X = 480, z = L.zl, S = L.sx, Y = L.sy;
   if (S(X - 340) > W || S(X + 340) < 0) return;
+  const yTop = -560, yBot = -146, h = yBot - yTop, R = 195, NP = 8, PR = 7;
+  const rot = beamAng(t) * 0.5;
   ctx.fillStyle = vgrad(ctx, Y(-150), Y(0), ['#4a5062', '#2c3240'], '#3a4050'); ctx.fillRect(S(X - 90), Y(-150), 180 * z, 150 * z);
   ctx.fillStyle = '#232837'; ctx.fillRect(S(X - 112), Y(-164), 224 * z, 18 * z);
   ctx.fillStyle = '#8f9aad'; ctx.fillRect(S(X - 30), Y(-440), 60 * z, 280 * z);
-  const rot = beamAng(t) * 0.5;
-  for (let i = 0; i < 8; i++) {
-    const a = rot + i * Math.PI / 4, k = Math.cos(a); if (k < -0.1) continue;
-    const px = X + Math.sin(a) * 150, w = (40 + 44 * Math.max(0, k)) * (k > 0 ? 1 : 0.65);
-    const glass = DEEP ? hgrad(ctx, S(px - w), S(px + w), ['rgba(150,190,230,0.14)', 'rgba(225,242,255,0.5)', 'rgba(150,190,230,0.14)'], 'rgba(190,220,245,0.4)') : 'rgba(190,220,245,0.4)';
-    ctx.fillStyle = glass; ctx.fillRect(S(px - w), Y(-560), 2 * w * z, 420 * z);
-    ctx.strokeStyle = 'rgba(235,245,255,0.55)'; ctx.lineWidth = Math.max(1, 2 * z); ctx.strokeRect(S(px - w), Y(-560), 2 * w * z, 420 * z);
+  if (DEEP) glow(ctx, S(X), Y((yTop + yBot) / 2), 540 * z, '255,205,125', 0.10 + 0.24 * (lit || 0));
+  for (let i = 0; i < NP; i++) {
+    const a = rot + i * 6.283 / NP, c = Math.cos(a); if (c < -0.25) continue;
+    const px = X + Math.sin(a) * R * 0.92, pw = (30 + 40 * Math.max(0, c)) * (c > 0 ? 1 : 0.55);
+    const hot = 0.22 + 0.78 * Math.pow(Math.max(0, c), 3);
+    for (let q = 0; q < PR; q++) {
+      const qy = yTop + 8 + (q + 0.5) * (h - 16) / PR, qh = (h - 16) / PR;
+      const glass = DEEP ? hgrad(ctx, S(px - pw), S(px + pw), [`rgba(150,190,230,${0.10 + 0.12 * hot})`, `rgba(235,248,255,${0.30 + 0.45 * hot})`, `rgba(150,190,230,${0.10 + 0.12 * hot})`], `rgba(200,228,250,${0.24 + 0.3 * hot})`) : `rgba(205,232,252,${0.30 + 0.42 * hot})`;
+      ctx.fillStyle = glass; ctx.beginPath(); ctx.ellipse(S(px), Y(qy), pw * z, qh * 0.62 * z, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = `rgba(240,250,255,${0.26 + 0.4 * hot})`; ctx.lineWidth = Math.max(1, 2 * z); ctx.stroke();
+    }
   }
-  for (const ry of [-560, -470, -380, -290, -200, -146]) { ctx.fillStyle = '#8a6a2c'; ctx.fillRect(S(X - 205), Y(ry), 410 * z, 15 * z); ctx.fillStyle = '#c9a44a'; ctx.fillRect(S(X - 205), Y(ry), 410 * z, 4 * z); }
+  for (let i = 0; i <= NP; i++) {
+    const a = rot + i * 6.283 / NP, c = Math.cos(a); if (c < -0.3) continue;
+    const px = X + Math.sin(a) * R * 0.98, w = Math.max(3, 7 * Math.max(0.25, c));
+    ctx.fillStyle = '#8a6a2c'; ctx.fillRect(S(px - w), Y(yTop), 2 * w * z, h * z);
+    ctx.fillStyle = '#c9a44a'; ctx.fillRect(S(px - w), Y(yTop), Math.max(1, w * 0.4) * z, h * z);
+  }
+  for (const ry of [yTop, yBot]) { ctx.fillStyle = '#8a6a2c'; ctx.fillRect(S(X - R - 14), Y(ry - 8), (2 * R + 28) * z, 16 * z); ctx.fillStyle = '#c9a44a'; ctx.fillRect(S(X - R - 14), Y(ry - 8), (2 * R + 28) * z, 4 * z); }
   const gk = 0.5 + 0.5 * Math.sin(beamAng(t));
-  ctx.fillStyle = `rgba(255,240,190,${0.16 * gk * (lit || 0)})`; ctx.fillRect(S(X - 195), Y(-560), 390 * z, 420 * z);
+  ctx.fillStyle = `rgba(255,240,190,${0.14 * gk * (lit || 0)})`; ctx.fillRect(S(X - R), Y(yTop), 2 * R * z, h * z);
   if (lit > 0.02) { drawFire(ctx, L, X, -430, 0.8 * lit, t, 0.85); if (DEEP) glow(ctx, S(X), Y(-400), 460 * z, '255,200,120', 0.32 * lit); }
 }
 
@@ -1137,8 +1149,27 @@ function drawCutaway(ctx, cam, t, st) {
     const ang = i * 0.55, sy = -i * 6.8, sx = X + Math.cos(ang) * 92, sw = 34 + 26 * Math.sin(ang);
     const k = (ang % 6.283) / 6.283;
     ctx.fillStyle = k < 0.5 ? '#8a6242' : '#6e4c32'; ctx.fillRect(S(sx - sw / 2), Y(sy - 7), sw * z, 7 * z);
-    if (i % 18 === 0) { ctx.fillStyle = 'rgba(255,236,190,0.5)'; ctx.fillRect(S(X + (Math.cos(ang) > 0 ? 96 : -130)), Y(sy - 90), 34 * z, 56 * z); }
   }
+  ctx.strokeStyle = '#4a412f'; ctx.lineWidth = Math.max(2, 6 * z); ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = i0; i < i1; i += 2) { const ang = i * 0.55, sy = -i * 6.8 - 66, sx = X + Math.cos(ang) * 132; i === i0 ? ctx.moveTo(S(sx), Y(sy)) : ctx.lineTo(S(sx), Y(sy)); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(74,65,47,0.7)'; ctx.lineWidth = Math.max(1.5, 3.4 * z); ctx.beginPath();
+  for (let i = i0; i < i1; i += 6) { const ang = i * 0.55, sy = -i * 6.8, sx = X + Math.cos(ang) * 112; ctx.moveTo(S(sx), Y(sy)); ctx.lineTo(S(X + Math.cos(ang) * 132), Y(sy - 66)); }
+  ctx.stroke();
+  for (let i = Math.max(0, Math.ceil(i0 / 54) * 54); i < i1; i += 54) {
+    const ang = i * 0.55, sy = -i * 6.8, side = Math.cos(ang) > 0 ? 1 : -1;
+    ctx.fillStyle = 'rgba(255,236,190,0.45)'; ctx.fillRect(S(X + side * 96), Y(sy - 130), 36 * z, 92 * z);
+    ctx.strokeStyle = '#5a3d2c'; ctx.lineWidth = Math.max(1.5, 4 * z); ctx.strokeRect(S(X + side * 96), Y(sy - 130), 36 * z, 92 * z);
+    if (DEEP) glow(ctx, S(X + side * 114), Y(sy - 84), 110 * z, '255,230,170', 0.2);
+  }
+  ctx.fillStyle = '#3a2a20'; ctx.fillRect(S(X - 176), Y(-1568), 352 * z, 20 * z);
+  ctx.fillStyle = '#2b2e3d'; ctx.fillRect(S(X - 150), Y(-1568), 300 * z, 10 * z);
+  ctx.fillStyle = '#2b2e3d'; ctx.fillRect(S(X - 96), Y(-1780), 192 * z, 212 * z);
+  const pulse = 0.5 + 0.5 * Math.cos(beamAng(t));
+  ctx.fillStyle = `rgb(${200 + 55 * pulse | 0},${160 + 60 * pulse | 0},${80 + 40 * pulse | 0})`; ctx.fillRect(S(X - 78), Y(-1762), 156 * z, 176 * z);
+  ctx.strokeStyle = '#20222f'; ctx.lineWidth = Math.max(2, 5 * z); ctx.strokeRect(S(X - 78), Y(-1762), 156 * z, 176 * z); ctx.beginPath(); for (const dx of [-39, 0, 39]) { ctx.moveTo(S(X + dx), Y(-1762)); ctx.lineTo(S(X + dx), Y(-1586)); } ctx.stroke();
+  ctx.fillStyle = '#5b2530'; ctx.beginPath(); ctx.moveTo(S(X - 88), Y(-1780)); ctx.lineTo(S(X + 88), Y(-1780)); ctx.quadraticCurveTo(S(X), Y(-1856), S(X), Y(-1848)); ctx.quadraticCurveTo(S(X), Y(-1856), S(X - 88), Y(-1780)); ctx.fill();
+  if (DEEP) glow(ctx, S(X), Y(-1674), 240 * z, '255,220,150', 0.22 + 0.2 * pulse);
   if (st.shot >= 3) {
     const cu = ramp(st.ft, 0.15, 0.95), cy2 = lerp(-80, -1300, cu);
     ctx.strokeStyle = '#4a412f'; ctx.lineWidth = Math.max(1.5, 3 * z); ctx.beginPath(); ctx.moveTo(S(X + 120), Y(cy2 - 60)); ctx.lineTo(S(X + 120), Y(-1560)); ctx.stroke();
@@ -1159,11 +1190,31 @@ function drawSc4(ctx, cam, t, st) {
   if (shot === 5) {
     let g = vgrad(ctx, 0, H, ['#3c4157', '#2a2f42', '#1c202f'], '#2c3144'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const L = layer(cam, 1), S = L.sx, Y = L.sy, z = L.zl;
+    ctx.fillStyle = vgrad(ctx, Y(-900), Y(0), ['#444a60', '#31364a', '#232839'], '#2c3144'); ctx.fillRect(0, 0, W, Math.max(0, Y(0)));
+    ctx.strokeStyle = 'rgba(16,20,32,0.5)'; ctx.lineWidth = Math.max(1, 2.4 * z);
+    for (let x = -2200; x < 4000; x += 150) { ctx.beginPath(); ctx.moveTo(S(x), Y(-900)); ctx.lineTo(S(x - 60), Y(0)); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,214,150,0.05)'; ctx.fillRect(0, Y(-900), W, 90 * z);
+    ctx.fillStyle = '#0e1626'; ctx.fillRect(S(-310), Y(-780), 260 * z, 420 * z);
+    ctx.fillStyle = 'rgba(255,190,120,0.30)'; ctx.fillRect(S(-298), Y(-700), 236 * z, 330 * z);
+    if (DEEP) glow(ctx, S(-180), Y(-560), 300 * z, '255,190,120', 0.30);
+    ctx.strokeStyle = '#242c40'; ctx.lineWidth = Math.max(2, 9 * z); ctx.strokeRect(S(-310), Y(-780), 260 * z, 420 * z);
+    ctx.beginPath(); ctx.moveTo(S(-180), Y(-780)); ctx.lineTo(S(-180), Y(-360)); ctx.stroke();
+    ctx.fillStyle = '#4c3a26'; ctx.fillRect(S(950), Y(-430), 220 * z, 14 * z);
+    ctx.fillStyle = '#31435f'; for (const dx of [0, 60]) { ctx.beginPath(); ctx.ellipse(S(990 + dx), Y(-462), 24 * z, 30 * z, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#1d2a3d'; ctx.lineWidth = Math.max(1, 2 * z); ctx.stroke(); ctx.fillStyle = '#c9a44a'; ctx.fillRect(S(980 + dx), Y(-500), 20 * z, 11 * z); ctx.fillStyle = '#31435f'; }
+    ctx.strokeStyle = '#3a3226'; ctx.lineWidth = Math.max(1.5, 3 * z); ctx.beginPath(); ctx.moveTo(S(1240), Y(-900)); ctx.lineTo(S(1240), Y(-700)); ctx.stroke();
+    ctx.fillStyle = '#6b7380'; ctx.beginPath(); ctx.moveTo(S(1218), Y(-700)); ctx.lineTo(S(1262), Y(-700)); ctx.lineTo(S(1256), Y(-560)); ctx.lineTo(S(1224), Y(-560)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3a4152'; ctx.fillRect(0, Y(-360), W, Math.max(0, Y(0) - Y(-360)));
+    ctx.fillStyle = 'rgba(122,132,156,0.5)'; ctx.fillRect(0, Y(-366), W, 7 * z);
     ctx.fillStyle = vgrad(ctx, Y(0), Y(300), ['#4a4034', '#2c241b'], '#332a20'); ctx.fillRect(0, Y(0), W, Math.max(0, H - Y(0)));
+    ctx.strokeStyle = 'rgba(18,12,8,0.55)'; ctx.lineWidth = 2;
+    for (let x = -2200; x < 4000; x += 160) { ctx.beginPath(); ctx.moveTo(S(x), Y(0)); ctx.lineTo(S(x - 70), Y(0) + 300 * z); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(120,100,70,0.14)'; ctx.fillRect(0, Y(0), W, 26 * z);
     ctx.fillStyle = '#4c3a26'; ctx.fillRect(S(300), Y(-170), 300 * z, 22 * z); ctx.fillRect(S(320), Y(-148), 20 * z, 148 * z); ctx.fillRect(S(560), Y(-148), 20 * z, 148 * z);
     ctx.fillStyle = '#e4dcbc'; ctx.save(); ctx.translate(S(450), Y(-172)); ctx.rotate(-0.06); ctx.fillRect(-90 * z, -8 * z, 180 * z, 16 * z); ctx.strokeStyle = '#6a5a3a'; ctx.lineWidth = 2; ctx.strokeRect(-90 * z, -8 * z, 180 * z, 16 * z); ctx.restore();
     ctx.strokeStyle = '#2a2118'; ctx.lineWidth = Math.max(2, 4 * z); ctx.beginPath(); ctx.moveTo(S(430), Y(-180)); ctx.quadraticCurveTo(S(470), Y(-196), S(505), Y(-184)); ctx.stroke();
     ctx.fillStyle = '#4c4438'; ctx.fillRect(S(660), Y(-160), 44 * z, 34 * z); drawFire(ctx, L, 682, -215, 0.5, t, 0.2);
+    if (DEEP) glow(ctx, S(682), Y(-220), 170 * z, '255,190,110', 0.26);
+    ctx.fillStyle = '#31435f'; ctx.beginPath(); ctx.ellipse(S(880), Y(-190), 26 * z, 32 * z, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#1d2a3d'; ctx.lineWidth = Math.max(1, 2.4 * z); ctx.stroke(); ctx.fillStyle = '#c9a44a'; ctx.fillRect(S(870), Y(-228), 20 * z, 12 * z);
     drawKeeperMain(ctx, cam, t);
     ctx.fillStyle = `rgba(8,14,34,${DEEP ? 0.24 : 0.12})`; ctx.fillRect(0, 0, W, H);
     return;
@@ -1201,7 +1252,7 @@ function drawSc7(ctx, cam, t, st) {
       ctx.fillStyle = `rgba(225,242,255,${0.22 + 0.14 * ign})`; ctx.fillRect(L.sx(px - w), L.sy(-1440), 2 * w * L.zl, 140 * L.zl);
       ctx.strokeStyle = 'rgba(235,245,255,0.5)'; ctx.lineWidth = Math.max(1, 2 * L.zl); ctx.strokeRect(L.sx(px - w), L.sy(-1440), 2 * w * L.zl, 140 * L.zl); }
     ctx.fillStyle = '#8f9aad'; ctx.fillRect(L.sx(TWX - 26), L.sy(-1400), 52 * L.zl, 100 * L.zl);
-    drawFire(ctx, L, TWX, -1385, 0.2 + 0.8 * ign, t, shot === 2 || shot === 5 ? 1.35 : 0.9);
+    drawFire(ctx, L, TWX, -1385, 0.2 + 0.8 * ign, t, 0.9);
     if (DEEP && ign > 0.05) glow(ctx, L.sx(TWX), L.sy(-1380), 520 * L.zl, '255,190,110', 0.34 * ign);
     ctx.strokeStyle = 'rgba(255,236,180,0.5)'; ctx.lineWidth = Math.max(1.5, 3 * L.zl);
     ctx.beginPath(); ctx.moveTo(L.sx(TWX - 150), L.sy(-1262)); ctx.lineTo(L.sx(TWX + 150), L.sy(-1262)); ctx.stroke();
@@ -1283,7 +1334,8 @@ function drawEndCardText(ctx, t) {
   if (u < 0.02) return;
   claim('end1', 300, 690, 1320, 106, t); outlined(ctx, 'Follow for more', W / 2, 742, 96, '#f4ecd8', 'center', u);
   claim('end2', 300, 804, 1320, 106, t); outlined(ctx, 'forgotten jobs.', W / 2, 856, 96, ORG, 'center', u);
-  claim('end3', 140, 952, 1640, 40, t); outlined(ctx, 'SOURCES: U.S. LIGHT-HOUSE BOARD INSTRUCTIONS · POINT REYES KEEPER\'S LOG, 1888 · U.S. COAST GUARD HISTORIAN\'S OFFICE', W / 2, 972, 24, PALE, 'center', u * 0.85);
+  claim('end3', 140, 918, 1640, 38, t); outlined(ctx, 'SOURCES: NPS — LIGHTHOUSE HISTORY AT POINT REYES · THE KEEPERS\' LOG · CAPE LOOKOUT KEEPERS · KATE WALKER', W / 2, 937, 22, PALE, 'center', u * 0.85);
+  claim('end4', 140, 956, 1640, 38, t); outlined(ctx, 'GEOLOGIC ACTIVITY AT POINT REYES · U.S. LIGHT-HOUSE BOARD INSTRUCTIONS TO KEEPERS', W / 2, 975, 22, PALE, 'center', u * 0.85);
 }
 
 // ── renderFrame ──
@@ -1402,7 +1454,7 @@ function writeAssets() {
   fs.writeFileSync(path.join(OUT, 'keeper_captions.srt'), LINES.map((l, i) => `${i + 1}\n${ts(l.t)} --> ${ts(l.t + l.max)}\n${l.txt}\n`).join('\n'));
   let cue = 'EPISODE 1 — WHAT DID A LIGHTHOUSE KEEPER ACTUALLY DO ALL DAY? (Point Reyes, c. 1888) — voice-over cue sheet\nDelivery: warm documentary voice, measured, a little wonder; the final line lands soft.\nEach line must START at the time shown and fit inside its window.\n\n';
   LINES.forEach((l, i) => { cue += `${String(i + 1).padStart(2)}  ${l.t.toFixed(1).padStart(4)}s – ${(l.t + l.max).toFixed(1).padStart(4)}s  (${l.max.toFixed(1)}s window)  ${l.txt}\n`; });
-  cue += '\nFact status:\nCONFIRMED — U.S. Light-House Board instructions and the surviving 1888 Point Reyes keeper\'s log: 4 keepers on 6-hour rotating watches; clockwork rotated the lens and was rewound about every 2 h 20 min; wicks trimmed every 4 hours; brass polished 3x a day, brightwork 7x a week; oil carried up by hand in 5-gallon cans; 60 mph winds common, 133 mph record; the June 1888 log records thick fog, the south siren running, and a trip to the siren in storm-force wind.\nRECONSTRUCTIONS (typical practice, not log-verified for Point Reyes) — the 216-step climb, canvas covers and apron routine, whitewash and grinding chores as shown.\nHEDGED ON SCREEN — the hoist ("may have"); Kate Walker\'s rescue count ("she estimated about 50").\nCUT AS UNSUBSTANTIATED — 140 lb/hour coal, 3,360 lb/day, 1.68 tons, an "18 feet" figure, "Wickies", a linen-apron rule, Kate Walker polishing brass or "her son" detail, "half hour before sunset" lighting rule, "repaired same day", a 2 a.m. cog break (the log jam is undated to the hour; the fog sequence is a reconstruction of a June 1888 night), fog lasting "days or weeks" (fog comes for many hours at a time).\n';
+  cue += '\nFact status:\nCONFIRMED — U.S. Light-House Board instructions and the surviving 1888 Point Reyes keeper\'s log: 4 keepers on 6-hour rotating watches; clockwork rotated the lens and was rewound about every 2 h 20 min; wicks trimmed every 4 hours; the 21 Oct 1888 entry — lens cleaned 3 times, brightwork 7 times; the 16 Mar 1888 entry — 226 sacks of coal; oil carried up by hand in 5-gallon cans; 60 mph winds common, 133 mph record; the June 1888 entries — "at 2 am the south siren got bunged up on Hussey and changed off to right one", "four cogs broke"; Sept 1 — "worked till 12 mid".\nRECONSTRUCTIONS (typical practice, not log-verified for Point Reyes) — the 216-step climb (Cape Lookout), canvas covers and apron routine, whitewash and grinding chores as shown.\nHEDGED ON SCREEN — the hoist ("may have"); salt spray on the panes ("keepers wrote"); the two keepers relifting the lens drum ("by one account"); the wake time ("after midnight"); Kate Walker\'s rescue count ("she estimated about 50").\nCUT AS UNSUBSTANTIATED — 140 lb/hour coal, 3,360 lb/day, 1.68 tons, an "18 feet" figure, "Wickies", a linen-apron rule, Kate Walker polishing brass or "her son" detail, "half hour before sunset" lighting rule, "repaired same day", a 2 a.m. cog break (the log jam is undated to the hour; the fog sequence is a reconstruction of a June 1888 night), fog lasting "days or weeks" (fog comes for many hours at a time).\n';
   fs.writeFileSync(path.join(OUT, 'keeper_voiceover_cues.txt'), cue);
   fs.writeFileSync(path.join(OUT, 'keeper_mix_voice.sh'), `#!/bin/sh
 # usage: ./keeper_mix_voice.sh keeper_2_5d.mp4 voiceover.wav out.mp4   (voice file timed to the cue sheet, starting at 0:00)
