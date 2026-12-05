@@ -161,6 +161,7 @@ function s5(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#33424f'); g.addColorStop(0.6, '#22303c'); g.addColorStop(1, '#131f2a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, 0.5, 660);
     ctx.fillStyle = '#1d2e3c'; ctx.fillRect(0, 660, W, H - 660);
     for (let i = 0; i < 7; i++) {
       const wx = ((i * 250 + t * 60) % (W + 200)) - 100;
@@ -183,6 +184,7 @@ function s5(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#0d141d'); g.addColorStop(0.6, '#16222e'); g.addColorStop(1, '#0a121a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, 0.9, 700);
     // huge swell the boat rides on
     const sw = Math.sin(t * 0.7);
     const waveY = 760 + sw * 130;
@@ -220,6 +222,7 @@ function s5(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#6a7d8c', '#16222e', 0.6)); g.addColorStop(1, '#1b2a36');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, 0.72, 620);
     // one break of sunlight
     ctx.save(); ctx.globalAlpha = 0.8;
     const rg = ctx.createRadialGradient(1420, 200, 10, 1420, 200, 320);
@@ -242,6 +245,7 @@ function s5(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#22303c'); g.addColorStop(1, '#101a24');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, 0.8, 690);
     // South Georgia coast: dark peaks
     ctx.fillStyle = mixC('#39434c', '#0d141c', 0.4);
     ctx.beginPath();
@@ -272,6 +276,7 @@ function s5(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#9fb0be', '#22303c', d * 0.9)); g.addColorStop(1, mixC('#d5dde3', '#2c3a48', d * 0.9));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, d, 680);
     // glacier slope
     ctx.fillStyle = mixC('#e8eef4', '#7e99a9', 0.2 + d * 0.4);
     ctx.beginPath(); ctx.moveTo(0, 1080); ctx.lineTo(0, 700); ctx.quadraticCurveTo(700, 560, 1200, 640);
@@ -312,6 +317,7 @@ function s6(ctx, u, td, t, S) {
     const a = ramp(u, 0.01, 0.05);
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = '#0a1119'; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, 0.88, 1000);
     const rnd = mulberry32(307);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
       const idx = r * 7 + c;
@@ -342,6 +348,7 @@ function s6(ctx, u, td, t, S) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mixC('#7e93a5', '#16222e', d * 0.9)); g.addColorStop(1, mixC('#c2cfd8', '#2c3a48', d * 0.9));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    kit.nightSky(ctx, t, d, 600);
     // Elephant Island backdrop
     ctx.fillStyle = mixC('#3f4a52', '#101820', d * 0.6);
     ctx.beginPath(); ctx.moveTo(1350, 640); ctx.lineTo(1520, 340); ctx.lineTo(1660, 400); ctx.lineTo(1800, 320);

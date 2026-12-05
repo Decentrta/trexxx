@@ -29,6 +29,9 @@ function secAt(t) {
   return null;
 }
 function fig(ctx, P) {
+  if (CUR.dark > 0.55 && !P.rim) {
+    P = Object.assign({}, P, { rim: 1, face: Object.assign({}, P.face, { glow: 1 }) });
+  }
   const dbg = drawPerson(ctx, P);
   if (P.name) ST.fig[P.name] = { x: P.x, y: P.y, loc: dbg, pose: P.pose && P.pose.name };
   return dbg;
@@ -93,8 +96,9 @@ function dockBG(ctx, t, opts = {}) {
 function besetField(ctx, t, opts = {}) {
   const d = opts.dark || 0, hor = 560;
   const g = ctx.createLinearGradient(0, 0, 0, hor);
-  g.addColorStop(0, mixC(PAL.sky, PAL.night, d * 0.9)); g.addColorStop(1, mixC(PAL.skyD, PAL.storm, d * 0.85));
+  g.addColorStop(0, mixC(PAL.sky, PAL.night, d * 0.9)); g.addColorStop(1, mixC(mixC(PAL.skyD, PAL.storm, d * 0.85), '#d98a54', kit.duskK(d)));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor);
+  kit.nightSky(ctx, t, d, hor);
   if (d < 0.55) kit.sunGlow(ctx, t, d, W * 0.3, 130 + Math.sin(t * 0.04) * 14);
   kit.clouds(ctx, t, d);
   ctx.fillStyle = mixC(PAL.sea, PAL.seaN, d * 0.7); ctx.fillRect(0, hor - 10, W, H - hor + 10);
@@ -323,9 +327,6 @@ function s1(ctx, u, td, t, S) {
     ctx.save(); ctx.globalAlpha = a;
     floeGround(ctx, t, { dark: 0.85, hor: 620, seed: 15 });
     shipSide(ctx, 1220, 660, 620, t, { dark: 0.85 });
-    // moon
-    ctx.fillStyle = 'rgba(240,244,248,0.9)'; ctx.beginPath(); ctx.arc(320, 190, 44, 0, TAU); ctx.fill();
-    ctx.fillStyle = mixC(PAL.sky, PAL.night, 0.55); ctx.beginPath(); ctx.arc(302, 178, 40, 0, TAU); ctx.fill();
     // two men, football
     const kick = Math.sin(td * 2.2);
     fig(ctx, { name: 'foot1', x: 760, y: 920, h: 210, pose: pose('strike', { lean: kick * 0.1 }), face: faceOf(t, { psi: 0, smile: 0.6 }), o: EXPLO_O, t, noStep: true, seed: 61, alpha: a });
@@ -599,29 +600,24 @@ function captions(ctx, t) {
     }
     const lh = Math.round(size * 1.3);
     ctx.save(); ctx.globalAlpha = al;
-    let maxW = 0;
-    for (const ln of ls) {
-      ctx.font = `bold ${size}px Arial`;
-      let w = 0;
-      for (const [s2] of capSegs(ln)) w += ctx.measureText(s2).width;
-      maxW = Math.max(maxW, w);
-    }
-    const px = 84, pw = maxW + 118, ph2 = ls.length * lh + 40, py = 1056 - ph2;
-    panel(ctx, px, py, pw, ph2, 14, 'rgba(9,16,24,0.74)', 'rgba(246,249,251,0.22)', 2);
-    ctx.fillStyle = PAL.amber; ctx.fillRect(px + 22, py + 14, 7, ph2 - 28);
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const y0 = 1006 - (ls.length - 1) * lh;
     ls.forEach((ln, i) => {
-      const y = py + 20 + (i + 0.5) * lh;
+      const y = y0 + i * lh;
       const seg = capSegs(ln);
       ctx.font = `bold ${size}px Arial`;
-      let x = px + 56;
-      for (const [s2, hot] of seg) {
-        ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(6, size * 0.16);
-        ctx.strokeStyle = 'rgba(6,10,16,0.88)';
+      let x = -0;
+      const ws2 = [];
+      for (const [s2] of seg) { ws2.push(ctx.measureText(s2).width); x += ws2[ws2.length - 1]; }
+      x = W / 2 - x / 2;
+      for (let k = 0; k < seg.length; k++) {
+        const [s2, hot] = seg[k];
+        ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(7, size * 0.22);
+        ctx.strokeStyle = 'rgba(4,7,12,0.9)';
         ctx.strokeText(s2, x, y);
-        ctx.fillStyle = hot ? PAL.amber : '#f6f3ea';
+        ctx.fillStyle = hot ? '#ffb86a' : '#ffffff';
         ctx.fillText(s2, x, y);
-        x += ctx.measureText(s2).width;
+        x += ws2[k];
       }
     });
     ctx.restore();
@@ -707,6 +703,24 @@ function renderFrame(ctx, t, S) {
   }
   grain(ctx);
   tintPass(ctx, t, d, sec);
+  if (sec && sec.i >= 1 && sec.i <= 5) {
+    const par = d > 0.5 ? (d - 0.5) / 0.5 : 0;
+    ctx.save();
+    ctx.translate(par * 3.2 * Math.sin(t * 0.9) * -0.7, par * 2.6 * Math.sin(t * 1.23 + 1) * -0.7);
+    const fog = ctx.createLinearGradient(0, H * 0.62, 0, H);
+    fog.addColorStop(0, 'rgba(214,226,236,0)');
+    fog.addColorStop(1, `rgba(214,226,236,${(0.1 + 0.1 * d).toFixed(3)})`);
+    ctx.fillStyle = fog; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+    const r = mulberry32(909);
+    for (let i = 0; i < 26; i++) {
+      const sp = 240 + r() * 420, ph = r() * 8, sz = 7 + r() * 13;
+      const x = ((r() * (W + 300) + Math.sin(t * 0.6 + ph) * 60 - t * sp * 0.22) % (W + 300) + (W + 300)) % (W + 300) - 150;
+      const y = ((r() * (H + 200) + t * sp) % (H + 200)) - 100;
+      ctx.fillStyle = `rgba(236,244,252,${(0.16 + 0.16 * r()).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+  }
   let dip = 0;
   if (sec) {
     const ss = S.sections;

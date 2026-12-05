@@ -158,6 +158,11 @@ function drawHead(tg, x, y, r, s, F, o) {
     const az = th + off, vis = Math.sin(az);
     if (vis < 0.06) continue;
     const ex = r * 0.62 * Math.cos(az), ey = -r * 0.04, ew = 6.8 * s * (0.4 + 0.6 * vis);
+    if (o.glow || F.glow) {
+      tg.save(); tg.shadowColor = 'rgba(190,215,255,0.95)'; tg.shadowBlur = 14 * s; tg.fillStyle = '#e3eeff';
+      tg.beginPath(); tg.ellipse(ex, ey, ew * 1.02, 6.6 * s, 0, 0, TAU); tg.fill(); tg.restore();
+      continue;
+    }
     tg.fillStyle = '#f7f3ea'; tg.beginPath(); tg.ellipse(ex, ey, ew, 7.4 * s * open * wide, 0, 0, TAU); tg.fill();
     const px = ex + (F.gx || 0) * 2.3 * s * dir * (vis > 0.9 ? 0.7 : 1), py = ey + (F.gy || 0) * 2.4 * s;
     const pr = 3.3 * s * ((F.fear || 0) > 0.8 ? 0.75 : 1);
@@ -239,7 +244,20 @@ function gaitPhFor(P, st, t) {
 }
 // one figure; P = {x, y, h, pose, face, o, t, speed, vx, gaitPh, acc, coat, apron,
 // skirt, bundle, cans, tool, alpha, seed, tremble, sweat, noStep}
+// figure with optional lighthouse-style rim halo (dark scenes): the whole
+// figure is painted once with a cool glow shadow behind every stroke, giving
+// the 2.5D "lit from behind" silhouette read
 function drawPerson(ctx, P) {
+  if (!P.rim) return paintPerson(ctx, P);
+  ctx.save();
+  ctx.globalAlpha = (P.alpha == null ? 1 : P.alpha) * 0.9;
+  ctx.shadowColor = 'rgba(185,212,250,0.9)'; ctx.shadowBlur = 13;
+  ctx.shadowOffsetY = 2;
+  const dbg = paintPerson(ctx, P);
+  ctx.restore();
+  return dbg;
+}
+function paintPerson(ctx, P) {
   const hs = (P.h || 280) / 300;
   const o = P.o, pal = { line: o.skin, dark: o.skinD, face: '#1b1d23' };
   const st = { h: P.h || 280, speed: P.speed || 0, vx: P.vx || 0, gaitPh: P.gaitPh || 0, acc: P.acc || ['hair'], noStep: !!P.noStep, tremble: P.tremble || 0, sweat: P.sweat || 0, seed: P.seed || 5 };
@@ -248,6 +266,11 @@ function drawPerson(ctx, P) {
   ctx.save();
   ctx.globalAlpha = P.alpha == null ? 1 : P.alpha;
   ctx.translate(P.x, P.y); ctx.scale(hs, hs);
+  if (P.shadow !== 0) {
+    const sg = ctx.createRadialGradient(6 * hs, 2 * hs, 2, 6 * hs, 2 * hs, 42 * hs);
+    sg.addColorStop(0, 'rgba(8,14,22,0.26)'); sg.addColorStop(1, 'rgba(8,14,22,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(6 * hs, 2 * hs, 42 * hs, 9 * hs, 0, 0, TAU); ctx.fill();
+  }
   const m = ctx.getTransform();
   dbg = drawStick(dressed(ctx, pal, hs, P.face, o), st, P.pose, pal, P.t);
   ctx.setTransform(m);
@@ -361,12 +384,55 @@ function faceOf(t, o = {}) {
 
 // ── polar props ─────────────────────────────────────────────
 // ice-floe ground: white plain, pressure ridges, cracks; dark=0 day, 1 night
+// night sky system (lighthouse-demo grade): twinkling stars, aurora australis
+// ribbons in 'lighter' mode, pale moon with soft halo - fades in with darkness
+function nightSky(ctx, t, d, hor) {
+  if (d <= 0.45) return;
+  const k = ramp(d, 0.45, 0.75);
+  const rnd = mulberry32(777);
+  for (let i = 0; i < 70; i++) {
+    const sx = rnd() * W, sy = rnd() * Math.max(40, hor - 70), tw = 0.35 + 0.65 * Math.sin(t * (1.2 + rnd() * 2) + i * 1.7);
+    ctx.fillStyle = `rgba(235,240,255,${(k * tw * 0.7).toFixed(3)})`;
+    ctx.fillRect(sx, sy, 2.4, 2.4);
+  }
+  if (d > 0.62) {
+    const a = ramp(d, 0.62, 0.8);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [yy, col, amp] of [[175, 'rgba(80,255,190,', 30], [248, 'rgba(120,220,255,', 38], [118, 'rgba(165,145,255,', 22]]) {
+      const g = ctx.createLinearGradient(0, yy - amp - 40, 0, yy + 70);
+      g.addColorStop(0, col + '0)'); g.addColorStop(0.5, col + (0.22 * a).toFixed(3) + ')'); g.addColorStop(1, col + '0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 24) ctx.lineTo(x, yy + Math.sin(x * 0.006 + t * 0.5 + yy) * amp + Math.sin(x * 0.0023 - t * 0.23) * 30);
+      for (let x = W; x >= 0; x -= 24) ctx.lineTo(x, yy + 46 + Math.sin(x * 0.006 + t * 0.5 + yy + 0.7) * amp);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (d > 0.65) {
+    const mx = W * 0.3, my = 118, a = ramp(d, 0.65, 0.85);
+    ctx.save(); ctx.globalAlpha = a * 0.9;
+    const mg = ctx.createRadialGradient(mx, my, 6, mx, my, 150);
+    mg.addColorStop(0, 'rgba(226,234,244,0.5)'); mg.addColorStop(1, 'rgba(226,234,244,0)');
+    ctx.fillStyle = mg; ctx.fillRect(mx - 150, my - 150, 300, 300);
+    ctx.fillStyle = '#e6ecf4'; ctx.beginPath(); ctx.arc(mx, my, 30, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(186,196,210,0.55)';
+    ctx.beginPath(); ctx.arc(mx - 8, my - 6, 7, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 9, my + 8, 5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx + 5, my - 12, 4, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+// dusk warm blend factor for sky gradients: peaks in mid-darkness
+const duskK = d => clamp(1 - Math.abs(d - 0.42) / 0.24, 0, 1) * 0.55;
+
 function floeGround(ctx, t, opts = {}) {
   const d = opts.dark || 0, hor = opts.hor == null ? 640 : opts.hor;
   const skyTop = opts.dawn ? '#8fa3b5' : mixC(PAL.sky, PAL.night, d * 0.92);
   const g = ctx.createLinearGradient(0, 0, 0, hor);
-  g.addColorStop(0, skyTop); g.addColorStop(1, mixC(PAL.skyD, PAL.storm, d * 0.8));
+  g.addColorStop(0, skyTop); g.addColorStop(1, mixC(mixC(PAL.skyD, PAL.storm, d * 0.8), '#d98a54', duskK(d)));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor);
+  nightSky(ctx, t, d, hor);
   const wantSun = opts.sun != null ? !!opts.sun : d < 0.55;
   if (d < 0.7 && wantSun) sunGlow(ctx, t, d, W * 0.76, 150 + Math.sin(t * 0.05) * 12);
   clouds(ctx, t, d);
@@ -628,6 +694,7 @@ function sunGlow(ctx, t, d, x, y) {
 }
 
 module.exports = {
+  nightSky, duskK,
   TAU, W, H, clamp, lerp, ramp, bump, lin, mulberry32, PAL, CUR, rgbOf, mixC, mix, pose, drawToolIcon, heroCam, clouds, sunGlow,
   txt, txtW, wrap, numReveal, panel, sourceCard, factChip, grain,
   rig, poseAt, drawStick, drawHead, dressed, drawPerson, IL, faceOf,
