@@ -26,60 +26,61 @@ torso lean ≤ ~0.25 rad while walking/running, arrive-then-pose (never move
 
 ---
 
-# SESSION HANDOFF (verified facts — read before doing anything)
+# SESSION HANDOFF — build LONG videos (12 min+) exactly like fog_2_5d.mp4
 
-## Repo, delivery, git
+The proven architecture is the ONE-FILE SHORT: a single self-contained `<name>.js` plus one copy of `rig.js`. The shipped master template is **`filmkit/shorts/fog/fog.js`** (680 lines, 56 s, 1920×1080@30, "THE FOG SHIFT"). To make a 12-minute (or longer) film you do NOT need the old multi-file pipeline — you scale THIS file. Copy it, keep the engine, rewrite the story/world.
 
-- Repo: `Decentrta/trexxx`. Clone convention: `/workspace/github__Decentrta__trexxx` (never clone into `/workspace` itself). Work only inside this repo.
-- Delivery = draft PR via `gh` (authenticated). Branch naming: `vibe/<short-slug>-22684a`. Episode branches are STACKED: create the new branch off the current episode branch HEAD (they chain: lighthouse-demo → second-passenger → uboat-ep2 → polar-ep3 → fog). PRs target `main`.
-- Open PRs as of this handoff: #19 lighthouse-demo, #20 second-passenger, #21 lighthouse-ep1 (12-min kit), #22 uboat-ep2, #23 polar-ep3, #24 fog (THE FOG SHIFT).
-- Commit style: one focused commit per meaningful unit; long descriptive messages like the existing log. NEVER `git add -A` (the worktree has unrelated untracked junk: `.tmp/`, stray wav/mp4/logs). Add explicit paths only.
-- MP4s are gitignored by each short's `.gitignore` but ARE committed on purpose with `git add -f out/<film>.mp4` (established convention). GitHub limit is 100 MB/file: a CRF-20 1080p film ≈ 1.9–2 GB/10 min, so split the master into lossless parts <100 MB (`out_master_part_NN.mp4`, codec copy) and add a rejoin note (`ffmpeg -f concat`) — see PR #23 / `mux4.sh` for the pattern. Shorts (56 s ≈ 13 MB) fit in one file.
-- PR body: write title and body to files, pass `--title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md` (never inline: backticks/`$()` in titles execute). End with `Closes #<n>` only if a tracked issue exists.
+## 0. Repo & delivery
+- Repo `Decentrta/trexxx`, local clone `/workspace/github__Decentrta__trexxx`. `gh` CLI is authenticated.
+- Branches are STACKED: `git checkout -b vibe/<slug>-22684a` off the current episode branch HEAD (chain: … → polar-ep3 → fog, PRs #19–#24 open, all target `main`).
+- Commit explicit paths only — NEVER `git add -A` (untracked junk: `.tmp/`, stray wav/mp4/logs). Commit code first, then the render.
+- Draft PR: write title/body to files, `gh pr create --repo Decentrta/trexxx --draft --head <branch> --title "$(cat /tmp/pr-title.txt)" --body-file /tmp/pr-body.md` (never inline titles).
+- MP4s are gitignored per short but committed on purpose: `git add -f out/<name>.mp4`. GitHub limit 100 MB/file → for long films split the CRF-20 master into lossless parts (`-c copy`) <100 MB each + post a rejoin command (`ffmpeg -f concat -safe 0 -i list.txt -c copy full.mp4`). Pattern: PR #23 / `filmkit/shorts/polar-ep3/mux4.sh`. A 12-min CRF-20 1080p master ≈ 1.5–2 GB → expect ~20 parts.
 
-## Environment (verified this session — do not rediscover)
-
-- Node v22. All deps already installed at repo ROOT `node_modules/` (do not npm install anything): `skia-canvas`, `@skia-canvas`, `ffmpeg-static`, `dejavu-fonts-ttf`, `kokoro-js`, `onnxruntime-node/-web/-common`, `@ffprobe-installer/ffprobe`.
-- `@napi-rs/canvas` is NOT installed. `/opt/npm-tools` does NOT exist. `ffmpeg`/`ffprobe` are NOT on PATH.
+## 1. Environment (verified — nothing to install)
+- Node v22. All deps at repo-root `node_modules/`: `skia-canvas`, `ffmpeg-static`, `dejavu-fonts-ttf`, `kokoro-js`+`onnxruntime-node` (only if you want TTS narration), `@ffprobe-installer/ffprobe`.
+- NOT available: `@napi-rs/canvas`, `/opt/npm-tools`, `ffmpeg`/`ffprobe` on PATH.
 - ffmpeg binary: `FF=$(node -e "console.log(require('ffmpeg-static'))")`. ffprobe: `require('@ffprobe-installer/ffprobe').path`.
-- If a kit file was written for `@napi-rs/canvas`, use this shim (already in `shorts/fog/fog.js` — copy it):
+- fog.js's bootstrap already contains the working 3-tier canvas shim (@napi-rs → /opt → skia-canvas). The skia branch is the one that runs here:
   ```js
-  let createCanvas, GlobalFonts, PNG, RAW;
-  try { const c = require('@napi-rs/canvas'); createCanvas = c.createCanvas; GlobalFonts = c.GlobalFonts; PNG = cv => cv.toBuffer('image/png'); RAW = cv => cv.data(); }
-  catch (e1) { try { const c = require('/opt/npm-tools/node_modules/@napi-rs/canvas'); ... same ... }
-    catch (e2) { const skia = require('skia-canvas');
-      createCanvas = (w, h) => new skia.Canvas(w, h);
-      GlobalFonts = { registerFromPath: (p, alias) => skia.FontLibrary.use(alias, p) };
-      PNG = cv => cv.toBufferSync('png'); RAW = cv => cv.toBufferSync('raw'); } }
+  const skia = require('skia-canvas');
+  createCanvas = (w, h) => new skia.Canvas(w, h);
+  GlobalFonts = { registerFromPath: (p, alias) => skia.FontLibrary.use(alias, p) };
+  PNG = cv => cv.toBufferSync('png');   // PNG buffer
+  RAW = cv => cv.toBufferSync('raw');   // RGBA frame for ffmpeg stdin (verified W*H*4)
   ```
-  Verified: `toBufferSync('raw')` is RGBA (W×H×4), `toBufferSync('png')` works, `getTransform`/`setTransform` exist, `FontLibrary.use(alias, path)` is the register call.
-- Caption font: `node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf`, registered as alias `CapFont` (shorts). Probe the REPO-ROOT path first: from `filmkit/shorts/<name>/` that is `path.join(__dirname,'..','..','..','node_modules',...)` (three levels up). `Fontconfig error: Cannot load default config file` on stderr is harmless — rendering works.
-- Large file writes: the `write_file` tool once failed with "Error: Failed to start command" on a ~700-line file. If that happens, write via `bash` heredoc chunks (`cat >> file <<'EOF'`, quoted delimiter) — this worked flawlessly. Always `node --check file.js` after.
+  Also verified: `getTransform`/`setTransform` exist on skia contexts (drawPerson needs them).
+- Font: `node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf` → alias `CapFont`. From `filmkit/shorts/<name>/` the repo root is THREE levels up: `path.join(__dirname,'..','..','..','node_modules',...)`. The `Fontconfig error` on stderr is harmless.
+- If `write_file` fails ("Failed to start command") on a big file: append via `bash` heredoc chunks (`cat >> fog.js <<'EOF'`, quoted delimiter), then `node --check fog.js`.
 
-## Pipeline A — full-length episodes (6–14 min, the "What Did X Actually Do All Day?" series)
+## 2. Anatomy of the master template (fog.js — keep every section, rewrite the content)
+Read top to bottom; each section is marked by a `// ── ... ──` banner:
+1. **bootstrap** — requires, canvas shim, `CapFont` probe, constants `W=1920 H=1080 FPS=30 DUR SR=44100`, `OUT=out/`, `MODE`/`DEEP` from argv[3], math helpers (`sm/ramp/lerp/bump/hash`).
+2. **people** — `mix()` (hex shade), `BLINKS`/`blinkAmt`, `drawHead` (yaw `psi` 0=profile-right/1=frontal/2=profile-left, pitch, hood, cap, glowing-eyes mode, fear face), `drawSkirt`, `dressed(ctx,pal,s,F,o)` — a Proxy over the ctx that converts rig's generic stroke widths (8.5/7/6.5/6 × s) into outfit widths and re-strokes each limb in 3 passes (shadow/mid/highlight = the 2.5D look), intercepts head fills → `drawHead`, triggers `drawSkirt`; `drawPerson(ctx,L,P)` — translate/scale by camera layer, call `drawStick` through the proxy, re-draw hands/feet, optional rim-light via scratch canvas `off` + shadow compositing. Returns world-space `head/hip/neck/handL/handR`. COPY THIS SECTION VERBATIM (minus costume options).
+3. **facts + world data** — `GY` ground y, `SX` anchor x, `T = {s2:7, s3:15, ...}` shot boundaries, `shotAt(t)`, `LINES` caption list `{t, max, txt}`, `BL` event schedule, `JAM_T` story beat, `wind(t)`, `fogD(t)` atmosphere curves. THIS IS WHERE YOUR STORY LIVES.
+4. **camera** — `camAt(t)` returns `{z, x, y}` per shot (y = -(860-540)/z pins the ground line at screen y=860); `layer(cam,p)` → `{zl, sx, sy}` with parallax factor `p` (1 = main plane, <1 far, >1 near; FLAT mode forces p=1).
+5. **character state** — path `kpos(t)`, velocity `kspeed(t)`, `GP` = precomputed gait-phase integral of |speed| (Float64Array, one entry per frame), pose keyframes `KF3` + `poseAt` (blend between rig poses), `keeperFace(t)` (psi/pitch/gaze/fear/blink), costume palette `KEEP` (skin/shirt/pants/hair/shoe widths + `torsoW/legW/armW`, `hood`, `skirt`, `cap`, `rim`).
+6. **scenery** — `drawSky` (vertical gradient, stars, moon + halo, coast ridge, sea gradient + wave lines + sparkle), `drawGround` (grass tufts bending with `wind(t)`), `fogLayer` (rows of radial-gradient blobs; `FOGB` far / `FOGF` mid / `FOGX` near with parallax p 0.3/0.6/1.0/1.35), `windStreaks`, `drawTower`/`drawBeam` (additive 'lighter' cone), `drawFire` (3-layer teardrop + embers), `glow`/`hgrad`/`vgrad`/`Lline` helpers, prop/scene drawers, interior world.
+7. **HUD, layout guard, captions** — `RECTS` + `claim(x,y,w,h,tag)` THROWS if overlays overlap each other or enter the caption zone (`y + h > 872`); `outlined()` stroke+fill text; `drawClock` style overlays; `wrap()` + `captions()` (bold 56px, centered, bottom, outlined).
+8. **frame composer** — `renderFrame(ctx,t)`: fill base → shot switch → draw order: sky → far props → ground → FAR fog (FOGB) → station/props → character → smoke/FX → NEAR fog (FOGF) → wind streaks → NEAREST fog (FOGX) → vignette → overlays (`RECTS.length=0` first!) → captions → fade in/out. Copy this ORDER.
+9. **sound** — `stepTimes()` from GP phase crossings; `synth()`: per-sample bed loop (one-pole filtered noise: wind `lp+= (n-lp)*k`, sea, boiler roar, crackle), `burst(t0,dur,fn)` one-shots (guard `i0+k>=0`), event tones via harmonic stacks with `ramp` envelopes, ducking under caption LINES (×0.3), `tanh(x*1.3)` soft clip, normalize to 0.9. `writeWav` (44-byte header, 16-bit PCM mono 44.1 kHz).
+10. **assets + CLI** — `writeAssets()`: `<name>_captions.srt`, `<name>_voiceover_cues.txt` (windows + fact-status notes), `<name>_mix_voice.sh` (sidechain-duck ffmpeg one-liner). CLI async IIFE: `still` (PNGs), `check` (render every 3rd frame → "layout guard: no overlaps"), `audio`, `assets`, `video` (spawn ffmpeg-static, `-f rawvideo -pix_fmt rgba -s 1920x1080 -r 30 -i -` + wav input, libx264 CRF 20 veryfast yuv420p + AAC, write with drain handling `if (!ff.stdin.write(RAW(canvas))) await once('drain')`).
 
-Template = `filmkit/shorts/polar-ep3/` (13.8 min, shipped) or `filmkit/shorts/lighthouse-ep1/` (12-min kit). Copy the folder, rename outputs, then:
+## 3. Scaling to 12+ minutes (what actually changes)
+- `DUR = 720` (or more). `T` gains ~24–36 shot boundaries; `LINES` ~40–60 captions. Keep caption `max` windows honest (≈ 2.5–5.5 s each) and leave breathing gaps for the sound design.
+- Structure: 6–8 acts, one `T.s*` boundary per act; hold each shot 15–45 s; use a time-lapse trick for repetitive labor (fog.js's `tau()` compresses keeper-time ×2.2 — reuse the pattern for any montage).
+- `GP`/`synth` scale linearly: GP ≈ 21.6k frames, audio Float32Array ≈ 32M samples (~127 MB) — both fine. Render time ≈ 25–35 min for 12 min of 1080p (56 s took ~2 min).
+- If the master >100 MB: split with `-c copy` parts (§0). Never re-encode parts.
+- Long-film pacing rules from the shipped episodes: cold-open hook ≤ 20 s; numbers/facts on screen as overlays while narration captions run; one dramatic set-piece per act; end with a twist/resolution beat → slow fade → 1 s black.
+- Optional narration voice (the 12-min episodes used it): `kokoro-js` is installed; local TTS, voice `bm_george` (see `filmkit/shorts/polar-ep3/gen-voice-kokoro.js` + `narration.json`), mux with the generated `<name>_mix_voice.sh`. The fog.js CLI pattern needs no changes — the mix script ducks the bed under the voice.
 
-1. `narration.json` — array of narration strings, one per section (7 sections ≈ 12–14 min). Documentary voice: cold-open hook, "what the job actually was" body with concrete numbers, one verified dramatic story, honest closing. Mark fact status in comments (verified vs illustrative) — the repo never presents invented numbers as fact.
-2. `node gen-voice-kokoro.js` — LOCAL Kokoro TTS (`kokoro-js`, voice `bm_george`, speed 0.95, env `KOKORO_VOICE`/`KOKORO_SPEED`, `KOKORO_RESUME=1` to resume, args `3 4` = only those segments). Writes `voice_N.mp3` @44.1 kHz. First ever run downloads the ONNX model (~300 MB, needs network); later runs are offline.
-3. `node gen-story.js` — rebuilds `story.js` section timings from real TTS durations via ffprobe (LEAD 0.6 / GAP 1.1 / TAIL 0.5 / OUTRO 6.0; fallback pace 0.0588 s/char). Captions auto-split ≤95 chars/line.
-4. Write the world: `engine.js` (replace `drawRoom()` / scene drawing; keep the frame-composer contract: `renderFrame`, `S._dbg.hands`, exports), `scenes.js`/`story.js` scene data, `audio.js` beds/cues (keep `synth`/`writeWav` API).
-5. QA gates (ALL mandatory, from `build.js`): `node build.js qa` = gen-story + `sweep.js` (0 errors) + `probe1.js` (all PASS — add a plant/hand probe per key beat) + `stills.js`; visually inspect `crop.js` frames from every act.
-6. `bash post.sh` — render 1080p + light grade (eq/unsharp CRF 20) + voice mux (bed volume 0.55, voice +1.05, delays from `story.js` sections t0+0.6). ffprobe check: exact duration, 1920×1080 30 fps h264 yuv420p, aac audio.
-7. If >100 MB: split into parts (`mux4.sh` pattern), commit parts + rejoin instructions.
-8. Deliver per the git rules above; update root `README.md` + gallery `index.html` if the convention applies to the new episode.
+## 4. Verification chain (in this order, all mandatory)
+1. `node --check <name>.js`
+2. `node <name>.js check` → must print "layout guard: no overlaps" (this runs claim() on every 3rd frame).
+3. `node <name>.js still deep <one t per shot>` → inspect each PNG with the image-analysis tool (composition, glitches, caption readability). Spot-check `flat` too.
+4. `node <name>.js audio` → open `<name>_voiceover_cues.txt`, sanity-check windows; listen-check via ffprobe duration = DUR.
+5. `node <name>.js video deep` → ffprobe: exact duration, 1920×1080 30 fps h264 yuv420p, aac mono.
+6. Commit code + mp4 (split if needed), push, draft PR (§0).
 
-## Pipeline B — one-file shorts (55–120 s, e.g. `shorts/fog/`)
-
-Template = `filmkit/shorts/fog/fog.js` (shipped) or `shorts/second-passenger/`. Single `<name>.js` + a copy of `rig.js` (canonical copy lives in `shorts/lighthouse-demo/rig.js` — never edit it; copy per short). One file contains: bootstrap shim, people (drawHead/drawSkirt/dressed proxy/drawPerson), world drawing, camera, keeper/character state, overlays + layout guard, captions, procedural `synth()`, WAV writer, assets writer, CLI.
-
-- CLI contract (header comment must document it): `node <name>.js still deep|flat 3,12,30` · `video deep|flat` · `audio` · `assets` · `check`. `MODE` = argv[3]; output `out/<name>_2_5d.mp4` (deep) or `_2d` (flat); srt/cues/mix-script assets named `<name>_*`.
-- Layout guard: `claim(x,y,w,h,tag)` throws if overlays overlap each other or enter the caption zone (`y + h > 872` for 16:9 1080p). `check` renders every 3rd frame and must print "layout guard: no overlaps".
-- Character: reuse rig exports `clamp, mulberry32, kfVal, kfValSmooth, poseAt, drawStick, gaitPhase, gaitPhAt`; poses from `rig.js` `P` table (walk/run/walkL/stand/sit/kneel/pick/strike/lever/...); gait phase from a precomputed `GP` integral of |speed| (see fog.js), `gaitPhAt(GP, t)`; pass `st = {h:280, speed, vx, gaitPh, acc:['hair'], noStep, tremble, sweat, seed}` into `drawStick` via the `drawPerson` wrapper (copy it verbatim, incl. the rim-light scratch-canvas branch when `o.rim`).
-- Audio: procedural mono 44.1 kHz, beds as filtered-noise loops, events via `burst(t0,dur,fn)` with an `if (i0 + k >= 0)` guard, duck under caption LINES, `tanh` soft clip, normalize to 0.9. Footsteps derive from the same GP phase used by the legs.
-- Verification chain (in order): `node <name>.js check` → `still` key times per shot + visually inspect (use the image-analysis tool) → `audio` → `video deep` (56 s ≈ 2 min render; 12 min ≈ 25–35 min) → ffprobe the MP4.
-- `.gitignore` per short: `.env\nvoice_*.mp3\naudio.wav\nout/\nqa/\nqa_final/\n*.mp4\nthumbnail.jpg\nkokoro*.log`
-
-## Kit rules that outrank everything (existing films' bug history)
-
-Never rewrite `rig.js`. Feet plant via IK (keep `hipDrop` correct when seated). Gait derives from position speed (walk 40–90 px/s, run 120–260; 16:9 world scale in the shorts is 1.6 px/cm, 175 cm = 280 px). Lean ≤ ~0.25 rad while walking. Arrive, then pose (never move `xk` during lie/sit/kneel). Use `-L` mirrored poses to face left. One accent colour per film, reserved. Every world needs a story-purpose light source that can flicker/die. Keep the dark grade + vignette + grain in the composer.
+## 5. Kit rules that outrank everything (bug history — do not regress)
+**Never rewrite `rig.js`** (canonical copy: `filmkit/shorts/lighthouse-demo/rig.js`; copy per short, never edit). Feet plant via IK — seated poses need correct `hipDrop`. Gait derives from position speed (walk 40–90 px/s, run 120–260; never faster). Torso lean ≤ ~0.25 rad while walking. Arrive, then pose (never move x during lie/sit/kneel poses). Use `-L` mirrored poses to face left. One accent colour per film, reserved. Every scene needs a story-purpose light source that flickers/dies on a beat. Keep the dark grade, vignette, grain. World scale 1.6 px/cm, 175 cm person = 280 px. Full spec: `filmkit/README.md`.
