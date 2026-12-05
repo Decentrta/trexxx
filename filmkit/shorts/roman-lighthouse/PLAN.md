@@ -202,3 +202,6 @@ Branch `vibe/roman-lighthouse-c3b4b6` (already contains kit + smoke test). Per-s
 ---
 
 **Awaiting OK** on: (a) this plan, (b) the Kokoro-for-ElevenLabs substitution in §2, (c) folder/film name `keeper.js` in `filmkit/shorts/roman-lighthouse/`.
+
+## Revision 3 addendum — script v2 rebuild
+Narration replaced with "The Lighthouse Keeper — Fixed Script v2" verbatim (10 segments). Reordered by rising stakes: hook → map → morning → fuel → repairs → sunset/night → fog → earthquake → Kate Walker → ending. Hook opens at second 0 (cold open, LEAD=1); title is a 1.5 s overlay in the hook; the full-screen disclaimer became a 3 s lower-third in the Map. The "thirteen minutes" open loop from the hook is paid off in the earthquake chapter with a corner timer (00:00→13:00). All cards re-set per the v2 script; one card at a time. Voice re-generated (Kokoro bm_george @ 0.62 per AGENT_GUIDE.md §4 — the script's ElevenLabs reference is overridden by the guide) and re-measured: 584.7 s total, film 684.64 s (11:24.64), above the 8:30 floor. Kokoro at 0.62 runs slower than the script's 165 wpm estimate, so the film lands near 11:25 rather than the script's tight 9–10 min picture estimate; per the script's own rule no padding chapters were added.

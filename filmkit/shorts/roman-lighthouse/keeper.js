@@ -139,9 +139,9 @@ function drawPerson(ctx, L, P) {
 function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x) * f), sy: wy => L.sy(y + (wy - y) * f) }; }
 
 // ── timing: sections from measured Kokoro voice durations (narration-first) ──
-const LEAD = 8, GAP = 1.1, OUTRO = 8;
-const TAILS = [8, 7, 10, 9, 9, 12, 12, 7, 9, 6];                                        // visual beats after each voice segment
-const VDUR = [41.8, 37.46, 83.46, 52.19, 62.01, 76.46, 72.52, 42.63, 68.65, 36.68];      // measured from voice_N.mp3 (Kokoro bm_george @ 0.62)
+const LEAD = 1, GAP = 1.1, OUTRO = 8;
+const TAILS = [6, 6, 8, 8, 9, 8, 12, 8, 8, 8];                                         // visual beats after each voice segment
+const VDUR = [36.28, 41.4, 57.29, 69.56, 62.59, 63.69, 85.89, 58.93, 66.9, 42.21];      // measured from voice_N.mp3 (Kokoro bm_george @ 0.62)
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
 const DUR = SEC[SEC.length - 1].t1 + OUTRO;
 const AS = i => (i === 0 ? 0 : SEC[i].t0 - GAP / 2), AE = i => (i === SEC.length - 1 ? DUR : SEC[i].t1 + GAP / 2);
@@ -174,17 +174,16 @@ function makeLines(i) {
 }
 const LINES = [];
 for (let i = 0; i < NARR.length; i++) LINES.push(...makeLines(i));
-LINES.push({ t: SEC[0].t1 + 0.4, max: 2.4, txt: 'Welcome to work.', hot: 1 });     // extra beat in the S1 tail
 
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .13, .27, .42, .58, .78, 1], [0, .55, 1], [0, .14, .27, .40, .52, .64, .78, 1], [0, .17, .33, .49, .65, .82, 1],
-  [0, .2, .4, .6, .8, 1], null, [0, .16, .33, .5, .66, .84, 1], [0, .2, .4, .6, .8, 1], [0, .2, .4, .6, .8, 1], [0, .4, .7, .88, 1]];
-const S6_BOUNDS = [0, 9, 16.5, 29, 36, 47, 56];                          // S6 lives in fog-time ft 0..56
-const K6 = () => (AE(5) - AS(5)) / 56;
-const f6 = t => (t - AS(5)) / K6();
+  [0, .2, .4, .6, .8, 1], [0, .16, .33, .5, .66, .84, 1], null, [0, .2, .4, .6, .8, 1], [0, .2, .4, .6, .8, 1], [0, .4, .7, .88, 1]];
+const S6_BOUNDS = [0, 9, 16.5, 29, 36, 47, 56];                          // fog port lives in fog-time ft 0..56 (section 6)
+const K6 = () => (AE(6) - AS(6)) / 56;
+const f6 = t => (t - AS(6)) / K6();
 function shotAt(t) {
   const sec = sceneAt(t);
-  if (sec === 5) { const ft = f6(t); let sh = 0; for (let i = 1; i < S6_BOUNDS.length; i++) if (ft >= S6_BOUNDS[i]) sh = i; return { sec, shot: sh, ft, f: ft / 56 }; }
+  if (sec === 6) { const ft = f6(t); let sh = 0; for (let i = 1; i < S6_BOUNDS.length; i++) if (ft >= S6_BOUNDS[i]) sh = i; return { sec, shot: sh, ft, f: ft / 56 }; }
   const f = clamp((t - AS(sec)) / (AE(sec) - AS(sec)), 0, 1);
   const fb = SHOTF[sec]; let shot = 0; while (shot + 1 < fb.length - 1 && f >= fb[shot + 1]) shot++;
   const f0 = fb[shot], f1 = fb[shot + 1];
@@ -195,13 +194,13 @@ const cy0 = z => -320 / z;                                               // floo
 function camAt(t) {
   const { sec, shot, f, ft } = shotAt(t);
   const C = (z, x, y) => ({ z, x, y });
-  if (sec === 0) {                                                        // S1 clockwork room
+  if (sec === 0) {                                                        // S1 clockwork room (hook)
     if (shot === 0) return C(1.0, 760, -430);
-    if (shot === 1) { const u = ramp(t, AS(0) + 2, AS(0) + 9); return C(lerp(1.02, 1.22, u), lerp(740, 880, u), lerp(-420, -500, u)); }
-    if (shot === 2) { const u = ramp(t, AS(0) + 13, AS(0) + 17); return C(lerp(1.5, 1.62, u), -660, lerp(-300, -350, u)); }
-    if (shot === 3) { const u = ramp(t, AS(0) + 19, AS(0) + 24); return C(lerp(0.82, 0.74, u), lerp(340, 430, u), lerp(-450, -480, u)); }
-    if (shot === 4) { const u = ramp(t, AS(0) + 28, AS(0) + 33); return C(lerp(1.12, 1.2, u), lerp(820, 880, u), -310); }
-    { const u = ramp(t, AS(0) + 41, AS(0) + 48); return C(lerp(0.9, 0.58, u), lerp(600, 280, u), lerp(-340, -420, u)); }
+    if (shot === 1) { const u = ramp(f, 0.15, 0.26); return C(lerp(1.02, 1.22, u), lerp(740, 880, u), lerp(-420, -500, u)); }
+    if (shot === 2) { const u = ramp(f, 0.30, 0.42); return C(lerp(1.5, 1.62, u), -660, lerp(-300, -350, u)); }
+    if (shot === 3) { const u = ramp(f, 0.45, 0.58); return C(lerp(0.82, 0.74, u), lerp(340, 430, u), lerp(-450, -480, u)); }
+    if (shot === 4) { const u = ramp(f, 0.60, 0.78); return C(lerp(1.12, 1.2, u), lerp(820, 880, u), -310); }
+    { const u = ramp(f, 0.82, 0.98); return C(lerp(0.9, 0.58, u), lerp(600, 280, u), lerp(-340, -420, u)); }
   }
   if (sec === 1) {                                                        // S2 dawn exterior
     if (shot === 0) { const u = ramp(t, AS(1), AS(1) + 20); return C(0.48, lerp(-320, -60, u), cy0(0.48) - 160); }
@@ -228,7 +227,7 @@ function camAt(t) {
     if (shot === 3) return C(0.85, 0, -430);
     return C(1.0, SX + 490, cy0(1.0));
   }
-  if (sec === 6) {                                                        // S7 sunset / night
+  if (sec === 5) {                                                        // S6 sunset / night
     if (shot === 0) return C(0.5, -80, -830);
     if (shot === 1) return C(1.3, TWX + 150, -1390);
     if (shot === 2) { const u = ramp(ft, 0.15, 0.9); return C(lerp(1.6, 1.75, u), TWX, -1420); }
@@ -274,7 +273,7 @@ function skyAt(t) {
   const u = clamp((t - AS(sec)) / (AE(sec) - AS(sec)), 0, 1);
   return { top: lerpHex(s[0], s[2], u), bot: lerpHex(s[1], s[3], u) };
 }
-const nightAmt = t => { const sec = sceneAt(t); if (sec === 0) return 1; if (sec === 1) return 1 - ramp(t, AS(1) + (AE(1) - AS(1)) * 0.2, AS(1) + (AE(1) - AS(1)) * 0.6); if (sec === 6) return ramp(t, SEC[6].t0 + SEC[6].dur * 0.45, SEC[6].t1); if (sec === 7 || sec === 8) return 1; if (sec === 9) return 1 - ramp(t, SEC[9].t0 + (AE(9) - AS(9)) * 0.42, SEC[9].t0 + (AE(9) - AS(9)) * 0.62); return 0; };
+const nightAmt = t => { const sec = sceneAt(t); if (sec === 0) return 1; if (sec === 1) return 1 - ramp(t, AS(1) + (AE(1) - AS(1)) * 0.2, AS(1) + (AE(1) - AS(1)) * 0.6); if (sec === 5) return ramp(t, SEC[5].t0 + SEC[5].dur * 0.45, SEC[5].t1); if (sec === 7 || sec === 8) return 1; if (sec === 9) return 1 - ramp(t, SEC[9].t0 + (AE(9) - AS(9)) * 0.42, SEC[9].t0 + (AE(9) - AS(9)) * 0.62); return 0; };
 function stars(ctx, t, hy, amt) { if (amt < 0.02) return; for (let i = 0; i < 90; i++) { const a = amt * (0.3 + 0.7 * hash(i + 9)) * (0.7 + 0.3 * Math.sin(t * 2 + i)); if (a < 0.02) continue; ctx.fillStyle = `rgba(235,240,255,${a})`; ctx.fillRect(hash(i) * W, hash(i + 50) * Math.max(0, hy - 40), 2.4, 2.4); } }
 function drawSun(ctx, t, hy, u, sinking) {                                             // u 0..1 across the sky run
   if (u <= 0.003 || u >= 0.997 || hy <= 0) return;
@@ -329,8 +328,8 @@ function drawGround(ctx, cam, t) {
   if (DEEP && L.zl > 0.7) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; for (let i = 0; i < 24; i++) { const wx = (i * 211.7 % 4400) - 2200 + Math.floor(cam.x / 4400) * 4400, rx = L.sx(wx), ry = y + 50 * L.zl + hash(i + 7) * (H - y - 60), rr = (10 + hash(i + 3) * 28) * L.zl; ctx.beginPath(); ctx.ellipse(rx, ry, rr * 1.5, rr * 0.5, 0, 0, 6.283); ctx.fill(); } }
 }
 // global wind / fog amount, dispatched by section (S6 has its own ft-domain versions)
-const wind = t => { const sec = sceneAt(t); if (sec === 5) return wind6(f6(t)); if (sec === 0) return 0.1; if (sec === 6) return 0.25; if (sec === 8) return 0.3; return 0.22 + 0.1 * Math.sin(t * 0.1); };
-const fogD = t => { const sec = sceneAt(t); if (sec === 5) return fogD6(f6(t)); return sec === 8 ? 0.08 : 0.03; };
+const wind = t => { const sec = sceneAt(t); if (sec === 6) return wind6(f6(t)); if (sec === 0) return 0.1; if (sec === 5) return 0.25; if (sec === 8) return 0.3; return 0.22 + 0.1 * Math.sin(t * 0.1); };
+const fogD = t => { const sec = sceneAt(t); if (sec === 6) return fogD6(f6(t)); return sec === 8 ? 0.08 : 0.03; };
 function fogLayer(ctx, cam, t, o) {
   const L = layer(cam, o.p), d = fogD(t) * (o.dens == null ? 1 : o.dens), wv = wind(t), span = 4600;
   for (let i = 0; i < o.n; i++) {
@@ -705,7 +704,7 @@ const PALS = {
   kate:  { ...BASEP, shirt: '#2b3a6b', shirtD: '#202c50', pants: '#232f52', pantsD: '#1a2340', hair: '#4a3526', bun: 1, trim: '#d8d8e0', belt: '#1a2340', apron: '#e8e6df' },
 };
 const KEEPO = { ...PALS.oil };
-const PALSEC = ['night', 'tunic', 'tunic', 'navy', 'brown', 'oil', 'tunic', 'night', 'kate', 'oil'];
+const PALSEC = ['night', 'tunic', 'tunic', 'navy', 'brown', 'tunic', 'oil', 'night', 'kate', 'oil'];
 const keeperPal = t => PALSEC[sceneAt(t)] === 'oil' ? KEEPO : PALS[PALSEC[sceneAt(t)]];
 
 // ── keeper paths / poses / faces per section ──
@@ -741,7 +740,7 @@ function kpos(t) {
     if (shot === 3) return { x: 0, y: 0, vis: 1 };
     return { x: SX + 430, y: 0, vis: 1 };
   }
-  if (sec === 6) {
+  if (sec === 5) {
     if (shot === 1 || shot === 2) return { x: TWX + 70, y: -1250, vis: 1 };
     if (shot === 4) { const u = ramp(ft, 0.2, 0.8), w = Math.sin(u * Math.PI * 4); return { x: TWX + 330 + w * 30, y: 0, vis: 1 }; }
     if (shot === 5) return { x: TWX + 40, y: -1250, vis: 1 };
@@ -828,7 +827,7 @@ function keeperPose(t) {
   if (sec === 2) return k3pose(t);
   if (sec === 3) return shotAt(t).shot === 5 ? poseAt([[0, 'write', {}]], 0) : poseAt([[0, 'walk', { ...CARRY, lean: 0.12 }]], 0);
   if (sec === 4) return k5pose(t);
-  if (sec === 6) return k7pose(t);
+  if (sec === 5) return k7pose(t);
   if (sec === 7) return k8pose(t);
   if (sec === 8) return k9pose(t);
   return poseAt([[0, 'stand', {}]], 0);
@@ -840,7 +839,7 @@ function keeperFace(t) {
   if (sec === 2) { if (shot === 2 || shot === 3 || shot === 5) { F.psi = 0; F.pitch = 0.1; F.gx = 0.7; } if (shot === 6) { F.psi = 2; F.gx = -0.8; F.smile = 0.3; } }
   if (sec === 3) { F.psi = f < 0.62 ? 0 : 0; F.pitch = 0.15 * ramp(f, 0.49, 0.56); F.fear = 0; if (f > 0.49 && f < 0.62) F.psi = 1; }
   if (sec === 4) { if (shot === 2) { F.psi = 1; F.pitch = 0.2; } if (shot === 4) { F.psi = 1; F.gx = 0.5; } }
-  if (sec === 6) { if (shot === 2) { F.psi = 0; F.pitch = 0.22; F.gy = -0.4; } if (shot === 4) { F.psi = 1; F.gy = -0.5; } }
+  if (sec === 5) { if (shot === 2) { F.psi = 0; F.pitch = 0.22; F.gy = -0.4; } if (shot === 4) { F.psi = 1; F.gy = -0.5; } }
   if (sec === 7) { if (shot === 2) { F.fear = 0.7; F.psi = 1; F.gy = -0.4; } if (shot >= 3) { F.psi = 1; F.fear = 0.15; } }
   if (sec === 8) { if (shot === 3) { F.psi = 0; F.gx = 0.9; } if (shot === 4) { F.psi = 2; F.smile = 0.3; } }
   if (sec === 9) { if (shot === 3) { F.psi = 1; F.gx = 0.6; } }
@@ -874,8 +873,8 @@ function captions(ctx, t) {
 }
 
 // ── 24-hour clock (top-right, 160 px) ──
-const CLOCK_LBL = ['AFTER MIDNIGHT', 'SUNRISE', 'MORNING', 'MIDDAY', 'AFTERNOON', 'FOG', 'SUNSET', 'APR 18 1906', 'ROBBINS REEF', 'TODAY'];
-const CLOCK_PROG = [0.083, 0.25, 0.35, 0.5, 0.62, 0.083, 0.8, 0.21, 0.5, 0.1];
+const CLOCK_LBL = ['MIDNIGHT', 'SUNRISE', 'MORNING', 'MIDDAY', 'AFTERNOON', 'SUNSET', 'FOG', 'APR 18 1906', 'ROBBINS REEF', 'TODAY'];
+const CLOCK_PROG = [0.083, 0.25, 0.35, 0.5, 0.62, 0.8, 0.083, 0.21, 0.5, 0.1];
 function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
   if (a < 0.02) return; claim('clock', cx - r - 12, cy - r - 12, 2 * r + 24, 2 * r + 24, t); ctx.save(); ctx.globalAlpha = a;
   let f = '#10182b'; if (DEEP) { const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r); g.addColorStop(0, '#26324f'); g.addColorStop(1, '#0b1122'); f = g; } ctx.fillStyle = f; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
@@ -887,89 +886,151 @@ function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
 }
 
 // ── giant number cards (top-left), comparison chips, log cards ──
-const NUMS = [
-  { sec: 0, f0: 0.15, f1: 0.25, main: () => '170-POUND WEIGHT', sub: 'PULLS THE CLOCKWORK', col: ORG },
-  { sec: 0, f0: 0.58, f1: 0.74, main: () => 'REWOUND EVERY 2 H 20 MIN', sub: 'DAY AND NIGHT', col: '#ffffff' },
-  { sec: 1, f0: 0.5, f1: 0.7, main: () => 'ONE FLASH EVERY 5 SECONDS', sub: 'ALL NIGHT, EVERY NIGHT', col: ORG },
-  { sec: 2, f0: 0.28, f1: 0.42, main: () => 'WICKS TRIMMED EVERY 4 HOURS', sub: '4 KEEPERS · 6-HOUR WATCHES', col: '#ffffff' },
-  { sec: 2, f0: 0.72, f1: 0.9, main: () => 'LENS CLEANED 3 TIMES', sub: 'BRIGHTWORK 7 TIMES', col: ORG, tag: 'ONE DAY, 21 OCT 1888' },
-  { sec: 3, f0: 0.3, f1: 0.62, main: u => `${Math.round(216 * clamp(u * 1.6, 0, 1))} STEPS`, sub: 'CARRIED UP BY HAND', col: ORG },
-  { sec: 3, f0: 0.64, f1: 0.82, main: () => '2 × 5-GALLON CANS', sub: '≈ 45 LB EACH', col: '#ffffff', tag: 'MAY HAVE' },
-  { sec: 4, f0: 0.14, f1: 0.32, main: () => 'LENS CLEANED 3 TIMES', sub: 'BRIGHTWORK 7 TIMES', col: ORG, tag: 'ONE DAY, 21 OCT 1888' },
-  { sec: 4, f0: 0.78, f1: 0.97, main: () => '226 SACKS OF COAL', sub: 'ONE ENTRY, 16 MARCH 1888', col: '#ffffff', tag: 'KEEPER\'S LOG, 1888' },
-  { sec: 5, f0: 0.535, f1: 0.625, main: () => '60 MPH', sub: 'COMMON ON THE POINT', col: ORG },
-  { sec: 5, f0: 0.635, f1: 0.73, main: () => '133 MPH', sub: 'HIGHEST RECORDED', col: '#ffffff' },
-  { sec: 6, f0: 0.42, f1: 0.6, main: () => '1 REV EVERY 2 MINUTES', sub: 'THE CLOCKWORK\'S WHOLE JOB', col: ORG },
-  { sec: 7, f0: 0.55, f1: 0.75, main: () => 'ONLY 13 MINUTES', sub: 'THE LIGHT WAS DARK', col: ORG },
-  { sec: 8, f0: 0.52, f1: 0.74, main: () => '≈ 50 RESCUES', sub: 'SHE ESTIMATED', col: ORG },
-  { sec: 8, f0: 0.78, f1: 0.95, main: () => 'WOUND EVERY 3 HOURS', sub: 'THE PRICE OF THE LIGHT', col: '#ffffff' },
+const CARDS = [
+  { sec: 0, f0: 0.08, f1: 0.22, kind: 'num', main: () => '170-POUND WEIGHT', sub: 'PULLS THE CLOCKWORK', col: ORG, bar: true },
+  { sec: 0, f0: 0.25, f1: 0.34, kind: 'num', main: () => 'REWIND EVERY 2 H 20 MIN', sub: 'ALL NIGHT, EVERY NIGHT', col: '#ffffff' },
+  { sec: 1, f0: 0.05, f1: 0.14, kind: 'quote', txt: '"A spring broke."', src: 'KEEPER\'S LOG, 1888' },
+  { sec: 1, f0: 0.16, f1: 0.25, kind: 'quote', txt: '"The siren jammed."', src: 'KEEPER\'S LOG, 1888' },
+  { sec: 1, f0: 0.27, f1: 0.36, kind: 'quote', txt: '"Worked till 12 mid."', src: 'KEEPER\'S LOG, 1888' },
+  { sec: 1, f0: 0.40, f1: 0.56, kind: 'num', main: () => '4 KEEPERS × 6-HOUR WATCHES', sub: 'A HEAD KEEPER AND THREE ASSISTANTS', col: '#ffffff' },
+  { sec: 1, f0: 0.63, f1: 0.74, kind: 'q', txt: 'ONE DAY OF LIGHT?' },
+  { sec: 1, f0: 0.76, f1: 0.85, kind: 'q', txt: 'WHAT BREAKS?' },
+  { sec: 1, f0: 0.87, f1: 0.98, kind: 'q', txt: 'THE DAY EVERYTHING DOES?' },
+  { sec: 2, f0: 0.14, f1: 0.30, kind: 'num', main: () => '24 PANELS · 6,000-POUND LENS', sub: 'THE BIGGEST OBJECT IN THE STATION', col: ORG },
+  { sec: 2, f0: 0.32, f1: 0.48, kind: 'num', main: p => ['ROUGE', 'WHITING', 'BUFFSKINS', 'CLOTHS'].slice(0, clamp(Math.floor(p * 5), 1, 4)).join(' · '), sub: 'APPROVED TO TOUCH THE LENS — NOTHING ELSE', col: '#ffffff' },
+  { sec: 2, f0: 0.52, f1: 0.66, kind: 'num', main: () => 'WICKS TRIMMED EVERY 4 HOURS', sub: 'OR OFTENER IF NECESSARY — DAY AND NIGHT', col: '#ffffff' },
+  { sec: 2, f0: 0.72, f1: 0.88, kind: 'num', main: () => 'LENS CLEANED 3 TIMES', sub: 'BRIGHTWORK 7 TIMES', col: ORG, tag: 'ONE DAY, 21 OCT 1888' },
+  { sec: 3, f0: 0.17, f1: 0.34, kind: 'num', main: p => `${Math.round(216 * clamp(p * 1.6, 0, 1))} STEPS`, sub: 'CARRIED UP BY HAND', col: ORG },
+  { sec: 3, f0: 0.36, f1: 0.50, kind: 'num', main: () => '2 × 5-GALLON CANS', sub: 'ABOUT 45 POUNDS EACH', col: '#ffffff' },
+  { sec: 3, f0: 0.54, f1: 0.64, kind: 'stamp', txt: 'MAY HAVE' },
+  { sec: 3, f0: 0.66, f1: 0.74, kind: 'small', txt: '1,000+ GLASS PRISMS' },
+  { sec: 3, f0: 0.78, f1: 0.92, kind: 'quote', txt: '"He shall keep a daily journal of the quantity of oil expended"', src: 'LIGHT-HOUSE BOARD INSTRUCTIONS' },
+  { sec: 4, f0: 0.16, f1: 0.34, kind: 'quote', txt: '"At 4 am a spring broke in cup of S. S. piston."', src: '20 JUL 1888' },
+  { sec: 4, f0: 0.36, f1: 0.54, kind: 'quote', txt: '"Siren broke on 1st asst. about 5 pm and the Keeper worked till 12 mid repairing."', src: '1 SEP 1888' },
+  { sec: 4, f0: 0.56, f1: 0.70, kind: 'quote', txt: '"At 6:30 pm S. siren shafting got heated up and She would not work."', src: '6 SEP 1888' },
+  { sec: 4, f0: 0.74, f1: 0.90, kind: 'num', main: () => '226 SACKS OF COAL', sub: 'THE LOG DOES NOT SAY WHAT A SACK WEIGHED', col: '#ffffff', tag: 'ONE ENTRY, 16 MARCH 1888' },
+  { sec: 5, f0: 0.14, f1: 0.30, kind: 'num', main: () => '1 REVOLUTION EVERY 2 MINUTES', sub: '24 PANELS OF GLASS AND BRASS', col: ORG },
+  { sec: 5, f0: 0.32, f1: 0.46, kind: 'num', main: () => 'ONE FLASH EVERY 5 SECONDS', sub: 'THE SIGNATURE OF POINT REYES', col: '#ffffff' },
+  { sec: 5, f0: 0.52, f1: 0.66, kind: 'num', main: () => '170-POUND WEIGHT, LIFTED 9 FEET', sub: 'THEN WOUND AGAIN, AND AGAIN', col: ORG },
+  { sec: 5, f0: 0.68, f1: 0.82, kind: 'num', main: () => 'ABOUT 5 TIMES ON A 12-HOUR NIGHT', sub: 'SLEEP HAPPENS TO OTHER PEOPLE', col: '#ffffff' },
+  { sec: 6, f0: 0.285, f1: 0.35, kind: 'quote', txt: '"Very foggy."', src: '1 JUN 1888' },
+  { sec: 6, f0: 0.36, f1: 0.45, kind: 'quote', txt: '"At 2 am the south siren got bunged up on Hussey and changed off to right one."', src: '2 JUN 1888' },
+  { sec: 6, f0: 0.46, f1: 0.56, kind: 'quote', txt: '"Took steam cutter off south siren, it had four cogs broke, cleaned lens."', src: '5 JUN 1888' },
+  { sec: 6, f0: 0.60, f1: 0.67, kind: 'num', main: () => '60 MPH COMMON', sub: 'WIND ON THE POINT', col: ORG },
+  { sec: 6, f0: 0.68, f1: 0.75, kind: 'num', main: () => '133 MPH RECORDED', sub: 'THE HIGHEST EVER', col: '#ffffff' },
+  { sec: 6, f0: 0.78, f1: 0.90, kind: 'quote', txt: '"No work. Fog in. Asst. complaining off doing too much work."', src: '14 JUN 1888' },
+  { sec: 7, f0: 0.22, f1: 0.40, kind: 'num', main: () => 'ABOUT 24 FEET', sub: 'GREATEST DISPLACEMENT IN THE AREA — NPS', col: ORG },
+  { sec: 7, f0: 0.42, f1: 0.53, kind: 'num', main: () => 'ONLY DAMAGE: LENS OFF ITS TRACKS', sub: 'THE TOWER HELD', col: '#ffffff' },
+  { sec: 7, f0: 0.55, f1: 0.61, kind: 'small', txt: 'HOW IS NOT RECORDED' },
+  { sec: 7, f0: 0.63, f1: 0.80, kind: 'num', main: () => 'ONLY 13 MINUTES OFFLINE', sub: 'AFTER THE GROUND MOVED 24 FEET', col: ORG },
+  { sec: 8, f0: 0.17, f1: 0.34, kind: 'num', main: () => '35 YEARS AT ROBBINS REEF', sub: 'RETIRED 1919, AGED 73', col: ORG },
+  { sec: 8, f0: 0.44, f1: 0.58, kind: 'num', main: () => 'WOUND EVERY 3 HOURS', sub: 'RATED FOR 5', col: '#ffffff' },
+  { sec: 8, f0: 0.60, f1: 0.76, kind: 'quote', txt: '"So as to take no chances."', src: 'KATE WALKER — NEW YORK TIMES' },
+  { sec: 8, f0: 0.80, f1: 0.94, kind: 'num', main: () => '≈ 50 RESCUES', sub: 'SHE ESTIMATED', col: ORG },
+  { sec: 9, f0: 0.55, f1: 0.75, kind: 'num', main: () => 'ONE FLASH EVERY 5 SECONDS', sub: 'A PROMISE, KEPT BY HAND', col: ORG },
 ];
-function drawNum(ctx, n, a, t) {
-  const u = a;
-  ctx.font = 'bold 92px CapFont'; const mw = ctx.measureText(n.main(u)).width;
-  label(ctx, 'num' + n.sec + n.f0, n.main(u), 80, 150, Math.min(92, Math.floor(92 * 720 / Math.max(1, mw))), n.col, a, t);
+function drawNum(ctx, n, a, t, t0, t1) {
+  const p = clamp((t - t0) / Math.max(0.1, t1 - t0), 0, 1);
+  ctx.font = 'bold 92px CapFont'; const mw = ctx.measureText(n.main(p)).width;
+  label(ctx, 'num' + n.sec + n.f0, n.main(p), 80, 150, Math.min(92, Math.floor(92 * 1240 / Math.max(1, mw))), n.col, a, t);
   ctx.font = 'bold 40px CapFont'; const sw = ctx.measureText(n.sub).width;
-  label(ctx, 'numsub' + n.sec + n.f0, n.sub, 86, 240, Math.min(40, Math.floor(40 * 720 / Math.max(1, sw))), PALE, a, t);
-  if (n.tag) { ctx.font = 'bold 30px CapFont'; const tw = ctx.measureText(n.tag).width; label(ctx, 'numtag' + n.sec + n.f0, n.tag, 86, 292, Math.min(30, Math.floor(30 * 720 / Math.max(1, tw))), ORG, a, t); }
+  label(ctx, 'numsub' + n.sec + n.f0, n.sub, 86, 240, Math.min(40, Math.floor(40 * 1000 / Math.max(1, sw))), PALE, a, t);
+  if (n.tag) { ctx.font = 'bold 30px CapFont'; const tw = ctx.measureText(n.tag).width; label(ctx, 'numtag' + n.sec + n.f0, n.tag, 86, 292, Math.min(30, Math.floor(30 * 900 / Math.max(1, tw))), ORG, a, t); }
+  if (n.bar) {
+    const rem = 140 * (1 - p), hh = Math.floor(rem / 60), mm = Math.floor(rem % 60), ss = Math.floor((rem * 60) % 60);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,14,26,0.8)'; ctx.fillRect(84, 322, 380, 40); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(84, 322, 380, 40); ctx.fillStyle = ORG; ctx.fillRect(88, 326, 372 * (1 - p), 32); ctx.restore();
+    claim('numbar' + n.sec, 84, 318, 380, 48, t);
+    outlined(ctx, `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} TO THE FLOOR`, 480, 342, 26, PALE, 'left', a);
+  }
 }
-const CMPS = [{ sec: 3, f0: 0.03, f1: 0.15, txt: 'COMPARE — CAPE LOOKOUT, NORTH CAROLINA' }, { sec: 8, f0: 0.03, f1: 0.15, txt: 'COMPARE — ROBBINS REEF, NEW YORK HARBOR' }];
+const CMPS = [{ sec: 3, f0: 0.03, f1: 0.15, txt: 'COMPARISON — CAPE LOOKOUT, NORTH CAROLINA' }, { sec: 8, f0: 0.03, f1: 0.15, txt: 'COMPARISON — ROBBINS REEF, NEW YORK HARBOR' }];
 function drawCmp(ctx, c, a, t) {
   ctx.font = 'bold 40px CapFont'; const w = ctx.measureText(c.txt).width;
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,16,30,0.72)'; ctx.fillRect(72, 108, w + 44, 76); ctx.strokeStyle = ORG; ctx.lineWidth = 3; ctx.strokeRect(72, 108, w + 44, 76); ctx.restore();
   claim('cmp' + c.sec, 72, 100, w + 44, 92, t); outlined(ctx, c.txt, 94, 146, 40, '#ffd9a8', 'left', a);
 }
-const LOGC = [
-  { f0: 29.3, f1: 31.3, txt: '"AT 2 AM THE SOUTH SIREN GOT BUNGED UP ON HUSSEY AND CHANGED OFF TO THE RIGHT ONE."' },
-  { f0: 31.5, f1: 33.5, txt: '"IT HAD FOUR COGS BROKE."' },
-  { f0: 33.6, f1: 35.8, txt: '"WORKED TILL 12 MID."' },
-];
-function drawLogCards(ctx, t) {
-  const ft = f6(t);
-  for (let i = 0; i < LOGC.length; i++) {
-    const c = LOGC[i], a = bump(ft, c.f0, c.f1, 0.35); if (a < 0.02) continue;
-    ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(240, 380, 1440, 230); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(240, 380, 1440, 230); ctx.restore();
-    ctx.font = 'bold 50px CapFont'; const ls = wrap(ctx, c.txt, 1300);
-    claim('log' + i, 240, 372, 1440, 240, t);
-    ls.forEach((ln, k) => outlined(ctx, ln, W / 2, 460 + k * 62 - (ls.length - 1) * 31, 50, '#ffe9c4', 'center', a));
-    outlined(ctx, '— POINT REYES KEEPER\'S LOG, 1888', W / 2, 570, 28, PALE, 'center', a * 0.9);
+function drawQuoteCard(ctx, c, a, t) {
+  ctx.font = 'bold 50px CapFont'; const ls = wrap(ctx, c.txt, 1300);
+  const bh = 66 + ls.length * 60 + 64, by = 380;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(W / 2 - 740, by, 1480, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 740, by, 1480, bh); ctx.restore();
+  claim('qc' + c.sec + c.f0, W / 2 - 740, by - 8, 1480, bh + 16, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 62 + k * 60, 50, '#ffe9c4', 'center', a));
+  outlined(ctx, '— ' + c.src, W / 2, by + bh - 30, 26, PALE, 'center', a * 0.9);
+}
+function drawQCard(ctx, c, a, t) {
+  ctx.font = 'bold 96px CapFont'; const w0 = ctx.measureText(c.txt).width;
+  label(ctx, 'q' + c.sec + c.f0, c.txt, W / 2, 470, Math.min(96, Math.floor(96 * 1400 / Math.max(1, w0))), '#ffd9a8', a, t, 'center');
+}
+function drawStamp(ctx, c, a, t) {
+  ctx.save(); ctx.translate(W / 2, 440); ctx.rotate(-0.07);
+  ctx.font = 'bold 150px CapFont'; ctx.textBaseline = 'middle'; const w0 = ctx.measureText(c.txt).width;
+  ctx.globalAlpha = a; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,122,72,0.95)'; ctx.lineWidth = 12; ctx.strokeRect(-w0 / 2 - 44, -104, w0 + 88, 208);
+  ctx.lineWidth = 16; ctx.strokeText(c.txt, 0, 0);
+  ctx.fillStyle = 'rgba(255,138,92,0.5)'; ctx.fillText(c.txt, 0, 0);
+  ctx.restore();
+  claim('stamp' + c.sec, W / 2 - w0 / 2 - 110, 300, w0 + 220, 290, t);
+}
+function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.f0, c.txt, 84, 160, 44, PALE, a, t); }
+function drawLowerThird(ctx, a, t) {
+  ctx.font = 'bold 26px CapFont';
+  const ls = wrap(ctx, 'A REPRESENTATIVE DAY BASED ON OFFICIAL U.S. LIGHT-HOUSE BOARD INSTRUCTIONS AND SURVIVING STATION RECORDS, C. 1870–1905.', 1240);
+  const bh = ls.length * 36 + 28, by = 884 - bh;
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(90, by, 1290, bh); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(90, by, 1290, bh); ctx.restore();
+  claim('lthird', 90, by - 6, 1290, bh + 12, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 30 + k * 36, 26, '#f2ecdc', 'left', a));
+}
+function drawQTimer(ctx, f, t) {
+  const a = ramp(f, 0.42, 0.46) * (1 - ramp(f, 0.80, 0.84)); if (a < 0.02) return;
+  const p = clamp((f - 0.44) / 0.36, 0, 1), mm = Math.floor(13 * p), ss = Math.floor(780 * p) % 60;
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1640, 806, 226, 90); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1640, 806, 226, 90); ctx.restore();
+  claim('qtimer', 1640, 798, 226, 106, t);
+  outlined(ctx, 'THE LIGHT, DARK FOR', 1753, 826, 22, PALE, 'center', a);
+  outlined(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 1753, 868, 44, '#ffd9a8', 'center', a);
+}
+function drawTitleCard(ctx, t) {
+  const a = bump(t, 15.2, 16.7, 0.18); if (a < 0.02) return;
+  ctx.font = 'bold 84px CapFont';
+  const ls = wrap(ctx, 'WHAT DID A LIGHTHOUSE KEEPER ACTUALLY DO ALL DAY?', 1500);
+  const y0 = 430;
+  claim('ttlcard', 160, y0 - 74, 1600, ls.length * 96 + 16, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, W / 2, y0 + k * 96, 84, '#f4ecd8', 'center', a));
+  label(ctx, 'ttltag', 'POINT REYES · 1888', W / 2, y0 + ls.length * 96 + 28, 40, ORG, a, t, 'center');
+}
+function drawColdOpen(ctx, t) {
+  ctx.fillStyle = '#04060d'; ctx.fillRect(0, 0, W, H);
+  if (t > 0.3) {
+    const a = 1 - ramp(t, 0.3, 1.0), fx = lerp(-300, W + 300, ramp(t, 0.3, 0.95));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(fx - 260, 0, fx + 260, 0);
+    g.addColorStop(0, 'rgba(255,150,60,0)'); g.addColorStop(0.5, `rgba(255,170,70,${0.55 * a})`); g.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 }
 function overlays(ctx, t) {
-  if (t < 4.9) return;
+  if (t < 1.2) return;
   const sec = sceneAt(t), span = AE(sec) - AS(sec), f = clamp((t - AS(sec)) / span, 0, 1);
-  const da = bump(t, 5.0, 9.8, 0.5);
-  if (da > 0.02) {
-    ctx.save(); ctx.globalAlpha = da * 0.75; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(260, 360, 1400, 320); ctx.strokeStyle = 'rgba(255,214,150,0.45)'; ctx.lineWidth = 3; ctx.strokeRect(260, 360, 1400, 320); ctx.restore();
-    claim('disc', 260, 352, 1400, 330, t);
-    outlined(ctx, 'A REPRESENTATIVE DAY, BUILT FROM OFFICIAL U.S.', W / 2, 448, 44, '#f2ecdc', 'center', da);
-    outlined(ctx, 'LIGHT-HOUSE BOARD INSTRUCTIONS AND SURVIVING', W / 2, 514, 44, '#f2ecdc', 'center', da);
-    outlined(ctx, 'STATION RECORDS · POINT REYES, C. 1888', W / 2, 580, 44, '#f2ecdc', 'center', da);
-    return;
-  }
+  drawTitleCard(ctx, t);
   const endCard = sec === 9 && f > 0.86;
-  const ca = endCard ? 1 - ramp(f, 0.86, 0.92) : t < 7.5 ? ramp(t, 7.0, 7.6) : 1;
-  if (ca > 0.02) drawClock24(ctx, 1690, 205, 84, CLOCK_PROG[sec], CLOCK_LBL[sec], ca, t);
+  const ca = endCard ? 1 - ramp(f, 0.86, 0.92) : t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
+  if (ca > 0.02) drawClock24(ctx, 1690, 205, 84, sec === 9 ? f : CLOCK_PROG[sec], CLOCK_LBL[sec], ca, t);
   for (const c of CMPS) { const a = bump(t, AS(c.sec) + c.f0 * (AE(c.sec) - AS(c.sec)), AS(c.sec) + c.f1 * (AE(c.sec) - AS(c.sec)), 0.35); if (a > 0.02) drawCmp(ctx, c, a, t); }
-  for (const n of NUMS) { if (n.sec !== sec) continue; const a = bump(t, AS(sec) + n.f0 * span, AS(sec) + n.f1 * span, 0.4); if (a > 0.02) drawNum(ctx, n, a, t); }
-  if (sec === 5) drawLogCards(ctx, t);
-}
-
-// ── title sequence (LEAD) ──
-function drawTitle(ctx, t) {
-  ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#0b1226'; ctx.fillRect(0, 940, W, 140);
-  const bx = 1520, by = 940;
-  ctx.fillStyle = '#02040a'; ctx.beginPath(); ctx.moveTo(bx - 130, by); ctx.lineTo(bx + 130, by); ctx.lineTo(bx + 60, 320); ctx.lineTo(bx - 60, 320); ctx.closePath(); ctx.fill();
-  ctx.fillRect(bx - 80, 250, 160, 72); ctx.beginPath(); ctx.moveTo(bx - 95, 250); ctx.lineTo(bx + 95, 250); ctx.lineTo(bx, 180); ctx.closePath(); ctx.fill();
-  const c = Math.cos(beamAng(t)), len = 1500 * Math.abs(c);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const dir of [1, -1]) { const ex = bx + dir * len * Math.sign(c || 1); const g = ctx.createLinearGradient(bx, 286, ex, 286); g.addColorStop(0, 'rgba(255,236,170,0.5)'); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx, 276); ctx.lineTo(ex, 190); ctx.lineTo(ex, 382); ctx.lineTo(bx, 296); ctx.closePath(); ctx.fill(); }
-  ctx.restore();
-  const a = ramp(t, 0.6, 1.4) * (1 - ramp(t, 4.2, 4.8));
-  claim('ttl', 300, 380, 1320, 260, t);
-  outlined(ctx, 'THE LIGHTHOUSE KEEPER', W / 2 - 660, 450, 104, '#f4ecd8', 'left', a);
-  outlined(ctx, 'A DAY (AND NIGHT) IN THE LIFE', W / 2 - 660, 560, 44, ORG, 'left', a);
-  outlined(ctx, 'POINT REYES · CALIFORNIA · C. 1888', W / 2 - 660, 626, 34, PALE, 'left', a * 0.9);
+  for (const c of CARDS) {
+    if (c.sec !== sec) continue;
+    const t0 = AS(sec) + c.f0 * span, t1 = AS(sec) + c.f1 * span, a = bump(t, t0, t1, Math.min(0.35, (t1 - t0) * 0.3));
+    if (a < 0.02) continue;
+    if (c.kind === 'num') drawNum(ctx, c, a, t, t0, t1);
+    else if (c.kind === 'quote') drawQuoteCard(ctx, c, a, t);
+    else if (c.kind === 'q') drawQCard(ctx, c, a, t);
+    else if (c.kind === 'stamp') drawStamp(ctx, c, a, t);
+    else drawSmall(ctx, c, a, t);
+  }
+  if (sec === 1) { const a = bump(t, AS(1) + 0.42 * span, AS(1) + 0.58 * span, 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
+  if (sec === 6) { const ra = bump(t, AS(6) + 36.5 / 56 * span, AS(6) + 43 / 56 * span, 0.5); if (ra > 0.02) label(ctx, 'recon', 'RECONSTRUCTION', 1840, 850, 30, PALE, ra, t, 'right'); }
+  if (sec === 7) {
+    drawQTimer(ctx, f, t);
+    const pa = bump(t, AS(7) + 0.58 * span, AS(7) + 0.72 * span, 0.4); if (pa > 0.02) label(ctx, 'prob', 'PROBABLY', 250, 800, 34, PALE, pa, t);
+  }
 }
 
 // ── sky (exterior sections) ──
@@ -981,7 +1042,7 @@ function drawSky(ctx, cam, t) {
   const sec = sceneAt(t), f = clamp((t - AS(sec)) / (AE(sec) - AS(sec)), 0, 1);
   let glitX = null;
   if (sec === 1) { const u = 0.06 + 0.34 * f; drawSun(ctx, t, hy, u, 0); glitX = W * (0.14 + 0.72 * u); }
-  if (sec === 6) { const u = 0.46 - 0.32 * f; drawSun(ctx, t, hy, u, 1); glitX = W * (0.14 + 0.72 * u); }
+  if (sec === 5) { const u = 0.46 - 0.32 * f; drawSun(ctx, t, hy, u, 1); glitX = W * (0.14 + 0.72 * u); }
   if (sec === 9 && f > 0.35) { const u = 0.1 + 0.24 * clamp((f - 0.35) / 0.5, 0, 1); drawSun(ctx, t, hy, u, 0); glitX = W * (0.14 + 0.72 * u); }
   if (night > 0.15) drawMoon(ctx, t, hy, 0.75);
   drawClouds(ctx, t, hy, night);
@@ -1313,7 +1374,7 @@ function drawSc10(ctx, cam, t, st) {
   const { shot, ft } = st;
   if (shot === 0) {
     const sub = Math.min(2, Math.floor(ft * 3));
-    if (sub === 0) drawS1(ctx, cam, AS(0) + 35);
+    if (sub === 0) drawS1(ctx, cam, AS(0) + (AE(0) - AS(0)) * 0.7);
     else if (sub === 1) { drawInterior6(ctx, cam, 24); drawLumps6(ctx, cam, 24); }
     else { ctx.fillStyle = '#141a2c'; ctx.fillRect(0, 0, W, H); drawLens(ctx, cam, t, 0.6); }
     if (ft * 3 % 1 < 0.08) { ctx.fillStyle = 'rgba(210,225,245,0.4)'; ctx.fillRect(0, 0, W, H); }
@@ -1332,10 +1393,12 @@ function drawSc10(ctx, cam, t, st) {
 function drawEndCardText(ctx, t) {
   const f = shotAt(t), span = AE(9) - AS(9), u = ramp(f.f, 0.88, 0.93);
   if (u < 0.02) return;
-  claim('end1', 300, 690, 1320, 106, t); outlined(ctx, 'Follow for more', W / 2, 742, 96, '#f4ecd8', 'center', u);
-  claim('end2', 300, 804, 1320, 106, t); outlined(ctx, 'forgotten jobs.', W / 2, 856, 96, ORG, 'center', u);
-  claim('end3', 140, 918, 1640, 38, t); outlined(ctx, 'SOURCES: NPS — LIGHTHOUSE HISTORY AT POINT REYES · THE KEEPERS\' LOG · CAPE LOOKOUT KEEPERS · KATE WALKER', W / 2, 937, 22, PALE, 'center', u * 0.85);
-  claim('end4', 140, 956, 1640, 38, t); outlined(ctx, 'GEOLOGIC ACTIVITY AT POINT REYES · U.S. LIGHT-HOUSE BOARD INSTRUCTIONS TO KEEPERS', W / 2, 975, 22, PALE, 'center', u * 0.85);
+  claim('end0', 300, 560, 1320, 60, t); outlined(ctx, 'The next job is much stranger.', W / 2, 590, 44, PALE, 'center', u * 0.95);
+  claim('end1', 300, 660, 1320, 106, t); outlined(ctx, 'Follow for more', W / 2, 712, 96, '#f4ecd8', 'center', u);
+  claim('end2', 300, 774, 1320, 106, t); outlined(ctx, 'forgotten jobs.', W / 2, 826, 96, ORG, 'center', u);
+  claim('end3', 140, 900, 1640, 38, t); outlined(ctx, 'SOURCES: NPS — LIGHTHOUSE HISTORY AT POINT REYES · THE KEEPERS\' LOG · CAPE LOOKOUT KEEPERS · KATE WALKER', W / 2, 919, 22, PALE, 'center', u * 0.85);
+  claim('end4', 140, 938, 1640, 38, t); outlined(ctx, 'GEOLOGIC ACTIVITY AT POINT REYES · U.S. LIGHT-HOUSE BOARD INSTRUCTIONS TO KEEPERS', W / 2, 957, 22, PALE, 'center', u * 0.85);
+  claim('end5', 140, 976, 1640, 38, t); outlined(ctx, 'SOME SCENES ARE RECONSTRUCTIONS.', W / 2, 995, 22, PALE, 'center', u * 0.85);
 }
 
 // ── renderFrame ──
@@ -1343,19 +1406,17 @@ function renderFrame(ctx, t) {
   RECTS.length = 0;
   const st = shotAt(t), sec = st.sec, cam = camAt(t);
   if (DEEP) { cam.x += 3 * Math.sin(t * 0.7); cam.y += 2.5 * Math.sin(t * 1.1 + 1); }
-  if (t < 4.9) drawTitle(ctx, t);
-  else if (sec === 0) drawS1(ctx, cam, t);
+  if (sec === 0) { drawS1(ctx, cam, t); if (t < LEAD) drawColdOpen(ctx, t); }
   else if (sec === 1) drawSc2(ctx, cam, t);
   else if (sec === 2 || sec === 7) drawLantern(ctx, cam, t, sec === 7 ? st : null);
   else if (sec === 3) drawSc4(ctx, cam, t, st);
   else if (sec === 4) drawSc5(ctx, cam, t, st);
-  else if (sec === 5) drawSc6(ctx, t);
-  else if (sec === 6) drawSc7(ctx, cam, t, st);
+  else if (sec === 5) drawSc7(ctx, cam, t, st);
+  else if (sec === 6) drawSc6(ctx, t);
   else if (sec === 8) drawSc9(ctx, cam, t, st);
   else drawSc10(ctx, cam, t, st);
-  if (DEEP && t >= 4.9 && sec !== 5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const sx = (((hash(i) * 2300 + t * (30 + 300 * wind(t) * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.06 + 0.06 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
+  if (DEEP && sec !== 6) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const sx = (((hash(i) * 2300 + t * (30 + 300 * wind(t) * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.06 + 0.06 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
-  if (t >= 4.9 && t < 5.7) { const a = 1 - (t - 4.9) / 0.8; ctx.fillStyle = `rgba(4,6,13,${a})`; ctx.fillRect(0, 0, W, H); }
   const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(4,6,14,${DEEP ? 0.5 : 0.28})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   overlays(ctx, t);
   if (sec === 9) drawEndCardText(ctx, t);
@@ -1368,11 +1429,11 @@ function stepTimes(t0, t1) {
   for (let t = t0; t < t1; t += 1 / FPS) { const sp = Math.abs(kspeed(t)); if (sp < 12 || !kpos(t).vis) { last = null; continue; } const k = Math.floor((gaitPhAt(GP, t) - Math.PI / 2) / Math.PI); if (last != null && k !== last) out.push(t); last = k; }
   return out;
 }
-const fAbs = tc => AS(5) + tc * K6();
+const fAbs = tc => AS(6) + tc * K6();
 function synth() {
   const N = Math.floor(SR * DUR), a = new Float32Array(N), rnd = mulberry32(4242), TAU = 2 * Math.PI;
   const burst = (t0, dur, fn) => { const i0 = Math.floor(t0 * SR), n = Math.floor(dur * SR); for (let k = 0; k < n && i0 + k < N; k++) if (i0 + k >= 0) a[i0 + k] += fn(k / SR, k); };
-  const SEAA = [0.14, 0.6, 0.26, 0.42, 0.5, 0.4, 0.72, 0.3, 0.72, 0.5];
+  const SEAA = [0.14, 0.6, 0.26, 0.42, 0.5, 0.72, 0.4, 0.3, 0.72, 0.5];
   let l1 = 0, w1 = 0, w2 = 0;
   for (let i = 0; i < N; i++) {
     const t = i / SR, n = rnd() * 2 - 1, w = wind(t), sec = sceneAt(t);
@@ -1383,7 +1444,7 @@ function synth() {
     a[i] += (w1 - w2) * 3.4 * (0.015 + 0.13 * w * w) * gust * (1 - inside * 0.6);
     a[i] += Math.sin(TAU * (520 + 260 * w * gust) * t + 2 * Math.sin(TAU * 3 * t)) * 0.004 * w * w * w * (1 - inside * 0.8);
     if (sec === 7) { const q = ramp(t, AS(7) + (AE(7) - AS(7)) * 0.2, AS(7) + (AE(7) - AS(7)) * 0.32) * (1 - ramp(t, AS(7) + (AE(7) - AS(7)) * 0.62, AS(7) + (AE(7) - AS(7)) * 0.78)); if (q > 0) { a[i] += Math.sin(TAU * 27 * t) * 0.11 * q; let r2 = 0; for (let k = 0; k < 4; k++) r2 += Math.sin(TAU * (48 + 23 * k) * t + 1.3 * k); a[i] += r2 * 0.016 * q * (0.6 + 0.4 * Math.sin(TAU * 0.7 * t)); } }
-    if (sec === 6) { const ign = t - (AS(6) + (AE(6) - AS(6)) * 0.4); if (ign > 0 && shotAt(t).shot !== 4) { const fl = 0.5 + 0.5 * Math.sin(TAU * 1.9 * t); a[i] += (rnd() * 2 - 1) * 0.014 * fl * Math.exp(-Math.max(0, ign) * 0.02) * Math.sin(Math.PI * clamp(ign / ((AE(6) - AS(6)) * 0.55), 0, 1)); } }
+    if (sec === 5) { const ign = t - (AS(5) + (AE(5) - AS(5)) * 0.4); if (ign > 0 && shotAt(t).shot !== 4) { const fl = 0.5 + 0.5 * Math.sin(TAU * 1.9 * t); a[i] += (rnd() * 2 - 1) * 0.014 * fl * Math.exp(-Math.max(0, ign) * 0.02) * Math.sin(Math.PI * clamp(ign / ((AE(5) - AS(5)) * 0.55), 0, 1)); } }
   }
   // fog horns (S6, ported from the kit blast table)
   const horn = (t0, d, f0, muf, amp) => {
@@ -1428,7 +1489,7 @@ function synth() {
   clunk(fAbs(JAM6), 0.4, 95); clunk(fAbs(JAM6) + 0.06, 0.22, 210); hiss(fAbs(JAM6), 3.2, 0.09);
   burst(fAbs(36), 1.6, (u) => 0.13 * Math.sin(Math.PI * u / 1.6) * Math.sin(TAU * 48 * u));
   // S7: ignition whoosh, winding ratchet
-  { const s = AE(6) - AS(6), ti = AS(6) + s * 0.4; burst(ti, 1.4, (u) => 0.1 * (rnd() * 2 - 1) * (0.4 + 0.6 * u) * Math.sin(Math.PI * Math.min(1, u / 1.4))); for (let t0 = AS(6) + s * 0.66; t0 < AS(6) + s * 0.84; t0 += 0.5) tick(t0, 0.06, 1300); }
+  { const s = AE(5) - AS(5), ti = AS(5) + s * 0.4; burst(ti, 1.4, (u) => 0.1 * (rnd() * 2 - 1) * (0.4 + 0.6 * u) * Math.sin(Math.PI * Math.min(1, u / 1.4))); for (let t0 = AS(5) + s * 0.66; t0 < AS(5) + s * 0.84; t0 += 0.5) tick(t0, 0.06, 1300); }
   // S8: crack, clunks, ticks, whoosh
   { const s = AE(7) - AS(7); burst(AS(7) + s * 0.2, 0.5, (u) => 0.14 * (rnd() * 2 - 1) * Math.exp(-u * 9)); clunk(AS(7) + s * 0.34, 0.2, 140); clunk(AS(7) + s * 0.46, 0.16, 190); clunk(AS(7) + s * 0.6, 0.14, 160); for (let t0 = AS(7) + s * 0.62; t0 < AS(7) + s * 0.78; t0 += 0.25) tick(t0, 0.045, 1000); burst(AS(7) + s * 0.8, 1.4, (u) => 0.08 * (rnd() * 2 - 1) * Math.sin(Math.PI * Math.min(1, u / 1.4))); }
   // S9: bell, oars, water, gulls
