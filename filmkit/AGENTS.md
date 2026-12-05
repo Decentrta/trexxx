@@ -72,15 +72,25 @@ Read top to bottom; each section is marked by a `// ── ... ──` banner:
 - `GP`/`synth` scale linearly: GP ≈ 21.6k frames, audio Float32Array ≈ 32M samples (~127 MB) — both fine. Render time ≈ 25–35 min for 12 min of 1080p (56 s took ~2 min).
 - If the master >100 MB: split with `-c copy` parts (§0). Never re-encode parts.
 - Long-film pacing rules from the shipped episodes: cold-open hook ≤ 20 s; numbers/facts on screen as overlays while narration captions run; one dramatic set-piece per act; end with a twist/resolution beat → slow fade → 1 s black.
-- Optional narration voice (the 12-min episodes used it): `kokoro-js` is installed; local TTS, voice `bm_george` (see `filmkit/shorts/polar-ep3/gen-voice-kokoro.js` + `narration.json`), mux with the generated `<name>_mix_voice.sh`. The fog.js CLI pattern needs no changes — the mix script ducks the bed under the voice.
+- If the film is narrated, follow §4 (voice) BEFORE fixing `DUR`/`T` — the picture must fit the voice, never the reverse.
 
-## 4. Verification chain (in this order, all mandatory)
+## 4. Voice — Kokoro TTS narration (local, no API key, no quota)
+- fog_2_5d.mp4 itself is SFX-only (captions + a `<name>_mix_voice.sh` for a human take). The 12-minute episodes (PRs #19–#23) are NARRATED with **Kokoro 82M** via `kokoro-js` — already installed at repo-root `node_modules/` together with `onnxruntime-node`. It runs fully offline/locally; the FIRST run only downloads the ONNX model `onnx-community/Kokoro-82M-v1.0-ONNX` (dtype `q8`) from Hugging Face into the node cache (needs network once, ~100 MB). Voice: `bm_george` (British male, the series narrator), `speed 0.95`, native SR 24000 → converted to 44.1 kHz mp3 with ffmpeg-static.
+- How to produce it (copy `filmkit/shorts/polar-ep3/gen-voice-kokoro.js` UNCHANGED into your short's folder):
+  1. Write `<narration>.json` — a JSON array of section strings, one per act/beat (see `polar-ep3/narration.json`). Write full spoken prose, numbers spelled out ("nineteen fourteen"), no stage directions.
+  2. `node gen-voice-kokoro.js` → emits `voice_1.mp3 … voice_N.mp3`. Regenerate single segments: `node gen-voice-kokoro.js 3 4`. Skip existing: `KOKORO_RESUME=1`. Override voice/speed with `KOKORO_VOICE` / `KOKORO_SPEED` env vars. Long text is auto-chunked into ≤600-char sentence groups with 0.4 s gaps.
+- RE-TIME the film from the real audio (copy the `polar-ep3/gen-story.js` pattern): ffprobe each `voice_N.mp3` (`require('@ffprobe-installer/ffprobe').path`, `-show_entries format=duration`), section span = LEAD 0.6 + dur + TAIL 0.5, GAP 1.1 s between sections, OUTRO 6.0 → this defines `DUR` and every `T` boundary; captions split into ≤95-char lines distributed across each section window proportionally to line length. Before the voice files exist the script estimates from a measured pace (0.0588 s/char) so you can layout first, then re-run once the real mp3s land.
+- MUX (copy `polar-ep3/mux4.sh`): background bed `volume=0.55`, each `voice_N.mp3` → `aformat=sample_rates=44100,adelay=<ms>|<ms>` at `(section.t0 + 0.6) * 1000` ms, then `amix=inputs=N+1:duration=first:normalize=0`, `-c:v copy -c:a aac -b:a 192k`. For a single continuous human voice take instead, use the `<name>_mix_voice.sh` that fog.js generates (sidechaincompress ducking, weights 1 : 1.6).
+- Voice QA: every `voice_N.mp3` > 20 KB and ffprobe duration is a sane number (≈ chars × 0.059 s); the muxed final's audio duration ≈ video duration; spot-listen one segment.
+
+## 5. Verification chain (in this order, all mandatory)
 1. `node --check <name>.js`
 2. `node <name>.js check` → must print "layout guard: no overlaps" (this runs claim() on every 3rd frame).
 3. `node <name>.js still deep <one t per shot>` → inspect each PNG with the image-analysis tool (composition, glitches, caption readability). Spot-check `flat` too.
 4. `node <name>.js audio` → open `<name>_voiceover_cues.txt`, sanity-check windows; listen-check via ffprobe duration = DUR.
 5. `node <name>.js video deep` → ffprobe: exact duration, 1920×1080 30 fps h264 yuv420p, aac mono.
-6. Commit code + mp4 (split if needed), push, draft PR (§0).
+6. If narrated: `node gen-voice-kokoro.js` → re-time (`gen-story` pattern, §4) → re-check layout guard (timings changed!) → `node <name>.js video deep` → mux voices → ffprobe the muxed file.
+7. Commit code + mp4 (split if needed), push, draft PR (§0).
 
-## 5. Kit rules that outrank everything (bug history — do not regress)
+## 6. Kit rules that outrank everything (bug history — do not regress)
 **Never rewrite `rig.js`** (canonical copy: `filmkit/shorts/lighthouse-demo/rig.js`; copy per short, never edit). Feet plant via IK — seated poses need correct `hipDrop`. Gait derives from position speed (walk 40–90 px/s, run 120–260; never faster). Torso lean ≤ ~0.25 rad while walking. Arrive, then pose (never move x during lie/sit/kneel poses). Use `-L` mirrored poses to face left. One accent colour per film, reserved. Every scene needs a story-purpose light source that flickers/dies on a beat. Keep the dark grade, vignette, grain. World scale 1.6 px/cm, 175 cm person = 280 px. Full spec: `filmkit/README.md`.
