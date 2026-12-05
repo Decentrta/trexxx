@@ -1,0 +1,8 @@
+.env
+voice_*.mp3
+out/
+qa/
+qa_final/
+*.mp4
+thumbnail.jpg
+kokoro*.log

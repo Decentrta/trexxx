@@ -1,0 +1,126 @@
+module.exports = {
+  title: 'SECOND PASSENGER',
+  duration: 55,
+  fps: 30,
+
+  chars: {
+    hero: {
+      h: 340, pal: 'hero', acc: ['hair', 'coat'], seed: 7,
+      yk: [[0, 880], [48, 880], [48.5, 880], [55, 880]],
+      xk: [[0, 900], [43, 900], [46, 1080], [48, 1080]],
+      kfs: [
+        [0,    'chair', { headTurn: 0.15 }],
+        [4,    'chair', { headTurn: -0.3 }],
+        [8,    'chair', { headTurn: 0.0 }],
+        [13,   'chair', { headTurn: -0.5 }],
+        [19,   'chair', { headTurn: -0.7 }],
+        [25,   'chair', { headTurn: 0.0 }],
+        [31,   'chair', { headTurn: -0.1 }],
+        [37,   'back',  { headTurn: 0.4 }],
+        [40,   'cower', { hipDrop: 20 }],
+        [43,   'chair', { headTurn: 0.1 }],
+        [44,   'stand'],
+        [45,   'walk'],
+        [46.5, 'walk'],
+        [48,   'walk', { headTurn: 0.3 }],
+      ],
+      vis: [[0, 1], [48, 1], [48.3, 0], [55, 0]],
+      sweat: [[0, 0], [19, 0.3], [31, 0.6], [43, 0.9], [47, 0.9]],
+      tremble: [[0, 0], [19, 0.2], [25, 0.5], [37, 0.8], [47, 1.0]],
+    },
+    presence: {
+      h: 250, pal: 'drowned', acc: [], seed: 42,
+      xk: [[0, 1000], [25, 1000], [26, 820], [55, 820]],
+      yk: [[0, 880], [55, 880]],
+      kfs: [
+        [0,    'sit', { headTurn: 0.4 }],
+        [13.5, 'sit', { headTurn: 0.4 }],
+        [25,   'sit', { headTurn: 0.4 }],
+        [26,   'sit', { headTurn: -0.3 }],
+        [55,   'sit', { headTurn: -0.3 }],
+      ],
+      vis: [[0, 0], [13, 0], [13.5, 1], [31, 1], [31.5, 0], [55, 0]],
+      sweat: [[0, 0]],
+      tremble: [[0, 0]],
+    },
+    presence2: {
+      h: 340, pal: 'hero', acc: ['hair', 'coat'], seed: 7,
+      xk: [[0, 900], [55, 900]],
+      yk: [[0, 880], [55, 880]],
+      kfs: [
+        [0,  'chair', { headTurn: 0.5 }],
+        [55, 'chair', { headTurn: 0.5 }],
+      ],
+      vis: [[0, 0], [51.5, 0], [52.0, 1], [55, 1]],
+      sweat: [[0, 0]],
+      tremble: [[0, 0]],
+    },
+  },
+
+  scene: [[0, 0]],
+
+  flags: {
+    mirror_two:    [[0, 1], [3.5, 0], [13, 1], [31, 0], [55, 0]],
+    mirror_one:    [[0, 0], [3.5, 1], [13, 0], [31, 1], [37, 0], [55, 0]],
+    mirror_zero:   [[0, 0], [37, 1], [48, 1], [48.5, 0], [55, 0]],
+    outside:       [[0, 0], [48, 0], [48.1, 1], [55, 1]],
+    passing_light: [[0, 0], [7, 0], [7.1, 1], [8.5, 1], [8.6, 0], [22, 0], [22.1, 1], [24, 1], [24.1, 0], [55, 0]],
+    street_flicker: [[0, 0], [15, 0], [15.1, 1], [16, 1], [16.1, 0], [33, 0], [33.1, 1], [34, 1], [34.1, 0], [55, 0]],
+    door_open:     [[0, 0], [45, 0], [46, 1], [55, 1]],
+  },
+
+  shots: [
+    [0,    900, 520, 2.6],
+    [3.5,  900, 700, 1.35],
+    [8,    950, 700, 1.5],
+    [13,   960, 700, 1.65],
+    [19,   900, 700, 1.15],
+    [25,   860, 720, 1.3],
+    [31,   900, 520, 2.5],
+    [37,   900, 690, 1.55],
+    [43,   900, 730, 1.1],
+    [48,   900, 700, 1.55],
+    [51.5, 900, 690, 1.75],
+  ],
+
+  captions: [
+    [0.5,  'The mirror shows two people in the car.', 3.0],
+    [4,    'Only I\'m in the car.', 3.5, '#d93434'],
+    [8.5,  'I keep driving.', 3.5],
+    [13.5, 'Someone is sitting next to me.', 5, '#d93434'],
+    [19.5, 'They don\'t move. They don\'t blink.', 5],
+    [25.2, 'Now they\'re in the back.', 5, '#d93434'],
+    [31.5, 'I check the mirror. Empty.', 4],
+    [37.2, 'I look back.', 4],
+    [43.2, 'I pull over.', 4],
+    [48.2, 'Nobody in the back.', 3],
+    [51.7, 'I\'m in the driver\'s seat. Doors locked.', 3, '#d93434'],
+  ],
+
+  chapters: [],
+
+  fx: [
+    { type: 'shake', t: 25.5, d: 0.4, amp: 4 },
+    { type: 'glitch', t: 31.5, d: 0.3 },
+    { type: 'shake', t: 44, d: 0.3, amp: 3 },
+  ],
+
+  audio: {
+    beds: {
+      hum: [[0, 0], [3, 0.2], [48, 0.2], [48.5, 0], [55, 0]],
+      pad: [[0, 0.1], [13, 0.3], [25, 0.35], [31, 0.15], [43, 0.4], [55, 0.3]],
+      car_rumble: [[0, 0], [1, 0.6], [48, 0.6], [48.5, 0], [55, 0]],
+      road_whoosh: [[0, 0], [2, 0.5], [43, 0.5], [46, 0.2], [55, 0.2]],
+    },
+    cues: [
+      { t: 4, kind: 'thud' },
+      { t: 13.5, kind: 'sting' },
+      { t: 19, kind: 'ping' },
+      { t: 25.5, kind: 'sting' },
+      { t: 31.5, kind: 'ping' },
+      { t: 37, kind: 'sting' },
+      { t: 44, kind: 'thud' },
+      { t: 51.5, kind: 'sting' },
+    ],
+  },
+};
