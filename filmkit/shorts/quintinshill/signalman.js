@@ -525,8 +525,9 @@ function captions(ctx, t) {
   const c = LINES[act];
   const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
   const gap = nextT - (c.t + c.max);
-  const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
-  const fOut = 0.2;
+  const tight = gap < 0.25;
+  const tEnd = gap <= 5.8 ? Math.min(nextT - (tight ? 0.04 : 0.18), c.t + c.max + 5.6) : c.t + c.max + 1.5;
+  const fOut = tight ? 0.08 : 0.2;
   const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
   const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
@@ -1061,7 +1062,7 @@ function drawTrainW(ctx, L, x, t, col, kind, railOverride, litA) {
   }
 }
 function drawSchedBg(ctx) {
-  ctx.fillStyle = '#0d1220'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = DEEP ? '#0d1220' : '#16203a'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(120,140,180,0.05)';
   for (let i = 0; i < 12; i++) ctx.fillRect(0, i * 96, W, 2);
 }

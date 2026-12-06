@@ -298,7 +298,7 @@ function drawTrainW(ctx, L, x, t, col, kind, railOverride, litA) {
   }
 }
 function drawSchedBg(ctx) {
-  ctx.fillStyle = '#0d1220'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = DEEP ? '#0d1220' : '#16203a'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(120,140,180,0.05)';
   for (let i = 0; i < 12; i++) ctx.fillRect(0, i * 96, W, 2);
 }
