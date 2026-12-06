@@ -62,7 +62,7 @@ const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                   
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .49, .62, .84, 1], [0, .14, .34, .58, .78, 1],
-  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .54, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
+  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .50, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
@@ -79,8 +79,8 @@ function camAt(t) {
   const { sec, shot, f, ft } = shotAt(t);
   const C = (z, x, y) => ({ z, x, y });
   if (sec === 0) {                                                                       // hook: the lever
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(2.05, 2.25, u), lerp(-150, -120, u), lerp(-250, -270, u)); }
-    if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.82, 0.9, u), lerp(-40, 20, u), lerp(-330, -360, u)); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(2.05, 2.25, u), lerp(230, 260, u), lerp(-250, -270, u)); }
+    if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), lerp(-40, 20, u), lerp(-330, -360, u)); }
     if (shot === 2) return C(1.0, 40, -340);
     { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 0.7, u), lerp(60, 240, u), lerp(-350, -430, u)); }
   }
@@ -96,19 +96,19 @@ function camAt(t) {
     { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.12, u), lerp(640, 760, u), lerp(-420, -450, u)); }
   }
   if (sec === 3) {                                                                       // ch2 reminders
-    if (shot === 0) return C(1.15, -180, -430);
-    if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.9, 2.05, u), lerp(-160, -130, u), lerp(-270, -290, u)); }
+    if (shot === 0) return C(1.15, 60, -430);
+    if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(2.0, 2.1, u), lerp(280, 310, u), lerp(-290, -300, u)); }
     if (shot === 2) return C(1.0, 960, -540);
     if (shot === 3) return C(1.0, -260, -430);
     return C(0.92, 240, -460);
   }
   if (sec === 4) {                                                                       // ch3 arrangement
-    if (shot === 0 || shot === 1) return C(0.85, -60, -400);
+    if (shot === 0 || shot === 1) return C(1.0, 300, -430);
     if (shot >= 4) return C(1.02, -240, -435);
     return C(1.0, 960, -540);
   }
   if (sec === 5) {                                                                       // ch4 the morning
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.5, 0.54, u), lerp(200, 260, u), cy0(0.5) - 140); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.22, 0.26, u), lerp(200, 260, u), cy0(0.22) - 140); }
     if (shot === 4) return C(1.0, -20, -430);
     if (shot === 6) return C(1.55, -240, -310);
     return C(1.0, 960, -540);
@@ -116,6 +116,7 @@ function camAt(t) {
   if (sec === 6) {                                                                       // ch5 seven minutes
     if (shot === 0) return C(0.95, -120, -420);
     if (shot === 1 || shot === 2) return C(1.05, -240, -440);
+    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.52, 0.58, u), lerp(150, 250, u), cy0(0.52) - 140); }
     return C(1.0, 960, -540);
   }
   if (sec === 7) return C(1.0, 960, -540);                                               // ch6 numbers (screen-space)

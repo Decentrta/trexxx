@@ -119,7 +119,7 @@ function dim2(ctx, x1, y1, x2, y2, txt) {
   c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(X(-140), Yw(170), 560 * sx, 80 * sx * 0.9);
   c.lineWidth = 2; c.fillStyle = INK;
   for (const lx of [-100, -20, 60, 140, 220, 300, 380]) { c.beginPath(); c.moveTo(X(lx), Yw(170)); c.lineTo(X(lx), Yw(170) - 24); c.stroke(); }
-  c.font = '28px DejaVu'; c.fillStyle = INK; c.fillText('LEVER FRAME (7 levers)', X(140), Yw(170) - 40);
+  c.font = '28px DejaVu'; c.fillStyle = INK; c.fillText('LEVER FRAME', X(140), Yw(170) - 40);
 
   // register desk (left)
   c.fillStyle = '#8a6a44'; c.fillRect(X(-300), Yw(420), 320 * sx, 100 * sx * 0.9);
