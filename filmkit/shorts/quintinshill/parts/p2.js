@@ -38,7 +38,7 @@ function kpos(t) {
   }
   if (sec === 1) {                                                                       // what the job looks like — dawn exterior, then schematic
     if (shot === 0) { const u = ramp(f, 0.15, 0.75); return { x: lerp(1150, 780, u), y: 0, vis: 1 }; }
-    if (shot === 1) return { x: 660, y: 0, vis: 1 };
+    if (shot === 1) return { x: 780, y: 0, vis: 1 };
     return { x: 660, y: 0, vis: 0 };
   }
   if (sec === 2) {                                                                       // ch1: bells

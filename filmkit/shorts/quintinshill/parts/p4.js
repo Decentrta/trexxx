@@ -187,11 +187,21 @@ function drawBoxExt(ctx, cam, t) {
   ctx.fillStyle = '#2c2620'; ctx.fillRect(S(BOXE_DOOR.x), Y(BOXE_DOOR.y), BOXE_DOOR.w * z, BOXE_DOOR.h * z);
   ctx.fillStyle = '#3a2f24'; ctx.fillRect(S(BOXE_DOOR.x + 8), Y(BOXE_DOOR.y + 8), (BOXE_DOOR.w - 16) * z, (BOXE_DOOR.h - 16) * z);
   ctx.fillStyle = '#5c4a34'; ctx.fillRect(S(330), Y(-180), 150 * z, 14 * z);
-  ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 6 * z;
-  for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(S(480 + i * 21), Y(-180)); ctx.lineTo(S(480 + (i + 1) * 21), Y(-180 + (i + 1) * 22.5)); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(S(480), Y(-180)); ctx.lineTo(S(648), Y(0)); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(S(480), Y(-300)); ctx.lineTo(S(660), Y(-110)); ctx.stroke();
-  for (let i = 0; i <= 8; i += 2) { ctx.beginPath(); ctx.moveTo(S(480 + i * 21), Y(-300 + i * 15)); ctx.lineTo(S(480 + i * 21), Y(-180 + i * 22.5)); ctx.stroke(); }
+  ctx.fillStyle = '#4a3a28'; ctx.fillRect(S(338), Y(-180), 12 * z, 180 * z); ctx.fillRect(S(462), Y(-180), 12 * z, 180 * z);
+  ctx.strokeStyle = '#3e2e1e'; ctx.lineWidth = 3 * z;
+  ctx.strokeRect(S(330), Y(-180), 150 * z, 14 * z);
+  ctx.fillStyle = '#6a4e34';
+  ctx.beginPath(); ctx.moveTo(S(484), Y(-168)); ctx.lineTo(S(682), Y(-12)); ctx.lineTo(S(682), Y(0)); ctx.lineTo(S(484), Y(-144)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#3e2e1e'; ctx.lineWidth = 3 * z; ctx.stroke();
+  for (let k = 0; k < 3; k++) {
+    const ty = -180 + (k + 1) * 60, x0 = 480 + k * 70, x1 = 480 + (k + 1) * 70 + 14;
+    ctx.fillStyle = '#6a4e34'; ctx.fillRect(S(x0), Y(-180 + k * 60), 12 * z, 60 * z);
+    ctx.fillStyle = '#96744e'; ctx.fillRect(S(x0 - 6), Y(ty), (x1 - x0 + 6) * z, 16 * z);
+    ctx.fillStyle = '#b08a5e'; ctx.fillRect(S(x0 - 6), Y(ty), (x1 - x0 + 6) * z, 4 * z);
+    ctx.strokeStyle = '#3e2e1e'; ctx.lineWidth = 2.5 * z; ctx.strokeRect(S(x0 - 6), Y(ty), (x1 - x0 + 6) * z, 16 * z);
+    ctx.strokeStyle = 'rgba(62,46,30,0.5)'; ctx.lineWidth = 2 * z;
+    ctx.beginPath(); ctx.moveTo(S(x0 + 14), Y(ty) + 9 * z); ctx.lineTo(S(x1 - 18), Y(ty) + 9 * z); ctx.stroke();
+  }
   ctx.fillStyle = '#3e4652';
   ctx.beginPath(); ctx.moveTo(S(BOXE.x0 - 30), bodyY); ctx.lineTo(S(30), Y(-(BOXE.baseH + BOXE.bodyH + BOXE.roofH))); ctx.lineTo(S(BOXE.x1 + 30), bodyY); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#2e3540'; ctx.lineWidth = 4 * z; ctx.beginPath(); ctx.moveTo(S(BOXE.x0 - 30), bodyY); ctx.lineTo(S(30), Y(-(BOXE.baseH + BOXE.bodyH + BOXE.roofH))); ctx.lineTo(S(BOXE.x1 + 30), bodyY); ctx.stroke();
@@ -623,7 +633,7 @@ function drawSc0(ctx, cam, t) {
 }
 function drawSc1(ctx, cam, t) {
   const { shot } = shotAt(t);
-  if (shot <= 1) { drawBoxExt(ctx, cam, t); const L = layer(cam, 1); if (shot === 0 || shot === 1) fig(ctx, L, kpos(t).x, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); }
+  if (shot <= 1) { drawBoxExt(ctx, cam, t); if (shot === 0 || shot === 1) { const L = layer(cam, 1), sp = kspeed(t); figure(ctx, L, kpos(t).x, 0, keeperPal(t), keeperPose(t), keeperFace(t), t, { f: clamp(1.043 / Math.max(0.4, L.zl), 0.5, 2.2), speed: Math.abs(sp), vx: sp, gaitPh: gaitPhAt(GP, t) }); } }
   else drawSchematic(ctx, t, shot === 2 ? 'map' : 'why');
 }
 function drawSc2(ctx, cam, t) {
