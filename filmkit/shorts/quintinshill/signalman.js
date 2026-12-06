@@ -244,7 +244,7 @@ function camAt(t) {
   }
   if (sec === 4) {                                                                       // ch3 arrangement
     if (shot === 0 || shot === 1) return C(0.85, -60, -400);
-    if (shot === 4 || shot === 5) return C(1.02, -240, -435);
+    if (shot >= 4) return C(1.02, -240, -435);
     return C(1.0, 960, -540);
   }
   if (sec === 5) {                                                                       // ch4 the morning
@@ -523,8 +523,10 @@ function captions(ctx, t) {
   for (let i = 0; i < LINES.length; i++) { if (t >= LINES[i].t) act = i; else break; }
   if (act < 0) return;
   const c = LINES[act];
-  const tEnd = Math.min(act + 1 < LINES.length ? LINES[act + 1].t : c.t + c.max, c.t + c.max + 1.2);
-  const a = clamp(Math.min((t - c.t) / 0.2, (tEnd - 0.2 - t) / 0.2, 1), 0, 1); if (a <= 0) return;
+  const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
+  const tEnd = Math.min(nextT, c.t + c.max + 1.2);
+  const fOut = nextT - (c.t + c.max) < 0.4 ? 0.08 : 0.2;
+  const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
   const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
   ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
@@ -581,10 +583,10 @@ const CARDS = [
   { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
   { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
   { sec: 5, cue: 9, kind: 'small', txt: 'ABOUT 6:30 AM \u00b7 TINSLEY ARRIVES' },
-  { sec: 5, cue: 13, span: 2, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
   { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
   { sec: 6, cue: 6, span: 3, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
-  { sec: 6, cue: 13, span: 2, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 6, cue: 10, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
   { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
   { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
   { sec: 7, cue: 2, span: 3, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
@@ -678,6 +680,7 @@ function drawQTimer(ctx, f, t) {
 }
 function drawTitleCard(ctx, t) {
   const a = bump(t, TT0, TT1, 0.18); if (a < 0.02) return;
+  ctx.fillStyle = 'rgba(4,6,14,' + (0.55 * a).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
   ctx.font = 'bold 84px CapFont';
   const ls = wrap(ctx, 'WHAT DID A RAILWAY SIGNALMAN ACTUALLY DO ALL DAY?', 1500);
   const y0 = 430;
@@ -698,9 +701,10 @@ function drawColdOpen(ctx, t) {
 function overlays(ctx, t) {
   if (t < 1.2) return;
   const sec = sceneAt(t);
-  drawTitleCard(ctx, t);
   const ca = t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
-  if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), CLOCK_LBL[sec], ca, t);
+  const clbl = sec === 8 && t >= cueT(8, 15, 0) - 0.3 ? 'DEC 1916' : CLOCK_LBL[sec];
+  if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), clbl, ca, t);
+  drawTitleCard(ctx, t);
   for (const c of CARDS) {
     if (c.sec !== sec) continue;
     const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue + (c.span ? c.span - 1 : 0)), a = bump(t, t0, t1, Math.min(0.2, (t1 - t0) * 0.3));
@@ -1020,13 +1024,13 @@ function drawSchematic(ctx, t, mode) {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
       const tx = lerp(1820, 760, ramp(f, 0.1, 0.45));
-      schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL \u2014 ABOUT 6:30', t);
-      label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5), t, 'center');
+      schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL', t);
+      label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5) * bump(t, cueT(5, 9, 0), cueEnd(5, 9), 0.2), t, 'center');
     } else {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
       const ex = lerp(-500, 2300, ramp(f, 0.05, 0.85));
-      schTrain(ctx, ex, 420, 380, '#3a4a6a', 'THE 6:38 EXPRESS', t, 0.95);
+      schTrain(ctx, ex, 420, 380, '#3a4a6a', t >= cueT(5, 13, 0) ? 'THE 6:38 EXPRESS' : 'UP EXPRESS', t, 0.95);
       ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - ramp(f, 0.85, 0.95))})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(960, 460); ctx.lineTo(960, 180); ctx.stroke();
       label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', 1, t, 'center');
@@ -1130,10 +1134,9 @@ function drawCount(ctx, t, f, col) {
 }
 function drawPlaque(ctx, t, f) {
   drawSchedBg(ctx);
-  ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 360, 600, 380);
-  ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 380, 560, 340);
-  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
-  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, '#f4ecd8', ramp(f, 0.3, 0.45), t, 'center');
+  ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 420, 600, 320);
+  ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 440, 560, 280);
+  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 290, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
@@ -1268,7 +1271,14 @@ function drawSc7(ctx, cam, t, st) {
 function drawSc8(ctx, cam, t, st) {
   const { shot, f } = shotAt(t);
   if (shot === 0 || shot === 1) drawChairs(ctx, t);
-  else if (shot === 2 || shot === 3) drawTrackCircuit(ctx, t, f);
+  else if (shot === 2 || shot === 3) {
+    if (t >= cueT(8, 12, 0) - 0.25 && t <= cueEnd(8, 13) + 0.1) {
+      ctx.fillStyle = '#0c101c'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1a2233'; ctx.fillRect(0, 700, W, 60);
+      ctx.strokeStyle = '#3a4356'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 722); ctx.lineTo(W, 722); ctx.moveTo(0, 740); ctx.lineTo(W, 740); ctx.stroke();
+    } else drawTrackCircuit(ctx, t, f);
+  }
   else if (shot === 4) drawPages(ctx, t, f);
   else drawGates(ctx, t, f);
 }

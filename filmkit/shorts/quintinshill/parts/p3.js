@@ -21,10 +21,10 @@ const CARDS = [
   { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
   { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
   { sec: 5, cue: 9, kind: 'small', txt: 'ABOUT 6:30 AM \u00b7 TINSLEY ARRIVES' },
-  { sec: 5, cue: 13, span: 2, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
   { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
   { sec: 6, cue: 6, span: 3, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
-  { sec: 6, cue: 13, span: 2, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 6, cue: 10, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
   { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
   { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
   { sec: 7, cue: 2, span: 3, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
@@ -57,6 +57,7 @@ function clockMin(t) {
 // @@OVERLAYS@@
 function drawTitleCard(ctx, t) {
   const a = bump(t, TT0, TT1, 0.18); if (a < 0.02) return;
+  ctx.fillStyle = 'rgba(4,6,14,' + (0.55 * a).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
   ctx.font = 'bold 84px CapFont';
   const ls = wrap(ctx, 'WHAT DID A RAILWAY SIGNALMAN ACTUALLY DO ALL DAY?', 1500);
   const y0 = 430;
@@ -77,9 +78,10 @@ function drawColdOpen(ctx, t) {
 function overlays(ctx, t) {
   if (t < 1.2) return;
   const sec = sceneAt(t);
-  drawTitleCard(ctx, t);
   const ca = t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
-  if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), CLOCK_LBL[sec], ca, t);
+  const clbl = sec === 8 && t >= cueT(8, 15, 0) - 0.3 ? 'DEC 1916' : CLOCK_LBL[sec];
+  if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), clbl, ca, t);
+  drawTitleCard(ctx, t);
   for (const c of CARDS) {
     if (c.sec !== sec) continue;
     const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue + (c.span ? c.span - 1 : 0)), a = bump(t, t0, t1, Math.min(0.2, (t1 - t0) * 0.3));

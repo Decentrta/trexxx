@@ -267,13 +267,13 @@ function drawSchematic(ctx, t, mode) {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
       const tx = lerp(1820, 760, ramp(f, 0.1, 0.45));
-      schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL \u2014 ABOUT 6:30', t);
-      label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5), t, 'center');
+      schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL', t);
+      label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5) * bump(t, cueT(5, 9, 0), cueEnd(5, 9), 0.2), t, 'center');
     } else {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
       const ex = lerp(-500, 2300, ramp(f, 0.05, 0.85));
-      schTrain(ctx, ex, 420, 380, '#3a4a6a', 'THE 6:38 EXPRESS', t, 0.95);
+      schTrain(ctx, ex, 420, 380, '#3a4a6a', t >= cueT(5, 13, 0) ? 'THE 6:38 EXPRESS' : 'UP EXPRESS', t, 0.95);
       ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - ramp(f, 0.85, 0.95))})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(960, 460); ctx.lineTo(960, 180); ctx.stroke();
       label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', 1, t, 'center');
@@ -377,10 +377,9 @@ function drawCount(ctx, t, f, col) {
 }
 function drawPlaque(ctx, t, f) {
   drawSchedBg(ctx);
-  ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 360, 600, 380);
-  ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 380, 560, 340);
-  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
-  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, '#f4ecd8', ramp(f, 0.3, 0.45), t, 'center');
+  ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 420, 600, 320);
+  ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 440, 560, 280);
+  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 290, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
@@ -515,7 +514,14 @@ function drawSc7(ctx, cam, t, st) {
 function drawSc8(ctx, cam, t, st) {
   const { shot, f } = shotAt(t);
   if (shot === 0 || shot === 1) drawChairs(ctx, t);
-  else if (shot === 2 || shot === 3) drawTrackCircuit(ctx, t, f);
+  else if (shot === 2 || shot === 3) {
+    if (t >= cueT(8, 12, 0) - 0.25 && t <= cueEnd(8, 13) + 0.1) {
+      ctx.fillStyle = '#0c101c'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1a2233'; ctx.fillRect(0, 700, W, 60);
+      ctx.strokeStyle = '#3a4356'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(0, 722); ctx.lineTo(W, 722); ctx.moveTo(0, 740); ctx.lineTo(W, 740); ctx.stroke();
+    } else drawTrackCircuit(ctx, t, f);
+  }
   else if (shot === 4) drawPages(ctx, t, f);
   else drawGates(ctx, t, f);
 }

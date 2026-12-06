@@ -104,7 +104,7 @@ function camAt(t) {
   }
   if (sec === 4) {                                                                       // ch3 arrangement
     if (shot === 0 || shot === 1) return C(0.85, -60, -400);
-    if (shot === 4 || shot === 5) return C(1.02, -240, -435);
+    if (shot >= 4) return C(1.02, -240, -435);
     return C(1.0, 960, -540);
   }
   if (sec === 5) {                                                                       // ch4 the morning

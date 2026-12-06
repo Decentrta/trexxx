@@ -142,8 +142,10 @@ s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
   for (let i = 0; i < LINES.length; i++) { if (t >= LINES[i].t) act = i; else break; }
   if (act < 0) return;
   const c = LINES[act];
-  const tEnd = Math.min(act + 1 < LINES.length ? LINES[act + 1].t : c.t + c.max, c.t + c.max + 1.2);
-  const a = clamp(Math.min((t - c.t) / 0.2, (tEnd - 0.2 - t) / 0.2, 1), 0, 1); if (a <= 0) return;
+  const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
+  const tEnd = Math.min(nextT, c.t + c.max + 1.2);
+  const fOut = nextT - (c.t + c.max) < 0.4 ? 0.08 : 0.2;
+  const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
   const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
   ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
