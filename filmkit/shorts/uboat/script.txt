@@ -7,8 +7,9 @@ HARD RULES (same as episodes 1–2)
 - Figures 25–35% of frame height; text ≥30 px at 1080p; caption zone y > 872; cards never over figures.
 - One card at a time, starting on the first word of its own sentence. Only the texts in the table below.
 - Fades ≤0.2 s; no dead frame >~1.5 s.
-- Sensitive topic: the U-110 deaths are carried by a cut to black with captions only — no imagery, no
-  count-ups, no stamps on the numbers of the lost. The 700 / 30,000 numbers are static and sober.
+- Sensitive topic: the U-110 deaths are carried by a somber chart-table scene (map + still life) with
+  captions only — no figures, no imagery of loss, no count-ups, no stamps on the numbers of the lost.
+  The 700 / 30,000 numbers are static and sober. No black or empty stretch longer than 3 s.
 
 STRUCTURE (10 sections; sec = section index used in code)
 sec0 HOOK — the radio room at night; the 20-seconds-vs-1-minute gap; title card on "Stay for one patrol".
@@ -44,7 +45,7 @@ sec  cue  span  kind    text                                            sub / sr
 2    7    1     num     ON THE SURFACE                                  TO RECEIVE ON HIGH FREQUENCY
 2    8    2     small   SUBMERGED · THE LOW-FREQUENCY LOOP
 2    13   1     small   A DIARY FOUND ON U-505
-2    14   1     quote   "In the radio room it never gets below thirty-eight degrees Celsius."   DIARY FOUND ON U-505
+2    14   1     quote   "In the radio room it never gets below 38° C [100° F]."   U-505 DIARY, 1944 (TRANSLATION)
 3    0    2     num     THE SHORT SIGNAL BOOK                           COMMON PHRASES → SHORT CODE
 3    2    1     num     ABOUT 25 CHARACTERS                             A TYPICAL REPORT
 3    4    3     num     ENIGMA                                          SCRAMBLED THE RESULT
@@ -65,11 +66,11 @@ sec  cue  span  kind    text                                            sub / sr
 5    9    3     num     UNDER HALF A SECOND                             A WHOLE MESSAGE, BY MACHINE
 5    12   1     small   EVERY TRANSMISSION WAS A RISK
 6    0    3     num     9 MAY 1941                                      U-110 · CONVOY OB 318
-6    2    2     small   THE BOAT WAS BOARDED
-6    8    2     num     ENIGMA + SHORT SIGNAL BOOK                      TAKEN FROM U-110
+6    2    1     small   THE BOAT WAS BOARDED
+6    3    1     num     ENIGMA + SHORT SIGNAL BOOK                      TAKEN FROM U-110
 6    10   3     num     SHARK                                           FOUR-ROTOR KEY · FEBRUARY 1942
 6    12   2     small   BLACKED OUT UNTIL 30 OCTOBER
-6    14   4     num     4 JUNE 1944                                     U-505 CAPTURED · ROTORS, CODEBOOKS, RADIO GEAR
+6    16   2     num     4 JUNE 1944                                     U-505 CAPTURED · ROTORS, CODEBOOKS, RADIO GEAR
 7    0    2     num     57 U-BOATS                                      AT THE START · AT LEAST 300 WANTED
 7    2    1     num     ABOUT 700 LOST                                  WITH ABOUT 30,000 CREWMEN · ONE ESTIMATE
 8    0    2     num     HIRSCHFELD · U-109                              SENIOR TELEGRAPHIST
@@ -78,13 +79,30 @@ sec  cue  span  kind    text                                            sub / sr
 8    7    1     quote   "We have already gone three evenings without sausage."                  DIARY FOUND ON U-505
 8    8    2     small   A REPAIRED RECEIVER · A CAKE IN TIN CANS
 8    10   1     quote   "I'm not really in the mood to write anything."                         DIARY FOUND ON U-505
-8    11   2     num     LAST ENTRY · 4 JUNE 1944                        THE DAY THE BOAT WAS CAPTURED
+8    11   1     num     LAST ENTRY · 4 JUNE 1944
+8    12   1     small   THE DAY THE BOAT WAS CAPTURED
 9    0    3     small   LISTEN · CHECK THE NUMBERS · SEND · WAIT
 9    4    2     num     HIDDEN BY THE SEA                               GIVEN AWAY BY THE AIR
 
-NO CARD DURING THE BLACK WINDOW (sec6 cues 4–7): "According to one account, Lemp tried to swim back
+NO CARD DURING THE U-110 SECTION (sec6 cues 4–7): "According to one account, Lemp tried to swim back
 to destroy the secret material, / and was never seen again. / Fifteen men were killed. / Thirty-two
-were captured." Captions only, on black, with a deliberate 1.2 s silence before "Fifteen men were killed."
+were captured." Captions continue over a somber chart-table scene (below); a deliberate 1.2 s silence
+before "Fifteen men were killed." No figures, no imagery of loss, no count-ups; nothing on black.
+
+U-110 CHART-TABLE SCENE (sec6 cues 4–7) — map + still life, sober:
+- Dark navy Atlantic chart: faint grid, dashed convoy lane OB 318, a small marked position.
+- Still life on the chart table: a U-boat cap, binoculars, a folded signal form. Nothing else.
+
+OUTSIDE-THE-BOAT SHOTS (no combat, no attacks, no sinking; calm sea and sky only):
+- sec0 shot0 — open sea at dusk from deck level: the conning tower silhouette against the sky.
+- sec0 shot1 — forward torpedo room: four bow tubes, racks, hull frames (interior of the boat).
+- sec0 shot2 — control room pass-through: helm wheel, periscope well, depth gauges, then the radio room.
+- sec2 shot0 — surfaced: the boat on a swell, aerials and the loop antenna against the sky.
+- sec9 shot1 — empty sea horizon (the 'hidden by the sea' beat), no boat, no text but the card.
+
+CAPTION SPLITS (max 2 lines; manual breaks at these two cues)
+- sec0 cue6: break before "learned to send as few as possible."
+- sec6 cue17: break before "and communications equipment."
 
 TITLE CARD (on sec0 cue "Stay for one patrol,")
 WHAT DID A U-BOAT RADIO OPERATOR ACTUALLY DO ALL DAY?
@@ -95,8 +113,8 @@ HIDDEN BY THE SEA, / GIVEN AWAY BY THE AIR   (60 px, two lines)
 MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS   (44 px)
 SUBSCRIBE   (54 px)
 BASED ON PUBLISHED ACCOUNTS AND SURVIVING RECORDS   (30 px)
-SOURCES: U-505 CAPTURED RADIO PAPERS · DIARIES OF U-109 AND U-505 · PUBLISHED ACCOUNTS   (30 px)
-NO IMPACT, FIRE OR INJURIES ARE SHOWN   (30 px)
+SOURCES: US NAVY HISTORY AND HERITAGE COMMAND · U-BOAT ARCHIVE · WIKIPEDIA   (30 px)
+NO FIGHTING OR CASUALTIES ARE SHOWN   (30 px)
 
 FACT STATUS
 CONFIRMED — ~20 s to send a short signal; older DF ~1 min; huff-duff near-instant bearing on escorts;

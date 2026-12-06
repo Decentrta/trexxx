@@ -34,6 +34,10 @@ function splitCues(text, maxW = 14) {
 const CUES = NARR.map(t => splitCues(t));
 const cueFind = (sec, re) => { const i = CUES[sec].findIndex(c => re.test(c)); if (i < 0) throw new Error('cue not found in sec ' + sec + ': ' + re); return i; };
 const EXTRA = { ['6:' + cueFind(6, /^Fifteen men were killed\.$/)]: 1.2 };              // one deliberate silence before the U-110 dead
+const BR = {                                                                            // manual caption line breaks (max 2 lines)
+  ['0:' + cueFind(0, /^and I'll show you/)]: ['and I\'ll show you how a man whose job was to send messages', 'learned to send as few as possible.'],
+  ['6:' + cueFind(6, /^and with it an Enigma/)]: ['and with it an Enigma machine with up-to-date rotors, codebooks,', 'and communications equipment.'],
+};
 function makeLines(i) {
   const cues = CUES[i];
   const norm = s => s.replace(/\s+/g, ' ').trim();
@@ -46,7 +50,7 @@ function makeLines(i) {
     const st = t0 + cum;
     cum += durs[k] + (k + 1 < cues.length ? ICGAP : 0);
     const en = k + 1 < cues.length ? t0 + cum - ICGAP + 0.24 : t0 + cum + 0.4;
-    out.push({ t: st, max: Math.max(1.2, en - st), txt: cues[k], hot: /more forgotten jobs|subscribe/i.test(cues[k]) ? 1 : 0 });
+    out.push({ t: st, max: Math.max(1.2, en - st), txt: cues[k], br: BR[i + ':' + k] || null, hot: /more forgotten jobs|subscribe/i.test(cues[k]) ? 1 : 0 });
   }
   return out;
 }
@@ -62,7 +66,7 @@ const BLACK_T = cueT(6, cueFind(6, /^According to one account/), 0);            
 const BLACK_END = (() => { const g = G(6, cueFind(6, /^Thirty-two were captured\.$/)); return LINES[g].t + LINES[g].max + 0.9; })();
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T && t < BLACK_END;
 // ── shots (fractions of each section window) ──
-const SHOTF = [[0, .26, .60, .86, 1], [0, .14, .82, 1], [0, .16, .34, .48, .62, 1], [0, .30, .48, .68, 1],
+const SHOTF = [[0, .13, .30, .48, .68, 1], [0, .14, .82, 1], [0, .16, .34, .48, .62, 1], [0, .30, .48, .68, 1],
   [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .38, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
   [0, .55, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
 function shotAt(t) {
@@ -78,10 +82,11 @@ function shotAt(t) {
 function camAt(t) {
   const { sec, shot, f } = shotAt(t);
   const C = (z, x, y) => ({ z, x, y });
-  if (sec === 0) {                                                                       // hook: the radio room, the gap, back to the room
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), lerp(240, 300, u), lerp(-400, -430, u)); }
-    if (shot === 1) return C(1.0, 960, -540);
-    if (shot === 2) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.15, 1.25, u), lerp(160, 120, u), lerp(-410, -425, u)); }
+  if (sec === 0) {                                                                       // hook: outside, through the boat, into the radio room
+    if (shot === 0) return C(1.0, 960, -540);                                            // open sea / conning tower (screen-space drift)
+    if (shot === 1) return C(1.0, 960, -540);                                            // torpedo room (screen-space)
+    if (shot === 2) return C(1.0, 960, -540);                                            // control room pass-through (screen-space)
+    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.15, 1.25, u), lerp(160, 120, u), lerp(-410, -425, u)); }
     { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), lerp(320, 260, u), lerp(-420, -450, u)); }
   }
   if (sec === 1) return C(1.0, 960, -540);                                               // questions (screen-space)

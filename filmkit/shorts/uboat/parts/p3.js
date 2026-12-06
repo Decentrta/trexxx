@@ -13,7 +13,7 @@ const CARDS = [
   { sec: 2, cue: 7, kind: 'num', main: () => 'ON THE SURFACE', sub: 'TO RECEIVE ON HIGH FREQUENCY', col: ORG },
   { sec: 2, cue: 8, span: 2, kind: 'small', txt: 'SUBMERGED \u00b7 THE LOW-FREQUENCY LOOP' },
   { sec: 2, cue: 13, kind: 'small', txt: 'A DIARY FOUND ON U-505' },
-  { sec: 2, cue: 14, kind: 'quote', txt: '"In the radio room it never gets below thirty-eight degrees Celsius."', src: 'DIARY FOUND ON U-505' },
+  { sec: 2, cue: 14, kind: 'quote', txt: '"In the radio room it never gets below 38\u00b0 C [100\u00b0 F]."', src: 'U-505 DIARY, 1944 (TRANSLATION)' },
   { sec: 3, cue: 0, span: 2, kind: 'num', main: () => 'THE SHORT SIGNAL BOOK', sub: 'COMMON PHRASES \u2192 SHORT CODE', col: ORG },
   { sec: 3, cue: 2, kind: 'num', main: () => 'ABOUT 25 CHARACTERS', sub: 'A TYPICAL REPORT', col: '#ffffff' },
   { sec: 3, cue: 4, span: 3, kind: 'num', main: () => 'ENIGMA', sub: 'SCRAMBLED THE RESULT', col: ORG },
@@ -34,11 +34,11 @@ const CARDS = [
   { sec: 5, cue: 9, span: 3, kind: 'num', main: () => 'UNDER HALF A SECOND', sub: 'A WHOLE MESSAGE, BY MACHINE', col: '#ffffff' },
   { sec: 5, cue: 12, kind: 'small', txt: 'EVERY TRANSMISSION WAS A RISK' },
   { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '9 MAY 1941', sub: 'U-110 \u00b7 CONVOY OB 318', col: ORG },
-  { sec: 6, cue: 2, span: 2, kind: 'small', txt: 'THE BOAT WAS BOARDED' },
-  { sec: 6, cue: 8, span: 2, kind: 'num', main: () => 'ENIGMA + SHORT SIGNAL BOOK', sub: 'TAKEN FROM U-110', col: '#ffffff' },
+  { sec: 6, cue: 2, kind: 'small', txt: 'THE BOAT WAS BOARDED' },
+  { sec: 6, cue: 3, kind: 'num', main: () => 'ENIGMA + SHORT SIGNAL BOOK', sub: 'TAKEN FROM U-110', col: '#ffffff' },
   { sec: 6, cue: 10, span: 3, kind: 'num', main: () => 'SHARK', sub: 'FOUR-ROTOR KEY \u00b7 FEBRUARY 1942', col: ORG },
   { sec: 6, cue: 12, span: 2, kind: 'small', txt: 'BLACKED OUT UNTIL 30 OCTOBER' },
-  { sec: 6, cue: 14, span: 4, kind: 'num', main: () => '4 JUNE 1944', sub: 'U-505 CAPTURED \u00b7 ROTORS, CODEBOOKS, RADIO GEAR', col: ORG },
+  { sec: 6, cue: 16, span: 2, kind: 'num', main: () => '4 JUNE 1944', sub: 'U-505 CAPTURED \u00b7 ROTORS, CODEBOOKS, RADIO GEAR', col: ORG },
   { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '57 U-BOATS', sub: 'AT THE START \u00b7 AT LEAST 300 WANTED', col: '#ffffff' },
   { sec: 7, cue: 2, kind: 'num', main: () => 'ABOUT 700 LOST', sub: 'WITH ABOUT 30,000 CREWMEN \u00b7 ONE ESTIMATE', col: '#ffffff' },
   { sec: 8, cue: 0, span: 2, kind: 'num', main: () => 'HIRSCHFELD \u00b7 U-109', sub: 'SENIOR TELEGRAPHIST', col: ORG },
@@ -47,7 +47,8 @@ const CARDS = [
   { sec: 8, cue: 7, kind: 'quote', txt: '"We have already gone three evenings without sausage."', src: 'DIARY FOUND ON U-505' },
   { sec: 8, cue: 8, span: 2, kind: 'small', txt: 'A REPAIRED RECEIVER \u00b7 A CAKE IN TIN CANS' },
   { sec: 8, cue: 10, kind: 'quote', txt: '"I\u2019m not really in the mood to write anything."', src: 'DIARY FOUND ON U-505' },
-  { sec: 8, cue: 11, span: 2, kind: 'num', main: () => 'LAST ENTRY \u00b7 4 JUNE 1944', sub: 'THE DAY THE BOAT WAS CAPTURED', col: '#ffffff' },
+  { sec: 8, cue: 11, kind: 'num', main: () => 'LAST ENTRY \u00b7 4 JUNE 1944', col: '#ffffff' },
+  { sec: 8, cue: 12, kind: 'small', txt: 'THE DAY THE BOAT WAS CAPTURED' },
   { sec: 9, cue: 0, span: 3, kind: 'small', txt: 'LISTEN \u00b7 CHECK THE NUMBERS \u00b7 SEND \u00b7 WAIT' },
   { sec: 9, cue: 4, span: 2, kind: 'num', main: () => 'HIDDEN BY THE SEA', sub: 'GIVEN AWAY BY THE AIR', col: ORG },
 ];
@@ -123,6 +124,6 @@ function drawEndCardText(ctx, t) {
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 186, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 262, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
   outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS AND SURVIVING RECORDS', W / 2, y0 + 322, 30, PALE, 'center', a);
-  outlined(ctx, 'SOURCES: U-505 CAPTURED RADIO PAPERS \u00b7 DIARIES OF U-109 AND U-505 \u00b7 PUBLISHED ACCOUNTS', W / 2, y0 + 356, 30, PALE, 'center', a);
-  outlined(ctx, 'NO IMPACT, FIRE OR INJURIES ARE SHOWN', W / 2, y0 + 402, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: US NAVY HISTORY AND HERITAGE COMMAND \u00b7 U-BOAT ARCHIVE \u00b7 WIKIPEDIA', W / 2, y0 + 356, 30, PALE, 'center', a);
+  outlined(ctx, 'NO FIGHTING OR CASUALTIES ARE SHOWN', W / 2, y0 + 402, 30, PALE, 'center', a);
 }
