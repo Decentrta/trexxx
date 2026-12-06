@@ -202,7 +202,7 @@ const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                   
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .44, .62, .84, 1], [0, .14, .34, .58, .78, 1],
-  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .72, .81, 1], [0, .13, .25, .37, .50, .68, .88, 1],
+  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .72, .88, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
@@ -249,8 +249,8 @@ function camAt(t) {
   }
   if (sec === 5) {                                                                       // ch4 the morning
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.22, 0.26, u), lerp(200, 260, u), cy0(0.22) - 140); }
-    if (shot === 4) return C(0.95, -70, -354);
-    if (shot === 6) return C(1.55, -240, -310);
+    if (shot === 4 || shot === 5) return C(0.95, -70, -354);
+    if (shot === 6) return C(1.0, 960, -540);
     return C(1.0, 960, -540);
   }
   if (sec === 6) {                                                                       // ch5 seven minutes
@@ -1098,7 +1098,7 @@ function drawSchematic(ctx, t, mode) {
       ctx.beginPath(); ctx.moveTo(300, 470); ctx.lineTo(430, 300); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(1490, 470); ctx.lineTo(1620, 300); ctx.stroke();
       schBox(ctx, 960, 640, t);
-      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 5, 0), cueEnd(1, 6), 0.2), t, 'center');
+      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 5, 0), cueT(1, 8, 0), 0.2), t, 'center');
       label(ctx, 'schl6', 'GLASGOW \u2194 CARLISLE, NEAR GRETNA', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 6, 0), cueEnd(1, 7), 0.2), t, 'center');
       label(ctx, 'schl3', 'TWO MAIN LINES \u00b7 TWO PASSING LOOPS', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
       label(ctx, 'schl4', 'A CROSSOVER BETWEEN THEM', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
@@ -1189,7 +1189,6 @@ function drawSchematic(ctx, t, mode) {
       schTrain(ctx, ex, 420, 380, '#3a4a6a', t >= cueT(5, 13, 0) ? 'THE 6:38 EXPRESS' : 'UP EXPRESS', t, 0.95);
       ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - ramp(f, 0.85, 0.95))})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(960, 460); ctx.lineTo(960, 180); ctx.stroke();
-      label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', bump(t, cueT(5, 13, 0), cueEnd(5, 13), 0.2), t, 'center');
     }
   }
   if (sec === 6 && (mode === 'approach' || mode === 'approach2')) {
@@ -1492,8 +1491,23 @@ function drawSc5(ctx, cam, t, st) {
   }
   else if (shot === 5) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    const w = WINI[1];
+    const s = 0.20 * L.zl, wcx = L.sx(w.x + w.w / 2), railY = L.sy(w.y + w.h * 0.55);
+    const Lw = { zl: s, sx: wx => wcx + (wx - (w.x + w.w / 2)) * s, sy: wy => railY + (wy - RAIL_Y) * s };
+    const ex638 = lerp(2200, -2400, ramp(t, cueT(5, 13, 0), cueT(5, 13, 0) + 3.4));
+    ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl); ctx.clip();
+    ctx.fillStyle = '#0a0e18'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
+    THROUGH_WINDOW = true;
+    drawTrainW(ctx, Lw, ex638, t, '#3a4a6a', 'express');
+    THROUGH_WINDOW = false;
+    ctx.fillStyle = 'rgba(255,196,120,0.10)'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
+    ctx.restore();
+    ctx.strokeStyle = '#151a26'; ctx.lineWidth = 10 * L.zl;
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x + w.w / 2), L.sy(w.y + w.h)); ctx.lineTo(L.sx(w.x + w.w / 2), L.sy(w.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x), L.sy(w.y + w.h / 2)); ctx.lineTo(L.sx(w.x + w.w), L.sy(w.y + w.h / 2)); ctx.stroke();
     const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
     drawPenInHand(ctx, L, d.handR);
+    label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 840, 40, '#f4ecd8', bump(t, cueT(5, 13, 0), cueEnd(5, 13), 0.2), t, 'center');
   }
   else drawSchematic(ctx, t, 'express');
 }

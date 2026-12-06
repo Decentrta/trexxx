@@ -335,7 +335,7 @@ function drawSchematic(ctx, t, mode) {
       ctx.beginPath(); ctx.moveTo(300, 470); ctx.lineTo(430, 300); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(1490, 470); ctx.lineTo(1620, 300); ctx.stroke();
       schBox(ctx, 960, 640, t);
-      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 5, 0), cueEnd(1, 6), 0.2), t, 'center');
+      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 5, 0), cueT(1, 8, 0), 0.2), t, 'center');
       label(ctx, 'schl6', 'GLASGOW \u2194 CARLISLE, NEAR GRETNA', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 6, 0), cueEnd(1, 7), 0.2), t, 'center');
       label(ctx, 'schl3', 'TWO MAIN LINES \u00b7 TWO PASSING LOOPS', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
       label(ctx, 'schl4', 'A CROSSOVER BETWEEN THEM', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
@@ -426,7 +426,6 @@ function drawSchematic(ctx, t, mode) {
       schTrain(ctx, ex, 420, 380, '#3a4a6a', t >= cueT(5, 13, 0) ? 'THE 6:38 EXPRESS' : 'UP EXPRESS', t, 0.95);
       ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - ramp(f, 0.85, 0.95))})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(960, 460); ctx.lineTo(960, 180); ctx.stroke();
-      label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', bump(t, cueT(5, 13, 0), cueEnd(5, 13), 0.2), t, 'center');
     }
   }
   if (sec === 6 && (mode === 'approach' || mode === 'approach2')) {
@@ -729,8 +728,23 @@ function drawSc5(ctx, cam, t, st) {
   }
   else if (shot === 5) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    const w = WINI[1];
+    const s = 0.20 * L.zl, wcx = L.sx(w.x + w.w / 2), railY = L.sy(w.y + w.h * 0.55);
+    const Lw = { zl: s, sx: wx => wcx + (wx - (w.x + w.w / 2)) * s, sy: wy => railY + (wy - RAIL_Y) * s };
+    const ex638 = lerp(2200, -2400, ramp(t, cueT(5, 13, 0), cueT(5, 13, 0) + 3.4));
+    ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl); ctx.clip();
+    ctx.fillStyle = '#0a0e18'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
+    THROUGH_WINDOW = true;
+    drawTrainW(ctx, Lw, ex638, t, '#3a4a6a', 'express');
+    THROUGH_WINDOW = false;
+    ctx.fillStyle = 'rgba(255,196,120,0.10)'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
+    ctx.restore();
+    ctx.strokeStyle = '#151a26'; ctx.lineWidth = 10 * L.zl;
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x + w.w / 2), L.sy(w.y + w.h)); ctx.lineTo(L.sx(w.x + w.w / 2), L.sy(w.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x), L.sy(w.y + w.h / 2)); ctx.lineTo(L.sx(w.x + w.w), L.sy(w.y + w.h / 2)); ctx.stroke();
     const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
     drawPenInHand(ctx, L, d.handR);
+    label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 840, 40, '#f4ecd8', bump(t, cueT(5, 13, 0), cueEnd(5, 13), 0.2), t, 'center');
   }
   else drawSchematic(ctx, t, 'express');
 }

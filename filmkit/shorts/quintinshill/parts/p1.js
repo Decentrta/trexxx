@@ -62,7 +62,7 @@ const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                   
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .44, .62, .84, 1], [0, .14, .34, .58, .78, 1],
-  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .72, .81, 1], [0, .13, .25, .37, .50, .68, .88, 1],
+  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .72, .88, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
@@ -109,8 +109,8 @@ function camAt(t) {
   }
   if (sec === 5) {                                                                       // ch4 the morning
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.22, 0.26, u), lerp(200, 260, u), cy0(0.22) - 140); }
-    if (shot === 4) return C(0.95, -70, -354);
-    if (shot === 6) return C(1.55, -240, -310);
+    if (shot === 4 || shot === 5) return C(0.95, -70, -354);
+    if (shot === 6) return C(1.0, 960, -540);
     return C(1.0, 960, -540);
   }
   if (sec === 6) {                                                                       // ch5 seven minutes
