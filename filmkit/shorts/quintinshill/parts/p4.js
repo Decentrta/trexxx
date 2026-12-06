@@ -166,8 +166,8 @@ function drawBoxExt(ctx, cam, t) {
   const by0 = Y(0), bH = BOXE.baseH * z, bodyY = Y(-(BOXE.baseH + BOXE.bodyH)), bodyH = BOXE.bodyH * z;
   ctx.fillStyle = '#6a4a3c'; ctx.fillRect(S(BOXE.x0), by0 - bH, (BOXE.x1 - BOXE.x0) * z, bH);
   ctx.fillStyle = '#5a3e32'; for (let i = 0; i < 6; i++) ctx.fillRect(S(BOXE.x0), by0 - bH + i * (bH / 6), (BOXE.x1 - BOXE.x0) * z, 2.5 * z);
-  ctx.fillStyle = '#b09a72'; ctx.fillRect(S(BOXE.x0), bodyY, (BOXE.x1 - BOXE.x0) * z, bodyH);
-  ctx.fillStyle = '#9a8462'; for (let i = 0; i < 8; i++) ctx.fillRect(S(BOXE.x0), bodyY + i * (bodyH / 8), (BOXE.x1 - BOXE.x0) * z, 2 * z);
+  ctx.fillStyle = '#a08a66'; ctx.fillRect(S(BOXE.x0), bodyY, (BOXE.x1 - BOXE.x0) * z, bodyH);
+  ctx.fillStyle = '#8a7656'; for (let i = 0; i < 8; i++) ctx.fillRect(S(BOXE.x0), bodyY + i * (bodyH / 8), (BOXE.x1 - BOXE.x0) * z, 2 * z);
   ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 7 * z;
   ctx.strokeRect(S(BOXE.x0), bodyY, (BOXE.x1 - BOXE.x0) * z, bodyH);
   ctx.beginPath(); ctx.moveTo(S(BOXE.x0), bodyY + bodyH * 0.12); ctx.lineTo(S(BOXE.x1), bodyY + bodyH * 0.12); ctx.stroke();
@@ -258,7 +258,7 @@ function drawLoco(ctx, L, x, t, col) {
   for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(S(x - nl - 80 - 120 - i * 230), ry - 560 * z, 60 * z, Math.PI, 0); ctx.fill(); }
   for (const wx of [x - nl - 80 - 280, x - nl - 80 - 620, x - nl - 80 - 960, x - nl - 80 - 1100]) wheel(ctx, S(wx), ry - 100 * z, 100 * z, z, ang * 0.66, '#101218');
 }
-function drawCarriage(ctx, L, x, t, col, lit, ang) {
+function drawCarriage(ctx, L, x, t, col, lit, ang, litA) {
   const S = L.sx, Y = L.sy, z = L.zl, ry = Y(RAIL_Y);
   ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(S(x - CARR_L), ry - CARR_H * z - 60 * z, CARR_L * z, CARR_H * z, 16 * z); ctx.fill();
   ctx.fillStyle = mix(col, 0.22); ctx.fillRect(S(x - CARR_L + 20), ry - CARR_H * z - 120 * z, (CARR_L - 40) * z, 62 * z);
@@ -268,13 +268,13 @@ function drawCarriage(ctx, L, x, t, col, lit, ang) {
     const wx = x - CARR_L + 110 + i * (ww + gap);
     ctx.fillStyle = '#171a24'; ctx.fillRect(S(wx), ry - 470 * z, ww * z, 130 * z);
     ctx.fillStyle = '#171a24'; ctx.fillRect(S(wx), ry - 300 * z, ww * z, 100 * z);
-    if (lit) { ctx.fillStyle = `rgba(255,196,120,${0.55 + 0.2 * hash(i + Math.floor(x))})`; ctx.fillRect(S(wx + 10), ry - 458 * z, (ww - 20) * z, 112 * z); ctx.fillStyle = `rgba(255,196,120,${0.3 * hash(i + 7)})`; ctx.fillRect(S(wx + 10), ry - 292 * z, (ww - 20) * z, 84 * z); }
+    if (lit) { const la = litA == null ? 1 : litA; ctx.fillStyle = `rgba(255,196,120,${Math.min(1, (0.55 + 0.2 * hash(i + Math.floor(x))) * la)})`; ctx.fillRect(S(wx + 10), ry - 458 * z, (ww - 20) * z, 112 * z); ctx.fillStyle = `rgba(255,196,120,${Math.min(1, 0.3 * hash(i + 7) * la)})`; ctx.fillRect(S(wx + 10), ry - 292 * z, (ww - 20) * z, 84 * z); }
   }
   for (const bx of [x - 480, x - CARR_L + 480]) for (const wx of [bx - 170, bx + 170]) wheel(ctx, S(wx), ry - 58 * z, 58 * z, z, ang * 1.5, '#101218');
   ctx.fillStyle = '#14161c'; ctx.fillRect(S(x - CARR_L - 60), ry - 190 * z, 60 * z, 60 * z);
   ctx.fillStyle = '#8a1e14'; ctx.fillRect(S(x - CARR_L - 52), ry - 180 * z, 44 * z, 18 * z);
 }
-function drawTrainW(ctx, L, x, t, col, kind, railOverride) {
+function drawTrainW(ctx, L, x, t, col, kind, railOverride, litA) {
   const st = shotAt(t);
   if (!exteriorNow(t) && !THROUGH_WINDOW) throw new Error('train drawn off the track layer (inside a building) at t=' + t.toFixed(2));
   const S = L.sx, Y = L.sy, z = L.zl, ry = Y(railOverride == null ? RAIL_Y : railOverride), ang = x / WHEEL_R;
@@ -292,7 +292,7 @@ function drawTrainW(ctx, L, x, t, col, kind, railOverride) {
       if (kind === 'coal') { ctx.fillStyle = '#191a20'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(S(vx - 260 - k * 380), ry - wh * z, 70 * z, Math.PI, 0); ctx.fill(); } }
       vx -= wl + 80;
     } else {
-      drawCarriage(ctx, L, vx, t, col, kind === 'express' || kind === 'local', ang);
+      drawCarriage(ctx, L, vx, t, col, kind === 'express' || kind === 'local', ang, litA);
       vx -= CARR_L + 80;
     }
   }
@@ -739,7 +739,10 @@ function drawSc6(ctx, cam, t, st) {
     drawLeverFrame(ctx, L, t);
   } else if (sst.shot === 3) {
     drawBoxExt(ctx, cam, t);
-    drawTrainW(ctx, layer(cam, 1), lerp(-3000, 3000, ramp(sst.f, 0.08, 0.9)), t, '#4a3f30', 'troop');
+    const L = layer(cam, 1), z2 = L.zl * 0.52;
+    const Lf = { zl: z2, sx: wx => 960 + (wx - cam.x) * z2, sy: wy => L.sy(RAIL_Y - 260) + (wy - RAIL_Y) * z2 };
+    drawTrainW(ctx, Lf, 10200, t, '#55402f', 'local', null, 1.5);
+    drawTrainW(ctx, L, lerp(-1900, 1400, ramp(sst.f, 0.05, 0.95)), t, '#4a3f30', 'troop');
   } else drawSchematic(ctx, t, 'approach2');
 }
 function drawSc7(ctx, cam, t, st) {

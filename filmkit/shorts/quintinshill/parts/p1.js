@@ -109,14 +109,14 @@ function camAt(t) {
   }
   if (sec === 5) {                                                                       // ch4 the morning
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.22, 0.26, u), lerp(200, 260, u), cy0(0.22) - 140); }
-    if (shot === 4) return C(1.0, -20, -430);
+    if (shot === 4) return C(0.95, -70, -354);
     if (shot === 6) return C(1.55, -240, -310);
     return C(1.0, 960, -540);
   }
   if (sec === 6) {                                                                       // ch5 seven minutes
     if (shot === 0) return C(0.95, -120, -420);
     if (shot === 1 || shot === 2) return C(1.05, -240, -440);
-    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.52, 0.58, u), lerp(150, 250, u), cy0(0.52) - 140); }
+    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.38, 0.42, u), lerp(150, 250, u), cy0(0.52) - 140); }
     return C(1.0, 960, -540);
   }
   if (sec === 7) return C(1.0, 960, -540);                                               // ch6 numbers (screen-space)
