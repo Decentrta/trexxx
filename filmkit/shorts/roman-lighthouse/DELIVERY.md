@@ -45,8 +45,22 @@ lasting "days or weeks" (replaced with "many hours at a time").
 
 ## Deliverables (guide §13)
 - [x] PLAN.md (script table, 50-shot list, camera moves, character plan, sources, unverified items)
-- [x] Contact sheets deep + flat (`out/sheet_{deep,flat}_0..4.png`), compared against `reference/`
+- [x] Contact sheets deep + flat (`out/sheet_{deep,flat}_0..6.png`), compared against `reference/`
 - [x] `node keeper.js check` → "layout guard: no overlaps"
-- [x] `keeper_2_5d.mp4` + `keeper_2d.mp4`, frames verified from the encoded mp4s (t=12/139/255/326/386/523/614/666/686, both versions)
+- [x] `keeper_2_5d.mp4` + `keeper_2d.mp4`, frames verified from the encoded mp4s (26 frames, deep + flat)
 - [x] `keeper_captions.srt`, `keeper_voiceover_cues.txt`, `keeper_sfx.wav`, `keeper_mix_voice.sh`
-- [x] This note: no spoken voice in mp4s; fact status above
+- [x] This note: no spoken voice in the default mp4s (guide §2); fact status above
+
+## Voiced delivery (revision 3, on request)
+The mp4s above are SFX-only per guide §2 — the Kokoro narration is a separate
+track. A voiced set was additionally produced for review:
+- `out/keeper_voiceover.wav` (684.64 s): voice_1..10.mp3 (Kokoro bm_george,
+  speed 0.62, generated locally) placed at each section's start time, −6 dB
+  headroom gain, padded to full duration.
+- `out/keeper_mix_voice.sh` muxes it over a master with sidechain ducking
+  (threshold 0.03, ratio 6, release 350 ms; voice weighted 1.6 over SFX):
+  `sh out/keeper_mix_voice.sh out/keeper_2_5d.mp4 out/keeper_voiceover.wav out/keeper_2_5d_voiced.mp4`
+- `keeper_2_5d_voiced.mp4` (split as voiced_part0/1 at 400 s, <100 MB) and
+  `keeper_2d_voiced.mp4` (whole, 93.6 MB). Video is a stream copy — no
+  re-encode. Verified: aac mono 684.67 s; narration present (mean −22.9 dB at
+  t=3–8 s vs −48.5 dB in the SFX-only master at the same point).
