@@ -100,8 +100,8 @@ function drawDeskReg(ctx, L, t) {
 }
 function drawInstrumentsWall(ctx, L) {
   const S = L.sx, Y = L.sy, z = L.zl;
-  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(-285), Y(-640), 260 * z, 16 * z);
-  for (const ix of [-225, -95]) {
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(575), Y(-640), 260 * z, 16 * z);
+  for (const ix of [635, 765]) {
     ctx.fillStyle = '#5c4630'; ctx.fillRect(S(ix - 52), Y(-800), 104 * z, 150 * z);
     ctx.fillStyle = '#3a2c1e'; ctx.fillRect(S(ix - 52), Y(-800), 104 * z, 12 * z);
     ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(ix), Y(-720), 38 * z, 0, 6.283); ctx.fill();
@@ -235,15 +235,15 @@ function drawLoco(ctx, L, x, t, col) {
   ctx.fillStyle = mix(col, -0.35); ctx.beginPath(); ctx.roundRect(S(x - 260), ry - LOCO_H * 0.79 * z, 260 * z, 290 * z, 30 * z); ctx.fill();
   ctx.fillStyle = mix(col, -0.5); ctx.beginPath(); ctx.arc(S(x - 60), ry - LOCO_H * 0.44 * z, 145 * z, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#1a1c24'; ctx.beginPath(); ctx.arc(S(x - 60), ry - LOCO_H * 0.44 * z, 60 * z, 0, 6.283); ctx.fill();
-  ctx.fillStyle = '#20242e'; ctx.fillRect(S(x - 300), ry - LOCO_H * z, 62 * z, (LOCO_H - LOCO_H * 0.79) * z + 60 * z);
-  ctx.fillStyle = '#262b36'; ctx.fillRect(S(x - 322), ry - LOCO_H * z - 14 * z, 106 * z, 22 * z);
-  ctx.fillStyle = '#c8b028'; ctx.beginPath(); ctx.arc(S(x - 900), ry - LOCO_H * 0.79 * z, 62 * z, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#c8b028'; ctx.fillRect(S(x - 1210), ry - LOCO_H * 0.92 * z, 90 * z, 80 * z);
   ctx.fillStyle = col; ctx.fillRect(S(x - nl), ry - LOCO_H * z, (nl - 60) * z, (LOCO_H - 180) * z);
   ctx.fillStyle = mix(col, -0.3); ctx.fillRect(S(x - nl), ry - LOCO_H * z, (nl - 60) * z, 26 * z);
   ctx.fillStyle = '#171a22'; ctx.fillRect(S(x - nl + 10), ry - LOCO_H * 0.72 * z, 110 * z, 120 * z);
   ctx.fillStyle = 'rgba(255,190,110,0.75)'; ctx.fillRect(S(x - nl + 26), ry - LOCO_H * 0.68 * z, 78 * z, 84 * z);
   ctx.fillStyle = '#14161c'; ctx.fillRect(S(x - nl - 40), ry - LOCO_H * 0.79 * z, (nl + 40) * z, 26 * z);
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(x - 300), ry - (LOCO_H + 70) * z, 62 * z, (LOCO_H * 0.45 + 70) * z);
+  ctx.fillStyle = '#262b36'; ctx.fillRect(S(x - 322), ry - (LOCO_H + 70) * z - 14 * z, 106 * z, 22 * z);
+  ctx.fillStyle = '#c8b028'; ctx.beginPath(); ctx.arc(S(x - 900), ry - LOCO_H * 0.79 * z, 62 * z, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#c8b028'; ctx.fillRect(S(x - 1210), ry - LOCO_H * 0.92 * z, 90 * z, 80 * z);
   ctx.fillStyle = '#1a1d26'; ctx.fillRect(S(x - 560), ry - 250 * z, 190 * z, 150 * z);
   ctx.fillStyle = '#8a8e96';
   for (const wx of [x - 450 - 2 * WHEEL_R * 1.15, x - 450 - WHEEL_R * 1.15, x - 450]) wheel(ctx, S(wx), ry - WHEEL_R * z, WHEEL_R * z, z, ang, '#101218');
@@ -314,7 +314,7 @@ function schTrain(ctx, x, y, w, col, lbl, t, a) {
   const r = 12; ctx.beginPath(); ctx.roundRect(x, y - 26, w, 52, r); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#0e121c'; for (let i = 0; i < Math.max(1, Math.floor(w / 90)); i++) ctx.fillRect(x + 14 + i * 90, y - 14, 46, 28);
   ctx.restore();
-  if (lbl) label(ctx, 'scht' + x + y, lbl, Math.min(x + w / 2, W - 215), y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center');
+  if (lbl) { ctx.font = 'bold 30px CapFont'; const lw = ctx.measureText(lbl).width; label(ctx, 'scht' + x + y, lbl, clamp(x + w / 2, lw / 2 + 24, W - lw / 2 - 24), y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center'); }
 }
 function schBox(ctx, x, y, t, a) {
   ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
@@ -327,13 +327,7 @@ function drawSchematic(ctx, t, mode) {
   drawSchedBg(ctx);
   const sec = sceneAt(t), { f } = shotAt(t);
   if (sec === 1) {
-    if (mode === 'intro') {
-      schTrack(ctx, 520, 120, 1800);
-      const tx = lerp(200, 1720, f); schTrain(ctx, tx, 520, 150, '#7a4a3a', null, t);
-      schBox(ctx, 960, 520, t);
-      label(ctx, 'schl1', 'THE BOX', 960, 648, 40, '#f4ecd8', 1, t, 'center');
-      label(ctx, 'schl2', 'ONE SECTION OF LINE', 960, 736, 40, '#c9d4e8', 1, t, 'center');
-    } else if (mode === 'loops') {
+    if (mode === 'map') {
       schTrack(ctx, 300, 120, 1800, '#6a7690'); schTrack(ctx, 470, 120, 1800);
       schTrack(ctx, 700, 120, 1800);
       schTrack(ctx, 620, 300, 1620, '#6a7690');
@@ -341,13 +335,13 @@ function drawSchematic(ctx, t, mode) {
       ctx.beginPath(); ctx.moveTo(300, 470); ctx.lineTo(430, 300); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(1490, 470); ctx.lineTo(1620, 300); ctx.stroke();
       schBox(ctx, 960, 640, t);
-      label(ctx, 'schl3', 'TWO MAIN LINES \u00b7 TWO PASSING LOOPS', 960, 200, 40, '#f4ecd8', 1, t, 'center');
-      label(ctx, 'schl4', 'A CROSSOVER BETWEEN THEM', 960, 820, 40, '#c9d4e8', 1, t, 'center');
+      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 5, 0), cueEnd(1, 6), 0.2), t, 'center');
+      label(ctx, 'schl6', 'GLASGOW \u2194 CARLISLE, NEAR GRETNA', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 6, 0), cueEnd(1, 7), 0.2), t, 'center');
+      label(ctx, 'schl3', 'TWO MAIN LINES \u00b7 TWO PASSING LOOPS', 960, 380, 40, '#f4ecd8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
+      label(ctx, 'schl4', 'A CROSSOVER BETWEEN THEM', 960, 880, 40, '#c9d4e8', bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), t, 'center');
     } else {
       ctx.globalAlpha = 0.55; schTrack(ctx, 300, 120, 1800, '#6a7690'); schTrack(ctx, 470, 120, 1800); schTrack(ctx, 700, 120, 1800); schTrack(ctx, 620, 300, 1620, '#6a7690'); schBox(ctx, 960, 640, t); ctx.globalAlpha = 1;
       schTrain(ctx, lerp(200, 1500, f), 470, 150, '#7a4a3a', null, t);
-      label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 170, 40, '#f4ecd8', 1, t, 'center');
-      label(ctx, 'schl6', 'GLASGOW \u2194 CARLISLE, NEAR GRETNA', 960, 690, 40, '#c9d4e8', 1, t, 'center');
     }
   }
   if (sec === 2) {
@@ -423,14 +417,8 @@ function drawSchematic(ctx, t, mode) {
       const pu = 0.5 + 0.5 * Math.sin(t * 4);
       ctx.strokeStyle = `rgba(255,138,76,${0.4 + 0.4 * pu})`; ctx.lineWidth = 7;
       ctx.strokeRect(688, 600, 344, 80);
-      label(ctx, 'schll', 'A TRAIN IS STANDING ON THE MAIN LINE', 960, 200, 44, '#ff8a4c', 1, t, 'center');
-      label(ctx, 'schlm', 'NO BELL SAYS SO', 960, 320, 40, '#c9d4e8', 1, t, 'center');
-    } else if (mode === 'arrive') {
-      schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
-      schBox(ctx, 960, 560, t);
-      const tx = lerp(1820, 760, ramp(f, 0.1, 0.45));
-      schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL', t);
-      label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5) * bump(t, cueT(5, 9, 0), cueEnd(5, 9), 0.2), t, 'center');
+      label(ctx, 'schll', 'A TRAIN IS STANDING ON THE MAIN LINE', 960, 200, 44, '#ff8a4c', bump(t, cueT(5, 6, 0), cueEnd(5, 8), 0.2), t, 'center');
+      label(ctx, 'schlm', 'NO BELL SAYS SO', 960, 320, 40, '#c9d4e8', bump(t, cueT(5, 7, 0), cueEnd(5, 8), 0.2), t, 'center');
     } else {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
@@ -438,7 +426,7 @@ function drawSchematic(ctx, t, mode) {
       schTrain(ctx, ex, 420, 380, '#3a4a6a', t >= cueT(5, 13, 0) ? 'THE 6:38 EXPRESS' : 'UP EXPRESS', t, 0.95);
       ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - ramp(f, 0.85, 0.95))})`; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(960, 460); ctx.lineTo(960, 180); ctx.stroke();
-      label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', 1, t, 'center');
+      label(ctx, 'schlo', 'IT RUNS THROUGH THE SECTION \u2014 SAFELY', 960, 820, 40, '#f4ecd8', bump(t, cueT(5, 13, 0), cueEnd(5, 13), 0.2), t, 'center');
     }
   }
   if (sec === 6 && (mode === 'approach' || mode === 'approach2')) {
@@ -543,17 +531,15 @@ function drawPlaque(ctx, t, a) {
   for (let i = 0; i < 26; i++) { const sx = hash(i) * W, sy = hash(i + 40) * 360, tw = 0.5 + 0.5 * Math.sin(t * 1.7 + i * 2.1); ctx.fillStyle = `rgba(214,226,248,${0.18 + 0.3 * tw})`; ctx.fillRect(sx, sy, 3, 3); }
   ctx.fillStyle = '#2a3450'; ctx.fillRect(0, 640, W, H - 640);
   ctx.fillStyle = '#333d5c'; ctx.fillRect(0, 640, W, 10);
-  ctx.strokeStyle = '#4a5678'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(300, 640); ctx.lineTo(300, 260); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(300, 260); ctx.quadraticCurveTo(430, 250, 470, 300); ctx.stroke();
-  glow(ctx, 470, 316, 120, '255,224,160', 0.22);
-  ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.arc(470, 316, 14, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = '#4a5678'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(1420, 640); ctx.lineTo(1420, 380); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(1330, 380); ctx.lineTo(1510, 380); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(1330, 380); ctx.lineTo(1330, 520); ctx.moveTo(1510, 380); ctx.lineTo(1510, 520); ctx.stroke();
-  glow(ctx, 960, 470, 420, '200,215,240', 0.05);
-  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 470, 44, '#f4ecd8', a, t, 'center');
+  ctx.strokeStyle = '#4a5678'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(300, 640); ctx.lineTo(300, 280); ctx.stroke();
+  glow(ctx, 300, 286, 110, '255,224,160', 0.22);
+  ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.arc(300, 286, 13, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#3a445e'; ctx.fillRect(920, 560, 20, 80);
+  ctx.fillStyle = '#4a5470'; ctx.fillRect(820, 360, 280, 200);
+  ctx.fillStyle = '#5a647e'; ctx.fillRect(836, 376, 248, 168);
+  ctx.fillStyle = '#8a94a6'; ctx.fillRect(860, 400, 200, 12); ctx.fillRect(860, 424, 200, 12); ctx.fillRect(860, 448, 150, 12);
+  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 620, 44, '#f4ecd8', a, t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
@@ -585,8 +571,7 @@ function drawTrackCircuit(ctx, t, f) {
   label(ctx, 'tc2', 'RELAY', 1620, 780, 36, '#c9d4e8', 1, t, 'center');
   ctx.strokeStyle = 'rgba(255,217,168,0.75)'; ctx.lineWidth = 4; ctx.setLineDash([18, 14]); ctx.lineDashOffset = -t * 90;
   ctx.beginPath(); ctx.moveTo(300, 560); ctx.lineTo(300, 500); ctx.lineTo(1660, 500); ctx.lineTo(1660, 556); ctx.stroke(); ctx.setLineDash([]);
-  label(ctx, 'tc3', 'THE CURRENT FLOWS THROUGH THE RAILS \u2014 WHEELS SHORT IT', 960, 420, 38, '#f4ecd8', 1, t, 'center');
-  label(ctx, 'tc4', 'THE SIGNAL CANNOT CLEAR WHILE THE LINE IS OCCUPIED', 960, 840, 40, '#ffd9a8', ramp(f, 0.3, 0.45), t, 'center');
+
 }
 function drawPages(ctx, t, f) {
   drawSchedBg(ctx);
@@ -609,6 +594,15 @@ function drawGates(ctx, t, f) {
     ctx.restore();
   }
 }
+function drawChairG(ctx, L, x) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#3a2c1e';
+  ctx.fillRect(S(x - 30), Y(-104), 60 * z, 12 * z);
+  ctx.fillRect(S(x - 30), Y(-104), 10 * z, 104 * z);
+  ctx.fillRect(S(x + 20), Y(-104), 10 * z, 104 * z);
+  ctx.fillRect(S(x + 20), Y(-226), 10 * z, 122 * z);
+  ctx.fillRect(S(x - 30), Y(-226), 60 * z, 10 * z);
+}
 function drawSc0(ctx, cam, t) {
   drawBoxInt(ctx, layer(cam, 1), t);
   const L = layer(cam, 1), { sec, shot, f } = shotAt(t);
@@ -621,7 +615,9 @@ function drawSc0(ctx, cam, t) {
     fig(ctx, L, 40, 0, pal, keeperPose(t), F, t);
     drawLeverFrame(ctx, L, t);
   } else if (shot === 2) {
+    drawChairG(ctx, L, kpos(t).x);
     fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
+    fig(ctx, L, kpos(t).x + 260, 0, PALS.brown, POSE('stand'), { psi: 0, gx: 0.5, blink: blinkAmt(t) }, t);
   } else {
     drawLeverFrame(ctx, L, t);
   }
@@ -629,7 +625,7 @@ function drawSc0(ctx, cam, t) {
 function drawSc1(ctx, cam, t) {
   const { shot } = shotAt(t);
   if (shot <= 1) { drawBoxExt(ctx, cam, t); const L = layer(cam, 1); if (shot === 0 || shot === 1) fig(ctx, L, kpos(t).x, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); }
-  else drawSchematic(ctx, t, shot === 2 ? 'intro' : shot === 3 ? 'loops' : 'why');
+  else drawSchematic(ctx, t, shot === 2 ? 'map' : 'why');
 }
 function drawSc2(ctx, cam, t) {
   const { shot } = shotAt(t);
@@ -706,7 +702,9 @@ function drawSc4(ctx, cam, t, st) {
 function drawSc5(ctx, cam, t, st) {
   const { shot } = shotAt(t);
   if (shot === 0) { drawBoxExt(ctx, cam, t); const L = layer(cam, 1); fig(ctx, L, 760, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); drawTrainW(ctx, L, lerp(-1000, 6520, ramp(st.f, 0.06, 0.9)), t, '#3a4a6a', 'express'); }
-  else if (shot >= 1 && shot <= 3) drawSchematic(ctx, t, shot === 1 ? 'shunt' : shot === 2 ? 'stand' : 'arrive');
+  else if (shot === 1) drawSchematic(ctx, t, 'late');
+  else if (shot === 2) drawSchematic(ctx, t, 'shunt');
+  else if (shot === 3) drawSchematic(ctx, t, 'stand');
   else if (shot === 4) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
     const w = WINI[1];
@@ -727,13 +725,14 @@ function drawSc5(ctx, cam, t, st) {
     fig(ctx, L, 1080, 0, PALS.night, POSE('stand'), { psi: 0, gx: -0.5, blink: blinkAmt(t) }, t);
     fig(ctx, L, 40, 0, PALS.brown, POSE('stare'), keeperFace(t), t);
     drawLeverFrame(ctx, L, t);
+    label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 840, 40, '#f4ecd8', bump(t, cueT(5, 9, 0), cueEnd(5, 9), 0.2), t, 'center');
   }
-  else if (shot === 5) drawSchematic(ctx, t, 'express');
-  else {
+  else if (shot === 5) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
     const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
     drawPenInHand(ctx, L, d.handR);
   }
+  else drawSchematic(ctx, t, 'express');
 }
 function drawSc6(ctx, cam, t, st) {
   const sst = shotAt(t);

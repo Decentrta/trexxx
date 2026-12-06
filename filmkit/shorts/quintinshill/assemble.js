@@ -143,8 +143,9 @@ s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
   if (act < 0) return;
   const c = LINES[act];
   const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
-  const tEnd = Math.min(nextT, c.t + c.max + 1.2);
-  const fOut = nextT - (c.t + c.max) < 0.4 ? 0.08 : 0.2;
+  const gap = nextT - (c.t + c.max);
+  const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
+  const fOut = 0.2;
   const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
   const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;

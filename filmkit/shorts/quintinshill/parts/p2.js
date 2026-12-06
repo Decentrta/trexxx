@@ -80,7 +80,7 @@ function keeperPose(t) {
   const { sec, shot, f, ft } = shotAt(t);
   if (sec === 0) {
     if (shot === 1) return poseAt([[0, 'lever', {}], [0.55, 'stand', { Rs: 60, Re: 20 }], [1, 'lever', {}]], f * 3 % 1);
-    if (shot === 2) return poseAt([[0, 'listen', {}], [0.5, 'stand', {}], [1, 'listen', {}]], f * 2 % 1);
+    if (shot === 2) return poseAt([[0, 'sit', {}]], 0);
     return poseAt([[0, 'stand', { Rs: 55, Re: 24 }]], 0);
   }
   if (sec === 1) { if (shot === 0) return poseAt([[0, 'walk', { lean: 0.06 }]], 0); return poseAt([[0, 'stand', {}]], 0); }
@@ -102,8 +102,7 @@ function keeperPose(t) {
   }
   if (sec === 5) {
     if (shot === 4) return poseAt([[0, 'stare', {}]], 0);
-    if (shot === 5) return poseAt([[0, 'stand', {}], [0.5, 'stare', {}], [1, 'stand', {}]], f * 2 % 1);
-    if (shot === 6) return poseAt([[0, 'write', {}]], 0);
+    if (shot === 5) return poseAt([[0, 'write', {}]], 0);
     return poseAt([[0, 'stand', {}]], 0);
   }
   if (sec === 6) {
@@ -121,7 +120,7 @@ function keeperFace(t) {
   if (sec === 2) { if (shot === 0 || shot === 4) { F.psi = 0; F.pitch = 0.12; F.gx = 0.7; } }
   if (sec === 3) { if (shot === 0 && f > 0.3 && f < 0.7) { F.psi = 1; F.gy = -0.3; } }
   if (sec === 4) { if (shot === 1) { F.psi = 1; F.gx = 0.5; } }
-  if (sec === 5) { if (shot === 4 || shot === 5) { F.psi = 0; F.pitch = 0.18; F.gy = -0.3; } }
+  if (sec === 5) { if (shot === 4) { F.psi = 0; F.pitch = 0.18; F.gy = -0.3; } }
   if (sec === 6) { if (shot === 2) { F.fear = 0.35; F.psi = 0; F.gx = 0.85; } }
   if (sec === 9) { if (shot === 3) { F.psi = 1; F.gx = 0.6; } }
   return F;

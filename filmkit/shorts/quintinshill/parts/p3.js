@@ -27,7 +27,8 @@ const CARDS = [
   { sec: 6, cue: 10, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
   { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
   { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
-  { sec: 7, cue: 2, span: 3, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
+  { sec: 7, cue: 2, span: 2, kind: 'num', main: () => 'GAS LIGHTING', sub: '', col: '#ffffff' },
+  { sec: 7, cue: 4, span: 1, kind: 'num', main: () => 'FIRE BURNED UNTIL NEXT MORNING', sub: '', col: '#ffffff' },
   { sec: 7, cue: 9, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: '', col: '#ffffff' },
   { sec: 7, cue: 10, kind: 'small', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
   { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: '', col: ORG },
@@ -59,7 +60,7 @@ function drawTitleCard(ctx, t) {
   const a = bump(t, TT0, TT1, 0.18); if (a < 0.02) return;
   ctx.fillStyle = 'rgba(4,6,14,' + (0.55 * a).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
   ctx.font = 'bold 84px CapFont';
-  const ls = wrap(ctx, 'WHAT DID A RAILWAY SIGNALMAN ACTUALLY DO ALL DAY?', 1500);
+  const ls = wrap(ctx, 'WHAT DID A RAILWAY SIGNALMAN ACTUALLY DO ALL DAY?', 1180);
   const y0 = 430;
   claim('ttlcard', 160, y0 - 74, 1600, ls.length * 96 + 16, t);
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, y0 + k * 96, 84, '#f4ecd8', 'center', a));
