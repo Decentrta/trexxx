@@ -62,7 +62,7 @@ const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                   
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .49, .62, .84, 1], [0, .14, .34, .58, .78, 1],
-  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .50, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
+  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
@@ -85,7 +85,7 @@ function camAt(t) {
     { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 0.7, u), lerp(60, 240, u), lerp(-350, -430, u)); }
   }
   if (sec === 1) {                                                                       // map: dawn exterior + schematic
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.94, 1.0, u), lerp(640, 600, u), cy0(0.94) - 100); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.9, 0.94, u), lerp(400, 360, u), cy0(0.92) - 150); }
     if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), 620, cy0(0.95) - 80); }
     return C(1.0, 960, -540);
   }

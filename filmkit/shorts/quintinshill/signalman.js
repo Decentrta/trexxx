@@ -202,7 +202,7 @@ const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                   
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .49, .62, .84, 1], [0, .14, .34, .58, .78, 1],
-  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .50, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
+  [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
@@ -225,7 +225,7 @@ function camAt(t) {
     { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 0.7, u), lerp(60, 240, u), lerp(-350, -430, u)); }
   }
   if (sec === 1) {                                                                       // map: dawn exterior + schematic
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.94, 1.0, u), lerp(640, 600, u), cy0(0.94) - 100); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.9, 0.94, u), lerp(400, 360, u), cy0(0.92) - 150); }
     if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), 620, cy0(0.95) - 80); }
     return C(1.0, 960, -540);
   }
@@ -766,7 +766,7 @@ const LOCO_H = Math.round(2.25 * MAN_H);                                        
 const LOCO_L = Math.round(12.7 * U_M), TEND_L = Math.round(7.6 * U_M);
 const CARR_L = 9 * MAN_H, CARR_H = Math.round(2.6 * U_M);
 const WHEEL_R = Math.round(0.95 * U_M);                                                  // driver radius
-const LEVX = [-100, -20, 60, 140, 220, 300, 380], COLX = 300, LEVER_L = 300;
+const LEVX = [-100, -20, 60, 140, 220, 300, 380], COLX = 300, LEVER_L = 230;
 const FRAME = { x0: -140, x1: 420 };
 const DESK = { x0: -300, x1: 20, top: -130 }, PAPER = { x0: -250, x1: -70, y: -152 };
 const BELL_X = 140, STOVE_X = 1060, WALL_L = -1000, WALL_R = 1150;
@@ -793,7 +793,7 @@ function bellAmp(t) { let m = 0; for (const b of BELL_EV) m = Math.max(m, bump(t
 const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
 let THROUGH_WINDOW = false;                                                              // train-in-building rule
 function exteriorNow(t) { const st = shotAt(t); return (st.sec === 1 && st.shot <= 1) || (st.sec === 5 && st.shot === 0) || (st.sec === 6 && st.shot === 3) || (st.sec === 9 && st.shot === 0); }
-function leverGrip(i, t) { const pulled = (i % 3 === 1 ? -0.5 : 0.35) + 0.16 * Math.sin(t * 0.7 + i * 2.1); return { x: LEVX[i] + Math.sin(pulled) * 90, y: -16 - Math.cos(pulled) * LEVER_L, pulled }; }
+function leverGrip(i, t) { const pulled = (i % 3 === 1 ? -0.28 : 0.22) + 0.05 * Math.sin(t * 0.7 + i * 2.1); return { x: LEVX[i] + Math.sin(pulled) * 70, y: -16 - Math.cos(pulled) * LEVER_L, pulled }; }
 let SNAPC = null;
 function fig(ctx, L, x, y, pal, pose, F, t, f) {
   const ff = f == null ? clamp(1.043 / Math.max(0.4, L.zl), 0.5, 2.2) : f;
@@ -825,6 +825,7 @@ function drawLeverFrame(ctx, L, t) {
   ctx.fillStyle = '#2e2a34'; ctx.fillRect(S(FRAME.x0 - 26), Y(-40), 26 * z, 56 * z); ctx.fillRect(S(FRAME.x1), Y(-40), 26 * z, 56 * z);
   for (let i = 0; i < LEVX.length; i++) {
     const g = leverGrip(i, t), isCol = LEVX[i] === COLX;
+    ctx.fillStyle = '#11121a'; ctx.fillRect(S(LEVX[i] - 13), Y(-46), 26 * z, 20 * z);
     ctx.strokeStyle = '#9a9eaa'; ctx.lineWidth = 9 * z; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(S(LEVX[i]), Y(-30)); ctx.lineTo(S(g.x), Y(g.y)); ctx.stroke();
     ctx.fillStyle = isCol ? '#c8482c' : (i % 2 ? '#c8b898' : '#5c6878');
@@ -1049,7 +1050,7 @@ function drawTrainW(ctx, L, x, t, col, kind, railOverride) {
       if (kind === 'coal') { ctx.fillStyle = '#191a20'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(S(vx - 260 - k * 380), ry - wh * z, 70 * z, Math.PI, 0); ctx.fill(); } }
       vx -= wl + 80;
     } else {
-      drawCarriage(ctx, L, vx, t, kind === 'express' ? '#3a4a6a' : '#5c4632', kind === 'express', ang);
+      drawCarriage(ctx, L, vx, t, col, kind === 'express' || kind === 'local', ang);
       vx -= CARR_L + 80;
     }
   }
@@ -1359,7 +1360,7 @@ function drawSc0(ctx, cam, t) {
   const F = keeperFace(t), pal = keeperPal(t);
   if (shot === 1) {
     const g = leverGrip(LEVX.indexOf(COLX), t);
-    figAt(ctx, L, g.x, g.y, pal, keeperPose(t), F, t);
+    figAt(ctx, L, g.x, g.y, pal, POSE('lever'), F, t);
     drawLeverFrame(ctx, L, t);
   } else if (shot === 3) {
     fig(ctx, L, 40, 0, pal, keeperPose(t), F, t);
@@ -1381,16 +1382,20 @@ function drawSc2(ctx, cam, t) {
   else {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
-    if (shot === 4 || shot === 5) {
-      const w = WINI[2];
-      ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y + w.h), w.w * L.zl, w.h * L.zl); ctx.clip();
-      const Lw = { zl: L.zl * 0.28, sx: wx => L.sx(w.x + w.w / 2) + (wx - (w.x + w.w / 2)) * 0.28 * L.zl, sy: wy => L.sy(w.y + w.h / 2) + (wy - (w.y + w.h / 2)) * 0.28 * L.zl };
+    if (shot >= 4) {
+      const w = WINI[1];
+      const s = 0.20 * L.zl, wcx = L.sx(w.x + w.w / 2), railY = L.sy(w.y + w.h * 0.55);
+      const Lw = { zl: s, sx: wx => wcx + (wx - (w.x + w.w / 2)) * s, sy: wy => railY + (wy - RAIL_Y) * s };
+      ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl); ctx.clip();
+      ctx.fillStyle = '#0a0e18'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
       THROUGH_WINDOW = true;
-      if (shot === 5) drawTrainW(ctx, Lw, lerp(-2600, 3800, ramp(shotAt(t).f, 0.08, 0.92)), t, '#86694e', 'local', 940);
-      else drawTrainW(ctx, Lw, 1150, t, '#86694e', 'local', 940);
+      drawTrainW(ctx, Lw, 5844, t, '#55402f', 'local');
       THROUGH_WINDOW = false;
+      ctx.fillStyle = 'rgba(255,196,120,0.10)'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
       ctx.restore();
-      ctx.fillStyle = 'rgba(214,226,255,0.12)'; ctx.fillRect(L.sx(w.x), L.sy(w.y + w.h), w.w * L.zl, w.h * L.zl);
+      ctx.strokeStyle = '#151a26'; ctx.lineWidth = 10 * L.zl;
+      ctx.beginPath(); ctx.moveTo(L.sx(w.x + w.w / 2), L.sy(w.y + w.h)); ctx.lineTo(L.sx(w.x + w.w / 2), L.sy(w.y)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L.sx(w.x), L.sy(w.y + w.h / 2)); ctx.lineTo(L.sx(w.x + w.w), L.sy(w.y + w.h / 2)); ctx.stroke();
     }
     if (keeperPose(t).name === 'write') {
       const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), keeperPose(t), keeperFace(t), t);
@@ -1402,7 +1407,7 @@ function drawSc2(ctx, cam, t) {
 }
 function drawSc3(ctx, cam, t, st) {
   const { shot } = shotAt(t);
-  if (shot === 0 || shot === 1) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); const g = leverGrip(LEVX.indexOf(COLX), t); figAt(ctx, L, g.x, g.y, keeperPal(t), shot === 1 ? POSE('hands') : keeperPose(t), keeperFace(t), t); drawLeverFrame(ctx, L, t); }
+  if (shot === 0 || shot === 1) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); const g = leverGrip(LEVX.indexOf(COLX), t); figAt(ctx, L, g.x, g.y, keeperPal(t), POSE('lever'), keeperFace(t), t); drawLeverFrame(ctx, L, t); }
   else if (shot === 2) drawSchematic(ctx, t, 'rule55');
   else if (shot === 3) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
@@ -1427,7 +1432,7 @@ function drawSc4(ctx, cam, t, st) {
     const L = layer(cam, 1);
     const Me = { psi: 1, gx: 0.5, blink: blinkAmt(t) }, Ti = { psi: 0, gx: -0.5, blink: blinkAmt(t) };
     const g = leverGrip(LEVX.indexOf(COLX), t);
-    figAt(ctx, L, g.x, g.y, PALS.night, shot === 0 ? POSE('stand') : POSE('stare'), Me, t);
+    figAt(ctx, L, g.x, g.y, PALS.night, POSE('lever'), Me, t);
     fig(ctx, L, 880, 0, PALS.brown, shot === 0 ? POSE('stand') : POSE('stare'), Ti, t);
     drawLeverFrame(ctx, L, t);
   } else if (shot === 2) drawSchematic(ctx, t, 'map');
@@ -1449,14 +1454,19 @@ function drawSc5(ctx, cam, t, st) {
   else if (shot >= 1 && shot <= 3) drawSchematic(ctx, t, shot === 1 ? 'shunt' : shot === 2 ? 'stand' : 'arrive');
   else if (shot === 4) {
     drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
-    const w = WINI[2];
-    ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y + w.h), w.w * L.zl, w.h * L.zl); ctx.clip();
-    const Lw = { zl: L.zl * 0.28, sx: wx => L.sx(w.x + w.w / 2) + (wx - (w.x + w.w / 2)) * 0.28 * L.zl, sy: wy => L.sy(w.y + w.h / 2) + (wy - (w.y + w.h / 2)) * 0.28 * L.zl };
+    const w = WINI[1];
+    const s = 0.20 * L.zl, wcx = L.sx(w.x + w.w / 2), railY = L.sy(w.y + w.h * 0.55);
+    const Lw = { zl: s, sx: wx => wcx + (wx - (w.x + w.w / 2)) * s, sy: wy => railY + (wy - RAIL_Y) * s };
+    ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl); ctx.clip();
+    ctx.fillStyle = '#0a0e18'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
     THROUGH_WINDOW = true;
-    drawTrainW(ctx, Lw, 1150, t, '#86694e', 'local', 940);
+    drawTrainW(ctx, Lw, 5844, t, '#55402f', 'local');
     THROUGH_WINDOW = false;
+    ctx.fillStyle = 'rgba(255,196,120,0.10)'; ctx.fillRect(L.sx(w.x), L.sy(w.y), w.w * L.zl, w.h * 0.55 * L.zl);
     ctx.restore();
-    ctx.fillStyle = 'rgba(214,226,255,0.12)'; ctx.fillRect(L.sx(w.x), L.sy(w.y + w.h), w.w * L.zl, w.h * L.zl);
+    ctx.strokeStyle = '#151a26'; ctx.lineWidth = 10 * L.zl;
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x + w.w / 2), L.sy(w.y + w.h)); ctx.lineTo(L.sx(w.x + w.w / 2), L.sy(w.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L.sx(w.x), L.sy(w.y + w.h / 2)); ctx.lineTo(L.sx(w.x + w.w), L.sy(w.y + w.h / 2)); ctx.stroke();
     fig(ctx, L, -920, 0, PALS.brown, POSE('stare'), { psi: 0, gx: 0.5, blink: blinkAmt(t) }, t);
     fig(ctx, L, -840, 0, PALS.grey2, POSE('stand'), { psi: 0, gx: 0.4, blink: blinkAmt(t) }, t);
     fig(ctx, L, 1080, 0, PALS.night, POSE('stand'), { psi: 0, gx: -0.5, blink: blinkAmt(t) }, t);
@@ -1476,14 +1486,14 @@ function drawSc6(ctx, cam, t, st) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
     const g = leverGrip(0, t);
-    figAt(ctx, L, g.x, g.y, PALS.brown, keeperPose(t), keeperFace(t), t);
+    figAt(ctx, L, g.x, g.y, PALS.brown, POSE('lever'), keeperFace(t), t);
     fig(ctx, L, -920, 0, PALS.grey2, POSE('stand'), { psi: 0, gx: 0.5, blink: blinkAmt(t) }, t);
     drawLeverFrame(ctx, L, t);
   } else if (sst.shot <= 2) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
     const g = leverGrip(0, t);
-    figAt(ctx, L, g.x, g.y, PALS.brown, keeperPose(t), keeperFace(t), t);
+    figAt(ctx, L, g.x, g.y, PALS.brown, POSE('lever'), keeperFace(t), t);
     drawLeverFrame(ctx, L, t);
   } else if (sst.shot === 3) {
     drawBoxExt(ctx, cam, t);
@@ -1518,9 +1528,8 @@ function drawSc9(ctx, cam, t, st) {
   else if (shot === 2) drawSchematic(ctx, t, 'objects');
   else if (shot === 3) {
     drawBoxInt(ctx, layer(cam, 1), t);
-    const L = layer(cam, 1), F = { psi: 1, gx: 0.4, blink: blinkAmt(t) };
+    const L = layer(cam, 1);
     const g = leverGrip(LEVX.indexOf(COLX), t);
-    figAt(ctx, L, g.x, g.y, keeperPal(t), POSE('hands'), F, t, 1);
     drawLeverFrame(ctx, L, t);
     drawCollarP(ctx, L.sx(g.x), L.sy(g.y) + 34 * L.zl, 30 * L.zl, t, 1);
   }
