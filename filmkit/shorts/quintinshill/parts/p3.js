@@ -88,13 +88,17 @@ function overlays(ctx, t) {
     if (a < 0.02) continue;
     if (c.kind === 'num') drawNum(ctx, c, a, t, t0, t1);
     else if (c.kind === 'quote') drawQuoteCard(ctx, c, a, t);
-    else if (c.kind === 'q') drawQCard(ctx, c, a, t);
+    else if (c.kind === 'q') drawQCardMap(ctx, c, a, t);
     else if (c.kind === 'stamp') drawStamp(ctx, c, a, t);
     else drawSmall(ctx, c, a, t);
   }
-  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
+  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.2); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
   if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 340, 36, PALE, 0.85, t, 'left');
+}
+function drawQCardMap(ctx, c, a, t) {
+  ctx.font = 'bold 64px CapFont'; const w0 = ctx.measureText(c.txt).width;
+  label(ctx, 'q' + c.sec + c.cue, c.txt, W / 2, 750, Math.max(30, Math.min(64, Math.floor(64 * 1400 / Math.max(1, w0)))), '#ffd9a8', a, t, 'center');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;

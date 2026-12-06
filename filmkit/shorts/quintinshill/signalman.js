@@ -233,7 +233,7 @@ function camAt(t) {
     if (shot <= 2) return C(1.0, 960, -540);
     if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.05, u), lerp(-260, -180, u), lerp(-420, -450, u)); }
     if (shot === 4) return C(1.05, 20, -430);
-    { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.12, u), lerp(640, 760, u), lerp(-420, -450, u)); }
+    { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.06, u), lerp(520, 600, u), lerp(-420, -450, u)); }
   }
   if (sec === 3) {                                                                       // ch2 reminders
     if (shot === 0) return C(1.15, 60, -430);
@@ -712,13 +712,17 @@ function overlays(ctx, t) {
     if (a < 0.02) continue;
     if (c.kind === 'num') drawNum(ctx, c, a, t, t0, t1);
     else if (c.kind === 'quote') drawQuoteCard(ctx, c, a, t);
-    else if (c.kind === 'q') drawQCard(ctx, c, a, t);
+    else if (c.kind === 'q') drawQCardMap(ctx, c, a, t);
     else if (c.kind === 'stamp') drawStamp(ctx, c, a, t);
     else drawSmall(ctx, c, a, t);
   }
-  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
+  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.2); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
   if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 340, 36, PALE, 0.85, t, 'left');
+}
+function drawQCardMap(ctx, c, a, t) {
+  ctx.font = 'bold 64px CapFont'; const w0 = ctx.measureText(c.txt).width;
+  label(ctx, 'q' + c.sec + c.cue, c.txt, W / 2, 750, Math.max(30, Math.min(64, Math.floor(64 * 1400 / Math.max(1, w0)))), '#ffd9a8', a, t, 'center');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;
@@ -1103,6 +1107,7 @@ function drawSchematic(ctx, t, mode) {
       label(ctx, 'schl4', 'A CROSSOVER BETWEEN THEM', 960, 820, 40, '#c9d4e8', 1, t, 'center');
     } else {
       ctx.globalAlpha = 0.55; schTrack(ctx, 300, 120, 1800, '#6a7690'); schTrack(ctx, 470, 120, 1800); schTrack(ctx, 700, 120, 1800); schTrack(ctx, 620, 300, 1620, '#6a7690'); schBox(ctx, 960, 640, t); ctx.globalAlpha = 1;
+      schTrain(ctx, lerp(200, 1500, f), 470, 150, '#7a4a3a', null, t);
       label(ctx, 'schl5', 'QUINTINSHILL \u00b7 CALEDONIAN RAILWAY', 960, 170, 40, '#f4ecd8', 1, t, 'center');
       label(ctx, 'schl6', 'GLASGOW \u2194 CARLISLE, NEAR GRETNA', 960, 690, 40, '#c9d4e8', 1, t, 'center');
     }
@@ -1269,7 +1274,6 @@ function drawRouteMap(ctx, t, f) {
     const sx = lerp(1140, 1660, ramp(f, 0.55, 0.95));
   ctx.fillStyle = '#4a5a7a'; ctx.beginPath(); ctx.moveTo(sx - 60, 460); ctx.lineTo(sx + 60, 460); ctx.lineTo(sx + 30, 510); ctx.lineTo(sx - 30, 510); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c9d4e8'; ctx.fillRect(sx - 16, 410, 32, 44);
-  label(ctx, 'rt5', 'THEN THE ARMY TOOK THEM SOUTH', 960, 800, 40, '#c9d4e8', ramp(f, 0.6, 0.7), t, 'center');
 }
 function drawCarriageCard(ctx, t, f) {
   drawSchedBg(ctx);
@@ -1283,7 +1287,7 @@ function drawCarriageCard(ctx, t, f) {
     ctx.fillStyle = `rgba(255,214,150,${0.25 * lit})`; ctx.fillRect(wx + 8, 488, 74, 74);
   }
   ctx.fillStyle = '#101014'; ctx.beginPath(); ctx.arc(480, 680, 34, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(1440, 680, 34, 0, 6.283); ctx.fill();
-  label(ctx, 'crg2', 'GAS RESERVOIRS UNDER THE FLOOR', 960, 830, 40, '#c9d4e8', ramp(f, 0.4, 0.55), t, 'center');
+  label(ctx, 'crg2', 'GAS RESERVOIRS UNDER THE FLOOR', 960, 830, 40, '#f4ecd8', ramp(f, 0.4, 0.55), t, 'center');
 }
 function drawCount(ctx, t, f, col) {
   drawSchedBg(ctx);
@@ -1294,11 +1298,10 @@ function drawCount(ctx, t, f, col) {
   ctx.strokeText('226 \u2013 230', 960, 425); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 425);
   label(ctx, 'cnt2', 'DEAD \u00b7 COUNTS DIFFER \u00b7 THE ROLL WAS LOST', 960, 545, 36, '#f4ecd8', 1, t, 'center');
 }
-function drawPlaque(ctx, t, f) {
+function drawPlaque(ctx, t, a) {
   drawSchedBg(ctx);
-  ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 420, 600, 320);
-  ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 440, 560, 280);
-  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 290, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
+  glow(ctx, 960, 470, 420, '200,215,240', 0.05);
+  label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 470, 44, '#f4ecd8', a, t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
@@ -1508,7 +1511,7 @@ function drawSc7(ctx, cam, t, st) {
   if (shot === 0) drawRouteMap(ctx, t, f);
   else if (shot === 1) drawCarriageCard(ctx, t, f);
   else if (shot === 2) drawCount(ctx, t, f, '#ff8a4c');
-  else drawPlaque(ctx, t, f);
+  else drawPlaque(ctx, t, bump(t, cueT(7, 10, 0) - 1.2, AE(7) - 0.1, 0.2));
 }
 function drawSc8(ctx, cam, t, st) {
   const { shot, f } = shotAt(t);

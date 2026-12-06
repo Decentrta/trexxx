@@ -93,7 +93,7 @@ function camAt(t) {
     if (shot <= 2) return C(1.0, 960, -540);
     if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.05, u), lerp(-260, -180, u), lerp(-420, -450, u)); }
     if (shot === 4) return C(1.05, 20, -430);
-    { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.12, u), lerp(640, 760, u), lerp(-420, -450, u)); }
+    { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.06, u), lerp(520, 600, u), lerp(-420, -450, u)); }
   }
   if (sec === 3) {                                                                       // ch2 reminders
     if (shot === 0) return C(1.15, 60, -430);
