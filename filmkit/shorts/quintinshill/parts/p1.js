@@ -85,7 +85,7 @@ function camAt(t) {
     { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 0.7, u), lerp(60, 240, u), lerp(-350, -430, u)); }
   }
   if (sec === 1) {                                                                       // map: dawn exterior + schematic
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.82, 0.88, u), lerp(640, 600, u), cy0(0.82) - 100); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.94, 1.0, u), lerp(640, 600, u), cy0(0.94) - 100); }
     if (shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), 620, cy0(0.95) - 80); }
     return C(1.0, 960, -540);
   }

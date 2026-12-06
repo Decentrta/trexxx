@@ -44,27 +44,27 @@ function kpos(t) {
   if (sec === 2) {                                                                       // ch1: bells
     if (shot === 0) return { x: -80, y: 0, vis: 1 };
     if (shot === 1 || shot === 2) return { x: -80, y: 0, vis: 0 };
-    if (shot === 3) return { x: 60, y: 0, vis: 1 };
+    if (shot === 3) return { x: -60, y: 0, vis: 1 };
     return { x: 80, y: 0, vis: 1 };
   }
   if (sec === 3) {                                                                       // ch2: the safeguards
     if (shot === 0) return { x: -180, y: 0, vis: 1 };
     if (shot === 1 || shot === 2 || shot === 4) return { x: -180, y: 0, vis: 0 };
-    if (shot === 3) return { x: 60, y: 0, vis: 1 };
+    if (shot === 3) return { x: -60, y: 0, vis: 1 };
     return { x: 60, y: 0, vis: 0 };
   }
   if (sec === 4) {                                                                       // ch3: the two men
     if (shot === 0) return { x: -60, y: 0, vis: 1 };
     if (shot === 1) return { x: -160, y: 0, vis: 1 };
     if (shot === 2 || shot === 3) return { x: -160, y: 0, vis: 0 };
-    if (shot === 4 || shot === 5) return { x: 40, y: 0, vis: 1 };
-    return { x: 40, y: 0, vis: 0 };
+    if (shot === 4 || shot === 5) return { x: -60, y: 0, vis: 1 };
+    return { x: -60, y: 0, vis: 0 };
   }
   if (sec === 5) {                                                                       // ch4: the morning
     if (shot <= 3) return { x: 60, y: 0, vis: 0 };
     if (shot === 4) return { x: 120, y: 0, vis: 1 };
     if (shot === 5) return { x: -40, y: 0, vis: 1 };
-    return { x: 60, y: 0, vis: 0 };
+    return { x: -60, y: 0, vis: 0 };
   }
   if (sec === 6) {                                                                       // ch5: seven minutes
     if (shot === 0) return { x: -140, y: 0, vis: 1 };
@@ -87,7 +87,7 @@ function keeperPose(t) {
   if (sec === 2) {
     if (shot === 0) return poseAt([[0, 'listen', {}], [0.4, 'stand', { Rs: 70, Re: 20 }], [0.7, 'listen', {}]], f * 3 % 1);
     if (shot === 3) return poseAt([[0, 'write', {}]], 0);
-    return poseAt([[0, 'listen', {}], [0.3, 'write', {}], [0.65, 'lever', {}], [1, 'write', {}]], f * 4 % 1);
+    return poseAt([[0, 'listen', {}], [0.3, 'write', {}], [1, 'write', {}]], f * 4 % 1);
   }
   if (sec === 3) {
     if (shot === 0) return poseAt([[0, 'stand', {}], [0.4, 'frozen', {}], [0.75, 'stand', {}]], f * 2 % 1);

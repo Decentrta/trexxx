@@ -1,7 +1,26 @@
 // @@SCENERY@@
-// ── Quintinshill: the box (interior set), the railway (schematics), the aftermath ──
-const LEVX = [-520, -460, -400, -340, -280, -220, -160];
-const COLX = -220;                                                                       // the collar lever
+// ── Quintinshill realism pass: ONE world scale (man = 280 u = 1.7 m), scaled trains,
+// Caledonian signal box from elevation/plan, all props in the room, hands on contacts. ──
+const MAN_H = 280;                                                                       // 1.7 m
+const U_M = MAN_H / 1.7;                                                                 // units per metre
+const RAIL_Y = 150;                                                                      // top of rail (world)
+const LOCO_H = Math.round(2.25 * MAN_H);                                                 // ≈ 630 u above rail
+const LOCO_L = Math.round(12.7 * U_M), TEND_L = Math.round(7.6 * U_M);
+const CARR_L = 9 * MAN_H, CARR_H = Math.round(2.6 * U_M);
+const WHEEL_R = Math.round(0.95 * U_M);                                                  // driver radius
+const LEVX = [-100, -20, 60, 140, 220, 300, 380], COLX = 300, LEVER_L = 230;
+const FRAME = { x0: -140, x1: 420 };
+const DESK = { x0: -300, x1: 20, top: -130 }, PAPER = { x0: -250, x1: -70, y: -152 };
+const BELL_X = 140, STOVE_X = 1060, WALL_L = -1000, WALL_R = 1150;
+const WALLI = { x: -1100, y: -920, w: 2350, h: 860 };
+const WINI = [{ x: -150, y: -880, w: 220, h: 260 }, { x: 110, y: -880, w: 220, h: 260 }, { x: 560, y: -880, w: 290, h: 260 }];
+const BOXE = { x0: -420, x1: 480, baseH: 180, bodyH: 640, roofH: 170 };
+const BOXE_WIN = [{ x: -370, y: -780, w: 190, h: 240 }, { x: -130, y: -780, w: 190, h: 240 }, { x: 110, y: -780, w: 190, h: 240 }];
+const BOXE_DOOR = { x: 350, y: -560, w: 90, h: 380 };
+function inRect(w, r, m) { return w.x >= r.x + m && w.x + w.w <= r.x + r.w - m && w.y >= r.y + m && w.y + w.h <= r.y + r.h - m; }
+for (const w of BOXE_WIN) if (!inRect(w, { x: BOXE.x0, y: -(BOXE.baseH + BOXE.bodyH), w: BOXE.x1 - BOXE.x0, h: BOXE.bodyH }, 30)) throw new Error('exterior window outside wall bounds');
+if (!inRect(BOXE_DOOR, { x: BOXE.x0, y: -(BOXE.baseH + BOXE.bodyH), w: BOXE.x1 - BOXE.x0, h: BOXE.bodyH + 20 }, 20)) throw new Error('exterior door outside wall bounds');
+for (const w of WINI) if (!inRect(w, WALLI, 30)) throw new Error('interior window outside wall bounds');
 function collarOn(t) {
   const { sec, shot, f } = shotAt(t);
   if (sec === 0) return 1;
@@ -13,9 +32,24 @@ function collarOn(t) {
 }
 const BELL_EV = [cueT(1, 13, 0) + 0.35, cueT(2, 0, 0) + 0.35, cueT(2, 4, 0) + 0.3, cueT(2, 5, 0) + 0.3, cueT(2, 6, 0) + 0.3, cueT(2, 7, 0) + 0.3, cueT(6, 7, 0) + 0.3, cueT(6, 9, 0) + 0.3, cueT(6, 12, 0) + 0.3, cueT(9, 1, 0) + 0.3, cueT(9, 2, 0) + 0.3];
 function bellAmp(t) { let m = 0; for (const b of BELL_EV) m = Math.max(m, bump(t, b, b + 1.15, 0.14)); return m; }
+const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
+let THROUGH_WINDOW = false;                                                              // train-in-building rule
+function exteriorNow(t) { const st = shotAt(t); return (st.sec === 1 && st.shot <= 1) || (st.sec === 5 && st.shot === 0) || (st.sec === 9 && st.shot === 0); }
+function leverGrip(i, t) { const pulled = (i % 3 === 1 ? -0.5 : 0.35) + 0.16 * Math.sin(t * 0.7 + i * 2.1); return { x: LEVX[i] + Math.sin(pulled) * LEVER_L, y: -16 - Math.cos(pulled) * LEVER_L, pulled }; }
+let SNAPC = null;
 function fig(ctx, L, x, y, pal, pose, F, t, f) {
   const ff = f == null ? clamp(1.043 / Math.max(0.4, L.zl), 0.5, 2.2) : f;
   return figure(ctx, L, x, y, pal, pose, F, t, { f: ff });
+}
+function figAt(ctx, L, tx, ty, pal, pose, F, t, f) {                                     // snap handR onto a contact point
+  if (!SNAPC) SNAPC = createCanvas(W, H);
+  const sc = SNAPC.getContext('2d'); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H);
+  const d0 = fig(sc, L, 0, 0, pal, pose, F, t, f);
+  const x = tx - d0.handR[0], y = ty - d0.handR[1];
+  if (!isFinite(x) || !isFinite(y)) throw new Error('figAt snap failed (NaN) at t=' + t.toFixed(2));
+  const d = fig(ctx, L, x, y, pal, pose, F, t, f);
+  TOUCH.push({ x: d.handR[0], y: d.handR[1], tx, ty, z: L.zl });
+  return d;
 }
 const POSE = name => poseAt([[0, name, {}]], 0);
 function drawCollarP(ctx, x, y, r, t, glow) {
@@ -28,21 +62,22 @@ function drawCollarP(ctx, x, y, r, t, glow) {
 }
 function drawLeverFrame(ctx, L, t) {
   const S = L.sx, Y = L.sy, z = L.zl;
-  ctx.fillStyle = '#242028'; ctx.fillRect(S(-600), Y(-30), (600 - 120 + 40) * z, 34 * z);
-  ctx.fillStyle = '#181420'; ctx.fillRect(S(-600), Y(0), (600 - 120 + 40) * z, 14 * z);
+  ctx.fillStyle = '#242028'; ctx.fillRect(S(FRAME.x0), Y(-46), (FRAME.x1 - FRAME.x0) * z, 42 * z);
+  ctx.fillStyle = '#181420'; ctx.fillRect(S(FRAME.x0), Y(-4), (FRAME.x1 - FRAME.x0) * z, 16 * z);
+  ctx.fillStyle = '#2e2a34'; ctx.fillRect(S(FRAME.x0 - 26), Y(-40), 26 * z, 56 * z); ctx.fillRect(S(FRAME.x1), Y(-40), 26 * z, 56 * z);
   for (let i = 0; i < LEVX.length; i++) {
-    const lx = LEVX[i], pulled = (i % 3 === 1 ? -0.5 : 0.35) + 0.16 * Math.sin(t * 0.7 + i * 2.1);
-    const isCol = LEVX[i] === COLX;
-    ctx.strokeStyle = '#8a8e9a'; ctx.lineWidth = 9 * z; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(S(lx), Y(-16)); ctx.lineTo(S(lx + Math.sin(pulled) * 210), Y(-16 - Math.cos(pulled) * 300)); ctx.stroke();
+    const g = leverGrip(i, t), isCol = LEVX[i] === COLX;
+    ctx.strokeStyle = '#8a8e9a'; ctx.lineWidth = 8 * z; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(S(LEVX[i]), Y(-22)); ctx.lineTo(S(g.x), Y(g.y)); ctx.stroke();
     ctx.fillStyle = isCol ? '#c8482c' : (i % 2 ? '#c8b898' : '#5c6878');
-    ctx.fillRect(S(lx + Math.sin(pulled) * 210) - 16 * z, Y(-16 - Math.cos(pulled) * 300) - 26 * z, 32 * z, 26 * z);
-    if (isCol && collarOn(t)) drawCollarP(ctx, S(lx + Math.sin(pulled) * 210), Y(-16 - Math.cos(pulled) * 300) - 42 * z, 30 * z, t, isBlack(t));
+    ctx.fillRect(S(g.x) - 15 * z, Y(g.y) - 24 * z, 30 * z, 24 * z);
+    if (isCol && collarOn(t)) drawCollarP(ctx, S(g.x), Y(g.y) - 40 * z, 26 * z, t, isBlack(t));
   }
 }
 function drawBellG(ctx, L, x, y, t) {
   const S = L.sx, Y = L.sy, z = L.zl, amp = bellAmp(t);
-  ctx.strokeStyle = '#6a5a3a'; ctx.lineWidth = 7 * z; ctx.beginPath(); ctx.moveTo(S(x), Y(y - 130 * z / z)); ctx.lineTo(S(x), Y(y + 46)); ctx.stroke();
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(x - 90), Y(y + 60), 180 * z, 16 * z);
+  ctx.strokeStyle = '#6a5a3a'; ctx.lineWidth = 7 * z; ctx.beginPath(); ctx.moveTo(S(x), Y(y - 130)); ctx.lineTo(S(x), Y(y + 60)); ctx.stroke();
   ctx.fillStyle = '#7a6234';
   ctx.beginPath(); ctx.moveTo(S(x - 56), Y(y + 40)); ctx.quadraticCurveTo(S(x), Y(y - 110), S(x + 56), Y(y + 40)); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#a8843c'; ctx.fillRect(S(x - 66), Y(y + 40), 132 * z, 16 * z);
@@ -51,41 +86,70 @@ function drawBellG(ctx, L, x, y, t) {
 }
 function drawDeskReg(ctx, L, t) {
   const S = L.sx, Y = L.sy, z = L.zl;
-  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(-440), Y(-160), 320 * z, 22 * z);
-  ctx.fillStyle = '#33261a'; ctx.fillRect(S(-424), Y(-138), 288 * z, 140 * z);
-  ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(-400), Y(-186), 220 * z, 30 * z);
-  ctx.fillStyle = '#f4efe2'; ctx.fillRect(S(-400), Y(-186), 220 * z, 8 * z);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(DESK.x0), Y(DESK.top), (DESK.x1 - DESK.x0) * z, 22 * z);
+  ctx.fillStyle = '#33261a';
+  ctx.fillRect(S(DESK.x0 + 14), Y(DESK.top + 22), 34 * z, (-(DESK.top) - 22) * z); ctx.fillRect(S(DESK.x1 - 48), Y(DESK.top + 22), 34 * z, (-(DESK.top) - 22) * z);
+  ctx.fillStyle = '#2c2118'; ctx.fillRect(S(DESK.x0 + 52), Y(DESK.top + 40), (DESK.x1 - DESK.x0 - 104) * z, 26 * z);
+  ctx.fillStyle = '#e6dfcc'; ctx.fillRect(S(PAPER.x0), Y(PAPER.y), (PAPER.x1 - PAPER.x0) * z, 34 * z);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(S(PAPER.x0), Y(PAPER.y), (PAPER.x1 - PAPER.x0) * z, 30 * z);
   ctx.strokeStyle = 'rgba(60,60,80,0.5)'; ctx.lineWidth = 1.5 * z;
-  for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(S(-394), Y(-186 + i * 8)); ctx.lineTo(S(-186), Y(-186 + i * 8)); ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(180,60,50,0.55)'; ctx.beginPath(); ctx.moveTo(S(-330), Y(-188)); ctx.lineTo(S(-330), Y(-158)); ctx.stroke();
-  const wr = keeperPose(t).name === 'write' ? Math.sin(t * 9) * 0.18 : 0;
-  ctx.save(); ctx.translate(S(-196), Y(-196)); ctx.rotate(0.7 + wr); ctx.fillStyle = '#2a2a30'; ctx.fillRect(-4 * z, -30 * z, 8 * z, 44 * z); ctx.restore();
+  for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(S(PAPER.x0 + 12), Y(PAPER.y + i * 8)); ctx.lineTo(S(PAPER.x1 - 12), Y(PAPER.y + i * 8)); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(180,60,50,0.55)'; ctx.beginPath(); ctx.moveTo(S(PAPER.x0 + 34), Y(PAPER.y - 2)); ctx.lineTo(S(PAPER.x0 + 34), Y(PAPER.y + 30)); ctx.stroke();
+}
+function drawInstrumentsWall(ctx, L) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(-285), Y(-640), 260 * z, 16 * z);
+  for (const ix of [-225, -95]) {
+    ctx.fillStyle = '#5c4630'; ctx.fillRect(S(ix - 52), Y(-800), 104 * z, 150 * z);
+    ctx.fillStyle = '#3a2c1e'; ctx.fillRect(S(ix - 52), Y(-800), 104 * z, 12 * z);
+    ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(ix), Y(-720), 38 * z, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 3 * z; ctx.beginPath(); ctx.arc(S(ix), Y(-720), 38 * z, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4 * z;
+    ctx.beginPath(); ctx.moveTo(S(ix), Y(-720)); ctx.lineTo(S(ix + Math.cos(-2.1) * 28), Y(-720 + Math.sin(-2.1) * 28)); ctx.stroke();
+  }
 }
 function drawStove(ctx, L, x) {
   const S = L.sx, Y = L.sy, z = L.zl;
-  ctx.fillStyle = '#1c1c22'; ctx.fillRect(S(x - 44), Y(-220), 88 * z, 220 * z);
-  ctx.fillStyle = '#101016'; ctx.fillRect(S(x - 18), Y(-360), 36 * z, 150 * z);
-  glow(ctx, S(x), Y(-120), 90 * z, '255,150,60', 0.1);
+  ctx.fillStyle = '#1c1c22'; ctx.fillRect(S(x - 44), Y(-230), 88 * z, 230 * z);
+  ctx.fillStyle = '#101016'; ctx.fillRect(S(x - 18), Y(-920), 36 * z, 690 * z);
+  ctx.fillStyle = '#0c0c12'; ctx.fillRect(S(x - 30), Y(-120), 60 * z, 24 * z);
+  glow(ctx, S(x), Y(-140), 90 * z, '255,150,60', 0.12);
+}
+function drawPenInHand(ctx, L, h) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.save(); ctx.translate(S(h[0]), Y(h[1])); ctx.rotate(0.72);
+  ctx.fillStyle = '#2a2a30'; ctx.fillRect(-3 * z, -34 * z, 6 * z, 38 * z);
+  ctx.fillStyle = '#c8b898'; ctx.beginPath(); ctx.moveTo(-3 * z, 4 * z); ctx.lineTo(3 * z, 4 * z); ctx.lineTo(0, 12 * z); ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 function drawBoxInt(ctx, L, t) {
   const S = L.sx, Y = L.sy, z = L.zl;
-  let g = vgrad(ctx, Y(-980), Y(0), ['#3a3f52', '#2c3042', '#1f2330'], '#2c3042');
-  ctx.fillStyle = g; ctx.fillRect(0, Math.max(-2, Y(-980)), W, Math.max(0, Math.min(H, Y(0)) - Math.max(-2, Y(-980))));
+  let g = vgrad(ctx, Y(-920), Y(0), ['#3a3f52', '#2c3042', '#1f2330'], '#2c3042');
+  ctx.fillStyle = g; ctx.fillRect(0, Math.max(-2, Y(-920)), W, Math.max(0, Math.min(H, Y(0)) - Math.max(-2, Y(-920))));
   ctx.fillStyle = vgrad(ctx, Y(0), Y(300), ['#4a4034', '#2c241b', '#17110c'], '#332a20');
   ctx.fillRect(0, Y(0), W, Math.max(0, H - Y(0)));
   ctx.strokeStyle = 'rgba(18,12,8,0.5)'; ctx.lineWidth = 2;
   for (let x = -2200; x < 4200; x += 170) { ctx.beginPath(); ctx.moveTo(S(x), Y(0)); ctx.lineTo(S(x - 60), Y(0) + 300 * z); ctx.stroke(); }
   ctx.fillStyle = 'rgba(120,100,70,0.14)'; ctx.fillRect(0, Y(0), W, 24 * z);
   const sk = skyAt(t), night = 1 - clamp((sk.bot.charCodeAt(1) - 48) / 8, 0, 1);
-  ctx.fillStyle = '#151a26'; ctx.fillRect(S(600), Y(-640), 330 * z, 470 * z);
-  ctx.fillStyle = sk.bot; ctx.fillRect(S(620), Y(-620), 290 * z, 430 * z);
-  ctx.fillStyle = 'rgba(52,62,80,0.9)'; ctx.fillRect(S(620), Y(-320), 290 * z, 130 * z);
-  ctx.strokeStyle = '#151a26'; ctx.lineWidth = 14 * z;
-  ctx.beginPath(); ctx.moveTo(S(765), Y(-620)); ctx.lineTo(S(765), Y(-190)); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(S(620), Y(-405)); ctx.lineTo(S(910), Y(-405)); ctx.stroke();
-  drawStove(ctx, L, -820);
-  drawLeverFrame(ctx, L, t);
-  drawBellG(ctx, L, 40, -400, t);
+  ctx.fillStyle = 'rgba(10,8,14,0.5)'; ctx.fillRect(S(WALL_L), Y(-920), 30 * z, 920 * z); ctx.fillRect(S(WALL_R - 30), Y(-920), 30 * z, 920 * z);
+  ctx.fillStyle = '#2c2620'; ctx.fillRect(S(950), Y(-350), 90 * z, 350 * z);
+  ctx.fillStyle = '#3a2f24'; ctx.fillRect(S(958), Y(-342), 74 * z, 342 * z);
+  for (const w of WINI) {
+    ctx.fillStyle = '#151a26'; ctx.fillRect(S(w.x - 12), Y(w.y - 12), (w.w + 24) * z, (w.h + 24) * z);
+    ctx.fillStyle = sk.bot; ctx.fillRect(S(w.x), Y(w.y), w.w * z, w.h * z);
+    ctx.fillStyle = 'rgba(52,62,80,0.9)'; ctx.fillRect(S(w.x), Y(w.y + w.h * 0.55), w.w * z, w.h * 0.45 * z);
+    if (w.x >= 500) { ctx.strokeStyle = 'rgba(30,34,44,0.8)'; ctx.lineWidth = 3 * z; ctx.beginPath(); ctx.moveTo(S(w.x), Y(w.y + w.h * 0.82)); ctx.lineTo(S(w.x + w.w), Y(w.y + w.h * 0.82)); ctx.stroke(); }
+    ctx.strokeStyle = '#151a26'; ctx.lineWidth = 10 * z;
+    ctx.beginPath(); ctx.moveTo(S(w.x + w.w / 2), Y(w.y + w.h)); ctx.lineTo(S(w.x + w.w / 2), Y(w.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(S(w.x), Y(w.y + w.h / 2)); ctx.lineTo(S(w.x + w.w), Y(w.y + w.h / 2)); ctx.stroke();
+    ctx.fillStyle = `rgba(255,190,110,${0.22 + 0.3 * night})`; ctx.fillRect(S(w.x + 6), Y(w.y + 6), (w.w - 12) * z, (w.h - 12) * z);
+    ctx.fillStyle = 'rgba(16,14,20,0.85)';
+    for (let i = 0; i < 5; i++) ctx.fillRect(S(w.x + 18 + i * 38), Y(w.y + w.h - 34), 8 * z, 26 * z);
+  }
+  drawInstrumentsWall(ctx, L);
+  drawStove(ctx, L, STOVE_X);
+  drawBellG(ctx, L, BELL_X, -560, t);
   drawDeskReg(ctx, L, t);
   glow(ctx, S(240), Y(-700), 340 * z, '255,190,110', 0.1);
 }
@@ -96,27 +160,52 @@ function drawBoxExt(ctx, cam, t) {
   ctx.fillRect(0, Y(0), W, Math.max(0, H - Y(0)));
   ctx.fillStyle = '#6a7258'; ctx.fillRect(0, Y(0), W, 14 * z);
   for (let i = 0; i < 40; i++) { const gx = -2400 + i * 130 + (hash(i) * 60); ctx.strokeStyle = 'rgba(70,80,55,0.5)'; ctx.lineWidth = 3 * z; ctx.beginPath(); ctx.moveTo(S(gx), Y(6)); ctx.lineTo(S(gx + 8), Y(6) - 26 * z * (0.6 + hash(i + 3))); ctx.stroke(); }
-  ctx.fillStyle = '#5c4a34'; ctx.fillRect(S(-200), Y(-580), 440 * z, 580 * z);
-  ctx.fillStyle = '#4a3a28'; ctx.fillRect(S(-200), Y(-580), 440 * z, 20 * z);
-  ctx.fillStyle = '#3a2e20';
-  ctx.beginPath(); ctx.moveTo(S(-230), Y(-580)); ctx.lineTo(S(20), Y(-780)); ctx.lineTo(S(270), Y(-580)); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#2a2118'; ctx.fillRect(S(60), Y(-400), 110 * z, 400 * z);
-  ctx.fillStyle = '#1a2334'; ctx.fillRect(S(-150), Y(-480), 100 * z, 140 * z); ctx.fillRect(S(200), Y(-480), 100 * z, 140 * z);
-  glow(ctx, S(-100), Y(-410), 120 * z, '255,190,110', 0.16); glow(ctx, S(250), Y(-410), 120 * z, '255,190,110', 0.16);
-  ctx.fillStyle = '#30281e'; ctx.fillRect(S(-40), Y(-780), 60 * z, 90 * z);
-  ctx.fillStyle = 'rgba(180,180,190,0.14)'; for (let k = 0; k < 3; k++) { const sy = Y(-840) - k * 40 * z; ctx.beginPath(); ctx.ellipse(S(-10 + Math.sin(t * 0.7 + k) * 30), sy, (34 + k * 22) * z, (12 + k * 7) * z, 0, 0, 6.283); ctx.fill(); }
+  const sk = skyAt(t), night = 1 - clamp((sk.bot.charCodeAt(1) - 48) / 8, 0, 1);
+  const by0 = Y(0), bH = BOXE.baseH * z, bodyY = Y(-(BOXE.baseH + BOXE.bodyH)), bodyH = BOXE.bodyH * z;
+  ctx.fillStyle = '#6a4a3c'; ctx.fillRect(S(BOXE.x0), by0 - bH, (BOXE.x1 - BOXE.x0) * z, bH);
+  ctx.fillStyle = '#5a3e32'; for (let i = 0; i < 6; i++) ctx.fillRect(S(BOXE.x0), by0 - bH + i * (bH / 6), (BOXE.x1 - BOXE.x0) * z, 2.5 * z);
+  ctx.fillStyle = '#b09a72'; ctx.fillRect(S(BOXE.x0), bodyY, (BOXE.x1 - BOXE.x0) * z, bodyH);
+  ctx.fillStyle = '#9a8462'; for (let i = 0; i < 8; i++) ctx.fillRect(S(BOXE.x0), bodyY + i * (bodyH / 8), (BOXE.x1 - BOXE.x0) * z, 2 * z);
+  ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 7 * z;
+  ctx.strokeRect(S(BOXE.x0), bodyY, (BOXE.x1 - BOXE.x0) * z, bodyH);
+  ctx.beginPath(); ctx.moveTo(S(BOXE.x0), bodyY + bodyH * 0.12); ctx.lineTo(S(BOXE.x1), bodyY + bodyH * 0.12); ctx.stroke();
+  ctx.fillStyle = '#4a3a2a';
+  ctx.fillRect(S(BOXE.x0 - 26), bodyY + bodyH, (BOXE.x1 - BOXE.x0 + 52) * z, 18 * z);
+  for (const bx of [BOXE.x0 - 20, BOXE.x1 - 8]) { ctx.beginPath(); ctx.moveTo(S(bx), bodyY + bodyH); ctx.lineTo(S(bx + 14), bodyY + bodyH + 34 * z); ctx.lineTo(S(bx - 28), bodyY + bodyH); ctx.closePath(); ctx.fill(); }
+  for (const w of BOXE_WIN) {
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(w.x - 10), Y(w.y - 10), (w.w + 20) * z, (w.h + 20) * z);
+    ctx.fillStyle = night > 0.5 ? '#2a2418' : '#39424e'; ctx.fillRect(S(w.x), Y(w.y), w.w * z, w.h * z);
+    ctx.fillStyle = `rgba(255,190,110,${0.25 + 0.55 * night})`; ctx.fillRect(S(w.x + 8), Y(w.y + 8), (w.w - 16) * z, (w.h - 16) * z);
+    ctx.strokeStyle = '#e8e2d2'; ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo(S(w.x + w.w / 2), Y(w.y + w.h)); ctx.lineTo(S(w.x + w.w / 2), Y(w.y)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(S(w.x), Y(w.y + w.h / 2)); ctx.lineTo(S(w.x + w.w), Y(w.y + w.h / 2)); ctx.stroke();
+    ctx.fillStyle = 'rgba(16,14,20,0.85)';
+    for (let i = 0; i < 5; i++) ctx.fillRect(S(w.x + 16 + i * 36), Y(w.y + w.h - 30), 7 * z, 22 * z);
+  }
+  ctx.fillStyle = '#2c2620'; ctx.fillRect(S(BOXE_DOOR.x), Y(BOXE_DOOR.y), BOXE_DOOR.w * z, BOXE_DOOR.h * z);
+  ctx.fillStyle = '#3a2f24'; ctx.fillRect(S(BOXE_DOOR.x + 8), Y(BOXE_DOOR.y + 8), (BOXE_DOOR.w - 16) * z, (BOXE_DOOR.h - 16) * z);
+  ctx.fillStyle = '#5c4a34'; ctx.fillRect(S(330), Y(-180), 150 * z, 14 * z);
+  ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 6 * z;
+  for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(S(480 + i * 21), Y(-180)); ctx.lineTo(S(480 + (i + 1) * 21), Y(-180 + (i + 1) * 22.5)); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(S(480), Y(-180)); ctx.lineTo(S(648), Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(S(480), Y(-300)); ctx.lineTo(S(660), Y(-110)); ctx.stroke();
+  for (let i = 0; i <= 8; i += 2) { ctx.beginPath(); ctx.moveTo(S(480 + i * 21), Y(-300 + i * 15)); ctx.lineTo(S(480 + i * 21), Y(-180 + i * 22.5)); ctx.stroke(); }
+  ctx.fillStyle = '#3e4652';
+  ctx.beginPath(); ctx.moveTo(S(BOXE.x0 - 30), bodyY); ctx.lineTo(S(30), Y(-(BOXE.baseH + BOXE.bodyH + BOXE.roofH))); ctx.lineTo(S(BOXE.x1 + 30), bodyY); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#2e3540'; ctx.lineWidth = 4 * z; ctx.beginPath(); ctx.moveTo(S(BOXE.x0 - 30), bodyY); ctx.lineTo(S(30), Y(-(BOXE.baseH + BOXE.bodyH + BOXE.roofH))); ctx.lineTo(S(BOXE.x1 + 30), bodyY); ctx.stroke();
+  ctx.fillStyle = '#2c2620'; ctx.fillRect(S(40), Y(-(BOXE.baseH + BOXE.bodyH + BOXE.roofH + 90)), 26 * z, 100 * z);
   for (const px of [-760, 560, 1460]) {
     ctx.strokeStyle = '#2c2620'; ctx.lineWidth = 10 * z; ctx.beginPath(); ctx.moveTo(S(px), Y(0)); ctx.lineTo(S(px), Y(-640)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(S(px - 40), Y(-560)); ctx.lineTo(S(px + 40), Y(-560)); ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(30,26,22,0.7)'; ctx.lineWidth = 2.5 * z;
   ctx.beginPath(); ctx.moveTo(S(-760), Y(-600)); ctx.quadraticCurveTo(S(-100), Y(-560), S(560), Y(-600)); ctx.quadraticCurveTo(S(1000), Y(-620), S(1460), Y(-600)); ctx.stroke();
-  ctx.fillStyle = '#2c2620'; ctx.fillRect(S(560), Y(-720), 14 * z, 720 * z);
+  ctx.fillStyle = '#2c2620'; ctx.fillRect(S(700), Y(-720), 14 * z, 720 * z);
   const off = ramp(t, cueT(6, 13, 0), cueT(6, 13, 0) + 0.9);
-  ctx.save(); ctx.translate(S(567), Y(-560)); ctx.rotate(off ? 0.78 : 0);
+  ctx.save(); ctx.translate(S(707), Y(-560)); ctx.rotate(off ? 0.78 : 0);
   ctx.fillStyle = '#b03824'; ctx.fillRect(0, -10 * z, 150 * z, 20 * z); ctx.fillStyle = '#e8e2d2'; ctx.fillRect(0, -10 * z, 60 * z, 20 * z);
   ctx.restore();
-  drawTrackW(ctx, L, t, 150);
+  drawTrackW(ctx, L, t, RAIL_Y);
   if (DEEP && L.zl > 0.5) fogLayer(ctx, cam, t, FOGF[0]);
 }
 function drawTrackW(ctx, L, t, fy) {
@@ -128,13 +217,83 @@ function drawTrackW(ctx, L, t, fy) {
   ctx.beginPath(); ctx.moveTo(0, y - 16 * z); ctx.lineTo(W, y - 16 * z); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, y + 16 * z); ctx.lineTo(W, y + 16 * z); ctx.stroke();
 }
-function drawTrainW(ctx, L, x, t, col, len) {
-  const S = L.sx, Y = L.sy, z = L.zl, y = Y(96);
-  ctx.fillStyle = col; ctx.fillRect(S(x), y - 190 * z, (len || 900) * z, 150 * z);
-  ctx.fillStyle = '#181c26'; ctx.fillRect(S(x), y - 40 * z, (len || 900) * z, 40 * z);
-  for (let i = 0; i < Math.floor((len || 900) / 220); i++) { ctx.fillStyle = '#0e121c'; ctx.fillRect(S(x + 40 + i * 220), y - 160 * z, 120 * z, 70 * z); }
-  ctx.fillStyle = '#101014';
-  for (let i = 0; i < Math.floor((len || 900) / 220); i++) { ctx.beginPath(); ctx.arc(S(x + 90 + i * 220), y + 10, 26 * z, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(S(x + 170 + i * 220), y + 10, 26 * z, 0, 6.283); ctx.fill(); }
+function wheel(ctx, cx, cy, r, z, ang, col) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#787c86'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.42, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#3a3d46'; ctx.lineWidth = Math.max(1.5, r * 0.1);
+  for (let k = 0; k < 2; k++) { const a = ang + k * 1.5708; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * r * 0.9, cy - Math.sin(a) * r * 0.9); ctx.lineTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9); ctx.stroke(); }
+}
+function drawLoco(ctx, L, x, t, col) {
+  const S = L.sx, Y = L.sy, z = L.zl, ry = Y(RAIL_Y), ang = x / WHEEL_R;
+  const nl = LOCO_L, tl = TEND_L;
+  ctx.fillStyle = '#14161c';
+  ctx.fillRect(S(x - nl - tl - 80), ry - 40 * z, (nl + tl + 80) * z, 44 * z);
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.roundRect(S(x - nl + 60), ry - LOCO_H * 0.79 * z, (nl - 260) * z, 290 * z, 26 * z); ctx.fill();
+  ctx.fillStyle = mix(col, -0.35); ctx.beginPath(); ctx.roundRect(S(x - 260), ry - LOCO_H * 0.79 * z, 260 * z, 290 * z, 30 * z); ctx.fill();
+  ctx.fillStyle = mix(col, -0.5); ctx.beginPath(); ctx.arc(S(x - 60), ry - LOCO_H * 0.44 * z, 145 * z, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#1a1c24'; ctx.beginPath(); ctx.arc(S(x - 60), ry - LOCO_H * 0.44 * z, 60 * z, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(x - 300), ry - LOCO_H * z, 62 * z, (LOCO_H - LOCO_H * 0.79) * z + 60 * z);
+  ctx.fillStyle = '#262b36'; ctx.fillRect(S(x - 322), ry - LOCO_H * z - 14 * z, 106 * z, 22 * z);
+  ctx.fillStyle = '#c8b028'; ctx.beginPath(); ctx.arc(S(x - 900), ry - LOCO_H * 0.79 * z, 62 * z, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#c8b028'; ctx.fillRect(S(x - 1210), ry - LOCO_H * 0.92 * z, 90 * z, 80 * z);
+  ctx.fillStyle = col; ctx.fillRect(S(x - nl), ry - LOCO_H * z, (nl - 60) * z, (LOCO_H - 180) * z);
+  ctx.fillStyle = mix(col, -0.3); ctx.fillRect(S(x - nl), ry - LOCO_H * z, (nl - 60) * z, 26 * z);
+  ctx.fillStyle = '#171a22'; ctx.fillRect(S(x - nl + 10), ry - LOCO_H * 0.72 * z, 110 * z, 120 * z);
+  ctx.fillStyle = 'rgba(255,190,110,0.75)'; ctx.fillRect(S(x - nl + 26), ry - LOCO_H * 0.68 * z, 78 * z, 84 * z);
+  ctx.fillStyle = '#14161c'; ctx.fillRect(S(x - nl - 40), ry - LOCO_H * 0.79 * z, (nl + 40) * z, 26 * z);
+  ctx.fillStyle = '#1a1d26'; ctx.fillRect(S(x - 560), ry - 250 * z, 190 * z, 150 * z);
+  ctx.fillStyle = '#8a8e96';
+  for (const wx of [x - 450 - 2 * WHEEL_R * 1.15, x - 450 - WHEEL_R * 1.15, x - 450]) wheel(ctx, S(wx), ry - WHEEL_R * z, WHEEL_R * z, z, ang, '#101218');
+  wheel(ctx, S(x - 220), ry - 80 * z, 80 * z, z, ang * 1.4, '#101218');
+  ctx.strokeStyle = '#b8bcc6'; ctx.lineWidth = 10 * z; ctx.lineCap = 'round';
+  const pinX = x - 450 - WHEEL_R * 1.15 + Math.cos(ang) * WHEEL_R * 0.55, pinY = RAIL_Y - WHEEL_R + Math.sin(ang) * WHEEL_R * 0.55;
+  ctx.beginPath(); ctx.moveTo(S(x - 500), Y(-190)); ctx.lineTo(S(pinX), Y(pinY)); ctx.stroke();
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(x - 1650), ry - LOCO_H * 0.9 * z, 30 * z, 40 * z);
+  ctx.fillStyle = '#26221c';
+  ctx.beginPath(); ctx.roundRect(S(x - nl - 80 - tl), ry - 560 * z, tl * z, 340 * z, 14 * z); ctx.fill();
+  ctx.fillStyle = '#14161c';
+  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(S(x - nl - 80 - 120 - i * 230), ry - 560 * z, 60 * z, Math.PI, 0); ctx.fill(); }
+  for (const wx of [x - nl - 80 - 280, x - nl - 80 - 620, x - nl - 80 - 960, x - nl - 80 - 1100]) wheel(ctx, S(wx), ry - 100 * z, 100 * z, z, ang * 0.66, '#101218');
+}
+function drawCarriage(ctx, L, x, t, col, lit, ang) {
+  const S = L.sx, Y = L.sy, z = L.zl, ry = Y(RAIL_Y);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(S(x - CARR_L), ry - CARR_H * z - 60 * z, CARR_L * z, CARR_H * z, 16 * z); ctx.fill();
+  ctx.fillStyle = mix(col, 0.22); ctx.fillRect(S(x - CARR_L + 20), ry - CARR_H * z - 120 * z, (CARR_L - 40) * z, 62 * z);
+  ctx.fillStyle = mix(col, -0.3); ctx.fillRect(S(x - CARR_L), ry - 190 * z, CARR_L * z, 26 * z);
+  const nw = 6, ww = 150, gap = (CARR_L - 220 - nw * ww) / (nw - 1);
+  for (let i = 0; i < nw; i++) {
+    const wx = x - CARR_L + 110 + i * (ww + gap);
+    ctx.fillStyle = '#171a24'; ctx.fillRect(S(wx), ry - 470 * z, ww * z, 130 * z);
+    ctx.fillStyle = '#171a24'; ctx.fillRect(S(wx), ry - 300 * z, ww * z, 100 * z);
+    if (lit) { ctx.fillStyle = `rgba(255,196,120,${0.55 + 0.2 * hash(i + Math.floor(x))})`; ctx.fillRect(S(wx + 10), ry - 458 * z, (ww - 20) * z, 112 * z); ctx.fillStyle = `rgba(255,196,120,${0.3 * hash(i + 7)})`; ctx.fillRect(S(wx + 10), ry - 292 * z, (ww - 20) * z, 84 * z); }
+  }
+  for (const bx of [x - 480, x - CARR_L + 480]) for (const wx of [bx - 170, bx + 170]) wheel(ctx, S(wx), ry - 58 * z, 58 * z, z, ang * 1.5, '#101218');
+  ctx.fillStyle = '#14161c'; ctx.fillRect(S(x - CARR_L - 60), ry - 190 * z, 60 * z, 60 * z);
+  ctx.fillStyle = '#8a1e14'; ctx.fillRect(S(x - CARR_L - 52), ry - 180 * z, 44 * z, 18 * z);
+}
+function drawTrainW(ctx, L, x, t, col, kind, railOverride) {
+  const st = shotAt(t);
+  if (!exteriorNow(t) && !THROUGH_WINDOW) throw new Error('train drawn off the track layer (inside a building) at t=' + t.toFixed(2));
+  const S = L.sx, Y = L.sy, z = L.zl, ry = Y(railOverride == null ? RAIL_Y : railOverride), ang = x / WHEEL_R;
+  ctx.fillStyle = 'rgba(8,10,16,0.4)'; ctx.fillRect(S(x - 16000), ry + 8 * z, 16400 * z, 16 * z);
+  drawLoco(ctx, L, x, t, col);
+  let vx = x - LOCO_L - 80;
+  vx -= TEND_L + 80;
+  const n = kind === 'express' ? 4 : kind === 'local' ? 2 : kind === 'goods' ? 6 : 8;
+  for (let i = 0; i < n; i++) {
+    if (kind === 'goods' || kind === 'coal') {
+      const wl = 1600, wh = kind === 'coal' ? 210 : 300;
+      ctx.fillStyle = i % 2 ? '#4a4438' : '#3e3a30'; ctx.fillRect(S(vx - wl), ry - wh * z, wl * z, (wh + 60) * z);
+      ctx.fillStyle = '#14161c'; ctx.fillRect(S(vx - wl), ry - 60 * z, wl * z, 24 * z);
+      for (const wx of [vx - 380, vx - 1220]) { wheel(ctx, S(wx), ry - 62 * z, 62 * z, z, ang, '#101218'); }
+      if (kind === 'coal') { ctx.fillStyle = '#191a20'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(S(vx - 260 - k * 380), ry - wh * z, 70 * z, Math.PI, 0); ctx.fill(); } }
+      vx -= wl + 80;
+    } else {
+      drawCarriage(ctx, L, vx, t, kind === 'express' ? '#3a4a6a' : '#5c4632', kind === 'express', ang);
+      vx -= CARR_L + 80;
+    }
+  }
 }
 function drawSchedBg(ctx) {
   ctx.fillStyle = '#0d1220'; ctx.fillRect(0, 0, W, H);
@@ -352,7 +511,7 @@ function drawRouteMap(ctx, t, f) {
   ctx.fillStyle = '#c9d4e8'; ctx.fillRect(sx - 16, 410, 32, 44);
   label(ctx, 'rt5', 'THEN THE ARMY TOOK THEM SOUTH', 960, 800, 40, '#c9d4e8', ramp(f, 0.6, 0.7), t, 'center');
 }
-function drawCarriage(ctx, t, f) {
+function drawCarriageCard(ctx, t, f) {
   drawSchedBg(ctx);
   ctx.fillStyle = '#5c4632'; ctx.fillRect(360, 420, 1200, 240);
   ctx.fillStyle = '#4a3828'; ctx.fillRect(360, 420, 1200, 26); ctx.fillRect(360, 634, 1200, 26);
@@ -439,9 +598,18 @@ function drawSc0(ctx, cam, t) {
   drawBoxInt(ctx, layer(cam, 1), t);
   const L = layer(cam, 1), { sec, shot, f } = shotAt(t);
   const F = keeperFace(t), pal = keeperPal(t);
-  if (shot === 1) fig(ctx, L, -520, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
-  if (shot === 3) fig(ctx, L, -500, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
-  if (shot >= 1) fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
+  if (shot === 1) {
+    const g = leverGrip(LEVX.indexOf(COLX), t);
+    figAt(ctx, L, g.x, g.y, pal, keeperPose(t), F, t);
+    drawLeverFrame(ctx, L, t);
+  } else if (shot === 3) {
+    fig(ctx, L, 40, 0, pal, keeperPose(t), F, t);
+    drawLeverFrame(ctx, L, t);
+  } else if (shot === 2) {
+    fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
+  } else {
+    drawLeverFrame(ctx, L, t);
+  }
 }
 function drawSc1(ctx, cam, t) {
   const { shot } = shotAt(t);
@@ -450,15 +618,36 @@ function drawSc1(ctx, cam, t) {
 }
 function drawSc2(ctx, cam, t) {
   const { shot } = shotAt(t);
-  if (shot <= 2) drawSchematic(ctx, t, shot === 0 ? 'inst' : shot === 1 ? 'line' : 'line');
-  else { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, kpos(t).x, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); }
-  if (shot === 5) { const L = layer(cam, 1); drawTrainW(ctx, L, 500 + Math.sin(t * 0.8) * 8, t, '#7a6a3a', 700); }
+  if (shot <= 2) drawSchematic(ctx, t, shot === 0 ? 'inst' : 'line');
+  else {
+    drawBoxInt(ctx, layer(cam, 1), t);
+    const L = layer(cam, 1);
+    if (shot === 5) {
+      const w = WINI[2];
+      ctx.save(); ctx.beginPath(); ctx.rect(L.sx(w.x), L.sy(w.y + w.h), w.w * L.zl, w.h * L.zl); ctx.clip();
+      const Lw = { zl: L.zl * 0.28, sx: wx => L.sx(w.x + w.w / 2) + (wx - (w.x + w.w / 2)) * 0.28 * L.zl, sy: wy => L.sy(w.y + w.h / 2) + (wy - (w.y + w.h / 2)) * 0.28 * L.zl };
+      THROUGH_WINDOW = true;
+      drawTrainW(ctx, Lw, lerp(-2600, 3800, ramp(shotAt(t).f, 0.08, 0.92)), t, '#5c4632', 'local', 940);
+      THROUGH_WINDOW = false;
+      ctx.restore();
+    }
+    if (keeperPose(t).name === 'write') {
+      const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), keeperPose(t), keeperFace(t), t);
+      drawPenInHand(ctx, L, d.handR);
+    } else {
+      fig(ctx, L, kpos(t).x, 0, keeperPal(t), keeperPose(t), keeperFace(t), t);
+    }
+  }
 }
 function drawSc3(ctx, cam, t, st) {
   const { shot } = shotAt(t);
-  if (shot === 0 || shot === 1) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); if (shot === 0) fig(ctx, L, -180, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); }
+  if (shot === 0 || shot === 1) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); drawLeverFrame(ctx, L, t); }
   else if (shot === 2) drawSchematic(ctx, t, 'rule55');
-  else if (shot === 3) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 60, 0, keeperPal(t), keeperPose(t), keeperFace(t), t); }
+  else if (shot === 3) {
+    drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), keeperPose(t), keeperFace(t), t);
+    drawPenInHand(ctx, L, d.handR);
+  }
   else {
     drawSchedBg(ctx);
     drawCollarP(ctx, 460, 520, 110, t, 1);
@@ -476,38 +665,62 @@ function drawSc4(ctx, cam, t, st) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
     const Me = { psi: 1, gx: 0.5, blink: blinkAmt(t) }, Ti = { psi: 0, gx: -0.5, blink: blinkAmt(t) };
-    fig(ctx, L, -160, 0, PALS.night, shot === 0 ? POSE('stand') : POSE('stare'), Me, t);
-    fig(ctx, L, 60, 0, PALS.brown, shot === 0 ? POSE('stand') : POSE('stare'), Ti, t);
+    fig(ctx, L, -60, 0, PALS.night, shot === 0 ? POSE('stand') : POSE('stare'), Me, t);
+    fig(ctx, L, 120, 0, PALS.brown, shot === 0 ? POSE('stand') : POSE('stare'), Ti, t);
+    drawLeverFrame(ctx, L, t);
   } else if (shot === 2) drawSchematic(ctx, t, 'map');
   else if (shot === 3) drawSchematic(ctx, t, 'map');
-  else if (shot === 4 || shot === 5) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
-  else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.45)'; ctx.fillRect(0, 0, W, H); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
+  else if (shot === 4 || shot === 5) {
+    drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
+    drawPenInHand(ctx, L, d.handR);
+  }
+  else {
+    drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.45)'; ctx.fillRect(0, 0, W, H); const L = layer(cam, 1);
+    const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
+    drawPenInHand(ctx, L, d.handR);
+  }
 }
 function drawSc5(ctx, cam, t, st) {
   const { shot } = shotAt(t);
-  if (shot === 0) { drawBoxExt(ctx, cam, t); drawTrainW(ctx, layer(cam, 1), lerp(-1120, 700, ramp(st.f, 0.06, 0.9)), t, '#3a4a6a', 900); }
+  if (shot === 0) { drawBoxExt(ctx, cam, t); drawTrainW(ctx, layer(cam, 1), lerp(-2600, 900, ramp(st.f, 0.06, 0.9)), t, '#3a4a6a', 'express'); }
   else if (shot >= 1 && shot <= 3) drawSchematic(ctx, t, shot === 1 ? 'shunt' : shot === 2 ? 'stand' : 'arrive');
-  else if (shot === 4) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, -40, 0, PALS.brown, POSE('stand'), keeperFace(t), t); fig(ctx, L, -300, 0, PALS.brown, POSE('stand'), { psi: 1, gx: 0.4, blink: blinkAmt(t) }, t); fig(ctx, L, 200, 0, PALS.grey2, POSE('stand'), { psi: 1, gx: -0.4, blink: blinkAmt(t) }, t); }
+  else if (shot === 4) {
+    drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    fig(ctx, L, -920, 0, PALS.brown, POSE('stare'), { psi: 0, gx: 0.5, blink: blinkAmt(t) }, t);
+    fig(ctx, L, -840, 0, PALS.grey2, POSE('stand'), { psi: 0, gx: 0.4, blink: blinkAmt(t) }, t);
+    fig(ctx, L, 1080, 0, PALS.night, POSE('stand'), { psi: 0, gx: -0.5, blink: blinkAmt(t) }, t);
+    fig(ctx, L, 40, 0, PALS.brown, POSE('stare'), keeperFace(t), t);
+    drawLeverFrame(ctx, L, t);
+  }
   else if (shot === 5) drawSchematic(ctx, t, 'express');
-  else { drawBoxInt(ctx, layer(cam, 1), t); }
+  else {
+    drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1);
+    const d = figAt(ctx, L, -140, PAPER.y - 2, keeperPal(t), POSE('write'), keeperFace(t), t);
+    drawPenInHand(ctx, L, d.handR);
+  }
 }
 function drawSc6(ctx, cam, t, st) {
-  if (shotAt(t).shot === 0) {
+  const sst = shotAt(t);
+  if (sst.shot === 0) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
-    fig(ctx, L, -140, 0, PALS.brown, keeperPose(t), keeperFace(t), t);
-    fig(ctx, L, -380, 0, PALS.grey2, POSE('stand'), { psi: 1, gx: 0.5, blink: blinkAmt(t) }, t);
-    fig(ctx, L, -640, 0, PALS.night, POSE('stand'), { psi: 0, gx: 0.6, blink: blinkAmt(t) }, t);
-  } else if (shotAt(t).shot <= 2) {
+    const g = leverGrip(0, t);
+    figAt(ctx, L, g.x, g.y, PALS.brown, keeperPose(t), keeperFace(t), t);
+    fig(ctx, L, -920, 0, PALS.grey2, POSE('stand'), { psi: 0, gx: 0.5, blink: blinkAmt(t) }, t);
+    drawLeverFrame(ctx, L, t);
+  } else if (sst.shot <= 2) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
-    fig(ctx, L, -240, 0, PALS.brown, keeperPose(t), keeperFace(t), t);
-  } else drawSchematic(ctx, t, shotAt(t).shot === 3 ? 'approach' : 'approach2');
+    const g = leverGrip(0, t);
+    figAt(ctx, L, g.x, g.y, PALS.brown, keeperPose(t), keeperFace(t), t);
+    drawLeverFrame(ctx, L, t);
+  } else drawSchematic(ctx, t, sst.shot === 3 ? 'approach' : 'approach2');
 }
 function drawSc7(ctx, cam, t, st) {
   const { shot, f } = shotAt(t);
   if (shot === 0) drawRouteMap(ctx, t, f);
-  else if (shot === 1) drawCarriage(ctx, t, f);
+  else if (shot === 1) drawCarriageCard(ctx, t, f);
   else if (shot === 2) drawCount(ctx, t, f, '#ff8a4c');
   else drawPlaque(ctx, t, f);
 }
@@ -533,14 +746,18 @@ function drawSc9(ctx, cam, t, st) {
   else if (shot === 3) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1), F = { psi: 1, gx: 0.4, blink: blinkAmt(t) };
-    const d = fig(ctx, L, -140, 0, keeperPal(t), POSE('hands'), F, t, 0.9);
-    drawCollarP(ctx, L.sx(-140), L.sy(-240), 66 * L.zl * 0.9, t, 1);
+    const g = leverGrip(LEVX.indexOf(COLX), t);
+    figAt(ctx, L, g.x, g.y, keeperPal(t), POSE('hands'), F, t, 0.9);
+    drawLeverFrame(ctx, L, t);
+    drawCollarP(ctx, L.sx(g.x), L.sy(g.y) - 40 * L.zl * 0.9, 26 * L.zl * 0.9, t, 1);
   }
   else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.55)'; ctx.fillRect(0, 0, W, H); }
 }
 // @@RENDERFRAME@@
 function renderFrame(ctx, t) {
   RECTS.length = 0;
+  TOUCH.length = 0;
+  THROUGH_WINDOW = false;
   const st = shotAt(t), sec = st.sec, cam = camAt(t);
   if (isBlack(t)) {
     ctx.fillStyle = '#04060d'; ctx.fillRect(0, 0, W, H);
@@ -549,7 +766,7 @@ function renderFrame(ctx, t) {
     return;
   }
   if (DEEP) { cam.x += 3 * Math.sin(t * 0.7); cam.y += 2.5 * Math.sin(t * 1.1 + 1); }
-  const ext = (sec === 1 && st.shot <= 1) || (sec === 5 && st.shot === 0) || (sec === 9 && st.shot === 0);
+  const ext = exteriorNow(t);
   ctx.fillStyle = ext ? skyAt(t).bot : '#3a3f52'; ctx.fillRect(0, 0, W, H);
   if (sec === 0) drawSc0(ctx, cam, t);
   else if (sec === 1) drawSc1(ctx, cam, t);
@@ -561,6 +778,7 @@ function renderFrame(ctx, t) {
   else if (sec === 7) drawSc7(ctx, cam, t, st);
   else if (sec === 8) drawSc8(ctx, cam, t, st);
   else drawSc9(ctx, cam, t, st);
+  for (const tc of TOUCH) { if (!isFinite(tc.x + tc.y)) throw new Error('hand contact NaN at t=' + t.toFixed(2)); const d = Math.hypot(tc.x - tc.tx, tc.y - tc.ty) * tc.z; if (d > 5) throw new Error(`hand off contact by ${d.toFixed(1)}px at t=${t.toFixed(2)}`); }
   if (DEEP) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const sx = (((hash(i) * 2300 + t * (30 + 300 * wind(t) * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.06 + 0.06 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
   const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(4,6,14,${DEEP ? 0.5 : 0.28})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
