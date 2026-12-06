@@ -78,11 +78,11 @@ s = s.replace("outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 30, 26, PALE, '
 
 s = cut(s, 'function drawLowerThird(ctx, a, t) {', 'function drawQTimer(ctx, f, t) {', `function drawLowerThird(ctx, a, t) {
   ctx.font = 'bold 30px CapFont';
-  const ls = wrap(ctx, 'A REPRESENTATIVE DAY, REBUILT FROM THE BOARD OF TRADE INQUIRY (1915), THE TRAIN REGISTER AND THE TRIAL RECORDS.', 1240);
+  const ls = wrap(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL.', 1240);
   const bh = ls.length * 40 + 28, by = 884 - bh;
   ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(90, by, 1290, bh); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(90, by, 1290, bh); ctx.restore();
   claim('lthird', 90, by - 6, 1290, bh + 12, t);
-  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 30, '#f2ecdc', 'left', a));
+  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 34, '#f2ecdc', 'left', a));
 }
 `);
 s = cut(s, 'function drawQTimer(ctx, f, t) {', 'function drawTitleCard(ctx, t) {', `function drawQTimer(ctx, f, t) {
@@ -116,7 +116,7 @@ s = s.replace(/function drawNum\(ctx, n, a, t, t0, t1\) \{[\s\S]*?\n\}/,
   const sw2 = subLines ? Math.max(...subLines.map(l => { ctx.font = 'bold 30px CapFont'; return ctx.measureText(l).width; })) : (n.sub ? (() => { ctx.font = 'bold ' + sfs + 'px CapFont'; return ctx.measureText(n.sub).width; })() : 0);
   const pw = Math.max((n.bar ? 500 : 0), mw2, sw2) + 76;
   const ph = n.bar ? 300 : subLines ? 150 + subLines.length * 40 : n.sub ? 190 : 120;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a * 0.94; ctx.fillStyle = 'rgba(8,12,24,0.92)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
   claim('numpanel' + n.sec + n.cue, 56, 90, pw + 6, ph + 12, t);
   outlined(ctx, n.main(p), 84, 150, mfs, n.col, 'left', a);
   if (subLines) subLines.forEach((ln, k) => outlined(ctx, ln, 86, 236 + k * 40, 30, PALE, 'left', a));
@@ -130,11 +130,24 @@ s = s.replace(/function drawNum\(ctx, n, a, t, t0, t1\) \{[\s\S]*?\n\}/,
 s = s.replace("function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.cue, c.txt, 84, 160, 44, PALE, a, t); }",
 `function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  const fs = Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0)));
+  const fs = Math.max(30, Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont'; const w = ctx.measureText(c.txt).width;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a * 0.94; ctx.fillStyle = 'rgba(8,12,24,0.92)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
   claim('spanel' + c.sec + c.cue, 50, 110, w + 68, 100, t);
   outlined(ctx, c.txt, 84, 160, fs, PALE, 'left', a);
+}`);
+s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
+`function captions(ctx, t) {
+  let act = -1;
+  for (let i = 0; i < LINES.length; i++) { if (t >= LINES[i].t) act = i; else break; }
+  if (act < 0) return;
+  const c = LINES[act];
+  const tEnd = Math.min(act + 1 < LINES.length ? LINES[act + 1].t : c.t + c.max, c.t + c.max + 1.2);
+  const a = clamp(Math.min((t - c.t) / 0.2, (tEnd - 0.2 - t) / 0.2, 1), 0, 1); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
+  const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
+  ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
+  ctx.restore();
 }`);
 s = s.split('keeper_').join('signalman_');
 s = s.replace('const CDUR = __CDUR__;', 'const CDUR = ' + JSON.stringify(vcdur) + ';');

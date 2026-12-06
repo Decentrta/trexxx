@@ -519,17 +519,20 @@ function outlined(ctx, txt, x, y, size, col, align, alpha) { if (size < 30) thro
 function label(ctx, name, txt, x, y, size, col, a, t, align) { if (a < 0.02) return; ctx.font = `bold ${size}px CapFont`; const w = ctx.measureText(txt).width; const x0 = align === 'center' ? x - w / 2 - 8 : x - 8; if (a > 0.15) claim(name, x0, y - size * 0.6, w + 16, size * 1.2, t); outlined(ctx, txt, x, y, size, col, align || 'left', a); }
 function wrap(ctx, txt, maxW) { const ws = txt.split(' '), out = []; let cur = ''; for (const w of ws) { const tr = cur ? cur + ' ' + w : w; if (ctx.measureText(tr).width > maxW && cur) { out.push(cur); cur = w; } else cur = tr; } out.push(cur); return out; }
 function captions(ctx, t) {
-  for (const c of LINES) {
-    if (t < c.t || t >= c.t + c.max) continue; const a = clamp(Math.min((t - c.t) / 0.12, (c.t + c.max - 0.24 - t) / 0.18), 0, 1); if (a <= 0) continue;
-    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
-    const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
-    ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
-    ctx.restore();
-  }
+  let act = -1;
+  for (let i = 0; i < LINES.length; i++) { if (t >= LINES[i].t) act = i; else break; }
+  if (act < 0) return;
+  const c = LINES[act];
+  const tEnd = Math.min(act + 1 < LINES.length ? LINES[act + 1].t : c.t + c.max, c.t + c.max + 1.2);
+  const a = clamp(Math.min((t - c.t) / 0.2, (tEnd - 0.2 - t) / 0.2, 1), 0, 1); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 54px CapFont';
+  const ls = wrap(ctx, c.txt, 1500), y0 = 968 - (ls.length - 1) * 33;
+  ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * 66); ctx.fillStyle = c.hot ? ORG : '#ffffff'; ctx.fillText(ln, W / 2, y0 + i * 66); });
+  ctx.restore();
 }
 
 // ── 24-hour clock (top-right, 160 px) ──
-const CLOCK_LBL = ['22 MAY 1915', 'QUINTINSHILL', 'THE BLOCK', 'THE SAFEGUARDS', 'THE ARRANGEMENT', 'THE MORNING', 'SEVEN MINUTES', 'SEPTEMBER 1915', '1916', 'TODAY'];
+const CLOCK_LBL = ['22 MAY 1915', 'QUINTINSHILL', 'THE BLOCK', 'THE SAFEGUARDS', 'THE ARRANGEMENT', 'THE MORNING', 'SEVEN MINUTES', '22 MAY 1915', 'SEPTEMBER 1915', 'TODAY'];
 const atMin = m => m / (24 * 60);
 function clockMin(t) {
   const { sec, f } = shotAt(t);
@@ -557,8 +560,8 @@ function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
 
 // ── giant number cards (top-left), comparison chips, log cards ──
 const CARDS = [
-  { sec: 0, cue: 4, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
-  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
+  { sec: 0, cue: 4, span: 2, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
+  { sec: 0, cue: 7, span: 2, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
   { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES', col: '#ffffff' },
   { sec: 1, cue: 4, kind: 'small', txt: 'ONE TRAIN PER SECTION' },
   { sec: 1, cue: 7, kind: 'small', txt: 'ONE SIGNALMAN PER SHIFT' },
@@ -569,28 +572,28 @@ const CARDS = [
   { sec: 2, cue: 6, kind: 'small', txt: 'TRAIN ENTERING SECTION' },
   { sec: 2, cue: 7, kind: 'small', txt: 'TRAIN OUT OF SECTION' },
   { sec: 2, cue: 8, kind: 'small', txt: 'THE TRAIN REGISTER' },
-  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
-  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
-  { sec: 3, cue: 8, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
+  { sec: 3, cue: 1, span: 3, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
+  { sec: 3, cue: 4, span: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
+  { sec: 3, cue: 8, span: 2, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
   { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT' },
   { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY' },
   { sec: 4, cue: 3, kind: 'small', txt: '6:00 AM OFFICIAL CHANGE' },
   { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
-  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 AM ACTUAL ARRIVAL' },
   { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
-  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
-  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
-  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
-  { sec: 6, cue: 13, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 5, cue: 9, kind: 'small', txt: 'ABOUT 6:30 AM \u00b7 TINSLEY ARRIVES' },
+  { sec: 5, cue: 13, span: 2, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
+  { sec: 6, cue: 6, span: 3, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
+  { sec: 6, cue: 13, span: 2, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
   { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
-  { sec: 7, cue: 0, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
-  { sec: 7, cue: 2, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
-  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'COUNTS DIFFER \u00b7 THE ROLL WAS LOST', col: ORG },
+  { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
+  { sec: 7, cue: 2, span: 3, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
   { sec: 7, cue: 9, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: '', col: '#ffffff' },
   { sec: 7, cue: 10, kind: 'small', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
-  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: 'TINSLEY 3 YEARS', col: ORG },
-  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
-  { sec: 8, cue: 12, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
+  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: '', col: ORG },
+  { sec: 8, cue: 3, kind: 'num', main: () => 'TINSLEY 3 YEARS', sub: '', col: '#ffffff' },
+  { sec: 8, cue: 6, span: 3, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
+  { sec: 8, cue: 12, span: 2, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
   { sec: 8, cue: 14, kind: 'small', txt: 'MAY HAVE' },
   { sec: 8, cue: 15, kind: 'small', txt: 'RELEASED 15 DEC 1916' },
 ];
@@ -608,7 +611,7 @@ function drawNum(ctx, n, a, t, t0, t1) {
   const sw2 = subLines ? Math.max(...subLines.map(l => { ctx.font = 'bold 30px CapFont'; return ctx.measureText(l).width; })) : (n.sub ? (() => { ctx.font = 'bold ' + sfs + 'px CapFont'; return ctx.measureText(n.sub).width; })() : 0);
   const pw = Math.max((n.bar ? 500 : 0), mw2, sw2) + 76;
   const ph = n.bar ? 300 : subLines ? 150 + subLines.length * 40 : n.sub ? 190 : 120;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a * 0.94; ctx.fillStyle = 'rgba(8,12,24,0.92)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
   claim('numpanel' + n.sec + n.cue, 56, 90, pw + 6, ph + 12, t);
   outlined(ctx, n.main(p), 84, 150, mfs, n.col, 'left', a);
   if (subLines) subLines.forEach((ln, k) => outlined(ctx, ln, 86, 236 + k * 40, 30, PALE, 'left', a));
@@ -651,19 +654,19 @@ function drawStamp(ctx, c, a, t) {
 }
 function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  const fs = Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0)));
+  const fs = Math.max(30, Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont'; const w = ctx.measureText(c.txt).width;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a * 0.94; ctx.fillStyle = 'rgba(8,12,24,0.92)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
   claim('spanel' + c.sec + c.cue, 50, 110, w + 68, 100, t);
   outlined(ctx, c.txt, 84, 160, fs, PALE, 'left', a);
 }
 function drawLowerThird(ctx, a, t) {
   ctx.font = 'bold 30px CapFont';
-  const ls = wrap(ctx, 'A REPRESENTATIVE DAY, REBUILT FROM THE BOARD OF TRADE INQUIRY (1915), THE TRAIN REGISTER AND THE TRIAL RECORDS.', 1240);
+  const ls = wrap(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL.', 1240);
   const bh = ls.length * 40 + 28, by = 884 - bh;
   ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(90, by, 1290, bh); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(90, by, 1290, bh); ctx.restore();
   claim('lthird', 90, by - 6, 1290, bh + 12, t);
-  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 30, '#f2ecdc', 'left', a));
+  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 34, '#f2ecdc', 'left', a));
 }
 function drawQTimer(ctx, f, t) {
   const a = ramp(f, 0.42, 0.46) * (1 - ramp(f, 0.80, 0.84)); if (a < 0.02) return;
@@ -700,7 +703,7 @@ function overlays(ctx, t) {
   if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), CLOCK_LBL[sec], ca, t);
   for (const c of CARDS) {
     if (c.sec !== sec) continue;
-    const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue), a = bump(t, t0, t1, Math.min(0.35, (t1 - t0) * 0.3));
+    const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue + (c.span ? c.span - 1 : 0)), a = bump(t, t0, t1, Math.min(0.2, (t1 - t0) * 0.3));
     if (a < 0.02) continue;
     if (c.kind === 'num') drawNum(ctx, c, a, t, t0, t1);
     else if (c.kind === 'quote') drawQuoteCard(ctx, c, a, t);
@@ -710,7 +713,7 @@ function overlays(ctx, t) {
   }
   if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
-  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 36, PALE, 0.85, t, 'left');
+  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 340, 36, PALE, 0.85, t, 'left');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;
@@ -723,7 +726,7 @@ function drawEndCardText(ctx, t) {
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 186, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 262, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
   outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL', W / 2, y0 + 322, 30, PALE, 'center', a);
-  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES', W / 2, y0 + 356, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES \u00b7 WIKIPEDIA (INQUIRY SUMMARY)', W / 2, y0 + 356, 30, PALE, 'center', a);
   outlined(ctx, 'REMEMBERED AT LARBERT STATION', W / 2, y0 + 402, 30, PALE, 'center', a);
   outlined(ctx, 'NO IMPACT, FIRE OR INJURIES ARE SHOWN', W / 2, y0 + 448, 30, PALE, 'center', a);
 }
@@ -903,7 +906,7 @@ function schTrain(ctx, x, y, w, col, lbl, t, a) {
   const r = 12; ctx.beginPath(); ctx.roundRect(x, y - 26, w, 52, r); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#0e121c'; for (let i = 0; i < Math.max(1, Math.floor(w / 90)); i++) ctx.fillRect(x + 14 + i * 90, y - 14, 46, 28);
   ctx.restore();
-  if (lbl) label(ctx, 'scht' + x + y, lbl, x + w / 2, y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center');
+  if (lbl) label(ctx, 'scht' + x + y, lbl, Math.min(x + w / 2, W - 215), y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center');
 }
 function schBox(ctx, x, y, t, a) {
   ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
@@ -962,7 +965,7 @@ function drawSchematic(ctx, t, mode) {
     const wx = lerp(740, 1180, ramp(f, 0.15, 0.55));
     ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.arc(wx, 730, 16, 0, 6.283); ctx.fill();
     ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(wx, 746); ctx.lineTo(wx, 790); ctx.stroke();
-    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 170, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
+    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 470, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
   }
   if (sec === 4) {
     if (mode === 'map') {
@@ -1016,7 +1019,7 @@ function drawSchematic(ctx, t, mode) {
     } else if (mode === 'arrive') {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
-      const tx = lerp(1900, 760, ramp(f, 0.1, 0.45));
+      const tx = lerp(1820, 760, ramp(f, 0.1, 0.45));
       schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL \u2014 ABOUT 6:30', t);
       label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5), t, 'center');
     } else {
@@ -1037,7 +1040,7 @@ function drawSchematic(ctx, t, mode) {
     schTrain(ctx, tx, 480, 420, '#7a3a2a', 'TROOP TRAIN \u00b7 ABOUT 500 MEN', t);
     ctx.strokeStyle = `rgba(255,80,50,${0.5 + 0.4 * Math.sin(t * 6)})`; ctx.lineWidth = 8;
     ctx.beginPath(); ctx.moveTo(1600, 480); ctx.lineTo(1800, 480); ctx.stroke();
-    label(ctx, 'schlp', 'THE SIGNAL IS OFF \u2014 THE LINE IS NOT CLEAR', 960, 660, 44, '#ff8a4c', 1, t, 'center');
+    label(ctx, 'schlp', 'THE SIGNAL IS OFF \u2014 THE LINE IS NOT CLEAR', 960, 660, 40, '#ff8a4c', bump(t, cueT(6, 13, 0), cueEnd(6, 13), 0.2), t, 'center');
   }
   if (sec === 9 && mode === 'callbacks') {
     const k = clamp(Math.floor(f * 4.4), 0, 3);
@@ -1118,23 +1121,31 @@ function drawCarriage(ctx, t, f) {
 }
 function drawCount(ctx, t, f, col) {
   drawSchedBg(ctx);
-  ctx.font = 'bold 250px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 40; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  ctx.strokeText('226 \u2013 230', 960, 460); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 460);
+  ctx.font = 'bold 150px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 26; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  const nw = ctx.measureText('226 \u2013 230').width;
+  claim('cnt1', 960 - nw / 2 - 16, 340, nw + 32, 170, t);
+  ctx.strokeText('226 \u2013 230', 960, 425); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 425);
+  label(ctx, 'cnt2', 'DEAD \u00b7 COUNTS DIFFER \u00b7 THE ROLL WAS LOST', 960, 545, 36, '#f4ecd8', 1, t, 'center');
 }
 function drawPlaque(ctx, t, f) {
   drawSchedBg(ctx);
   ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 360, 600, 380);
   ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 380, 560, 340);
-  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.2, 0.35), t, 'center');
-  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.3, 0.45), t, 'center');
+  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
+  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, '#f4ecd8', ramp(f, 0.3, 0.45), t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
-  for (const [cx, lean] of [[820, -0.06], [1100, 0.06]]) {
-    ctx.save(); ctx.translate(cx, 640); ctx.rotate(lean);
-    ctx.strokeStyle = '#8a8e9a'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-60, -180); ctx.lineTo(-60, 60); ctx.moveTo(60, -180); ctx.lineTo(60, 60); ctx.moveTo(-60, -180); ctx.lineTo(60, -180); ctx.moveTo(-60, -60); ctx.lineTo(60, -60); ctx.moveTo(-40, 60); ctx.lineTo(40, 60); ctx.stroke();
+  for (const [cx, lean] of [[820, -0.05], [1100, 0.05]]) {
+    ctx.save(); ctx.translate(cx, 660); ctx.rotate(lean);
+    ctx.strokeStyle = '#9aa0ac'; ctx.fillStyle = '#7c828e'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-58, -10); ctx.lineTo(-58, -210); ctx.moveTo(-58, -210); ctx.lineTo(52, -210); ctx.moveTo(52, -210); ctx.lineTo(52, -60); ctx.stroke();
+    ctx.fillRect(-70, -22, 150, 20);
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(-52, 0); ctx.lineTo(-64, 120); ctx.moveTo(56, 0); ctx.lineTo(70, 120); ctx.moveTo(-30, -10); ctx.lineTo(-38, 118); ctx.moveTo(34, -10); ctx.lineTo(44, 118); ctx.stroke();
+    ctx.strokeStyle = '#6a7080'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-58, -150); ctx.lineTo(52, -150); ctx.moveTo(-58, -90); ctx.lineTo(52, -90); ctx.stroke();
     ctx.restore();
   }
   glow(ctx, 960, 400, 500, '200,215,240', 0.07);
@@ -1167,10 +1178,14 @@ function drawGates(ctx, t, f) {
   drawSchedBg(ctx);
   schTrack(ctx, 560, 200, 1720);
   const op = ramp(f, 0.2, 0.8);
-  for (const gx of [700, 1220]) {
-    ctx.save(); ctx.translate(gx, 560); ctx.rotate((gx === 700 ? -1 : 1) * op * 1.1);
-    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -260); ctx.stroke();
-    ctx.fillStyle = '#c9d4e8'; for (let i = 0; i < 5; i++) ctx.fillRect(-60, -240 + i * 50, 60, 14);
+  for (const gx of [760, 1160]) {
+    ctx.save(); ctx.translate(gx, 620); ctx.rotate(-op * 1.35);
+    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(430, 0); ctx.stroke();
+    ctx.lineWidth = 12;
+    for (let i = 0; i < 4; i++) { ctx.strokeStyle = i % 2 ? '#c9d4e8' : '#c8482c'; ctx.beginPath(); ctx.moveTo(i * 120 - 60, -16); ctx.lineTo(i * 120 + 60, 16); ctx.stroke(); }
+    ctx.fillStyle = '#8a8e9a'; ctx.beginPath(); ctx.arc(-90, 0, 26, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#5a6070'; ctx.fillRect(-104, -8, 28, 130);
     ctx.restore();
   }
 }
@@ -1178,8 +1193,8 @@ function drawSc0(ctx, cam, t) {
   drawBoxInt(ctx, layer(cam, 1), t);
   const L = layer(cam, 1), { sec, shot, f } = shotAt(t);
   const F = keeperFace(t), pal = keeperPal(t);
-  if (shot === 1) fig(ctx, L, -420, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
-  if (shot === 3) fig(ctx, L, -380, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 1) fig(ctx, L, -520, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 3) fig(ctx, L, -500, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
   if (shot >= 1) fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
 }
 function drawSc1(ctx, cam, t) {
@@ -1220,7 +1235,7 @@ function drawSc4(ctx, cam, t, st) {
   } else if (shot === 2) drawSchematic(ctx, t, 'map');
   else if (shot === 3) drawSchematic(ctx, t, 'map');
   else if (shot === 4 || shot === 5) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
-  else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.62)'; ctx.fillRect(0, 0, W, H); }
+  else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.45)'; ctx.fillRect(0, 0, W, H); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
 }
 function drawSc5(ctx, cam, t, st) {
   const { shot } = shotAt(t);

@@ -1,7 +1,7 @@
 // @@CARDS@@
 const CARDS = [
-  { sec: 0, cue: 4, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
-  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
+  { sec: 0, cue: 4, span: 2, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
+  { sec: 0, cue: 7, span: 2, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
   { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES', col: '#ffffff' },
   { sec: 1, cue: 4, kind: 'small', txt: 'ONE TRAIN PER SECTION' },
   { sec: 1, cue: 7, kind: 'small', txt: 'ONE SIGNALMAN PER SHIFT' },
@@ -12,33 +12,33 @@ const CARDS = [
   { sec: 2, cue: 6, kind: 'small', txt: 'TRAIN ENTERING SECTION' },
   { sec: 2, cue: 7, kind: 'small', txt: 'TRAIN OUT OF SECTION' },
   { sec: 2, cue: 8, kind: 'small', txt: 'THE TRAIN REGISTER' },
-  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
-  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
-  { sec: 3, cue: 8, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
+  { sec: 3, cue: 1, span: 3, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
+  { sec: 3, cue: 4, span: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
+  { sec: 3, cue: 8, span: 2, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
   { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT' },
   { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY' },
   { sec: 4, cue: 3, kind: 'small', txt: '6:00 AM OFFICIAL CHANGE' },
   { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
-  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 AM ACTUAL ARRIVAL' },
   { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
-  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
-  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
-  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
-  { sec: 6, cue: 13, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 5, cue: 9, kind: 'small', txt: 'ABOUT 6:30 AM \u00b7 TINSLEY ARRIVES' },
+  { sec: 5, cue: 13, span: 2, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
+  { sec: 6, cue: 6, span: 3, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
+  { sec: 6, cue: 13, span: 2, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
   { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
-  { sec: 7, cue: 0, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
-  { sec: 7, cue: 2, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
-  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'COUNTS DIFFER \u00b7 THE ROLL WAS LOST', col: ORG },
+  { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
+  { sec: 7, cue: 2, span: 3, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
   { sec: 7, cue: 9, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: '', col: '#ffffff' },
   { sec: 7, cue: 10, kind: 'small', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
-  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: 'TINSLEY 3 YEARS', col: ORG },
-  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
-  { sec: 8, cue: 12, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
+  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: '', col: ORG },
+  { sec: 8, cue: 3, kind: 'num', main: () => 'TINSLEY 3 YEARS', sub: '', col: '#ffffff' },
+  { sec: 8, cue: 6, span: 3, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
+  { sec: 8, cue: 12, span: 2, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
   { sec: 8, cue: 14, kind: 'small', txt: 'MAY HAVE' },
   { sec: 8, cue: 15, kind: 'small', txt: 'RELEASED 15 DEC 1916' },
 ];
 // @@CLOCK@@
-const CLOCK_LBL = ['22 MAY 1915', 'QUINTINSHILL', 'THE BLOCK', 'THE SAFEGUARDS', 'THE ARRANGEMENT', 'THE MORNING', 'SEVEN MINUTES', 'SEPTEMBER 1915', '1916', 'TODAY'];
+const CLOCK_LBL = ['22 MAY 1915', 'QUINTINSHILL', 'THE BLOCK', 'THE SAFEGUARDS', 'THE ARRANGEMENT', 'THE MORNING', 'SEVEN MINUTES', '22 MAY 1915', 'SEPTEMBER 1915', 'TODAY'];
 const atMin = m => m / (24 * 60);
 function clockMin(t) {
   const { sec, f } = shotAt(t);
@@ -82,7 +82,7 @@ function overlays(ctx, t) {
   if (ca > 0.02 && !(sec === 9 && shotAt(t).ft > 0.76)) drawClock24(ctx, 1690, 205, 84, clockMin(t), CLOCK_LBL[sec], ca, t);
   for (const c of CARDS) {
     if (c.sec !== sec) continue;
-    const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue), a = bump(t, t0, t1, Math.min(0.35, (t1 - t0) * 0.3));
+    const t0 = CUE_T[G(c.sec, c.cue)], t1 = cueEnd(c.sec, c.cue + (c.span ? c.span - 1 : 0)), a = bump(t, t0, t1, Math.min(0.2, (t1 - t0) * 0.3));
     if (a < 0.02) continue;
     if (c.kind === 'num') drawNum(ctx, c, a, t, t0, t1);
     else if (c.kind === 'quote') drawQuoteCard(ctx, c, a, t);
@@ -92,7 +92,7 @@ function overlays(ctx, t) {
   }
   if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
-  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 36, PALE, 0.85, t, 'left');
+  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 340, 36, PALE, 0.85, t, 'left');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;
@@ -105,7 +105,7 @@ function drawEndCardText(ctx, t) {
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 186, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 262, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
   outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL', W / 2, y0 + 322, 30, PALE, 'center', a);
-  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES', W / 2, y0 + 356, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES \u00b7 WIKIPEDIA (INQUIRY SUMMARY)', W / 2, y0 + 356, 30, PALE, 'center', a);
   outlined(ctx, 'REMEMBERED AT LARBERT STATION', W / 2, y0 + 402, 30, PALE, 'center', a);
   outlined(ctx, 'NO IMPACT, FIRE OR INJURIES ARE SHOWN', W / 2, y0 + 448, 30, PALE, 'center', a);
 }

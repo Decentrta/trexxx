@@ -153,7 +153,7 @@ function schTrain(ctx, x, y, w, col, lbl, t, a) {
   const r = 12; ctx.beginPath(); ctx.roundRect(x, y - 26, w, 52, r); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#0e121c'; for (let i = 0; i < Math.max(1, Math.floor(w / 90)); i++) ctx.fillRect(x + 14 + i * 90, y - 14, 46, 28);
   ctx.restore();
-  if (lbl) label(ctx, 'scht' + x + y, lbl, x + w / 2, y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center');
+  if (lbl) label(ctx, 'scht' + x + y, lbl, Math.min(x + w / 2, W - 215), y - 48, 30, '#ffd9a8', a == null ? 1 : a, t, 'center');
 }
 function schBox(ctx, x, y, t, a) {
   ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
@@ -212,7 +212,7 @@ function drawSchematic(ctx, t, mode) {
     const wx = lerp(740, 1180, ramp(f, 0.15, 0.55));
     ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.arc(wx, 730, 16, 0, 6.283); ctx.fill();
     ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(wx, 746); ctx.lineTo(wx, 790); ctx.stroke();
-    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 170, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
+    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 470, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
   }
   if (sec === 4) {
     if (mode === 'map') {
@@ -266,7 +266,7 @@ function drawSchematic(ctx, t, mode) {
     } else if (mode === 'arrive') {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
-      const tx = lerp(1900, 760, ramp(f, 0.1, 0.45));
+      const tx = lerp(1820, 760, ramp(f, 0.1, 0.45));
       schTrain(ctx, tx, 420, 260, '#7a6a3a', 'THE LOCAL \u2014 ABOUT 6:30', t);
       label(ctx, 'schln', 'TINSLEY ARRIVES ON THAT VERY TRAIN', 960, 820, 40, '#f4ecd8', ramp(f, 0.4, 0.5), t, 'center');
     } else {
@@ -287,7 +287,7 @@ function drawSchematic(ctx, t, mode) {
     schTrain(ctx, tx, 480, 420, '#7a3a2a', 'TROOP TRAIN \u00b7 ABOUT 500 MEN', t);
     ctx.strokeStyle = `rgba(255,80,50,${0.5 + 0.4 * Math.sin(t * 6)})`; ctx.lineWidth = 8;
     ctx.beginPath(); ctx.moveTo(1600, 480); ctx.lineTo(1800, 480); ctx.stroke();
-    label(ctx, 'schlp', 'THE SIGNAL IS OFF \u2014 THE LINE IS NOT CLEAR', 960, 660, 44, '#ff8a4c', 1, t, 'center');
+    label(ctx, 'schlp', 'THE SIGNAL IS OFF \u2014 THE LINE IS NOT CLEAR', 960, 660, 40, '#ff8a4c', bump(t, cueT(6, 13, 0), cueEnd(6, 13), 0.2), t, 'center');
   }
   if (sec === 9 && mode === 'callbacks') {
     const k = clamp(Math.floor(f * 4.4), 0, 3);
@@ -368,23 +368,31 @@ function drawCarriage(ctx, t, f) {
 }
 function drawCount(ctx, t, f, col) {
   drawSchedBg(ctx);
-  ctx.font = 'bold 250px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 40; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  ctx.strokeText('226 \u2013 230', 960, 460); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 460);
+  ctx.font = 'bold 150px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 26; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  const nw = ctx.measureText('226 \u2013 230').width;
+  claim('cnt1', 960 - nw / 2 - 16, 340, nw + 32, 170, t);
+  ctx.strokeText('226 \u2013 230', 960, 425); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 425);
+  label(ctx, 'cnt2', 'DEAD \u00b7 COUNTS DIFFER \u00b7 THE ROLL WAS LOST', 960, 545, 36, '#f4ecd8', 1, t, 'center');
 }
 function drawPlaque(ctx, t, f) {
   drawSchedBg(ctx);
   ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 360, 600, 380);
   ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 380, 560, 340);
-  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.2, 0.35), t, 'center');
-  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.3, 0.45), t, 'center');
+  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, '#f4ecd8', ramp(f, 0.2, 0.35), t, 'center');
+  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, '#f4ecd8', ramp(f, 0.3, 0.45), t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
-  for (const [cx, lean] of [[820, -0.06], [1100, 0.06]]) {
-    ctx.save(); ctx.translate(cx, 640); ctx.rotate(lean);
-    ctx.strokeStyle = '#8a8e9a'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-60, -180); ctx.lineTo(-60, 60); ctx.moveTo(60, -180); ctx.lineTo(60, 60); ctx.moveTo(-60, -180); ctx.lineTo(60, -180); ctx.moveTo(-60, -60); ctx.lineTo(60, -60); ctx.moveTo(-40, 60); ctx.lineTo(40, 60); ctx.stroke();
+  for (const [cx, lean] of [[820, -0.05], [1100, 0.05]]) {
+    ctx.save(); ctx.translate(cx, 660); ctx.rotate(lean);
+    ctx.strokeStyle = '#9aa0ac'; ctx.fillStyle = '#7c828e'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-58, -10); ctx.lineTo(-58, -210); ctx.moveTo(-58, -210); ctx.lineTo(52, -210); ctx.moveTo(52, -210); ctx.lineTo(52, -60); ctx.stroke();
+    ctx.fillRect(-70, -22, 150, 20);
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(-52, 0); ctx.lineTo(-64, 120); ctx.moveTo(56, 0); ctx.lineTo(70, 120); ctx.moveTo(-30, -10); ctx.lineTo(-38, 118); ctx.moveTo(34, -10); ctx.lineTo(44, 118); ctx.stroke();
+    ctx.strokeStyle = '#6a7080'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-58, -150); ctx.lineTo(52, -150); ctx.moveTo(-58, -90); ctx.lineTo(52, -90); ctx.stroke();
     ctx.restore();
   }
   glow(ctx, 960, 400, 500, '200,215,240', 0.07);
@@ -417,10 +425,14 @@ function drawGates(ctx, t, f) {
   drawSchedBg(ctx);
   schTrack(ctx, 560, 200, 1720);
   const op = ramp(f, 0.2, 0.8);
-  for (const gx of [700, 1220]) {
-    ctx.save(); ctx.translate(gx, 560); ctx.rotate((gx === 700 ? -1 : 1) * op * 1.1);
-    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -260); ctx.stroke();
-    ctx.fillStyle = '#c9d4e8'; for (let i = 0; i < 5; i++) ctx.fillRect(-60, -240 + i * 50, 60, 14);
+  for (const gx of [760, 1160]) {
+    ctx.save(); ctx.translate(gx, 620); ctx.rotate(-op * 1.35);
+    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 16; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(430, 0); ctx.stroke();
+    ctx.lineWidth = 12;
+    for (let i = 0; i < 4; i++) { ctx.strokeStyle = i % 2 ? '#c9d4e8' : '#c8482c'; ctx.beginPath(); ctx.moveTo(i * 120 - 60, -16); ctx.lineTo(i * 120 + 60, 16); ctx.stroke(); }
+    ctx.fillStyle = '#8a8e9a'; ctx.beginPath(); ctx.arc(-90, 0, 26, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#5a6070'; ctx.fillRect(-104, -8, 28, 130);
     ctx.restore();
   }
 }
@@ -428,8 +440,8 @@ function drawSc0(ctx, cam, t) {
   drawBoxInt(ctx, layer(cam, 1), t);
   const L = layer(cam, 1), { sec, shot, f } = shotAt(t);
   const F = keeperFace(t), pal = keeperPal(t);
-  if (shot === 1) fig(ctx, L, -420, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
-  if (shot === 3) fig(ctx, L, -380, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 1) fig(ctx, L, -520, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 3) fig(ctx, L, -500, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
   if (shot >= 1) fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
 }
 function drawSc1(ctx, cam, t) {
@@ -470,7 +482,7 @@ function drawSc4(ctx, cam, t, st) {
   } else if (shot === 2) drawSchematic(ctx, t, 'map');
   else if (shot === 3) drawSchematic(ctx, t, 'map');
   else if (shot === 4 || shot === 5) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
-  else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.62)'; ctx.fillRect(0, 0, W, H); }
+  else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.45)'; ctx.fillRect(0, 0, W, H); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
 }
 function drawSc5(ctx, cam, t, st) {
   const { shot } = shotAt(t);
