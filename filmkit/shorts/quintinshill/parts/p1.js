@@ -61,7 +61,7 @@ const TT0 = cueT(0, cueFind(0, /^Stay for one shift/), 0), TT1 = TT0 + 3.2;     
 const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                             // 6:49 — cut to black
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
-const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .49, .62, .84, 1], [0, .14, .34, .58, .78, 1],
+const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .44, .62, .84, 1], [0, .14, .34, .58, .78, 1],
   [0, .10, .24, .40, .58, .76, .90, 1], [0, .11, .26, .40, .49, .70, .84, 1], [0, .13, .25, .37, .50, .68, .88, 1],
   [0, .22, .46, .76, 1], [0, .15, .34, .54, .72, .90, 1], [0, .20, .38, .56, .78, 1]];
 function shotAt(t) {
@@ -116,7 +116,7 @@ function camAt(t) {
   if (sec === 6) {                                                                       // ch5 seven minutes
     if (shot === 0) return C(0.95, -120, -420);
     if (shot === 1 || shot === 2) return C(1.05, -240, -440);
-    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(0.38, 0.42, u), lerp(150, 250, u), cy0(0.52) - 140); }
+    if (shot >= 3 && shot <= 5) { const s6 = AE(6) - AS(6), u = ramp(t, AS(6) + 0.37 * s6, AS(6) + 0.68 * s6); return C(lerp(0.38, 0.46, u), lerp(150, 320, u), cy0(0.52) - 140); }
     return C(1.0, 960, -540);
   }
   if (sec === 7) return C(1.0, 960, -540);                                               // ch6 numbers (screen-space)

@@ -34,7 +34,7 @@ const BELL_EV = [cueT(1, 13, 0) + 0.35, cueT(2, 0, 0) + 0.35, cueT(2, 4, 0) + 0.
 function bellAmp(t) { let m = 0; for (const b of BELL_EV) m = Math.max(m, bump(t, b, b + 1.15, 0.14)); return m; }
 const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
 let THROUGH_WINDOW = false;                                                              // train-in-building rule
-function exteriorNow(t) { const st = shotAt(t); return (st.sec === 1 && st.shot <= 1) || (st.sec === 5 && st.shot === 0) || (st.sec === 6 && st.shot === 3) || (st.sec === 9 && st.shot === 0); }
+function exteriorNow(t) { const st = shotAt(t); return (st.sec === 1 && st.shot <= 1) || (st.sec === 5 && st.shot === 0) || (st.sec === 6 && st.shot >= 3 && st.shot <= 5) || (st.sec === 9 && st.shot === 0); }
 function leverGrip(i, t) { const pulled = (i % 3 === 1 ? -0.28 : 0.22) + 0.05 * Math.sin(t * 0.7 + i * 2.1); return { x: LEVX[i] + Math.sin(pulled) * 70, y: -16 - Math.cos(pulled) * LEVER_L, pulled }; }
 let SNAPC = null;
 function fig(ctx, L, x, y, pal, pose, F, t, f) {
@@ -329,10 +329,10 @@ function drawSchematic(ctx, t, mode) {
   if (sec === 1) {
     if (mode === 'intro') {
       schTrack(ctx, 520, 120, 1800);
-      schBox(ctx, 960, 520, t);
-      label(ctx, 'schl1', 'THE BOX', 960, 600, 40, '#f4ecd8', 1, t, 'center');
-      label(ctx, 'schl2', 'ONE SECTION OF LINE', 960, 680, 40, '#c9d4e8', 1, t, 'center');
       const tx = lerp(200, 1720, f); schTrain(ctx, tx, 520, 150, '#7a4a3a', null, t);
+      schBox(ctx, 960, 520, t);
+      label(ctx, 'schl1', 'THE BOX', 960, 648, 40, '#f4ecd8', 1, t, 'center');
+      label(ctx, 'schl2', 'ONE SECTION OF LINE', 960, 736, 40, '#c9d4e8', 1, t, 'center');
     } else if (mode === 'loops') {
       schTrack(ctx, 300, 120, 1800, '#6a7690'); schTrack(ctx, 470, 120, 1800);
       schTrack(ctx, 700, 120, 1800);
@@ -537,7 +537,21 @@ function drawCount(ctx, t, f, col) {
   label(ctx, 'cnt2', 'DEAD \u00b7 COUNTS DIFFER \u00b7 THE ROLL WAS LOST', 960, 545, 36, '#f4ecd8', 1, t, 'center');
 }
 function drawPlaque(ctx, t, a) {
-  drawSchedBg(ctx);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#2c3654'); g.addColorStop(0.62, '#242e49'); g.addColorStop(1, '#1f2840');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) { const sx = hash(i) * W, sy = hash(i + 40) * 360, tw = 0.5 + 0.5 * Math.sin(t * 1.7 + i * 2.1); ctx.fillStyle = `rgba(214,226,248,${0.18 + 0.3 * tw})`; ctx.fillRect(sx, sy, 3, 3); }
+  ctx.fillStyle = '#2a3450'; ctx.fillRect(0, 640, W, H - 640);
+  ctx.fillStyle = '#333d5c'; ctx.fillRect(0, 640, W, 10);
+  ctx.strokeStyle = '#4a5678'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(300, 640); ctx.lineTo(300, 260); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(300, 260); ctx.quadraticCurveTo(430, 250, 470, 300); ctx.stroke();
+  glow(ctx, 470, 316, 120, '255,224,160', 0.22);
+  ctx.fillStyle = '#ffe0a0'; ctx.beginPath(); ctx.arc(470, 316, 14, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#4a5678'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(1420, 640); ctx.lineTo(1420, 380); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1330, 380); ctx.lineTo(1510, 380); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1330, 380); ctx.lineTo(1330, 520); ctx.moveTo(1510, 380); ctx.lineTo(1510, 520); ctx.stroke();
   glow(ctx, 960, 470, 420, '200,215,240', 0.05);
   label(ctx, 'plq', 'REMEMBERED AT LARBERT STATION', 960, 470, 44, '#f4ecd8', a, t, 'center');
 }
@@ -736,12 +750,13 @@ function drawSc6(ctx, cam, t, st) {
     const g = leverGrip(0, t);
     figAt(ctx, L, g.x, g.y, PALS.brown, POSE('lever'), keeperFace(t), t);
     drawLeverFrame(ctx, L, t);
-  } else if (sst.shot === 3) {
+  } else if (sst.shot >= 3 && sst.shot <= 5) {
     drawBoxExt(ctx, cam, t);
     const L = layer(cam, 1), z2 = L.zl * 0.52;
     const Lf = { zl: z2, sx: wx => 960 + (wx - cam.x) * z2, sy: wy => L.sy(RAIL_Y - 260) + (wy - RAIL_Y) * z2 };
     drawTrainW(ctx, Lf, 10200, t, '#55402f', 'local', null, 1.5);
-    drawTrainW(ctx, L, lerp(-1900, 1400, ramp(sst.f, 0.05, 0.95)), t, '#4a3f30', 'troop');
+    const s6 = AE(6) - AS(6);
+    drawTrainW(ctx, L, lerp(-1900, 1400, ramp(t, AS(6) + 0.37 * s6, AS(6) + 0.68 * s6)), t, '#4a3f30', 'troop');
   } else drawSchematic(ctx, t, 'approach2');
 }
 function drawSc7(ctx, cam, t, st) {

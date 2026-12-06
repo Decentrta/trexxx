@@ -87,7 +87,7 @@ function keeperPose(t) {
   if (sec === 2) {
     if (shot === 0) return poseAt([[0, 'listen', {}], [0.4, 'stand', { Rs: 70, Re: 20 }], [0.7, 'listen', {}]], f * 3 % 1);
     if (shot === 3) return poseAt([[0, 'write', {}]], 0);
-    return poseAt([[0, 'listen', {}], [0.3, 'write', {}], [1, 'write', {}]], f * 4 % 1);
+    return poseAt([[0, 'write', {}]], 0);
   }
   if (sec === 3) {
     if (shot === 0) return poseAt([[0, 'stand', {}], [0.4, 'frozen', {}], [0.75, 'stand', {}]], f * 2 % 1);
