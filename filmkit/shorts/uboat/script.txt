@@ -1,0 +1,114 @@
+EPISODE 3 — WHAT DID A U-BOAT RADIO OPERATOR ACTUALLY DO ALL DAY?
+Script doc (round 1) — built from the voice-over uboat_voiceover_v1.txt (934 spoken words, 101 cues,
+Kokoro bm_george @ speed 1.0, 363 s speech, ~7:03 runtime). The tease line is NOT spoken or captioned.
+
+HARD RULES (same as episodes 1–2)
+- One cue list (narration.json + vcdur.json) drives every caption AND card.
+- Figures 25–35% of frame height; text ≥30 px at 1080p; caption zone y > 872; cards never over figures.
+- One card at a time, starting on the first word of its own sentence. Only the texts in the table below.
+- Fades ≤0.2 s; no dead frame >~1.5 s.
+- Sensitive topic: the U-110 deaths are carried by a cut to black with captions only — no imagery, no
+  count-ups, no stamps on the numbers of the lost. The 700 / 30,000 numbers are static and sober.
+
+STRUCTURE (10 sections; sec = section index used in code)
+sec0 HOOK — the radio room at night; the 20-seconds-vs-1-minute gap; title card on "Stay for one patrol".
+sec1 THE QUESTIONS — three question cards.
+sec2 CH1 THE WATCH — who talked, broadcast schedule, surface HF vs submerged VLF loop, the 38 °C room.
+sec3 CH2 THE MACHINE — Short Signal Book, ~25 characters, Enigma, said-vs-where-from, 20 s on the air.
+sec4 CH3 THE PAPER — the U-505 radio papers folder: dates, strips, schedules, circuit names, instructions.
+sec5 CH4 THE PROBLEM — old DF loop vs huff-duff, escorts, radar/sonar, the half-second machine.
+sec6 CH5 THE STORY — U-110 and OB 318, the boarding, BLACK WINDOW (deaths), Shark blackout, U-559, U-505.
+sec7 CH6 THE NUMBERS — 57 boats, 300 wanted, about 700 lost, about 30,000 crewmen. Static.
+sec8 CH7 THE DIARIES — Hirschfeld U-109; the U-505 diary; rations, repairs, the last entry.
+sec9 ENDING — listen, check, send, wait; hidden by the sea, given away by the air; end card.
+
+CLOCK/DATE CHIP (top-right, replaces the 24-hour clock — no meaningful time-of-day in this episode)
+sec0 THE RADIO ROOM   sec1 THREE QUESTIONS  sec2 THE WATCH      sec3 THE MACHINE
+sec4 THE PAPER        sec5 THE PROBLEM      sec6 THE STORY     sec7 THE NUMBERS
+sec8 THE DIARIES      sec9 TODAY
+
+CARDS AND QUOTES TABLE — the ONLY allowed card texts. cue = caption cue index in its section
+(0-based). span = number of cues the card stays up. Every card starts on the first word of its sentence.
+
+sec  cue  span  kind    text                                            sub / src
+0    0    1     num     20 SECONDS                                      TO SEND A SHORT SIGNAL
+0    1    3     num     ABOUT A MINUTE                                  TO TAKE A BEARING
+0    4    1     small   ONE ESTIMATE · ABOUT 1 IN 4 U-BOATS SUNK
+1    0    1     small   THREE QUESTIONS
+1    1    1     q       WHAT WAS HE LISTENING FOR?
+1    2    1     q       WHY WAS SENDING SO DANGEROUS?
+1    3    1     q       WHAT HAPPENED WHEN THE ENEMY GOT THE MACHINE?
+2    0    2     small   HQ ASHORE DID THE TALKING
+2    2    2     small   BROADCAST TIMES · HIGH FREQUENCY
+2    4    2     small   EVERY MESSAGE NUMBERED
+2    7    1     num     ON THE SURFACE                                  TO RECEIVE ON HIGH FREQUENCY
+2    8    2     small   SUBMERGED · THE LOW-FREQUENCY LOOP
+2    13   1     small   A DIARY FOUND ON U-505
+2    14   1     quote   "In the radio room it never gets below thirty-eight degrees Celsius."   DIARY FOUND ON U-505
+3    0    2     num     THE SHORT SIGNAL BOOK                           COMMON PHRASES → SHORT CODE
+3    2    1     num     ABOUT 25 CHARACTERS                             A TYPICAL REPORT
+3    4    3     num     ENIGMA                                          SCRAMBLED THE RESULT
+3    7    2     small   OFF THE AIR BEFORE A BEARING
+3    9    2     num     ABOUT 20 SECONDS                                A ROUTINE MESSAGE
+4    0    2     num     U-505 · 1944                                    A FOLDER OF RADIO PAPERS
+4    2    1     small   8 JANUARY – 18 FEBRUARY
+4    3    1     small   SMALL STRIPS AND PIECES OF PAPER
+4    4    1     small   EVERY MESSAGE: DATE + TIME
+4    5    2     small   SCHEDULES OF FREQUENCIES
+4    6    1     small   ATLANTIC · AFRICA · DIANA · IRELAND
+4    7    1     small   INSTRUCTIONS · 25 JANUARY
+5    0    2     num     ABOUT A MINUTE                                  OLD LOOP-ANTENNA BEARING
+5    2    2     num     HUFF-DUFF                                       A BEARING ALMOST AT ONCE
+5    4    2     small   CARRIED BY CONVOY ESCORTS
+5    6    2     small   RADAR ON THE SURFACE · SONAR UNDER
+5    8    2     small   20 SECONDS IS STILL TOO LONG
+5    9    3     num     UNDER HALF A SECOND                             A WHOLE MESSAGE, BY MACHINE
+5    12   1     small   EVERY TRANSMISSION WAS A RISK
+6    0    3     num     9 MAY 1941                                      U-110 · CONVOY OB 318
+6    2    2     small   THE BOAT WAS BOARDED
+6    8    2     num     ENIGMA + SHORT SIGNAL BOOK                      TAKEN FROM U-110
+6    10   3     num     SHARK                                           FOUR-ROTOR KEY · FEBRUARY 1942
+6    12   2     small   BLACKED OUT UNTIL 30 OCTOBER
+6    14   4     num     4 JUNE 1944                                     U-505 CAPTURED · ROTORS, CODEBOOKS, RADIO GEAR
+7    0    2     num     57 U-BOATS                                      AT THE START · AT LEAST 300 WANTED
+7    2    1     num     ABOUT 700 LOST                                  WITH ABOUT 30,000 CREWMEN · ONE ESTIMATE
+8    0    2     num     HIRSCHFELD · U-109                              SENIOR TELEGRAPHIST
+8    1    2     small   A DIARY — A COURT-MARTIAL OFFENCE
+8    3    2     small   ANOTHER DIARY · FOUND ON U-505
+8    7    1     quote   "We have already gone three evenings without sausage."                  DIARY FOUND ON U-505
+8    8    2     small   A REPAIRED RECEIVER · A CAKE IN TIN CANS
+8    10   1     quote   "I'm not really in the mood to write anything."                         DIARY FOUND ON U-505
+8    11   2     num     LAST ENTRY · 4 JUNE 1944                        THE DAY THE BOAT WAS CAPTURED
+9    0    3     small   LISTEN · CHECK THE NUMBERS · SEND · WAIT
+9    4    2     num     HIDDEN BY THE SEA                               GIVEN AWAY BY THE AIR
+
+NO CARD DURING THE BLACK WINDOW (sec6 cues 4–7): "According to one account, Lemp tried to swim back
+to destroy the secret material, / and was never seen again. / Fifteen men were killed. / Thirty-two
+were captured." Captions only, on black, with a deliberate 1.2 s silence before "Fifteen men were killed."
+
+TITLE CARD (on sec0 cue "Stay for one patrol,")
+WHAT DID A U-BOAT RADIO OPERATOR ACTUALLY DO ALL DAY?
+tag: THE ATLANTIC · 1941–1944
+
+END CARD (sec9 tail)
+HIDDEN BY THE SEA, / GIVEN AWAY BY THE AIR   (60 px, two lines)
+MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS   (44 px)
+SUBSCRIBE   (54 px)
+BASED ON PUBLISHED ACCOUNTS AND SURVIVING RECORDS   (30 px)
+SOURCES: U-505 CAPTURED RADIO PAPERS · DIARIES OF U-109 AND U-505 · PUBLISHED ACCOUNTS   (30 px)
+NO IMPACT, FIRE OR INJURIES ARE SHOWN   (30 px)
+
+FACT STATUS
+CONFIRMED — ~20 s to send a short signal; older DF ~1 min; huff-duff near-instant bearing on escorts;
+broadcast schedules on HF repeated on VLF; numbered messages; receive HF on the surface, VLF via loop
+antenna submerged; Short Signal Book codes; ~25-character reports; Enigma; U-505 papers (8 Jan–18 Feb,
+small strips, date+time records, frequency schedules, circuits Atlantic/Africa/Diana/Ireland,
+instructions dated 25 Jan); the half-second machine tested from Aug 1944, not in service at war's end;
+U-110 boarded 9 May 1941, Enigma + Short Signal Book taken; Shark four-rotor key Feb 1942; blackout
+until 30 Oct 1942 (U-559 key sheets); U-505 captured 4 June 1944 ~150 miles off Western Sahara with
+Enigma, codebooks, radio gear; Dönitz began with 57 boats and wanted 300; diaries of U-109
+(Hirschfeld) and the unnamed U-505 diarist (16 Mar–4 Jun 1944, last entry the day of capture).
+HEDGED ON SCREEN — "one estimate" for ~1 in 4 U-boats, ~700 boats and ~30,000 crewmen; the U-505
+diary author "possibly/may have been" the leading radio man; Lemp's fate "according to one account".
+NOT SHOWN — no attacks, no sinking, no fire, no injuries, no named deaths imagery; the U-110 dead are
+carried by a black window and captions only; no count-ups on any death toll.
