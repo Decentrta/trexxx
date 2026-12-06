@@ -88,10 +88,10 @@ s = cut(s, 'function drawLowerThird(ctx, a, t) {', 'function drawQTimer(ctx, f, 
 s = cut(s, 'function drawQTimer(ctx, f, t) {', 'function drawTitleCard(ctx, t) {', `function drawQTimer(ctx, f, t) {
   const a = ramp(f, 0.42, 0.46) * (1 - ramp(f, 0.80, 0.84)); if (a < 0.02) return;
   const p = clamp((f - 0.44) / 0.36, 0, 1), mm = Math.floor(3 * p), ss = Math.floor(180 * p) % 60;
-  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1580, 796, 286, 110); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1580, 796, 286, 110); ctx.restore();
-  claim('qtimer', 1580, 788, 286, 126, t);
-  outlined(ctx, 'RULE 55 \u00b7 TRAIN STANDING', 1723, 824, 30, PALE, 'center', a);
-  outlined(ctx, \`\${String(mm).padStart(2, '0')}:\${String(ss).padStart(2, '0')}\`, 1723, 872, 40, '#ffd9a8', 'center', a);
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1420, 796, 286, 110); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1420, 796, 286, 110); ctx.restore();
+  claim('qtimer', 1420, 788, 286, 126, t);
+  outlined(ctx, 'RULE 55 \u00b7 TRAIN STANDING', 1570, 824, 30, PALE, 'center', a);
+  outlined(ctx, \`\${String(mm).padStart(2, '0')}:\${String(ss).padStart(2, '0')}\`, 1570, 872, 40, '#ffd9a8', 'center', a);
 }
 `);
 s = cut(s, 'function drawTitleCard(ctx, t) {', '// \u2500\u2500 sky (exterior sections) \u2500\u2500', section(p3, 'OVERLAYS'));
@@ -101,6 +101,41 @@ s = cut(s, '// \u2500\u2500 renderFrame \u2500\u2500', '// \u2500\u2500 sound (p
 s = cut(s, 'function stepTimes(t0, t1) {', 'function writeWav(file, f32) {', section(p5, 'SYNTH'));
 s = cut(s, 'function writeAssets() {', '// \u2500\u2500 CLI \u2500\u2500', section(p5, 'ASSETS'));
 
+s = s.replace(/function drawNum\(ctx, n, a, t, t0, t1\) \{[\s\S]*?\n\}/,
+`function drawNum(ctx, n, a, t, t0, t1) {
+  const p = clamp((t - t0) / Math.max(0.1, t1 - t0), 0, 1);
+  ctx.font = 'bold 92px CapFont'; const mw = ctx.measureText(n.main(p)).width;
+  const mfs = Math.min(92, Math.floor(92 * 1100 / Math.max(1, mw)));
+  ctx.font = 'bold ' + mfs + 'px CapFont'; const mw2 = ctx.measureText(n.main(p)).width;
+  let subLines = null, sfs = 40;
+  if (n.sub) {
+    ctx.font = 'bold 40px CapFont'; const sw = ctx.measureText(n.sub).width;
+    sfs = Math.min(40, Math.floor(40 * 1000 / Math.max(1, sw)));
+    if (sfs < 30) { sfs = 30; ctx.font = 'bold 30px CapFont'; subLines = wrap(ctx, n.sub, 940); }
+  }
+  const sw2 = subLines ? Math.max(...subLines.map(l => { ctx.font = 'bold 30px CapFont'; return ctx.measureText(l).width; })) : (n.sub ? (() => { ctx.font = 'bold ' + sfs + 'px CapFont'; return ctx.measureText(n.sub).width; })() : 0);
+  const pw = Math.max((n.bar ? 500 : 0), mw2, sw2) + 76;
+  const ph = n.bar ? 300 : subLines ? 150 + subLines.length * 40 : n.sub ? 190 : 120;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
+  claim('numpanel' + n.sec + n.cue, 56, 90, pw + 6, ph + 12, t);
+  outlined(ctx, n.main(p), 84, 150, mfs, n.col, 'left', a);
+  if (subLines) subLines.forEach((ln, k) => outlined(ctx, ln, 86, 236 + k * 40, 30, PALE, 'left', a));
+  else if (n.sub) outlined(ctx, n.sub, 86, 240, sfs, PALE, 'left', a);
+  if (n.bar) {
+    const rem = (n.barMax || 140) * (1 - p), hh = Math.floor(rem / 60), mm = Math.floor(rem % 60), ss = Math.floor((rem * 60) % 60);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,14,26,0.8)'; ctx.fillRect(84, 322, 380, 40); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(84, 322, 380, 40); ctx.fillStyle = ORG; ctx.fillRect(88, 326, 372 * (1 - p), 32); ctx.restore();
+    outlined(ctx, n.barLabel || (hh + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0')), 480, 342, 30, PALE, 'left', a);
+  }
+}`);
+s = s.replace("function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.cue, c.txt, 84, 160, 44, PALE, a, t); }",
+`function drawSmall(ctx, c, a, t) {
+  ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
+  const fs = Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0)));
+  ctx.font = 'bold ' + fs + 'px CapFont'; const w = ctx.measureText(c.txt).width;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
+  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, 100, t);
+  outlined(ctx, c.txt, 84, 160, fs, PALE, 'left', a);
+}`);
 s = s.split('keeper_').join('signalman_');
 s = s.replace('const CDUR = __CDUR__;', 'const CDUR = ' + JSON.stringify(vcdur) + ';');
 if (s.includes('__CDUR__')) throw new Error('CDUR placeholder not substituted');

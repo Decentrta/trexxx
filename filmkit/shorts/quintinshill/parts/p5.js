@@ -29,7 +29,7 @@ function synth() {
   clunk(cueT(6, 13, 0) + 0.25, 0.2, 90); clunk(cueT(6, 13, 0) + 0.33, 0.1, 140);
   clunk(cueT(9, 3, 0) + 0.4, 0.1, 110);
   const pen = (t0, d) => { for (let u = 0; u < d; u += 0.09) { const tt = t0 + u; burst(tt, 0.07, (v) => { let lp = 0; const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.5; return 0.05 * lp * Math.sin(Math.PI * Math.min(1, v / 0.07)); }); } };
-  for (const [s, c] of [[2, 8], [4, 11], [4, 12], [4, 13], [5, 12], [6, 4]]) pen(cueT(s, c, 0) + 0.2, Math.min(3.2, LINES[G(s, c)].max - 0.4));
+  for (const [s, c] of [[2, 8], [4, 12], [4, 13], [5, 12], [6, 4]]) pen(cueT(s, c, 0) + 0.2, Math.min(3.2, LINES[G(s, c)].max - 0.4));
   const whoosh = (t0, d, amp) => { let lp = 0; burst(t0, d, (u) => { const n2 = rnd() * 2 - 1; lp += (n2 - lp) * (0.05 + 0.2 * Math.sin(Math.PI * Math.min(1, u / d))); return amp * lp * Math.sin(Math.PI * Math.min(1, u / d)) * 1.8; }); };
   whoosh(cueT(5, 13, 0), 3.2, 0.5);
   whoosh(BLACK_T + 0.8, 2.4, 0.32);

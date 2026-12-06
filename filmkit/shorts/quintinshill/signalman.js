@@ -141,9 +141,8 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
 const TAILS = [3, 4, 4, 4, 5, 4, 6, 4, 5, 5];                                           // visual beats after each section
-const CDUR = [[1.253878,2.507755,3.604898,1.776327,4.545306,2.925714,1.227755,4.466939,1.619592,3.84,3.317551,2.795102],[2.194286,1.985306,1.48898,0.757551,3.552653,1.828571,6.478367,2.795102,3.683265,1.985306,3.395918,3.004082,2.76898,1.28,2.821224],[1.567347,2.377143,3.604898,2.272653,4.127347,1.358367,1.697959,1.38449,3.604898,1.593469,4.754286,2.742857,3.291429,2.298776,1.436735],[4.231837,1.149388,3.108571,3.526531,1.776327,3.474286,4.284082,2.76898,3.918367,1.410612,3.526531,1.253878],[1.38449,2.586122,2.716735,2.873469,3.448163,1.906939,2.246531,4.101224,2.168163,1.776327,1.097143,5.851429,1.48898,3.84,2.742857,2.66449,4.571429],[2.612245,4.623673,3.291429,3.604898,4.780408,3.265306,4.101224,1.436735,3.030204,4.127347,1.48898,3.657143,5.01551,3.578776,2.220408],[1.044898,3.213061,2.037551,2.690612,5.093878,2.037551,1.358367,2.795102,2.011429,4.179592,1.48898,2.35102,2.847347,1.619592,3.813878,1.38449,3.892245],[4.858776,5.093878,3.422041,3.265306,1.724082,2.56,1.28,3.63102,3.526531,4.179592,2.847347,3.395918],[2.168163,5.433469,2.194286,4.101224,3.082449,4.414694,6.661224,2.063673,4.284082,2.533878,4.257959,7.732245,2.037551,4.649796,1.358367,3.578776],[2.873469,4.127347,3.291429,4.153469,3.500408,3.343673,1.149388,2.586122,4.414694]];
+const CDUR = [[1.253878,2.507755,1.410612,3.892245,3.63102,3.552653,1.227755,1.515102,4.937143,3.84,2.220408,3.787755],[2.194286,1.985306,1.48898,0.757551,4.989388,2.220408,4.231837,2.795102,3.683265,1.985306,3.395918,3.004082,3.683265,2.821224],[1.567347,2.377143,2.089796,3.578776,4.127347,1.358367,1.697959,1.38449,5.067755,4.754286,2.742857,3.291429,2.298776,1.436735],[4.231837,1.149388,2.638367,4.336327,1.776327,3.474286,2.821224,4.414694,2.35102,2.951837,4.754286],[1.38449,2.586122,2.716735,2.873469,2.063673,3.186939,2.246531,2.951837,3.761633,1.776327,1.097143,2.76898,4.649796,3.395918,3.213061,2.66449,4.571429],[2.612245,4.623673,2.821224,3.892245,4.780408,3.265306,4.101224,1.436735,3.030204,4.127347,1.48898,3.657143,5.01551,3.578776,2.220408],[1.044898,3.213061,2.037551,2.690612,5.093878,2.037551,1.358367,2.795102,2.011429,4.179592,1.48898,2.35102,2.847347,1.619592,3.813878,1.38449,3.892245],[4.858776,5.093878,3.422041,4.806531,2.56,1.28,1.750204,3.866122,5.799184,2.847347,3.395918],[2.168163,5.433469,2.194286,4.101224,3.082449,4.414694,2.220408,4.440816,2.063673,3.056327,3.787755,4.257959,7.732245,2.037551,6.112653,3.578776],[2.873469,4.127347,3.291429,4.153469,2.403265,5.22449,2.586122,4.414694]];
 const ICGAP = 0.08;                                                                     // short pause between caption cues
-const EXTRA = { '6:15': 1.8 };                                                          // one deliberate silence before 6:49
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
 const DUR = SEC[SEC.length - 1].t1 + OUTRO;
@@ -151,22 +150,34 @@ const AS = i => (i === 0 ? 0 : SEC[i].t0 - GAP / 2), AE = i => (i === SEC.length
 function sceneAt(t) { for (let i = 0; i < SEC.length; i++) if (t < AE(i)) return i; return SEC.length - 1; }
 // ── captions locked to the measured cue clips (one cue list for captions AND cards) ──
 const NARR = require('./narration.json');
-function splitCues(text, maxW = 11) {
-  const sentences = text.match(/[^.!?—]+[.!?—]+["')\]]*\s*|\S+$/g) || [text];
-  const cues = [];
-  for (let s of sentences) {
-    s = s.trim(); if (!s) continue;
-    const ws = s.split(/\s+/);
-    if (ws.length <= maxW) { cues.push(s); continue; }
-    let cur = [];
-    for (const w of ws) { cur.push(w); if (cur.length >= maxW - 1 && /—|,|;|:$/.test(w)) { cues.push(cur.join(' ')); cur = []; } }
-    while (cur.length > maxW) { cues.push(cur.slice(0, maxW).join(' ')); cur = cur.slice(maxW); }
-    if (cur.length) { if (cur.length <= 2 && cues.length) cues[cues.length - 1] += ' ' + cur.join(' '); else cues.push(cur.join(' ')); }
+function splitCues(text, maxW = 14) {
+  const sents = []; let cur = [];
+  for (const tok of text.split(/\s+/)) {
+    if (!tok) continue;
+    cur.push(tok);
+    if (/[.!?]["')\]]?$/.test(tok)) { sents.push(cur); cur = []; }
   }
+  if (cur.length) sents.push(cur);
+  const cues = [];
+  const emit = ws => {
+    if (ws.length <= maxW) { cues.push(ws.join(' ')); return; }
+    const bounds = [];
+    for (let i = 0; i < ws.length - 1; i++) if (/[,;:—]$/.test(ws[i])) bounds.push(i);
+    if (!bounds.length) { cues.push(ws.join(' ')); return; }
+    let best = bounds[0], bd = Infinity;
+    for (const b of bounds) { const d = Math.abs(b + 1 - (ws.length - b - 1)); if (d < bd) { bd = d; best = b; } }
+    emit(ws.slice(0, best + 1)); emit(ws.slice(best + 1));
+  };
+  for (const ws of sents) emit(ws);
   return cues;
 }
+const CUES = NARR.map(t => splitCues(t));
+const cueFind = (sec, re) => { const i = CUES[sec].findIndex(c => re.test(c)); if (i < 0) throw new Error('cue not found in sec ' + sec + ': ' + re); return i; };
+const EXTRA = { ['6:' + cueFind(6, /^Six forty-nine\.$/)]: 1.8 };                          // one deliberate silence before 6:49
 function makeLines(i) {
-  const cues = splitCues(NARR[i]);
+  const cues = CUES[i];
+  const norm = s => s.replace(/\s+/g, ' ').trim();
+  if (norm(cues.join(' ')) !== norm(NARR[i])) throw new Error('cue text mismatch sec ' + i + ' - caption diff would not be empty');
   const durs = CDUR[i];
   if (cues.length !== durs.length) throw new Error(`cue count mismatch sec ${i}: ${cues.length} text vs ${durs.length} measured`);
   const t0 = SEC[i].t0; let cum = 0; const out = [];
@@ -186,9 +197,8 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                     // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const ttlCue = LINES.find(l => /I.ll show you/i.test(l.txt)) || LINES[Math.min(10, LINES.length - 1)];
-const TT0 = ttlCue.t - 0.3, TT1 = TT0 + 1.7;
-const BLACK_T = cueT(6, 15, 0);                                                          // 6:49 — cut to black
+const TT0 = cueT(0, cueFind(0, /^Stay for one shift/), 0), TT1 = TT0 + 3.2;               // title card, 3 s
+const BLACK_T = cueT(6, cueFind(6, /^Six forty-nine\.$/), 0);                             // 6:49 — cut to black
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .16, .34, .56, .80, 1], [0, .20, .38, .58, .86, 1], [0, .10, .37, .49, .62, .84, 1], [0, .14, .34, .58, .78, 1],
@@ -547,54 +557,66 @@ function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
 
 // ── giant number cards (top-left), comparison chips, log cards ──
 const CARDS = [
-  { sec: 0, cue: 4, kind: 'stamp', txt: '22 MAY 1915' },
-  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED TO THE BOX', col: ORG },
-  { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES LATER', col: '#ffffff' },
+  { sec: 0, cue: 4, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
+  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
+  { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES', col: '#ffffff' },
   { sec: 1, cue: 4, kind: 'small', txt: 'ONE TRAIN PER SECTION' },
   { sec: 1, cue: 7, kind: 'small', txt: 'ONE SIGNALMAN PER SHIFT' },
-  { sec: 1, cue: 10, kind: 'q', txt: 'HOW DOES ONE MAN REMEMBER EVERY TRAIN?' },
-  { sec: 1, cue: 11, kind: 'q', txt: 'WHAT ARE THE SAFEGUARDS?' },
-  { sec: 1, cue: 12, kind: 'q', txt: 'WHAT HAPPENS WHEN THEY ALL FAIL?' },
-  { sec: 2, cue: 5, kind: 'small', txt: 'BELL CODE: IS THE LINE CLEAR?' },
-  { sec: 2, cue: 6, kind: 'small', txt: 'BELL CODE: TRAIN ENTERING SECTION' },
-  { sec: 2, cue: 7, kind: 'small', txt: 'BELL CODE: TRAIN OUT OF SECTION' },
+  { sec: 1, cue: 10, kind: 'q', txt: 'HOW DOES ONE MAN KEEP A STRETCH OF RAILWAY IN HIS HEAD?' },
+  { sec: 1, cue: 11, kind: 'q', txt: 'WHAT WERE THE SAFEGUARDS?' },
+  { sec: 1, cue: 12, kind: 'q', txt: 'WHAT HAPPENED TO EVERY ONE OF THEM?' },
+  { sec: 2, cue: 5, kind: 'small', txt: 'IS THE LINE CLEAR?' },
+  { sec: 2, cue: 6, kind: 'small', txt: 'TRAIN ENTERING SECTION' },
+  { sec: 2, cue: 7, kind: 'small', txt: 'TRAIN OUT OF SECTION' },
   { sec: 2, cue: 8, kind: 'small', txt: 'THE TRAIN REGISTER' },
-  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: 'A RING SLIPPED OVER THE LEVER', col: ORG },
-  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: 'THE THREE-MINUTE REMINDER', col: '#ffffff' },
-  { sec: 3, cue: 8, kind: 'num', main: () => '3 \u00b7 THE REGISTER', sub: 'EVERY TRAIN, WRITTEN IN INK', col: ORG },
-  { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT SIGNALMAN' },
-  { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY SIGNALMAN' },
-  { sec: 4, cue: 3, kind: 'small', txt: '6:00 \u00b7 OFFICIAL CHANGE OF SHIFT' },
-  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 \u00b7 TINSLEY ARRIVES BY TRAIN' },
-  { sec: 4, cue: 16, kind: 'quote', txt: '"A want of discipline."', src: 'BOARD OF TRADE INQUIRY, 1915' },
-  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS PASSES \u2014 SAFELY', col: ORG },
-  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55 VISIT \u2014 NO REMINDER GIVEN', col: ORG },
-  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED AND ACCEPTED', col: '#ffffff' },
-  { sec: 6, cue: 10, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL PULLED OFF', col: '#ffffff' },
-  { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: 'COLLISION', col: ORG },
-  { sec: 7, cue: 0, kind: 'num', main: () => 'THE 1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN \u00b7 LARBERT TO LIVERPOOL', col: ORG },
-  { sec: 7, cue: 2, kind: 'small', txt: 'WOODEN CARRIAGES \u00b7 GAS LIGHTING' },
-  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'THE SOLDIERS\u2019 ROLL WAS LOST \u2014 COUNTS VARY', col: ORG },
-  { sec: 7, cue: 10, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: 'BURIED TOGETHER AT LARBERT', col: '#ffffff' },
-  { sec: 7, cue: 11, kind: 'stamp', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
-  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN \u00b7 18 MONTHS', sub: 'TINSLEY \u00b7 3 YEARS', col: ORG },
-  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u2014 INQUIRY', col: '#ffffff' },
-  { sec: 8, cue: 11, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896\u20131908 \u2014 NONE PROSECUTED', col: ORG },
-  { sec: 8, cue: 13, kind: 'stamp', txt: 'MAY HAVE' },
+  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
+  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
+  { sec: 3, cue: 8, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
+  { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT' },
+  { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY' },
+  { sec: 4, cue: 3, kind: 'small', txt: '6:00 AM OFFICIAL CHANGE' },
+  { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
+  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 AM ACTUAL ARRIVAL' },
+  { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
+  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
+  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
+  { sec: 6, cue: 13, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
+  { sec: 7, cue: 0, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
+  { sec: 7, cue: 2, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
+  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'COUNTS DIFFER \u00b7 THE ROLL WAS LOST', col: ORG },
+  { sec: 7, cue: 9, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: '', col: '#ffffff' },
+  { sec: 7, cue: 10, kind: 'small', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
+  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: 'TINSLEY 3 YEARS', col: ORG },
+  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
+  { sec: 8, cue: 12, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
+  { sec: 8, cue: 14, kind: 'small', txt: 'MAY HAVE' },
   { sec: 8, cue: 15, kind: 'small', txt: 'RELEASED 15 DEC 1916' },
 ];
 function drawNum(ctx, n, a, t, t0, t1) {
   const p = clamp((t - t0) / Math.max(0.1, t1 - t0), 0, 1);
   ctx.font = 'bold 92px CapFont'; const mw = ctx.measureText(n.main(p)).width;
-  label(ctx, 'num' + n.sec + n.cue, n.main(p), 80, 150, Math.min(92, Math.floor(92 * 1240 / Math.max(1, mw))), n.col, a, t);
-  ctx.font = 'bold 40px CapFont'; const sw = ctx.measureText(n.sub).width;
-  label(ctx, 'numsub' + n.sec + n.cue, n.sub, 86, 240, Math.min(40, Math.floor(40 * 1000 / Math.max(1, sw))), PALE, a, t);
-  if (n.tag) { ctx.font = 'bold 30px CapFont'; const tw = ctx.measureText(n.tag).width; label(ctx, 'numtag' + n.sec + n.cue, n.tag, 86, 292, Math.min(30, Math.floor(30 * 900 / Math.max(1, tw))), ORG, a, t); }
+  const mfs = Math.min(92, Math.floor(92 * 1100 / Math.max(1, mw)));
+  ctx.font = 'bold ' + mfs + 'px CapFont'; const mw2 = ctx.measureText(n.main(p)).width;
+  let subLines = null, sfs = 40;
+  if (n.sub) {
+    ctx.font = 'bold 40px CapFont'; const sw = ctx.measureText(n.sub).width;
+    sfs = Math.min(40, Math.floor(40 * 1000 / Math.max(1, sw)));
+    if (sfs < 30) { sfs = 30; ctx.font = 'bold 30px CapFont'; subLines = wrap(ctx, n.sub, 940); }
+  }
+  const sw2 = subLines ? Math.max(...subLines.map(l => { ctx.font = 'bold 30px CapFont'; return ctx.measureText(l).width; })) : (n.sub ? (() => { ctx.font = 'bold ' + sfs + 'px CapFont'; return ctx.measureText(n.sub).width; })() : 0);
+  const pw = Math.max((n.bar ? 500 : 0), mw2, sw2) + 76;
+  const ph = n.bar ? 300 : subLines ? 150 + subLines.length * 40 : n.sub ? 190 : 120;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 96, pw, ph); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 96, pw, ph); ctx.restore();
+  claim('numpanel' + n.sec + n.cue, 56, 90, pw + 6, ph + 12, t);
+  outlined(ctx, n.main(p), 84, 150, mfs, n.col, 'left', a);
+  if (subLines) subLines.forEach((ln, k) => outlined(ctx, ln, 86, 236 + k * 40, 30, PALE, 'left', a));
+  else if (n.sub) outlined(ctx, n.sub, 86, 240, sfs, PALE, 'left', a);
   if (n.bar) {
     const rem = (n.barMax || 140) * (1 - p), hh = Math.floor(rem / 60), mm = Math.floor(rem % 60), ss = Math.floor((rem * 60) % 60);
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,14,26,0.8)'; ctx.fillRect(84, 322, 380, 40); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(84, 322, 380, 40); ctx.fillStyle = ORG; ctx.fillRect(88, 326, 372 * (1 - p), 32); ctx.restore();
-    claim('numbar' + n.sec + n.cue, 84, 318, 380, 48, t);
-    outlined(ctx, n.barLabel || `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 480, 342, 30, PALE, 'left', a);
+    outlined(ctx, n.barLabel || (hh + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0')), 480, 342, 30, PALE, 'left', a);
   }
 }
 const CMPS = [];
@@ -627,7 +649,14 @@ function drawStamp(ctx, c, a, t) {
   ctx.restore();
   claim('stamp' + c.sec, W / 2 - w0 / 2 - 110, 360, w0 + 220, 290, t);
 }
-function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.cue, c.txt, 84, 160, 44, PALE, a, t); }
+function drawSmall(ctx, c, a, t) {
+  ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
+  const fs = Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0)));
+  ctx.font = 'bold ' + fs + 'px CapFont'; const w = ctx.measureText(c.txt).width;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(56, 116, w + 56, 88); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(56, 116, w + 56, 88); ctx.restore();
+  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, 100, t);
+  outlined(ctx, c.txt, 84, 160, fs, PALE, 'left', a);
+}
 function drawLowerThird(ctx, a, t) {
   ctx.font = 'bold 30px CapFont';
   const ls = wrap(ctx, 'A REPRESENTATIVE DAY, REBUILT FROM THE BOARD OF TRADE INQUIRY (1915), THE TRAIN REGISTER AND THE TRIAL RECORDS.', 1240);
@@ -639,10 +668,10 @@ function drawLowerThird(ctx, a, t) {
 function drawQTimer(ctx, f, t) {
   const a = ramp(f, 0.42, 0.46) * (1 - ramp(f, 0.80, 0.84)); if (a < 0.02) return;
   const p = clamp((f - 0.44) / 0.36, 0, 1), mm = Math.floor(3 * p), ss = Math.floor(180 * p) % 60;
-  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1580, 796, 286, 110); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1580, 796, 286, 110); ctx.restore();
-  claim('qtimer', 1580, 788, 286, 126, t);
-  outlined(ctx, 'RULE 55 · TRAIN STANDING', 1723, 824, 30, PALE, 'center', a);
-  outlined(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 1723, 872, 40, '#ffd9a8', 'center', a);
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1420, 796, 286, 110); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1420, 796, 286, 110); ctx.restore();
+  claim('qtimer', 1420, 788, 286, 126, t);
+  outlined(ctx, 'RULE 55 · TRAIN STANDING', 1570, 824, 30, PALE, 'center', a);
+  outlined(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 1570, 872, 40, '#ffd9a8', 'center', a);
 }
 function drawTitleCard(ctx, t) {
   const a = bump(t, TT0, TT1, 0.18); if (a < 0.02) return;
@@ -679,9 +708,9 @@ function overlays(ctx, t) {
     else if (c.kind === 'stamp') drawStamp(ctx, c, a, t);
     else drawSmall(ctx, c, a, t);
   }
-  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 14, 0), cueEnd(1, 14), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
+  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
-  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 30, PALE, 0.85, t, 'left');
+  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 36, PALE, 0.85, t, 'left');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;
@@ -691,10 +720,10 @@ function drawEndCardText(ctx, t) {
   claim('endcard', 0, y0 - 96, W, 590, t);
   outlined(ctx, 'A PROMISE MADE BY MACHINERY,', W / 2, y0, 60, '#f4ecd8', 'center', a);
   outlined(ctx, 'KEPT BY MEMORY', W / 2, y0 + 78, 60, '#f4ecd8', 'center', a);
-  outlined(ctx, 'NEXT: WHAT DID A TOWN CRIER ACTUALLY DO ALL DAY?', W / 2, y0 + 148, 44, '#ffd9a8', 'center', a);
-  outlined(ctx, 'THE MAN WHO INVENTED \u201cPOSTING A NOTICE\u201d \u2014 AND WHY NEWSPAPERS ARE CALLED \u201cTHE POST\u201d', W / 2, y0 + 186, 30, '#ffd9a8', 'center', a);
+  outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 186, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 262, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
-  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES \u00b7 BOARD OF TRADE INQUIRY', W / 2, y0 + 356, 30, PALE, 'center', a);
+  outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL', W / 2, y0 + 322, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES', W / 2, y0 + 356, 30, PALE, 'center', a);
   outlined(ctx, 'REMEMBERED AT LARBERT STATION', W / 2, y0 + 402, 30, PALE, 'center', a);
   outlined(ctx, 'NO IMPACT, FIRE OR INJURIES ARE SHOWN', W / 2, y0 + 448, 30, PALE, 'center', a);
 }
@@ -732,12 +761,13 @@ function collarOn(t) {
   if (sec === 9) return 0;
   return 1;
 }
-const BELL_EV = [cueT(1, 14, 0) + 0.35, cueT(2, 0, 0) + 0.35, cueT(2, 4, 0) + 0.3, cueT(2, 5, 0) + 0.3, cueT(2, 6, 0) + 0.3, cueT(2, 7, 0) + 0.3, cueT(6, 7, 0) + 0.3, cueT(6, 9, 0) + 0.3, cueT(6, 12, 0) + 0.3, cueT(9, 1, 0) + 0.3, cueT(9, 2, 0) + 0.3];
+const BELL_EV = [cueT(1, 13, 0) + 0.35, cueT(2, 0, 0) + 0.35, cueT(2, 4, 0) + 0.3, cueT(2, 5, 0) + 0.3, cueT(2, 6, 0) + 0.3, cueT(2, 7, 0) + 0.3, cueT(6, 7, 0) + 0.3, cueT(6, 9, 0) + 0.3, cueT(6, 12, 0) + 0.3, cueT(9, 1, 0) + 0.3, cueT(9, 2, 0) + 0.3];
 function bellAmp(t) { let m = 0; for (const b of BELL_EV) m = Math.max(m, bump(t, b, b + 1.15, 0.14)); return m; }
 function fig(ctx, L, x, y, pal, pose, F, t, f) {
-  const ff = f == null ? clamp(1.043 / Math.max(0.4, L.zl), 0.9, 1.25) : f;
+  const ff = f == null ? clamp(1.043 / Math.max(0.4, L.zl), 0.5, 2.2) : f;
   return figure(ctx, L, x, y, pal, pose, F, t, { f: ff });
 }
+const POSE = name => poseAt([[0, name, {}]], 0);
 function drawCollarP(ctx, x, y, r, t, glow) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.3) * 0.06);
   ctx.lineWidth = r * 0.34; ctx.strokeStyle = glow ? '#ffb066' : '#b98a4a';
@@ -932,7 +962,7 @@ function drawSchematic(ctx, t, mode) {
     const wx = lerp(740, 1180, ramp(f, 0.15, 0.55));
     ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.arc(wx, 730, 16, 0, 6.283); ctx.fill();
     ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(wx, 746); ctx.lineTo(wx, 790); ctx.stroke();
-    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 840, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
+    label(ctx, 'schlb', 'THE DRIVER SENDS A FIREMAN TO THE BOX', 960, 170, 40, '#ffd9a8', ramp(f, 0.2, 0.3), t, 'center');
   }
   if (sec === 4) {
     if (mode === 'map') {
@@ -963,17 +993,16 @@ function drawSchematic(ctx, t, mode) {
       schBox(ctx, 960, 560, t);
       const t1 = lerp(180, 1500, ramp(f, 0.1, 0.9));
       schTrain(ctx, t1, 420, 300, '#3a4a6a', 'NIGHT SLEEPER \u2014 LATE', t);
-      const t2 = lerp(1900, 1300, ramp(f, 0.3, 0.95));
+      const t2 = lerp(1760, 1300, ramp(f, 0.3, 0.95));
       schTrain(ctx, t2, 420, 260, '#3a4a6a', null, t);
       label(ctx, 'schlj', 'TWO NIGHT SLEEPERS FROM LONDON, RUNNING LATE', 960, 200, 40, '#f4ecd8', 1, t, 'center');
     } else if (mode === 'shunt') {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690'); schTrack(ctx, 830, 220, 1700, '#6a7690');
       schBox(ctx, 960, 560, t);
       ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(600, 640); ctx.lineTo(760, 830); ctx.stroke();
-      const lx = lerp(960, 380, ramp(f, 0.1, 0.5)), cx = lerp(1900, 1000, ramp(f, 0.45, 0.85));
+      const lx = lerp(960, 380, ramp(f, 0.1, 0.5)), cx = lerp(1760, 1000, ramp(f, 0.45, 0.85));
       schTrain(ctx, lx, 640, 260, '#7a6a3a', 'THE LOCAL', t);
       schTrain(ctx, cx, 830, 300, '#4a4a52', 'EMPTY COAL TRAIN', t);
-      label(ctx, 'schlk', 'THE LOCAL IS SHUNTED ACROSS \u2014 ONTO THE SOUTHBOUND MAIN', 960, 990, 40, '#ffd9a8', 1, t, 'center');
     } else if (mode === 'stand') {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690'); schTrack(ctx, 830, 220, 1700, '#6a7690');
       schBox(ctx, 960, 560, t);
@@ -983,7 +1012,7 @@ function drawSchematic(ctx, t, mode) {
       ctx.strokeStyle = `rgba(255,138,76,${0.4 + 0.4 * pu})`; ctx.lineWidth = 7;
       ctx.strokeRect(688, 600, 344, 80);
       label(ctx, 'schll', 'A TRAIN IS STANDING ON THE MAIN LINE', 960, 200, 44, '#ff8a4c', 1, t, 'center');
-      label(ctx, 'schlm', 'NO BELL SAYS SO', 960, 850, 40, '#c9d4e8', 1, t, 'center');
+      label(ctx, 'schlm', 'NO BELL SAYS SO', 960, 320, 40, '#c9d4e8', 1, t, 'center');
     } else if (mode === 'arrive') {
       schTrack(ctx, 420, 120, 1800); schTrack(ctx, 640, 120, 1800, '#6a7690');
       schBox(ctx, 960, 560, t);
@@ -1009,13 +1038,12 @@ function drawSchematic(ctx, t, mode) {
     ctx.strokeStyle = `rgba(255,80,50,${0.5 + 0.4 * Math.sin(t * 6)})`; ctx.lineWidth = 8;
     ctx.beginPath(); ctx.moveTo(1600, 480); ctx.lineTo(1800, 480); ctx.stroke();
     label(ctx, 'schlp', 'THE SIGNAL IS OFF \u2014 THE LINE IS NOT CLEAR', 960, 660, 44, '#ff8a4c', 1, t, 'center');
-    label(ctx, 'schlq', 'THE COLLAR WAS NEVER SLID ON. RULE 55 WAS SILENT. THE REGISTER WAS A TIDY LIE.', 960, 840, 36, '#c9d4e8', mode === 'approach2' ? 1 : ramp(f, 0.4, 0.6), t, 'center');
   }
   if (sec === 9 && mode === 'callbacks') {
     const k = clamp(Math.floor(f * 4.4), 0, 3);
     if (k === 0) { drawBellCU(ctx, t); }
     else if (k === 1) { drawLeverCU(ctx, t, 0.5 + 0.5 * Math.sin(t * 2.4)); }
-    else if (k === 2) { ctx.fillStyle = '#e8e2d2'; ctx.fillRect(660, 360, 600, 400); ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(700, 430 + i * 46); ctx.lineTo(1220, 430 + i * 46); ctx.stroke(); } ctx.fillStyle = '#2a2a30'; ctx.save(); ctx.translate(1140 + Math.sin(t * 8) * 10, 470); ctx.rotate(0.8); ctx.fillRect(-7, -60, 14, 84); ctx.restore(); label(ctx, 'cb2', 'THE PEN', 960, 850, 40, '#c9d4e8', 1, t, 'center'); }
+    else if (k === 2) { ctx.fillStyle = '#e8e2d2'; ctx.fillRect(660, 360, 600, 400); ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(700, 430 + i * 46); ctx.lineTo(1220, 430 + i * 46); ctx.stroke(); } ctx.fillStyle = '#2a2a30'; ctx.save(); ctx.translate(1140 + Math.sin(t * 8) * 10, 470); ctx.rotate(0.8); ctx.fillRect(-7, -60, 14, 84); ctx.restore(); }
     else { drawCollarP(ctx, 960, 540, 150, t, 1); label(ctx, 'cb3', 'THE COLLAR', 960, 850, 40, '#ffd9a8', 1, t, 'center'); }
   }
   if (sec === 9 && mode === 'objects') {
@@ -1026,7 +1054,6 @@ function drawSchematic(ctx, t, mode) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(1260, 490 + i * 36); ctx.lineTo(1500, 490 + i * 36); ctx.stroke(); }
     label(ctx, 'obj2', 'THE COLLAR', 460, 700, 34, '#c9d4e8', 1, t, 'center');
     label(ctx, 'obj3', 'THE REGISTER', 1380, 700, 34, '#c9d4e8', 1, t, 'center');
-    label(ctx, 'obj4', 'THE REMINDERS WERE CHEAP. THEY NEEDED A PERSON.', 960, 840, 40, '#ffd9a8', 1, t, 'center');
   }
 }
 function drawBellCU(ctx, t) {
@@ -1059,7 +1086,6 @@ function drawInstruments(ctx, t, amp) {
     ctx.beginPath(); ctx.moveTo(ix, 470); ctx.lineTo(ix + Math.cos(na) * 70, 470 + Math.sin(na) * 70); ctx.stroke();
     label(ctx, 'inst' + ix, dir, ix, 760, 34, '#c9d4e8', 1, t, 'center');
   }
-  label(ctx, 'instb', 'BLOCK INSTRUMENTS \u2014 ONE NEEDLE, TWO POSITIONS', 960, 200, 40, '#f4ecd8', 1, t, 'center');
 }
 function drawRouteMap(ctx, t, f) {
   drawSchedBg(ctx);
@@ -1088,24 +1114,20 @@ function drawCarriage(ctx, t, f) {
     ctx.fillStyle = `rgba(255,214,150,${0.25 * lit})`; ctx.fillRect(wx + 8, 488, 74, 74);
   }
   ctx.fillStyle = '#101014'; ctx.beginPath(); ctx.arc(480, 680, 34, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.arc(1440, 680, 34, 0, 6.283); ctx.fill();
-  label(ctx, 'crg1', 'OLD WOODEN CARRIAGES \u00b7 LIT BY GAS', 960, 240, 44, '#f4ecd8', 1, t, 'center');
-  label(ctx, 'crg2', 'THE GAS MAINS RAN THE LENGTH OF EACH CAR', 960, 830, 40, '#c9d4e8', ramp(f, 0.4, 0.55), t, 'center');
+  label(ctx, 'crg2', 'GAS RESERVOIRS UNDER THE FLOOR', 960, 830, 40, '#c9d4e8', ramp(f, 0.4, 0.55), t, 'center');
 }
-function drawCount(ctx, t, f, big, sub, col) {
+function drawCount(ctx, t, f, col) {
   drawSchedBg(ctx);
-  ctx.font = 'bold 300px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 250px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round'; ctx.lineWidth = 40; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-  const n = Math.round(clamp(f * 1.4, 0, 1) * big);
-  ctx.strokeText(String(n), 960, 460); ctx.fillStyle = col; ctx.fillText(String(n), 960, 460);
-  label(ctx, 'cnt1', sub, 960, 780, 44, '#c9d4e8', 1, t, 'center');
+  ctx.strokeText('226 \u2013 230', 960, 460); ctx.fillStyle = col; ctx.fillText('226 \u2013 230', 960, 460);
 }
 function drawPlaque(ctx, t, f) {
   drawSchedBg(ctx);
   ctx.fillStyle = '#6a6a70'; ctx.fillRect(660, 360, 600, 380);
   ctx.fillStyle = '#7a7a80'; ctx.fillRect(680, 380, 560, 340);
-  ctx.strokeStyle = 'rgba(30,30,36,0.55)'; ctx.lineWidth = 6;
-  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(740, 440 + i * 60); ctx.lineTo(1180, 440 + i * 60); ctx.stroke(); }
-  label(ctx, 'plq4', 'THE COUNT OF THE DEAD RUNS FROM ABOUT 226 TO 230', 960, 830, 36, '#c9d4e8', ramp(f, 0.2, 0.35), t, 'center');
+  label(ctx, 'plq1', 'REMEMBERED AT', 960, 490, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.2, 0.35), t, 'center');
+  label(ctx, 'plq2', 'LARBERT STATION', 960, 560, 44, 'rgba(40,40,46,0.9)', ramp(f, 0.3, 0.45), t, 'center');
 }
 function drawChairs(ctx, t) {
   drawSchedBg(ctx);
@@ -1124,12 +1146,12 @@ function drawTrackCircuit(ctx, t, f) {
   ctx.beginPath(); ctx.moveTo(300, 620); ctx.lineTo(300, 620); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(1660, 620); ctx.lineTo(1660, 620); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#4a5a7a'; ctx.fillRect(250, 560, 100, 130);
-  label(ctx, 'tc1', 'BATTERY', 300, 760, 32, '#c9d4e8', 1, t, 'center');
+  label(ctx, 'tc1', 'BATTERY', 300, 780, 36, '#c9d4e8', 1, t, 'center');
   ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(1620, 620, 60, 0, 6.283); ctx.fill();
   ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(1620, 620, 60, 0, 6.283); ctx.stroke();
   const na = -2.2 + 1.4 * clamp(f * 2, 0, 1);
   ctx.strokeStyle = '#ff8a4c'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(1620, 620); ctx.lineTo(1620 + Math.cos(na) * 46, 620 + Math.sin(na) * 46); ctx.stroke();
-  label(ctx, 'tc2', 'RELAY', 1620, 760, 32, '#c9d4e8', 1, t, 'center');
+  label(ctx, 'tc2', 'RELAY', 1620, 780, 36, '#c9d4e8', 1, t, 'center');
   ctx.strokeStyle = 'rgba(255,217,168,0.75)'; ctx.lineWidth = 4; ctx.setLineDash([18, 14]); ctx.lineDashOffset = -t * 90;
   ctx.beginPath(); ctx.moveTo(300, 560); ctx.lineTo(300, 500); ctx.lineTo(1660, 500); ctx.lineTo(1660, 556); ctx.stroke(); ctx.setLineDash([]);
   label(ctx, 'tc3', 'THE CURRENT FLOWS THROUGH THE RAILS \u2014 WHEELS SHORT IT', 960, 420, 38, '#f4ecd8', 1, t, 'center');
@@ -1151,14 +1173,13 @@ function drawGates(ctx, t, f) {
     ctx.fillStyle = '#c9d4e8'; for (let i = 0; i < 5; i++) ctx.fillRect(-60, -240 + i * 50, 60, 14);
     ctx.restore();
   }
-  label(ctx, 'gt1', 'DECEMBER 1916', 960, 260, 44, '#f4ecd8', 1, t, 'center');
-  label(ctx, 'gt2', 'THE LINES RAN ON. THE GATES OPENED.', 960, 830, 40, '#c9d4e8', ramp(f, 0.3, 0.45), t, 'center');
 }
 function drawSc0(ctx, cam, t) {
   drawBoxInt(ctx, layer(cam, 1), t);
   const L = layer(cam, 1), { sec, shot, f } = shotAt(t);
   const F = keeperFace(t), pal = keeperPal(t);
-  if (shot === 1 || shot === 3) fig(ctx, L, -220, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 1) fig(ctx, L, -420, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
+  if (shot === 3) fig(ctx, L, -380, 0, PALS.night, keeperPose(t), { psi: 0, gx: 0.7, blink: blinkAmt(t) }, t);
   if (shot >= 1) fig(ctx, L, kpos(t).x, 0, pal, keeperPose(t), F, t);
 }
 function drawSc1(ctx, cam, t) {
@@ -1186,7 +1207,6 @@ function drawSc3(ctx, cam, t, st) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(1260, 490 + i * 36); ctx.lineTo(1500, 490 + i * 36); ctx.stroke(); }
     label(ctx, 'obj2b', 'THE COLLAR', 460, 700, 34, '#c9d4e8', 1, t, 'center');
     label(ctx, 'obj3b', 'THE REGISTER', 1380, 700, 34, '#c9d4e8', 1, t, 'center');
-    label(ctx, 'obj4b', 'EVERY ONE OF THEM NEEDED A PERSON TO ACT', 960, 840, 40, '#ffd9a8', 1, t, 'center');
   }
 }
 function drawSc4(ctx, cam, t, st) {
@@ -1195,18 +1215,18 @@ function drawSc4(ctx, cam, t, st) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
     const Me = { psi: 1, gx: 0.5, blink: blinkAmt(t) }, Ti = { psi: 0, gx: -0.5, blink: blinkAmt(t) };
-    fig(ctx, L, -160, 0, PALS.night, shot === 0 ? 'stand' : 'stare', Me, t);
-    fig(ctx, L, 60, 0, PALS.brown, shot === 0 ? 'stand' : 'stare', Ti, t);
+    fig(ctx, L, -160, 0, PALS.night, shot === 0 ? POSE('stand') : POSE('stare'), Me, t);
+    fig(ctx, L, 60, 0, PALS.brown, shot === 0 ? POSE('stand') : POSE('stare'), Ti, t);
   } else if (shot === 2) drawSchematic(ctx, t, 'map');
   else if (shot === 3) drawSchematic(ctx, t, 'map');
-  else if (shot === 4 || shot === 5) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), 'write', keeperFace(t), t); }
+  else if (shot === 4 || shot === 5) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, 40, 0, keeperPal(t), POSE('write'), keeperFace(t), t); }
   else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.62)'; ctx.fillRect(0, 0, W, H); }
 }
 function drawSc5(ctx, cam, t, st) {
   const { shot } = shotAt(t);
   if (shot === 0) { drawBoxExt(ctx, cam, t); drawTrainW(ctx, layer(cam, 1), lerp(-1120, 700, ramp(st.f, 0.06, 0.9)), t, '#3a4a6a', 900); }
   else if (shot >= 1 && shot <= 3) drawSchematic(ctx, t, shot === 1 ? 'shunt' : shot === 2 ? 'stand' : 'arrive');
-  else if (shot === 4) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, -40, 0, PALS.brown, 'stand', keeperFace(t), t); fig(ctx, L, -300, 0, PALS.brown, 'stand', { psi: 1, gx: 0.4, blink: blinkAmt(t) }, t); fig(ctx, L, 200, 0, PALS.grey2, 'stand', { psi: 1, gx: -0.4, blink: blinkAmt(t) }, t); }
+  else if (shot === 4) { drawBoxInt(ctx, layer(cam, 1), t); const L = layer(cam, 1); fig(ctx, L, -40, 0, PALS.brown, POSE('stand'), keeperFace(t), t); fig(ctx, L, -300, 0, PALS.brown, POSE('stand'), { psi: 1, gx: 0.4, blink: blinkAmt(t) }, t); fig(ctx, L, 200, 0, PALS.grey2, POSE('stand'), { psi: 1, gx: -0.4, blink: blinkAmt(t) }, t); }
   else if (shot === 5) drawSchematic(ctx, t, 'express');
   else { drawBoxInt(ctx, layer(cam, 1), t); }
 }
@@ -1215,8 +1235,8 @@ function drawSc6(ctx, cam, t, st) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
     fig(ctx, L, -140, 0, PALS.brown, keeperPose(t), keeperFace(t), t);
-    fig(ctx, L, -380, 0, PALS.grey2, 'stand', { psi: 1, gx: 0.5, blink: blinkAmt(t) }, t);
-    fig(ctx, L, -640, 0, PALS.night, 'stand', { psi: 0, gx: 0.6, blink: blinkAmt(t) }, t);
+    fig(ctx, L, -380, 0, PALS.grey2, POSE('stand'), { psi: 1, gx: 0.5, blink: blinkAmt(t) }, t);
+    fig(ctx, L, -640, 0, PALS.night, POSE('stand'), { psi: 0, gx: 0.6, blink: blinkAmt(t) }, t);
   } else if (shotAt(t).shot <= 2) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1);
@@ -1227,7 +1247,7 @@ function drawSc7(ctx, cam, t, st) {
   const { shot, f } = shotAt(t);
   if (shot === 0) drawRouteMap(ctx, t, f);
   else if (shot === 1) drawCarriage(ctx, t, f);
-  else if (shot === 2) drawCount(ctx, t, f, 230, 'THE COUNT OF THE DEAD \u2014 UNCERTAIN, FROM 226 TO 230', '#ff8a4c');
+  else if (shot === 2) drawCount(ctx, t, f, '#ff8a4c');
   else drawPlaque(ctx, t, f);
 }
 function drawSc8(ctx, cam, t, st) {
@@ -1245,7 +1265,7 @@ function drawSc9(ctx, cam, t, st) {
   else if (shot === 3) {
     drawBoxInt(ctx, layer(cam, 1), t);
     const L = layer(cam, 1), F = { psi: 1, gx: 0.4, blink: blinkAmt(t) };
-    const d = fig(ctx, L, -140, 0, keeperPal(t), 'hands', F, t, 0.9);
+    const d = fig(ctx, L, -140, 0, keeperPal(t), POSE('hands'), F, t, 0.9);
     drawCollarP(ctx, L.sx(-140), L.sy(-240), 66 * L.zl * 0.9, t, 1);
   }
   else { drawBoxInt(ctx, layer(cam, 1), t); ctx.fillStyle = 'rgba(6,9,18,0.55)'; ctx.fillRect(0, 0, W, H); }
@@ -1309,7 +1329,7 @@ function synth() {
   clunk(cueT(6, 13, 0) + 0.25, 0.2, 90); clunk(cueT(6, 13, 0) + 0.33, 0.1, 140);
   clunk(cueT(9, 3, 0) + 0.4, 0.1, 110);
   const pen = (t0, d) => { for (let u = 0; u < d; u += 0.09) { const tt = t0 + u; burst(tt, 0.07, (v) => { let lp = 0; const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.5; return 0.05 * lp * Math.sin(Math.PI * Math.min(1, v / 0.07)); }); } };
-  for (const [s, c] of [[2, 8], [4, 11], [4, 12], [4, 13], [5, 12], [6, 4]]) pen(cueT(s, c, 0) + 0.2, Math.min(3.2, LINES[G(s, c)].max - 0.4));
+  for (const [s, c] of [[2, 8], [4, 12], [4, 13], [5, 12], [6, 4]]) pen(cueT(s, c, 0) + 0.2, Math.min(3.2, LINES[G(s, c)].max - 0.4));
   const whoosh = (t0, d, amp) => { let lp = 0; burst(t0, d, (u) => { const n2 = rnd() * 2 - 1; lp += (n2 - lp) * (0.05 + 0.2 * Math.sin(Math.PI * Math.min(1, u / d))); return amp * lp * Math.sin(Math.PI * Math.min(1, u / d)) * 1.8; }); };
   whoosh(cueT(5, 13, 0), 3.2, 0.5);
   whoosh(BLACK_T + 0.8, 2.4, 0.32);

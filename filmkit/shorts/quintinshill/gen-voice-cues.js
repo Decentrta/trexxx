@@ -18,18 +18,25 @@ const PDIR = path.join(DIR, 'vcp');
 const texts = require('./narration.json');
 const FF = require('ffmpeg-static');
 
-function splitCues(text, maxW = 11) {
-  const sentences = text.match(/[^.!?\u2014]+[.!?\u2014]+["')\]]*\s*|\S+$/g) || [text];
-  const cues = [];
-  for (let s of sentences) {
-    s = s.trim(); if (!s) continue;
-    const ws = s.split(/\s+/);
-    if (ws.length <= maxW) { cues.push(s); continue; }
-    let cur = [];
-    for (const w of ws) { cur.push(w); if (cur.length >= maxW - 1 && /\u2014|,|;|:$/.test(w)) { cues.push(cur.join(' ')); cur = []; } }
-    while (cur.length > maxW) { cues.push(cur.slice(0, maxW).join(' ')); cur = cur.slice(maxW); }
-    if (cur.length) { if (cur.length <= 2 && cues.length) cues[cues.length - 1] += ' ' + cur.join(' '); else cues.push(cur.join(' ')); }
+function splitCues(text, maxW = 14) {
+  const sents = []; let cur = [];
+  for (const tok of text.split(/\s+/)) {
+    if (!tok) continue;
+    cur.push(tok);
+    if (/[.!?]["')\]]?$/.test(tok)) { sents.push(cur); cur = []; }
   }
+  if (cur.length) sents.push(cur);
+  const cues = [];
+  const emit = ws => {
+    if (ws.length <= maxW) { cues.push(ws.join(' ')); return; }
+    const bounds = [];
+    for (let i = 0; i < ws.length - 1; i++) if (/[,;:—]$/.test(ws[i])) bounds.push(i);
+    if (!bounds.length) { cues.push(ws.join(' ')); return; }
+    let best = bounds[0], bd = Infinity;
+    for (const b of bounds) { const d = Math.abs(b + 1 - (ws.length - b - 1)); if (d < bd) { bd = d; best = b; } }
+    emit(ws.slice(0, best + 1)); emit(ws.slice(best + 1));
+  };
+  for (const ws of sents) emit(ws);
   return cues;
 }
 const trim = (inp, outp) => spawnSync(FF, ['-y', '-i', inp, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', '44100', '-b:a', '96k', outp], { stdio: ['ignore', 'ignore', 'pipe'] });

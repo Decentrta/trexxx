@@ -1,39 +1,40 @@
 // @@CARDS@@
 const CARDS = [
-  { sec: 0, cue: 4, kind: 'stamp', txt: '22 MAY 1915' },
-  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED TO THE BOX', col: ORG },
-  { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES LATER', col: '#ffffff' },
+  { sec: 0, cue: 4, kind: 'small', txt: '22 MAY 1915 \u00b7 QUINTINSHILL, NEAR GRETNA' },
+  { sec: 0, cue: 7, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: ORG },
+  { sec: 0, cue: 9, kind: 'num', main: () => '6:49 AM', sub: 'SEVEN MINUTES', col: '#ffffff' },
   { sec: 1, cue: 4, kind: 'small', txt: 'ONE TRAIN PER SECTION' },
   { sec: 1, cue: 7, kind: 'small', txt: 'ONE SIGNALMAN PER SHIFT' },
-  { sec: 1, cue: 10, kind: 'q', txt: 'HOW DOES ONE MAN REMEMBER EVERY TRAIN?' },
-  { sec: 1, cue: 11, kind: 'q', txt: 'WHAT ARE THE SAFEGUARDS?' },
-  { sec: 1, cue: 12, kind: 'q', txt: 'WHAT HAPPENS WHEN THEY ALL FAIL?' },
-  { sec: 2, cue: 5, kind: 'small', txt: 'BELL CODE: IS THE LINE CLEAR?' },
-  { sec: 2, cue: 6, kind: 'small', txt: 'BELL CODE: TRAIN ENTERING SECTION' },
-  { sec: 2, cue: 7, kind: 'small', txt: 'BELL CODE: TRAIN OUT OF SECTION' },
+  { sec: 1, cue: 10, kind: 'q', txt: 'HOW DOES ONE MAN KEEP A STRETCH OF RAILWAY IN HIS HEAD?' },
+  { sec: 1, cue: 11, kind: 'q', txt: 'WHAT WERE THE SAFEGUARDS?' },
+  { sec: 1, cue: 12, kind: 'q', txt: 'WHAT HAPPENED TO EVERY ONE OF THEM?' },
+  { sec: 2, cue: 5, kind: 'small', txt: 'IS THE LINE CLEAR?' },
+  { sec: 2, cue: 6, kind: 'small', txt: 'TRAIN ENTERING SECTION' },
+  { sec: 2, cue: 7, kind: 'small', txt: 'TRAIN OUT OF SECTION' },
   { sec: 2, cue: 8, kind: 'small', txt: 'THE TRAIN REGISTER' },
-  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: 'A RING SLIPPED OVER THE LEVER', col: ORG },
-  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: 'THE THREE-MINUTE REMINDER', col: '#ffffff' },
-  { sec: 3, cue: 8, kind: 'num', main: () => '3 \u00b7 THE REGISTER', sub: 'EVERY TRAIN, WRITTEN IN INK', col: ORG },
-  { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT SIGNALMAN' },
-  { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY SIGNALMAN' },
-  { sec: 4, cue: 3, kind: 'small', txt: '6:00 \u00b7 OFFICIAL CHANGE OF SHIFT' },
-  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 \u00b7 TINSLEY ARRIVES BY TRAIN' },
-  { sec: 4, cue: 16, kind: 'quote', txt: '"A want of discipline."', src: 'BOARD OF TRADE INQUIRY, 1915' },
-  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS PASSES \u2014 SAFELY', col: ORG },
-  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55 VISIT \u2014 NO REMINDER GIVEN', col: ORG },
-  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED AND ACCEPTED', col: '#ffffff' },
-  { sec: 6, cue: 10, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL PULLED OFF', col: '#ffffff' },
-  { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: 'COLLISION', col: ORG },
-  { sec: 7, cue: 0, kind: 'num', main: () => 'THE 1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN \u00b7 LARBERT TO LIVERPOOL', col: ORG },
-  { sec: 7, cue: 2, kind: 'small', txt: 'WOODEN CARRIAGES \u00b7 GAS LIGHTING' },
-  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'THE SOLDIERS\u2019 ROLL WAS LOST \u2014 COUNTS VARY', col: ORG },
-  { sec: 7, cue: 10, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: 'BURIED TOGETHER AT LARBERT', col: '#ffffff' },
-  { sec: 7, cue: 11, kind: 'stamp', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
-  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN \u00b7 18 MONTHS', sub: 'TINSLEY \u00b7 3 YEARS', col: ORG },
-  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u2014 INQUIRY', col: '#ffffff' },
-  { sec: 8, cue: 11, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896\u20131908 \u2014 NONE PROSECUTED', col: ORG },
-  { sec: 8, cue: 13, kind: 'stamp', txt: 'MAY HAVE' },
+  { sec: 3, cue: 1, kind: 'num', main: () => '1 \u00b7 THE COLLAR', sub: '', col: ORG },
+  { sec: 3, cue: 4, kind: 'num', main: () => '2 \u00b7 RULE 55', sub: '3 MINUTES', col: '#ffffff' },
+  { sec: 3, cue: 8, kind: 'num', main: () => 'THE RECORD', sub: '', col: ORG },
+  { sec: 4, cue: 1, kind: 'small', txt: 'GEORGE MEAKIN \u00b7 NIGHT' },
+  { sec: 4, cue: 2, kind: 'small', txt: 'JAMES TINSLEY \u00b7 DAY' },
+  { sec: 4, cue: 3, kind: 'small', txt: '6:00 AM OFFICIAL CHANGE' },
+  { sec: 4, cue: 5, kind: 'small', txt: '1.5 MILES ON FOOT' },
+  { sec: 4, cue: 8, kind: 'small', txt: 'ABOUT 6:30 AM ACTUAL ARRIVAL' },
+  { sec: 4, cue: 16, kind: 'quote', txt: 'want of discipline', src: 'BOARD OF TRADE INQUIRY' },
+  { sec: 5, cue: 13, kind: 'num', main: () => '6:38 AM', sub: 'FIRST EXPRESS: SAFE', col: ORG },
+  { sec: 6, cue: 0, kind: 'num', main: () => '6:40 AM', sub: 'RULE 55', col: ORG },
+  { sec: 6, cue: 6, kind: 'num', main: () => '6:42 AM', sub: 'TROOP TRAIN OFFERED', col: '#ffffff' },
+  { sec: 6, cue: 13, kind: 'num', main: () => '6:47 AM', sub: 'SIGNAL OFF', col: '#ffffff' },
+  { sec: 6, cue: 15, kind: 'num', main: () => '6:49 AM', sub: '', col: ORG },
+  { sec: 7, cue: 0, kind: 'num', main: () => '1/7TH ROYAL SCOTS', sub: 'ABOUT 500 MEN', col: ORG },
+  { sec: 7, cue: 2, kind: 'num', main: () => 'GAS LIGHTING', sub: 'FIRE BURNED UNTIL NEXT MORNING', col: '#ffffff' },
+  { sec: 7, cue: 8, kind: 'num', main: () => 'ABOUT 226 TO 230 DEAD', sub: 'COUNTS DIFFER \u00b7 THE ROLL WAS LOST', col: ORG },
+  { sec: 7, cue: 9, kind: 'num', main: () => '82 NOT IDENTIFIED', sub: '', col: '#ffffff' },
+  { sec: 7, cue: 10, kind: 'small', txt: 'BRITAIN\u2019S WORST RAIL DISASTER' },
+  { sec: 8, cue: 2, kind: 'num', main: () => 'MEAKIN 18 MONTHS', sub: 'TINSLEY 3 YEARS', col: ORG },
+  { sec: 8, cue: 6, kind: 'num', main: () => 'TRACK CIRCUITS', sub: 'WOULD HAVE PREVENTED IT \u00b7 BOARD OF TRADE', col: '#ffffff' },
+  { sec: 8, cue: 12, kind: 'num', main: () => '30 SIMILAR INCIDENTS', sub: '1896 TO 1908 \u00b7 NONE PROSECUTED \u00b7 RAILWAY GAZETTE, 1915', col: ORG },
+  { sec: 8, cue: 14, kind: 'small', txt: 'MAY HAVE' },
   { sec: 8, cue: 15, kind: 'small', txt: 'RELEASED 15 DEC 1916' },
 ];
 // @@CLOCK@@
@@ -89,9 +90,9 @@ function overlays(ctx, t) {
     else if (c.kind === 'stamp') drawStamp(ctx, c, a, t);
     else drawSmall(ctx, c, a, t);
   }
-  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 14, 0), cueEnd(1, 14), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
+  if (sec === 1 && shotAt(t).shot >= 4) { const a = bump(t, cueT(1, 13, 0), cueEnd(1, 13), 0.4); if (a > 0.02) drawLowerThird(ctx, a, t); }
   if (sec === 3 && shotAt(t).shot === 2) drawQTimer(ctx, shotAt(t).f, t);
-  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 30, PALE, 0.85, t, 'left');
+  if (sec === 6 && !isBlack(t) && shotAt(t).shot === 3) label(ctx, 'recon', 'RECONSTRUCTION', 90, 150, 36, PALE, 0.85, t, 'left');
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 9 || st.ft < 0.80) return;
@@ -101,10 +102,10 @@ function drawEndCardText(ctx, t) {
   claim('endcard', 0, y0 - 96, W, 590, t);
   outlined(ctx, 'A PROMISE MADE BY MACHINERY,', W / 2, y0, 60, '#f4ecd8', 'center', a);
   outlined(ctx, 'KEPT BY MEMORY', W / 2, y0 + 78, 60, '#f4ecd8', 'center', a);
-  outlined(ctx, 'NEXT: WHAT DID A TOWN CRIER ACTUALLY DO ALL DAY?', W / 2, y0 + 148, 44, '#ffd9a8', 'center', a);
-  outlined(ctx, 'THE MAN WHO INVENTED \u201cPOSTING A NOTICE\u201d \u2014 AND WHY NEWSPAPERS ARE CALLED \u201cTHE POST\u201d', W / 2, y0 + 186, 30, '#ffd9a8', 'center', a);
+  outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 186, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 262, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
-  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES \u00b7 BOARD OF TRADE INQUIRY', W / 2, y0 + 356, 30, PALE, 'center', a);
+  outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS OF THE INQUIRY AND TRIAL', W / 2, y0 + 322, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: NATIONAL RECORDS OF SCOTLAND \u00b7 THE NATIONAL ARCHIVES', W / 2, y0 + 356, 30, PALE, 'center', a);
   outlined(ctx, 'REMEMBERED AT LARBERT STATION', W / 2, y0 + 402, 30, PALE, 'center', a);
   outlined(ctx, 'NO IMPACT, FIRE OR INJURIES ARE SHOWN', W / 2, y0 + 448, 30, PALE, 'center', a);
 }
