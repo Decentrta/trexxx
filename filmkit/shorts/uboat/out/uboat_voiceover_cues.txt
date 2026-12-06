@@ -1,0 +1,110 @@
+EPISODE 3 — WHAT DID A U-BOAT RADIO OPERATOR ACTUALLY DO ALL DAY? (the Atlantic, 1941–1944) — voice-over cue sheet
+Delivery: warm documentary voice, measured; the U-110 lines ("Fifteen men were killed." / "Thirty-two were captured.") land after a deliberate silence, on black.
+Each line must START at the time shown and fit inside its window.
+
+ 1   1.0s –  5.0s  (4.0s window)  A typical short signal took about twenty seconds to send.
+ 2   4.8s –  9.1s  (4.2s window)  The older direction finders needed about a minute to find it.
+ 3   8.9s – 10.7s  (1.8s window)  That gap was the plan.
+ 4  10.5s – 12.0s  (1.4s window)  It did not hold.
+ 5  11.8s – 20.0s  (8.2s window)  One estimate says that the new direction finders contributed to about a quarter of all the U-boats sunk in the war.
+ 6  19.9s – 21.7s  (1.8s window)  Stay for one patrol,
+ 7  21.5s – 27.9s  (6.4s window)  and I'll show you how a man whose job was to send messages learned to send as few as possible.
+ 8  31.5s – 33.7s  (2.2s window)  So here are three questions.
+ 9  33.6s – 35.3s  (1.7s window)  What was he listening for?
+10  35.2s – 37.5s  (2.3s window)  Why was sending so dangerous?
+11  37.3s – 41.5s  (4.2s window)  And what happened when the enemy got hold of the machine and its books?
+12  41.3s – 43.5s  (2.1s window)  Let's start with the listening.
+13  48.1s – 51.4s  (3.3s window)  Headquarters ashore did almost all of the talking.
+14  51.2s – 55.3s  (4.1s window)  U-boats seldom spoke to each other, and almost never by voice.
+15  55.2s – 59.8s  (4.6s window)  Broadcasts to the boats went out at set times on high frequency,
+16  59.6s – 62.7s  (3.1s window)  and were repeated on very low frequency.
+17  62.6s – 64.7s  (2.1s window)  Each message was numbered,
+18  64.5s – 68.2s  (3.7s window)  so the operator would know at once if he had missed one.
+19  68.0s – 70.7s  (2.7s window)  But the sky was not his to choose.
+20  70.6s – 75.0s  (4.5s window)  To receive on high frequency, the boat had to be on the surface.
+21  74.9s – 77.0s  (2.2s window)  Submerged at shallow depth,
+22  76.9s – 81.4s  (4.5s window)  he could still pick up the low-frequency repeat, through a loop antenna.
+23  81.2s – 84.4s  (3.2s window)  So the listening was set by the boat's depth,
+24  84.2s – 86.8s  (2.6s window)  and the depth was set by the danger.
+25  86.6s – 87.8s  (1.2s window)  And the room?
+26  87.6s – 93.9s  (6.3s window)  A diary found on U-505, possibly kept by the boat's leading radio man,
+27  93.7s – 98.9s  (5.2s window)  says: "In the radio room it never gets below thirty-eight degrees Celsius."
+28  103.5s – 107.1s  (3.6s window)  First, common phrases were turned into a short code,
+29  106.9s – 109.5s  (2.6s window)  from a book called the Short Signal Book.
+30  109.3s – 113.1s  (3.7s window)  A typical report shrank to about twenty-five characters.
+31  112.9s – 116.0s  (3.1s window)  Weather reports had a short code of their own.
+32  115.9s – 119.1s  (3.2s window)  Then the Enigma machine scrambled the result.
+33  118.9s – 121.8s  (2.9s window)  Enigma protected what the message said.
+34  121.7s – 125.3s  (3.6s window)  The short code was meant to protect where it came from.
+35  125.2s – 129.2s  (4.0s window)  If the transmission ended before anyone could take a bearing,
+36  129.0s – 131.3s  (2.3s window)  the sender was already gone.
+37  131.2s – 136.4s  (5.3s window)  For an experienced operator, a routine message took about twenty seconds.
+38  136.3s – 139.6s  (3.3s window)  Quick hands, a short text, and off the air.
+39  144.2s – 149.0s  (4.9s window)  When the Americans took U-505 in nineteen forty-four,
+40  148.9s – 152.6s  (3.7s window)  they also took a folder of the boat's radio papers.
+41  152.4s – 157.2s  (4.8s window)  Typed pages, covering the eighth of January to the eighteenth of February.
+42  157.1s – 163.0s  (5.9s window)  The navy's own description says many of them are on small strips and pieces of paper.
+43  162.8s – 166.9s  (4.1s window)  There are records of messages, each with a date and a time.
+44  166.8s – 172.7s  (6.0s window)  There are schedules of frequencies, for the long-wave transmitters and for the U-boat circuits,
+45  172.6s – 176.7s  (4.1s window)  with names like Atlantic, Africa, Diana and Ireland.
+46  176.5s – 182.4s  (5.8s window)  And there are written instructions for radio personnel, dated the twenty-fifth of January.
+47  182.2s – 186.3s  (4.1s window)  A trade run on timetables, forms and instructions.
+48  191.9s – 195.7s  (3.7s window)  The older direction finders used loop antennas,
+49  195.5s – 198.9s  (3.4s window)  and needed about a minute or more to take a bearing.
+50  198.7s – 202.9s  (4.1s window)  The new high-frequency direction finder, nicknamed huff-duff,
+51  202.7s – 205.9s  (3.2s window)  showed a bearing on a screen almost at once.
+52  205.8s – 207.9s  (2.1s window)  Convoy escorts carried it.
+53  207.7s – 211.5s  (3.8s window)  A bearing could send hunter ships and aircraft that way.
+54  211.3s – 214.7s  (3.4s window)  A boat on the surface would be found by radar.
+55  214.5s – 217.1s  (2.6s window)  A boat underwater, by sonar.
+56  217.0s – 220.7s  (3.7s window)  So a twenty-second signal was still far too long.
+57  220.5s – 226.6s  (6.1s window)  The Germans' answer was a machine that could send a whole message in less than half a second.
+58  226.4s – 229.8s  (3.3s window)  It was tested from August nineteen forty-four.
+59  229.6s – 232.5s  (2.9s window)  It was not in service when the war ended.
+60  232.4s – 237.2s  (4.8s window)  Until then, every transmission was a risk the operator had to take.
+61  241.8s – 249.3s  (7.5s window)  On the ninth of May, nineteen forty-one, U-110 attacked the convoy OB 318.
+62  249.1s – 251.9s  (2.8s window)  Her commander was Fritz-Julius Lemp.
+63  251.8s – 253.5s  (1.7s window)  The boat was boarded,
+64  253.3s – 258.0s  (4.7s window)  and the boarding party took away an Enigma machine and the Short Signal Book.
+65  257.8s – 263.1s  (5.3s window)  According to one account, Lemp tried to swim back to destroy the secret material,
+66  263.0s – 264.9s  (1.9s window)  and was never seen again.
+67  265.9s – 268.0s  (2.0s window)  Fifteen men were killed.
+68  267.8s – 269.9s  (2.1s window)  Thirty-two were captured.
+69  269.7s – 275.1s  (5.4s window)  The captured material helped British codebreakers solve part of the navy's cipher.
+70  275.0s – 277.9s  (2.9s window)  But the machine was not beaten at once.
+71  277.7s – 280.3s  (2.6s window)  In February nineteen forty-two,
+72  280.2s – 284.8s  (4.7s window)  the navy introduced a four-rotor machine and a new key, called Shark.
+73  284.7s – 289.0s  (4.3s window)  British codebreakers were blacked out until the thirtieth of October,
+74  288.8s – 293.2s  (4.4s window)  when key sheets were recovered from U-559.
+75  293.0s – 297.1s  (4.1s window)  Three years later, on the fourth of June, nineteen forty-four,
+76  297.0s – 301.7s  (4.7s window)  about a hundred and fifty miles off the coast of Western Sahara,
+77  301.5s – 305.3s  (3.8s window)  the American navy captured U-505,
+78  305.1s – 311.7s  (6.6s window)  and with it an Enigma machine with up-to-date rotors, codebooks, and communications equipment.
+79  317.1s – 320.0s  (2.9s window)  Karl Dönitz, who led the U-boat force,
+80  319.8s – 324.5s  (4.6s window)  began the war with fifty-seven U-boats, and wanted at least three hundred.
+81  324.3s – 330.6s  (6.3s window)  One estimate says about seven hundred were lost, along with about thirty thousand crewmen.
+82  335.2s – 342.7s  (7.5s window)  One, called Hirschfeld, was senior telegraphist on U-109, and the captain's private secretary.
+83  342.5s – 344.1s  (1.6s window)  He kept a diary,
+84  343.9s – 347.8s  (3.8s window)  even though that was a court-martial offence if it was found.
+85  347.6s – 351.2s  (3.6s window)  Another diary, found on U-505,
+86  351.0s – 356.1s  (5.1s window)  runs from the sixteenth of March to the fourth of June, nineteen forty-four.
+87  355.9s – 360.6s  (4.7s window)  Its author is not named, and may have been the boat's leading radio man.
+88  360.4s – 362.5s  (2.0s window)  It records rations cut.
+89  362.3s – 365.6s  (3.3s window)  "We have already gone three evenings without sausage."
+90  365.4s – 369.8s  (4.4s window)  It records a repaired receiver, two young sharks riding the gun,
+91  369.6s – 372.9s  (3.3s window)  and a Whitsuntide cake baked in tin cans.
+92  372.7s – 376.8s  (4.0s window)  One line says: "I'm not really in the mood to write anything."
+93  376.6s – 381.3s  (4.7s window)  The last entry is dated the fourth of June, nineteen forty-four.
+94  381.1s – 384.0s  (2.9s window)  That is the day the boat was captured.
+95  389.6s – 391.6s  (2.0s window)  He listened to a schedule.
+96  391.4s – 395.1s  (3.7s window)  He checked the message numbers, in case one had been missed.
+97  395.0s – 399.0s  (4.0s window)  He sent what the boat had to report, as briefly as he could.
+98  398.8s – 400.1s  (1.3s window)  And he waited.
+99  400.0s – 404.1s  (4.2s window)  A U-boat was hidden by the sea, and given away by the air.
+100  404.0s – 408.0s  (4.0s window)  The operator's whole job lived in the gap between the two.
+101  407.8s – 412.6s  (4.8s window)  If you want more forgotten jobs rebuilt from real records, subscribe.
+
+Fact status:
+CONFIRMED — about 20 s to send a short signal; older direction finders needed about a minute; huff-duff gave a bearing almost at once and was carried by convoy escorts; broadcasts at set times on high frequency, repeated on very low frequency; numbered messages; HF received on the surface, VLF via loop antenna submerged; the Short Signal Book and ~25-character reports; Enigma; the U-505 radio papers (8 Jan–18 Feb, small strips, date+time records, frequency schedules, circuits Atlantic/Africa/Diana/Ireland, instructions dated 25 Jan); the half-second machine tested from Aug 1944 and not in service at war’s end; U-110 boarded 9 May 1941 with Enigma and the Short Signal Book taken; the four-rotor Shark key from February 1942; the British blackout until 30 October 1942 (U-559 key sheets); U-505 captured 4 June 1944 about 150 miles off Western Sahara with rotors, codebooks and radio gear; Dönitz began the war with 57 boats and wanted at least 300; the diaries of U-109 (Hirschfeld) and the unnamed U-505 diarist (16 Mar–4 Jun 1944, last entry the day of capture).
+HEDGED ON SCREEN — "one estimate" for about 1 in 4 U-boats sunk, about 700 boats and about 30,000 crewmen; the U-505 diary author "possibly/may have been" the leading radio man; Lemp’s fate "according to one account".
+NOT SHOWN — no attacks, no sinking, no fire, no injuries; the U-110 dead are carried by a black window and captions only; no count-ups or stamps on any death toll.
