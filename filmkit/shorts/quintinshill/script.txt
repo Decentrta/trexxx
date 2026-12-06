@@ -1,0 +1,149 @@
+What Did a Railway Signalman Actually Do All Day? Quintinshill, 1915
+
+How to use this
+
+This is a script of about 1,170 spoken words, roughly 7 minutes at 165 words per minute, built on the same format as the lighthouse episode: a hook, a map, six chapters and an ending. The plain voice-over is in quintinshill_voiceover_v1.txt; the tables below add the clock, the on-screen cards and the pictures.
+
+- Sourced: the date, the signalmen’s names, the shift arrangement, the collar and Rule 55, the minute-by-minute timeline, the sentences and the release date. Each is in Sources.
+- Hedged on screen: the death toll (sources give about 226 to 230, and the soldiers’ roll was destroyed), and Tinsley’s epilepsy (“may have contributed”, as the National Records of Scotland puts it).
+- Our wording, not a quote: the bell messages are described in general terms, and “no bell tells him about a train outside his own window” is our explanation of why the collar existed.
+- Handle with care: 215 or so soldiers died in a fire. Show no injuries and no burning. Use clocks, silhouettes, the signal box and the numbers. Never name or draw an individual soldier.
+- Still open: the next-video tease needs a real job and a sourced fact from you. The trial date differs between sources (14 or 24 September 1915), so the script says only “September”.
+
+The script
+
+One clock runs in the corner of every shot: 6:00 to 6:49 am, stepping forward by chapter. Look: flat, dark-blue signal box and grey dawn, the same deep 2.5D style as the lighthouse episode. The signalman figure is 25 to 35% of frame height.
+
+Hook (0:00 to 0:34)
+
+| Time | Voice-over | On screen | Picture |
+| 0:00 | “This is a lever. Over it hangs a small metal collar. It has one job: to remind a signalman that a train is standing on his line.” | None | Extreme close-up of a signal lever; a brass collar swings over it |
+| 0:10 | “On the morning of the twenty-second of May, nineteen-fifteen, near Gretna, two signalmen had that collar within reach. Neither used it.” | 22 MAY 1915 · QUINTINSHILL, NEAR GRETNA | Two silhouettes in the box, the collar hanging unused |
+| 0:20 | “At six forty-two, a troop train carrying about five hundred soldiers was offered to their box. Seven minutes later it hit a train they had both forgotten.” | 6:42 AM TROOP TRAIN OFFERED, then 6:49 AM with a seven-minute bar draining | The corner clock runs from 6:42 to 6:49; a bell rings once |
+| 0:28 | “Stay for one shift at Quintinshill, and I’ll show you how two signalmen forgot an entire train.” | Title card: WHAT DID A RAILWAY SIGNALMAN ACTUALLY DO ALL DAY? · QUINTINSHILL 1915 (3 seconds, clear of the figures) | The box at dawn, the clock jumping back to 6:00 |
+
+Map (0:34 to 1:15)
+
+| Time | Voice-over | On screen | Picture |
+| 0:34 | “A signalman’s job looks simple. A small box beside the track. A row of levers. A bell. His job is to make sure only one train is ever in his section of line.” | ONE TRAIN PER SECTION | Box, lever frame, bell; a section of track lit as one block |
+| 0:47 | “Quintinshill was a box like that, on the Caledonian Railway between Glasgow and Carlisle, near Gretna. One signalman on duty at a time. Two passing loops, and a crossover between the main lines.” | ONE SIGNALMAN PER SHIFT | Top-down schematic: two main lines, two loops, one crossover, the box. Labelled once, no trains yet |
+| 0:58 | “So here are three questions. How does one man keep a stretch of railway in his head? What were the safeguards for the day his head failed? And what happened to every one of them on a single morning in May?” | Three question cards, one at a time, each on the first word of its sentence | The figure looks up at the three lines of track |
+| 1:10 | “Let’s start where the shift starts: with the bell.” | None | The bell, struck once |
+
+Chapter 1: The box and the bell (1:15 to 1:55)
+
+| Time | Voice-over | On screen | Picture |
+| 1:15 | “Your day is bells.” | None | Close-up of block instruments and a bell plunger |
+| 1:18 | “The railway ran on the block system. The line was cut into sections, and only one train was allowed in a section at a time. Each box asked the next box for permission, using a bell code. Is the line clear? Train entering section. Train out of section.” | Three small labels, one at a time: IS THE LINE CLEAR? · TRAIN ENTERING SECTION · TRAIN OUT OF SECTION | Schematic of boxes along the line, a pulse of light travelling from box to box |
+| 1:34 | “Every message went into a book called the train register: which train, and when.” | THE TRAIN REGISTER | The ledger; a pen writes an entry |
+| 1:41 | “So the signalman listens, answers, writes, pulls a lever, and writes again. But there is one thing no bell tells him. A train that has stopped right outside his own window. He has to remember that himself.” | None | The figure cycles bell, pen, lever; then a train stops outside the window with no bell ringing |
+| 1:52 | “And the railway knew it.” | None | A held beat |
+
+Chapter 2: Two reminders and a record (1:55 to 2:35)
+
+| Time | Voice-over | On screen | Picture |
+| 1:55 | “The railway knew a human memory could fail, so it built reminders.” | None | The figure taps his forehead; three objects appear on the wall |
+| 2:02 | “One: the collar. A small ring slipped over a signal lever, so a man cannot pull it without noticing the train he is blocking.” | 1 · THE COLLAR | A collar slides over the lever; the figure’s hand stops against it |
+| 2:12 | “Two: Rule fifty-five. If a train stood on the main line for more than three minutes, the driver had to send someone to the box, to remind the signalman, and to check that the line was protected.” | 2 · RULE 55: 3 MINUTES | A train stands; a three-minute clock runs; a fireman walks to the box |
+| 2:25 | “And the record: the train register, a written account of every train on the line.” | THE RECORD | The ledger |
+| 2:30 | “Cheap, simple, and every one of them depended on a person actually doing it.” | None | The three objects line up; a hand reaches for each |
+
+Chapter 3: The arrangement (2:35 to 3:20)
+
+| Time | Voice-over | On screen | Picture |
+| 2:35 | “Now meet the people.” | None | Two silhouettes in the box |
+| 2:38 | “The night signalman was George Meakin. The day signalman was James Tinsley. The official change of shift was six o’clock.” | Name tags: GEORGE MEAKIN · NIGHT; JAMES TINSLEY · DAY. Then 6:00 AM OFFICIAL CHANGE | Two simple figures, one tired, one in a coat; the clock at 6:00 |
+| 2:50 | “But Tinsley lived in Gretna, and the box was a mile and a half away on foot. So the two men had an arrangement. Tinsley rode the local passenger train, which stopped at Quintinshill, and arrived around half past six. Meakin simply stayed on.” | 1.5 MILES ON FOOT; then ABOUT 6:30 AM ACTUAL ARRIVAL | Tinsley boards a small local train in Gretna; it reaches the loop; Meakin stays at the lever frame |
+| 3:05 | “There was a catch. Between six o’clock and the real handover, Meakin wrote the train movements on a scrap of paper, not in the register. Tinsley later copied them in, in his own handwriting, so the book would look as if he had been there on time.” | None | Meakin writes on a loose scrap; later Tinsley copies from it into the ledger |
+| 3:15 | “A tidy book, and a small untruth. The Board of Trade inquiry would later call it a want of discipline.” | “want of discipline”, tagged BOARD OF TRADE INQUIRY | The ledger page, neat, with the scrap beneath it |
+
+Chapter 4: The morning (3:20 to 4:10)
+
+| Time | Voice-over | On screen | Picture |
+| 3:20 | “That morning, the railway was running late.” | None | Dawn; a slow train in the distance |
+| 3:24 | “Two night sleeper expresses from London to Glasgow were behind schedule. The goods loop on one side was already full, so the local passenger train had to be moved out of their way.” | None | Schematic: the goods train fills one loop; the expresses wait to the south |
+| 3:36 | “Meakin shunted it across onto the line normally used by southbound trains, and let an empty coal train into the loop beside it.” | None | The local train crosses over; a coal train takes the loop |
+| 3:46 | “Now a train is standing on the main line, right outside the box. No bell says so. Only the collar, the rule and the register will.” | None | The local train sits outside the window; three small icons (collar, rule, ledger) light up beneath it |
+| 3:56 | “At about half past six, Tinsley arrives, on that very train. He steps into the box. People are already in there, a guard, a brakeman, chatting. Tinsley picks up Meakin’s paper notes and starts copying them into the register.” | ABOUT 6:30 AM | Tinsley steps in; two visitors lean on the wall; a pen scratches |
+| 4:05 | “At six thirty-eight, the first express goes through safely.” | 6:38 AM FIRST EXPRESS: SAFE | An express passes the window |
+| 4:09 | “No collar goes on the lever.” | None | The collar hangs unused. A held beat |
+
+Chapter 5: Seven minutes (4:10 to 4:50), the peak
+
+| Time | Voice-over | On screen | Picture |
+| 4:10 | “Six-forty. A fireman from the local train walks into the box. This is Rule fifty-five. He is supposed to remind the signalman. He signs the register with a pen Tinsley passes over his shoulder, and leaves. The reminder is never given.” | 6:40 AM · RULE 55 | The fireman enters; a pen passes over Tinsley’s shoulder without him looking up; the fireman signs and leaves |
+| 4:24 | “Six forty-two. The box up the line offers a troop train. Tinsley accepts it at once.” | 6:42 AM TROOP TRAIN OFFERED | The bell rings; Tinsley’s hand answers on the instrument |
+| 4:31 | “A few minutes later, he accepts the second sleeper express as well.” | None | A second bell, a second answer |
+| 4:36 | “Six forty-seven. The troop train enters the section. Tinsley offers it on, and it is accepted. He pulls the signal off.” | 6:47 AM SIGNAL OFF | Tinsley pulls the lever; the arm rises |
+| 4:44 | “The line that signal controls has a train standing on it.” | None | Schematic: the troop train approaches; the local train waits on the same line. No impact shown |
+| 4:47 | “Six forty-nine.” | 6:49 AM | Black frame, bells fade |
+| 4:49 | “About a minute later, the second express runs into the wreckage.” | None | Held black frame with a single clock hand |
+
+Chapter 6: The numbers (4:50 to 5:30)
+
+| Time | Voice-over | On screen | Picture |
+| 4:50 | “The troop train was carrying the 1/7th Battalion, the Royal Scots, about five hundred men, from Larbert to Liverpool, and from there to Gallipoli.” | 1/7TH ROYAL SCOTS · ABOUT 500 MEN | A map line from Larbert to Liverpool, with an arrow on to Gallipoli |
+| 5:03 | “Its carriages were old, wooden, and lit by gas. When they were wrecked, the gas escaped and caught fire from the locomotive coals. The fire burned until the next morning.” | GAS LIGHTING · FIRE BURNED UNTIL NEXT MORNING | A gas lamp icon and a dark carriage outline; no flames |
+| 5:14 | “We will not show that. We will only show the numbers, and the numbers are uncertain: the soldiers’ roll was lost, and counts of the dead run from about two hundred and twenty-six to two hundred and thirty. Eighty-two bodies could not be identified.” | ABOUT 226 TO 230 DEAD · COUNTS DIFFER · THE ROLL WAS LOST; then 82 NOT IDENTIFIED | Quiet dark frame, a plain numeral |
+| 5:26 | “It remains the worst railway disaster in Britain.” | BRITAIN’S WORST RAIL DISASTER | The numeral fades; a memorial plaque appears |
+
+Chapter 7: The two men (5:30 to 6:30)
+
+| Time | Voice-over | On screen | Picture |
+| 5:30 | “Both signalmen were arrested. In September, a High Court in Edinburgh found them guilty of culpable homicide. Meakin received eighteen months. Tinsley, who bore the greater share of the blame, received three years. The fireman was tried too, and found not guilty.” | MEAKIN 18 MONTHS · TINSLEY 3 YEARS | Two empty chairs in a courtroom; no faces |
+| 5:45 | “The Board of Trade inquiry blamed the signalmen’s want of discipline. It also said that track circuits, an electrical system that shows a signal that the line is occupied, would have prevented the accident. It ranked Quintinshill low priority for them, because the layout was simple and the view from the box was good.” | TRACK CIRCUITS WOULD HAVE PREVENTED IT · BOARD OF TRADE | A track diagram: a train on the rail turns the signal red automatically |
+| 6:00 | “After the trial, the railwaymen’s union campaigned for their release. It pointed out that a railway journal had counted thirty similar incidents between eighteen ninety-six and nineteen-oh-eight, and none had been prosecuted.” | 30 SIMILAR INCIDENTS, 1896 TO 1908 · NONE PROSECUTED · RAILWAY GAZETTE, 1915 | A stack of 30 identical ledger pages |
+| 6:12 | “Tinsley’s doctor noted that he had epilepsy, which may have contributed to his forgetfulness.” | MAY HAVE | A quiet shot of an empty signal box |
+| 6:20 | “Both men were released in December, nineteen-sixteen.” | RELEASED 15 DEC 1916 | Two gates opening |
+
+Ending (6:30 to 7:10)
+
+| Time | Voice-over | On screen | Picture |
+| 6:30 | “So, what did a signalman actually do all day?” | None | Dawn in the box, the clock at 6:00 |
+| 6:35 | “He listened to bells, pulled levers, wrote in a book, and remembered. Mostly, he remembered what no bell could tell him.” | None | Half-second callbacks: bell, lever, pen, collar |
+| 6:48 | “A railway is a promise made by machinery and kept by memory. The collar, the rule, the register: each was a way of lending a man’s memory to a piece of metal or a line of ink.” | None | The three objects on the wall, one by one |
+| 7:00 | “One morning in May, nobody used them.” | None | The collar, still hanging. A held beat |
+| 7:05 | The next-video tease: one sentence naming the next job and one sourced, surprising fact | End card with the next-video link | A held shot |
+| 7:12 | “If you want more forgotten jobs rebuilt from real records, subscribe.” | End card: “Follow for more forgotten jobs.” Sources line. REMEMBERED AT LARBERT STATION | Final card |
+
+Cards and quotes
+
+These are the only on-screen texts allowed. Every card starts on the first word of its sentence and ends with it.
+
+| Card text | Chapter | Source | Status |
+| 22 MAY 1915 · QUINTINSHILL, NEAR GRETNA | Hook | NRS | Confirmed. |
+| 6:42 AM TROOP TRAIN OFFERED; 6:49 AM | Hook, 5 | Wikipedia, summarising the inquiry timeline | Times are from that summary. Check them against the inquiry file, TNA RAIL 1053/104/10, before publishing. |
+| ONE TRAIN PER SECTION; ONE SIGNALMAN PER SHIFT | Map | Wikipedia | Confirmed in that article. |
+| IS THE LINE CLEAR? · TRAIN ENTERING SECTION · TRAIN OUT OF SECTION | 1 | General practice, Wikipedia | Plain-language labels, not the actual bell codes. Do not show bell counts. |
+| 1 · THE COLLAR; 2 · RULE 55: 3 MINUTES; THE RECORD | 2 | Wikipedia | Confirmed. Neither signalman placed a collar. |
+| GEORGE MEAKIN · NIGHT; JAMES TINSLEY · DAY | 3 | NRS | Confirmed. |
+| 6:00 AM OFFICIAL CHANGE; ABOUT 6:30 AM ACTUAL ARRIVAL; 1.5 MILES ON FOOT | 3 | Wikipedia | Confirmed in that article. |
+| “want of discipline”, BOARD OF TRADE INQUIRY | 3, 7 | Wikipedia, Lt Col Druitt’s report | Fragment as summarised there. Check the report text. |
+| 6:38 AM FIRST EXPRESS: SAFE; 6:40 AM · RULE 55; 6:47 AM SIGNAL OFF | 4, 5 | Wikipedia | Same status as the timeline row. |
+| 1/7TH ROYAL SCOTS · ABOUT 500 MEN | 6 | NRS, Wikipedia | Confirmed. |
+| GAS LIGHTING · FIRE BURNED UNTIL NEXT MORNING | 6 | Wikipedia | Confirmed. No flames on screen. |
+| ABOUT 226 TO 230 DEAD · COUNTS DIFFER · THE ROLL WAS LOST | 6 | NRS gives 230; Wikipedia about 226 to 227; National Archives says the roll was destroyed | Sources disagree, so the range is the honest figure. |
+| 82 NOT IDENTIFIED | 6 | National Archives | One source. Keep it as “82 bodies could not be identified”. |
+| BRITAIN’S WORST RAIL DISASTER | 6 | NRS | Confirmed. |
+| MEAKIN 18 MONTHS · TINSLEY 3 YEARS | 7 | NRS, Wikipedia | Confirmed. The trial date differs (14 or 24 September), so the narration says only “September”. |
+| TRACK CIRCUITS WOULD HAVE PREVENTED IT · BOARD OF TRADE | 7 | Wikipedia | As summarised there. |
+| 30 SIMILAR INCIDENTS, 1896 TO 1908 · NONE PROSECUTED · RAILWAY GAZETTE, 1915 | 7 | National Archives | Reported by that source from the 4 June 1915 issue. |
+| MAY HAVE | 7, on the epilepsy line | NRS | NRS says it “may have contributed”. Never state it as fact. |
+| RELEASED 15 DEC 1916 | 7 | Wikipedia; NRS | Confirmed. |
+| REMEMBERED AT LARBERT STATION | End | National Archives | A plaque is reported there. Check the wording before use. |
+
+Sources and open questions
+
+Pages opened and read for this script:
+
+- National Records of Scotland: Quintinshill Disaster, 22 May 1915
+- The National Archives blog: The Centenary of the Quintinshill Rail Disaster
+- Wikipedia: Quintinshill rail disaster
+
+Open before publishing:
+
+- Check the timeline and the Board of Trade quotes against the primary file, TNA RAIL 1053/104/10, and the Druitt report. The timeline is currently taken from Wikipedia’s summary of it.
+- The death toll and trial date differ between sources; the script uses a range and “September”.
+- The Wikipedia article uses “Up” and “Down” inconsistently, so the script avoids those words and says “the line normally used by southbound trains”. Confirm the track layout before drawing the schematic.
+- The next-video tease needs a real next job and one sourced fact.
+- I have not read the Science Museum signalling regulations; the bell messages are in plain language only.

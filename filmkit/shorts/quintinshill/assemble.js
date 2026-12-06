@@ -1,0 +1,109 @@
+// Assembles signalman.js from the proven Ep1 engine (keeper.js) + parts/p1..p5.
+const fs = require('fs'), path = require('path');
+const DIR = __dirname;
+const read = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+const keeper = read('../roman-lighthouse/keeper.js');
+const p1 = read('parts/p1.js'), p2 = read('parts/p2.js'), p3 = read('parts/p3.js'), p4 = read('parts/p4.js'), p5 = read('parts/p5.js');
+const vcdur = JSON.parse(read('vcdur.json'));
+
+function cut(src, startMarker, endMarker, insert) {
+  const a = src.indexOf(startMarker);
+  if (a < 0) throw new Error('start not found: ' + startMarker.slice(0, 60));
+  const b = src.indexOf(endMarker, a + startMarker.length);
+  if (b < 0) throw new Error('end not found: ' + endMarker.slice(0, 60));
+  return src.slice(0, a) + insert + src.slice(b);
+}
+function replaceLine(src, prefix, newLine) {
+  const a = src.indexOf(prefix);
+  if (a < 0) throw new Error('line not found: ' + prefix.slice(0, 60));
+  let b = src.indexOf('\n', a);
+  if (b < 0) b = src.length;
+  return src.slice(0, a) + newLine + src.slice(b);
+}
+function section(part, marker) {
+  const a = part.indexOf('// @@' + marker + '@@');
+  if (a < 0) throw new Error('part marker missing: ' + marker);
+  const b = part.indexOf('// @@', a + 6);
+  return part.slice(a, b < 0 ? part.length : b).replace(/^\/\/ @@\w+@@\n/, '');
+}
+let s = keeper;
+
+s = cut(s, 'function drawStamp(ctx, c, a, t) {', 'function drawSmall(ctx, c, a, t) {', `function drawStamp(ctx, c, a, t) {
+  ctx.save(); ctx.translate(W / 2, 500); ctx.rotate(-0.07);
+  let fs = 150; ctx.font = 'bold ' + fs + 'px CapFont'; let w0 = ctx.measureText(c.txt).width;
+  if (w0 > 1620) { fs = Math.floor(fs * 1620 / w0); ctx.font = 'bold ' + fs + 'px CapFont'; w0 = ctx.measureText(c.txt).width; }
+  if (fs < 30) throw new Error('stamp text < 30px: ' + c.txt);
+  ctx.textBaseline = 'middle'; ctx.globalAlpha = a; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,122,72,0.95)'; ctx.lineWidth = 12; ctx.strokeRect(-w0 / 2 - 44, -104, w0 + 88, 208);
+  ctx.lineWidth = 16; ctx.strokeText(c.txt, 0, 0);
+  ctx.fillStyle = 'rgba(255,138,92,0.5)'; ctx.fillText(c.txt, 0, 0);
+  ctx.restore();
+  claim('stamp' + c.sec, W / 2 - w0 / 2 - 110, 360, w0 + 220, 290, t);
+}
+`);
+
+s = cut(s, '// \u2500\u2500 timing: sections from measured Kokoro voice durations', '// \u2500\u2500 sky / sea / ground / fog', p1);
+s = cut(s, '// \u2500\u2500 lighthouse tower + beam (kit copy: fog.js) \u2500\u2500', '// \u2500\u2500 keeper palettes (colour script) \u2500\u2500', '// \u2500\u2500 (Ep1 lighthouse scenery removed \u2014 Ep2 uses the box, the line and the schematics) \u2500\u2500\n');
+
+const skyArr = section(p2, 'SKY');
+s = cut(s, 'const SKY_SEC = [', 'function skyAt(t) {', skyArr + '\n');
+s = replaceLine(s, 'const nightAmt = t =>', section(p2, 'NIGHT').trim());
+s = replaceLine(s, 'const wind = t =>', section(p2, 'WIND').trim());
+s = replaceLine(s, 'const fogD = t =>', section(p2, 'FOG').trim());
+s = replaceLine(s, 'const PALSEC =', "const PALSEC = ['night', 'navy', 'tunic', 'brown', 'navy', 'tunic', 'navy', 'night', 'navy', 'tunic'];");
+
+s = cut(s, '// \u2500\u2500 keeper paths / poses / faces per section \u2500\u2500', '// \u2500\u2500 generic figure wrapper + crowd \u2500\u2500', section(p2, 'POSES'));
+
+s = cut(s, 'const CARDS = [', 'function drawNum(ctx, n, a, t, t0, t1) {', section(p3, 'CARDS'));
+
+for (const [x, y] of [['num' + String.fromCharCode(39) + ' + n.sec + n.f0', 'num' + String.fromCharCode(39) + ' + n.sec + n.cue']]) {}
+s = s.split("'num' + n.sec + n.f0").join("'num' + n.sec + n.cue");
+s = s.split("'numsub' + n.sec + n.f0").join("'numsub' + n.sec + n.cue");
+s = s.split("'numtag' + n.sec + n.f0").join("'numtag' + n.sec + n.cue");
+s = s.split("'numbar' + n.sec").join("'numbar' + n.sec + n.cue");
+s = s.split("'small' + c.sec + c.f0").join("'small' + c.sec + c.cue");
+s = s.split("'q' + c.sec + c.f0").join("'q' + c.sec + c.cue");
+s = s.split("'qc' + c.sec + c.f0").join("'qc' + c.sec + c.cue");
+s = replaceLine(s, 'const CMPS = ', 'const CMPS = [];');
+s = replaceLine(s, 'const CLOCK_LBL = ', section(p3, 'CLOCK').split('\nconst atMin')[0].trim());
+s = replaceLine(s, 'const CLOCK_PROG = ', section(p3, 'CLOCK').split('const atMin = ')[1].replace(/^\s*/, 'const atMin = ').trim());
+
+s = s.replace('function outlined(ctx, txt, x, y, size, col, align, alpha) { ctx.save();',
+  "function outlined(ctx, txt, x, y, size, col, align, alpha) { if (size < 30) throw new Error('text < 30px: ' + txt); ctx.save();");
+s = s.replace('const rem = 140 * (1 - p), hh', 'const rem = (n.barMax || 140) * (1 - p), hh');
+s = s.replace("outlined(ctx, `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} TO THE FLOOR`, 480, 342, 26, PALE, 'left', a);",
+  "outlined(ctx, n.barLabel || `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 480, 342, 30, PALE, 'left', a);");
+s = s.replace("outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 30, 26, PALE, 'center', a * 0.9);",
+  "outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 30, 30, PALE, 'center', a * 0.9);");
+
+s = cut(s, 'function drawLowerThird(ctx, a, t) {', 'function drawQTimer(ctx, f, t) {', `function drawLowerThird(ctx, a, t) {
+  ctx.font = 'bold 30px CapFont';
+  const ls = wrap(ctx, 'A REPRESENTATIVE DAY, REBUILT FROM THE BOARD OF TRADE INQUIRY (1915), THE TRAIN REGISTER AND THE TRIAL RECORDS.', 1240);
+  const bh = ls.length * 40 + 28, by = 884 - bh;
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(90, by, 1290, bh); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(90, by, 1290, bh); ctx.restore();
+  claim('lthird', 90, by - 6, 1290, bh + 12, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 30, '#f2ecdc', 'left', a));
+}
+`);
+s = cut(s, 'function drawQTimer(ctx, f, t) {', 'function drawTitleCard(ctx, t) {', `function drawQTimer(ctx, f, t) {
+  const a = ramp(f, 0.42, 0.46) * (1 - ramp(f, 0.80, 0.84)); if (a < 0.02) return;
+  const p = clamp((f - 0.44) / 0.36, 0, 1), mm = Math.floor(3 * p), ss = Math.floor(180 * p) % 60;
+  ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(1580, 796, 286, 110); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1580, 796, 286, 110); ctx.restore();
+  claim('qtimer', 1580, 788, 286, 126, t);
+  outlined(ctx, 'RULE 55 \u00b7 TRAIN STANDING', 1723, 824, 30, PALE, 'center', a);
+  outlined(ctx, \`\${String(mm).padStart(2, '0')}:\${String(ss).padStart(2, '0')}\`, 1723, 872, 40, '#ffd9a8', 'center', a);
+}
+`);
+s = cut(s, 'function drawTitleCard(ctx, t) {', '// \u2500\u2500 sky (exterior sections) \u2500\u2500', section(p3, 'OVERLAYS'));
+s = cut(s, '// \u2500\u2500 sky (exterior sections) \u2500\u2500', 'function gulls(', section(p2, 'SKYFN'));
+s = cut(s, '// \u2500\u2500 S1: the clockwork room, 2 a.m. \u2500\u2500', '// \u2500\u2500 renderFrame \u2500\u2500', section(p4, 'SCENERY'));
+s = cut(s, '// \u2500\u2500 renderFrame \u2500\u2500', '// \u2500\u2500 sound (procedural, mono) \u2500\u2500', section(p4, 'RENDERFRAME'));
+s = cut(s, 'function stepTimes(t0, t1) {', 'function writeWav(file, f32) {', section(p5, 'SYNTH'));
+s = cut(s, 'function writeAssets() {', '// \u2500\u2500 CLI \u2500\u2500', section(p5, 'ASSETS'));
+
+s = s.split('keeper_').join('signalman_');
+s = s.replace('const CDUR = __CDUR__;', 'const CDUR = ' + JSON.stringify(vcdur) + ';');
+if (s.includes('__CDUR__')) throw new Error('CDUR placeholder not substituted');
+
+fs.writeFileSync(path.join(DIR, 'signalman.js'), s);
+console.log('signalman.js written,', s.split('\n').length, 'lines');
