@@ -549,6 +549,8 @@ function renderFrame(ctx, t) {
     return;
   }
   if (DEEP) { cam.x += 3 * Math.sin(t * 0.7); cam.y += 2.5 * Math.sin(t * 1.1 + 1); }
+  const ext = (sec === 1 && st.shot <= 1) || (sec === 5 && st.shot === 0) || (sec === 9 && st.shot === 0);
+  ctx.fillStyle = ext ? skyAt(t).bot : '#3a3f52'; ctx.fillRect(0, 0, W, H);
   if (sec === 0) drawSc0(ctx, cam, t);
   else if (sec === 1) drawSc1(ctx, cam, t);
   else if (sec === 2) drawSc2(ctx, cam, t);
