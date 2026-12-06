@@ -141,7 +141,20 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
 // ── timing: sections from measured Kokoro voice durations (narration-first) ──
 const LEAD = 1, GAP = 1.1, OUTRO = 8;
 const TAILS = [6, 6, 8, 8, 9, 8, 12, 8, 8, 8];                                         // visual beats after each voice segment
-const VDUR = [36.28, 41.4, 57.29, 69.56, 62.59, 63.69, 85.89, 58.93, 66.9, 42.21];      // measured from voice_N.mp3 (Kokoro bm_george @ 0.62)
+const CDUR = [
+  [2.17,4.13,1.88,3.63,4.18,1.04,1.25,2.14,6.03,4.49],
+  [5.46,1.49,5.64,2.98,5.02,2.46,2.64,4.28,1.15,3.79,5.09,1.46],
+  [3.81,5.28,2.01,5.98,3.55,0.89,1.07,1.23,1.54,1.28,3.40,5.36,2.77,1.49,3.87,1.62,4.39,1.52,1.62,2.22,3.76,2.56],
+  [2.87,5.28,3.68,12.77,1.93,3.40,3.89,3.60,1.04,3.97,4.60,3.13,4.62,3.00,4.75,2.25,4.60],
+  [2.38,4.15,3.45,4.94,1.83,4.75,3.34,1.04,5.07,3.06,2.85,6.22,1.59,3.68,1.83,6.06,2.93,3.29,1.75],
+  [3.50,5.12,6.09,1.54,5.49,1.78,3.84,4.52,6.97,2.19,4.62,5.75,4.70,3.94,1.91],
+  [3.55,3.92,3.58,5.98,2.32,2.66,5.20,3.68,4.70,2.19,1.83,4.34,4.94,5.22,4.86,5.09,5.38,2.69,3.06,1.15,1.12,4.31,2.87,3.84,3.97,1.57],
+  [2.74,1.33,6.40,2.48,5.72,2.19,2.61,4.34,3.32,4.39,4.62,2.25,4.57,5.15,2.25],
+  [4.13,4.88,4.81,3.24,2.38,7.84,4.81,4.10,4.83,4.39,4.49,5.30,2.59,2.46],
+  [4.10,6.90,6.48,1.96,3.84,4.70,4.47,4.83,2.90,5.85,2.74]
+];
+const ICGAP = 0.12;                                                                    // gap between caption-cue clips
+const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);   // measured per-cue (Kokoro bm_george @ 0.8, vcp/vc_*.mp3)
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
 const DUR = SEC[SEC.length - 1].t1 + OUTRO;
 const AS = i => (i === 0 ? 0 : SEC[i].t0 - GAP / 2), AE = i => (i === SEC.length - 1 ? DUR : SEC[i].t1 + GAP / 2);
@@ -163,17 +176,22 @@ function splitCues(text, maxW = 11) {
   return cues;
 }
 function makeLines(i) {
-  const cues = splitCues(NARR[i]), total = cues.reduce((s, c) => s + c.split(' ').length, 0);
-  const t0 = SEC[i].t0, span = SEC[i].dur; let cum = 0; const out = [];
+  const cues = splitCues(NARR[i]);
+  const durs = CDUR[i];
+  if (cues.length !== durs.length) throw new Error(`cue count mismatch sec ${i}: ${cues.length} text vs ${durs.length} measured`);
+  const t0 = SEC[i].t0; let cum = 0; const out = [];
   for (let k = 0; k < cues.length; k++) {
-    const st = t0 + (cum / total) * span; cum += cues[k].split(' ').length;
-    const en = k + 1 < cues.length ? t0 + (cum / total) * span : t0 + span;
+    const st = t0 + cum;
+    cum += durs[k] + (k + 1 < cues.length ? ICGAP : 0);
+    const en = k + 1 < cues.length ? t0 + cum - ICGAP + 0.24 : t0 + cum + 0.4;
     out.push({ t: st, max: Math.max(1.2, en - st), txt: cues[k], hot: /follow for more|forgotten jobs/i.test(cues[k]) ? 1 : 0 });
   }
   return out;
 }
 const LINES = [];
 for (let i = 0; i < NARR.length; i++) LINES.push(...makeLines(i));
+const ttlCue = LINES.find(l => /I'll show you/i.test(l.txt)) || LINES[Math.min(8, LINES.length - 1)];
+const TT0 = ttlCue.t - 0.3, TT1 = TT0 + 1.6;
 
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .13, .27, .42, .58, .78, 1], [0, .55, 1], [0, .14, .27, .40, .52, .64, .78, 1], [0, .17, .33, .49, .65, .82, 1],
@@ -989,7 +1007,7 @@ function drawQTimer(ctx, f, t) {
   outlined(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 1753, 868, 44, '#ffd9a8', 'center', a);
 }
 function drawTitleCard(ctx, t) {
-  const a = bump(t, 15.2, 16.7, 0.18); if (a < 0.02) return;
+  const a = bump(t, TT0, TT1, 0.18); if (a < 0.02) return;
   ctx.font = 'bold 84px CapFont';
   const ls = wrap(ctx, 'WHAT DID A LIGHTHOUSE KEEPER ACTUALLY DO ALL DAY?', 1500);
   const y0 = 430;
@@ -1520,6 +1538,14 @@ function writeAssets() {
   fs.writeFileSync(path.join(OUT, 'keeper_mix_voice.sh'), `#!/bin/sh
 # usage: ./keeper_mix_voice.sh keeper_2_5d.mp4 voiceover.wav out.mp4   (voice file timed to the cue sheet, starting at 0:00)
 ffmpeg -y -i "$1" -i "$2" -filter_complex "[1:a]aformat=sample_rates=44100:channel_layouts=mono,asplit[v][vsc];[0:a][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[ducked];[ducked][v]amix=inputs=2:normalize=0:weights='1 1.6'[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k "$3"
+`);
+  const vparts = []; const vdelays = []; let gi = 0;
+  for (let i = 0; i < CDUR.length; i++) for (let k = 0; k < CDUR[i].length; k++) { vparts.push(`vcp/vc_${i + 1}_${k + 1}.mp3`); vdelays.push(LINES[gi++].t); }
+  const vfc = vparts.map((_, j) => `[${j}:a]adelay=${Math.round(vdelays[j] * 1000)}[a${j}]`).join(';')
+    + `;${vparts.map((_, j) => `[a${j}]`).join('')}amix=inputs=${vparts.length}:normalize=0,aresample=44100,pan=mono|c0=0.5*c0,apad=whole_dur=${DUR.toFixed(2)}[v]`;
+  fs.writeFileSync(path.join(OUT, 'keeper_voice_build.sh'), `#!/bin/sh
+# usage: ./keeper_voice_build.sh out/keeper_voiceover.wav   (assembles the narration wav from the per-cue clips in vcp/, each starting exactly at its caption time)
+ffmpeg -y ${vparts.map(p => `-i ${p}`).join(' ')} -filter_complex "${vfc}" -map "[v]" -t ${DUR.toFixed(2)} -ac 1 -ar 44100 "$1"
 `);
 }
 

@@ -1,13 +1,18 @@
-REJOIN (revision 3 — script v2, 684.64 s master, split at 400.00 s):
+REJOIN (revision 4 — per-cue voice sync, speed 0.8, 704.59 s = 11:45 master, split at 400.00 s):
 
 SFX-ONLY masters (default delivery, AGENT_GUIDE §2):
-  keeper_2_5d_part0.mp4  65.6 MB  (0:00.0 – 6:40.0)
-  keeper_2_5d_part1.mp4  56.2 MB  (6:40.0 – 11:24.7)
+  keeper_2_5d_part0.mp4  66.2 MB  (0:00.0 – 6:40.0)
+  keeper_2_5d_part1.mp4  62.1 MB  (6:40.0 – 11:44.6)
 Both parts are stream copies of the master (no re-encode). To rebuild the full 2.5D master, put the two part files in one directory and run:  sh rejoin.sh   (concat + container fix, lossless).
-The flat version (keeper_2d.mp4, 91.7 MB) is delivered whole.
+The flat version (keeper_2d.mp4, 94.2 MB) is delivered whole.
 
-VOICED masters (narration muxed over the SFX bed, same 684.64 s master):
-  keeper_2_5d_voiced_part0.mp4  66.7 MB  (0:00.0 – 6:40.0)
-  keeper_2_5d_voiced_part1.mp4  58.6 MB  (6:40.0 – 11:24.7)
+VOICED masters (narration muxed over the SFX bed, same 704.59 s master):
+  keeper_2_5d_voiced_part0.mp4  67.5 MB  (0:00.0 – 6:40.0)
+  keeper_2_5d_voiced_part1.mp4  63.1 MB  (6:40.0 – 11:44.6)
 To rebuild the full 2.5D voiced master, rename the two voiced part files to part0/part1 in a fresh directory and run:  sh rejoin.sh   (lossless).
-The flat voiced version (keeper_2d_voiced.mp4, 93.6 MB) is delivered whole.
+The flat voiced version (keeper_2d_voiced.mp4, 96.4 MB) is delivered whole.
+
+Voice chain (revision 4): Kokoro bm_george @ 0.8, one clip per caption cue (vcp/vc_*.mp3,
+silence-trimmed), each clip placed at exactly its caption's start time by
+keeper_voice_build.sh -> keeper_voiceover.wav, then ducked into the SFX bed by
+keeper_mix_voice.sh.

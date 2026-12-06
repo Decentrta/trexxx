@@ -2,7 +2,7 @@
 ## THE LIGHTHOUSE KEEPER — a day (and night) in the life · Point Reyes, c. 1888
 
 **Film:** `out/keeper_2_5d.mp4` (2.5D master, split lossless as `keeper_2_5d_part0.mp4` + `keeper_2_5d_part1.mp4`, rejoin: `out/rejoin.sh`) · `out/keeper_2d.mp4` (flat)
-**Spec:** 1920x1080, 30 fps, H.264 yuv420p + AAC mono, 684.64 s (11:24.64). One-file architecture: `keeper.js` (engine copied from the kit's fog.js; story rebuilt; `rig.js` untouched).
+**Spec:** 1920x1080, 30 fps, H.264 yuv420p + AAC mono, 704.59 s (11:45), revision 4 per-cue voice sync. One-file architecture: `keeper.js` (engine copied from the kit's fog.js; story rebuilt; `rig.js` untouched).
 
 **Revision 3 (script v2 rebuild):** narration replaced wholesale with "Fixed Script v2" (10 segments, 1,254 words verbatim, re-voiced with Kokoro `bm_george` @ 0.62 and re-timed: LEAD 8→1 so the first spoken word lands at ~1 s). Cold open at second 0 (black + amber flash sweep, no title card, no full-screen disclaimer — the full-screen disclaimer box is now a 3 s lower-third inside the Map chapter, and the title is a 1.5 s overlay inside the hook). Chapters reordered by rising stakes: hook → map → morning → fuel → repairs → sunset/night → fog → earthquake → Kate Walker → ending (sunset/night and fog swapped). The "thirteen minutes" loop opens in the hook and is paid off in Chapter 6 with a corner timer running 00:00→13:00. New card sets per chapter: log-fragment cards + 4 KEEPERS × 6-HOUR WATCHES + three question cards in the Map; APPROVED items stamping in one at a time in Ch1; 216 STEPS / 2 × 5-GALLON CANS / rotated MAY HAVE stamp / 1,000+ GLASS PRISMS / Light-House Board oil-ledger quote in Ch2; three dated repair quotes (20 Jul, 1 Sep, 6 Sep 1888) + 226 SACKS OF COAL in Ch3; 1 REVOLUTION EVERY 2 MINUTES / ONE FLASH EVERY 5 SECONDS / 170-POUND WEIGHT LIFTED 9 FEET / ABOUT 5 TIMES ON A 12-HOUR NIGHT in Ch4; four dated fog quotes (1, 2, 5, 14 Jun 1888) + 60 MPH / 133 MPH + RECONSTRUCTION tag in Ch5; ABOUT 24 FEET — NPS / ONLY DAMAGE / HOW IS NOT RECORDED / PROBABLY / ONLY 13 MINUTES OFFLINE in Ch6; 35 YEARS / WOUND EVERY 3 HOURS (RATED FOR 5) / "so as to take no chances" quote / ≈ 50 RESCUES in Ch7; ONE FLASH EVERY 5 SECONDS in the ending with the 24-hour clock spinning. Hook card carries a draining 2:20:00 countdown bar. One card at a time (temporally scheduled; layout guard enforces). End card now: next-job tease + "Follow for more forgotten jobs." + NPS/LHB sources + "Some scenes are reconstructions."
 
@@ -51,16 +51,22 @@ lasting "days or weeks" (replaced with "many hours at a time").
 - [x] `keeper_captions.srt`, `keeper_voiceover_cues.txt`, `keeper_sfx.wav`, `keeper_mix_voice.sh`
 - [x] This note: no spoken voice in the default mp4s (guide §2); fact status above
 
-## Voiced delivery (revision 3, on request)
-The mp4s above are SFX-only per guide §2 — the Kokoro narration is a separate
-track. A voiced set was additionally produced for review:
-- `out/keeper_voiceover.wav` (684.64 s): voice_1..10.mp3 (Kokoro bm_george,
-  speed 0.62, generated locally) placed at each section's start time, −6 dB
-  headroom gain, padded to full duration.
-- `out/keeper_mix_voice.sh` muxes it over a master with sidechain ducking
-  (threshold 0.03, ratio 6, release 350 ms; voice weighted 1.6 over SFX):
-  `sh out/keeper_mix_voice.sh out/keeper_2_5d.mp4 out/keeper_voiceover.wav out/keeper_2_5d_voiced.mp4`
-- `keeper_2_5d_voiced.mp4` (split as voiced_part0/1 at 400 s, <100 MB) and
-  `keeper_2d_voiced.mp4` (whole, 93.6 MB). Video is a stream copy — no
-  re-encode. Verified: aac mono 684.67 s; narration present (mean −22.9 dB at
-  t=3–8 s vs −48.5 dB in the SFX-only master at the same point).
+## Voiced delivery (revision 4 — per-cue sync)
+Revision 3's voiced track used one block clip per section with captions placed
+by word-proportion; viewers reported drift (captions ahead/behind the voice),
+truncation, and a sluggish read (speed 0.62). Revision 4 fixes all three:
+- Voice regenerated with Kokoro bm_george at **speed 0.8**, **one clip per
+  caption cue** (161 clips, `vcp/vc_*.mp3`, silence-trimmed) —
+  `gen-voice-cues.js`, durations in `vcdur.json`.
+- keeper.js bakes the measured cue durations (`CDUR`) and places every caption
+  at exactly its clip's start; section lengths derive from the clips, so
+  captions can no longer drift. Title card is anchored to the hook payoff
+  line ("…I'll show you the thirteen minutes…").
+- `out/keeper_voice_build.sh` assembles `keeper_voiceover.wav` (704.59 s) from
+  the per-cue clips at caption times; `out/keeper_mix_voice.sh` ducks it into
+  the SFX bed (threshold 0.03, ratio 6, release 350 ms, voice weight 1.6).
+- Masters re-rendered at the new timing: **704.59 s = 11:45** (was 684.64).
+  Verified: speech −22.9 dB at cue starts vs −59.2 dB in gaps; encoded frames
+  re-checked (title card, end card, quake clock) in 2.5D and flat.
+- The SFX-only mp4s remain the guide §2 default delivery; the voiced set is
+  the review-friendly variant.

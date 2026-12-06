@@ -2,146 +2,167 @@ EPISODE 1 — WHAT DID A LIGHTHOUSE KEEPER ACTUALLY DO ALL DAY? (Point Reyes, c.
 Delivery: warm documentary voice, measured, a little wonder; the final line lands soft.
 Each line must START at the time shown and fit inside its window.
 
- 1   8.0s – 13.5s  (5.5s window)  It's after midnight, and you're awake because a weight is falling.
- 2  13.5s – 19.1s  (5.5s window)  One hundred and seventy pounds of iron, sinking down a shaft,
- 3  19.1s – 26.6s  (7.6s window)  pulling a rope that turns gears that turn the largest object in the building —
- 4  26.6s – 28.6s  (2.0s window)  a six-thousand-pound glass lens.
- 5  28.6s – 33.2s  (4.5s window)  If the weight reaches the bottom, the lens stops.
- 6  33.2s – 36.7s  (3.5s window)  If the lens stops, the light stops.
- 7  36.7s – 42.2s  (5.5s window)  And if the light stops, a ship out there sees nothing
- 8  42.2s – 43.8s  (1.5s window)  but black water.
- 9  43.8s – 45.8s  (2.0s window)  So you get up.
-10  45.8s – 47.8s  (2.0s window)  You rewind the weight.
-11  47.8s – 49.8s  (2.0s window)  This is the job.
-12  58.9s – 62.2s  (3.3s window)  This is Point Reyes, California —
-13  62.2s – 67.6s  (5.4s window)  one of the windiest, foggiest lights on the Pacific coast.
-14  67.6s – 74.1s  (6.5s window)  Running it took a head keeper and three assistants, on six-hour shifts,
-15  74.1s – 78.4s  (4.3s window)  around the clock, every day of the year.
-16  78.4s – 85.5s  (7.1s window)  Four men, one building, and a list of jobs that never got shorter.
-17  85.5s – 89.3s  (3.8s window)  This is one of those days —
-18  89.3s – 96.4s  (7.1s window)  rebuilt from the keepers' own logbook, and the official instructions they worked under.
-19  104.5s – 109.4s  (4.9s window)  At sunrise, the working day started inside the lantern room.
-20  109.4s – 117.8s  (8.4s window)  The instructions said the lamp was to be extinguished at sunrise and lit punctually at sunset —
-21  117.8s – 123.2s  (5.4s window)  so at dawn, the flame goes out, and the lens gets
-22  123.2s – 125.2s  (2.0s window)  covered against the daylight.
-23  125.2s – 130.1s  (4.9s window)  The rules even listed the approved materials: rouge, whiting, buffskins,
-24  130.1s – 131.6s  (1.5s window)  and cleaning cloths.
-25  131.6s – 133.1s  (1.5s window)  Then the cleaning.
-26  133.1s – 137.5s  (4.4s window)  Every prism of a first-order lens was hand-polished —
-27  137.5s – 143.0s  (5.4s window)  dust first, with a soft brush, then the glass, in slow
-28  143.0s – 145.4s  (2.5s window)  circles until the glints travelled.
-29  145.4s – 150.9s  (5.4s window)  The wicks were trimmed every four hours, or oftener if necessary.
-30  150.9s – 156.3s  (5.4s window)  And outside the glass, the sea worked against all of it:
-31  156.3s – 161.3s  (4.9s window)  keepers wrote that salt spray dried white on the panes,
-32  161.3s – 166.2s  (4.9s window)  and it had to come off before the next night.
-33  166.2s – 170.1s  (4.0s window)  The keepers also kept a daily journal —
-34  170.1s – 173.1s  (3.0s window)  of the quantity of oil expended.
-35  173.1s – 175.6s  (2.5s window)  Every drop was written down.
-36  175.6s – 179.5s  (4.0s window)  The job was not mostly fire and drama.
-37  179.5s – 186.4s  (6.9s window)  It was mostly this: a bright room, cold glass, and the same careful hands,
-38  186.4s – 187.9s  (1.5s window)  every single morning.
-39  199.0s – 201.7s  (2.7s window)  And the fuel didn't carry itself.
-40  201.7s – 204.3s  (2.7s window)  At Cape Lookout, North Carolina —
-41  204.3s – 206.1s  (1.8s window)  the comparison station —
-42  206.1s – 211.4s  (5.3s window)  the keeper climbed a two-hundred-and-sixteen-step spiral, carrying two five-gallon cans of oil,
-43  211.4s – 215.4s  (4.0s window)  about forty-five pounds each, at least once a day.
-44  215.4s – 220.2s  (4.9s window)  The lens up top held more than a thousand glass prisms,
-45  220.2s – 224.2s  (4.0s window)  and every one of them depended on that oil.
-46  224.2s – 229.1s  (4.9s window)  Heavy rope-and-barrel hoists may have been rigged at some stations —
-47  229.1s – 234.8s  (5.7s window)  one account even mentions a horse walking a circle to raise the cans.
-48  234.8s – 239.7s  (4.9s window)  The rule that is not a maybe: the oil was logged.
-49  239.7s – 244.1s  (4.4s window)  Received, used, and expended, every day, in the keeper's journal.
-50  244.1s – 249.0s  (4.9s window)  You climbed the stairs, you fed the light, and you wrote
-51  249.0s – 251.2s  (2.2s window)  down how much it ate.
-52  261.3s – 266.8s  (5.5s window)  Back at Point Reyes, the job changed tools all day —
-53  266.8s – 269.3s  (2.5s window)  cloth, wrench, brush, shovel —
-54  269.3s – 272.3s  (3.0s window)  but never changed away from paper.
-55  272.3s – 278.8s  (6.5s window)  The keepers' log for 1888 survives, and it reads like a repair ticket.
-56  278.8s – 285.3s  (6.5s window)  September first: the siren broke, and the keeper worked on it until midnight.
-57  285.3s – 288.3s  (3.0s window)  October twenty-first: lens cleaned three times.
-58  288.3s – 289.8s  (1.5s window)  Brightwork, seven times.
-59  289.8s – 296.3s  (6.5s window)  June second, two in the morning: the south siren got bunged up —
-60  296.3s – 300.3s  (4.0s window)  so they changed off to the right one.
-61  300.3s – 305.3s  (5.0s window)  June fifth: the steam cutter came off the south siren;
-62  305.3s – 307.8s  (2.5s window)  it had four cogs broke.
-63  307.8s – 310.3s  (2.5s window)  No drama in the wording.
-64  310.3s – 315.3s  (5.0s window)  Just the work, in the same flat handwriting as always:
-65  315.3s – 317.8s  (2.5s window)  polish, log, repair, whitewash —
-66  317.8s – 323.3s  (5.5s window)  everything kept inspection-ready, because the Inspector could appear when he liked.
-67  333.4s – 335.4s  (2.0s window)  Then the fog arrived.
-68  335.4s – 340.9s  (5.5s window)  A lighthouse beam is useful only if someone can see it,
-69  340.9s – 344.9s  (4.0s window)  so in thick fog the station needed sound.
-70  344.9s – 351.4s  (6.5s window)  At Point Reyes that meant a steam-powered fog signal, and steam meant coal.
-71  351.4s – 356.9s  (5.5s window)  One entry in the 1888 log reads: keepers put down 226
-72  356.9s – 358.4s  (1.5s window)  sacks of coal.
-73  358.4s – 361.9s  (3.5s window)  The log reads like a repair ticket.
-74  361.9s – 363.9s  (2.0s window)  June first: very foggy.
-75  363.9s – 369.9s  (6.0s window)  June second, two in the morning: the south siren got bunged up,
-76  369.9s – 374.4s  (4.5s window)  so the keeper changed over to the other one.
-77  374.4s – 379.4s  (5.0s window)  June fifth: the steam cutter came off the south siren.
-78  379.4s – 381.9s  (2.5s window)  It had four cogs broke.
-79  381.9s – 383.9s  (2.0s window)  Now add the wind.
-80  383.9s – 390.4s  (6.5s window)  At Point Reyes, sixty-mile-an-hour winds are common, and the highest recorded was 133.
-81  390.4s – 395.4s  (5.0s window)  Keepers sometimes moved between buildings on their hands and knees.
-82  395.4s – 401.4s  (6.0s window)  The fog could hold on for many hours at a time —
-83  401.4s – 406.9s  (5.5s window)  and through all of it, the horn kept sounding, because in
-84  406.9s – 409.9s  (3.0s window)  fog the sound was the light.
-85  423.0s – 426.5s  (3.5s window)  At sunset, the whole day turned around.
-86  426.5s – 427.7s  (1.2s window)  Covers off.
-87  427.5s – 428.7s  (1.2s window)  Wick trimmed.
-88  428.4s – 429.9s  (1.5s window)  Flame lit —
-89  429.9s – 434.9s  (5.0s window)  punctually at sunset, the instructions said, and they meant it.
-90  434.9s – 441.4s  (6.5s window)  The lens around the flame is the reason the light reaches so far:
-91  441.4s – 446.8s  (5.5s window)  six thousand pounds of glass and brass, twenty-four panels, each panel
-92  446.8s – 452.3s  (5.5s window)  a ring of prisms bent to bend every ray of one
-93  452.3s – 454.8s  (2.5s window)  candle out to the horizon.
-94  454.8s – 459.2s  (4.5s window)  The whole drum turns once every two minutes —
-95  459.2s – 465.2s  (6.0s window)  which means one flash every five seconds, all night, to anyone counting.
-96  465.2s – 467.7s  (2.5s window)  And someone was always counting.
-97  467.7s – 474.6s  (7.0s window)  Through the night, the weight sank, and the keeper wound it again and again,
-98  474.6s – 480.1s  (5.5s window)  every two hours and twenty minutes, climbing down to the clockwork
-99  480.1s – 481.6s  (1.5s window)  in the dark.
-100  481.6s – 487.6s  (6.0s window)  Soot from the flame settled on the prisms and dimmed the beam,
-101  487.6s – 493.0s  (5.5s window)  so the wicks were trimmed every four hours and the glass
-102  493.0s – 495.5s  (2.5s window)  never stayed dirty for long.
-103  508.6s – 513.4s  (4.8s window)  On April 18th, 1906, the ground near Point Reyes shifted —
-104  513.4s – 516.0s  (2.6s window)  by as much as twenty-four feet.
-105  516.0s – 518.2s  (2.2s window)  Buildings fell in San Francisco.
-106  518.2s – 523.0s  (4.8s window)  At the lighthouse, the only damage was that the great lens
-107  523.0s – 525.1s  (2.2s window)  slipped off its turning tracks.
-108  525.1s – 526.9s  (1.7s window)  The light went dark.
-109  526.9s – 531.7s  (4.8s window)  A clock somewhere in the station started counting thirteen minutes while,
-110  531.7s – 536.4s  (4.8s window)  by one account, two keepers pushed and lifted the six-thousand-pound drum
-111  536.4s – 538.2s  (1.7s window)  back onto its rails.
-112  538.2s – 539.4s  (1.2s window)  Thirteen minutes.
-113  539.1s – 544.7s  (5.7s window)  Then the beam came back, sweeping the water like nothing had happened —
-114  544.7s – 549.5s  (4.8s window)  the only structure on that coast that barely noticed the worst
-115  549.5s – 551.2s  (1.7s window)  earthquake in its history.
-116  559.3s – 562.3s  (2.9s window)  And it was not only men.
-117  562.3s – 566.2s  (3.9s window)  At Robbins Reef, in New York Harbor —
-118  566.2s – 568.2s  (2.0s window)  the comparison station —
-119  568.2s – 574.5s  (6.4s window)  the keeper was Kate Walker: a widow on a rock with two children.
-120  574.5s – 580.9s  (6.4s window)  She wound the clockwork that turned her light once every five hours —
-121  580.9s – 588.3s  (7.4s window)  by her own count; in a New York Times interview she said five was enough,
-122  588.3s – 593.2s  (4.9s window)  but she wound it every three, to take no chances.
-123  593.2s – 597.6s  (4.4s window)  For nineteen years, she said, her light never failed.
-124  597.6s – 603.0s  (5.4s window)  When the fog signal broke, she rang the bell by hand
-125  603.0s – 606.4s  (3.4s window)  until the Lighthouse Depot could repair it.
-126  606.4s – 611.3s  (4.9s window)  And when boats got into trouble in the harbour ice,
-127  611.3s – 615.2s  (3.9s window)  she pulled people out of the water —
-128  615.2s – 620.1s  (4.9s window)  she estimated about fifty rescues across thirty-five years of service.
-129  620.1s – 622.1s  (2.0s window)  She retired in 1919.
-130  622.1s – 626.0s  (3.9s window)  The job description never said any of that.
-131  626.0s – 628.0s  (2.0s window)  She did it anyway.
-132  638.1s – 639.3s  (1.2s window)  So —
-133  639.1s – 643.8s  (4.6s window)  what did a lighthouse keeper actually do all day?
-134  643.8s – 648.4s  (4.6s window)  He cleaned glass that would only get dirty again.
-135  648.4s – 653.1s  (4.6s window)  He hauled oil up stairs that never got shorter.
-136  653.1s – 660.3s  (7.2s window)  He fed a furnace against the fog, fought wind with his hands and knees,
-137  660.3s – 666.5s  (6.2s window)  wound a weight all night, and wrote every drop of it down.
-138  666.5s – 672.2s  (5.7s window)  All so that one flash every five seconds arrived on time.
-139  672.2s – 674.8s  (2.6s window)  Follow for more forgotten jobs.
-140  58.2s – 60.6s  (2.4s window)  Welcome to work.
+ 1   1.0s –  3.4s  (2.4s window)  This weight is sinking.
+ 2   3.3s –  7.7s  (4.4s window)  When it hits the floor, the lens stops turning, and the
+ 3   7.5s –  9.7s  (2.1s window)  light stops flashing.
+ 4   9.5s – 13.4s  (3.9s window)  It takes two hours and twenty minutes to fall.
+ 5  13.3s – 17.7s  (4.4s window)  Then somebody has to get out of bed and haul it back up.
+ 6  17.6s – 18.9s  (1.3s window)  All night.
+ 7  18.8s – 20.2s  (1.5s window)  Every night.
+ 8  20.1s – 22.5s  (2.4s window)  And that's the easy part.
+ 9  22.4s – 28.6s  (6.3s window)  Stay for one full shift at Point Reyes, California, in 1888,
+10  28.5s – 33.4s  (4.9s window)  and I'll show you the thirteen minutes this light went dark.
+11  40.1s – 45.8s  (5.7s window)  A keeper's log from 1888 survives, and it does not read
+12  45.7s – 47.4s  (1.7s window)  like a diary.
+13  47.3s – 53.2s  (5.9s window)  It reads like a repair ticket: a spring broke, a siren jammed,
+14  53.1s – 56.3s  (3.2s window)  a keeper worked until midnight.
+15  56.2s – 61.4s  (5.3s window)  Four people shared this work: a head keeper and three assistants,
+16  61.3s – 64.0s  (2.7s window)  on four six-hour watches.
+17  63.9s – 66.8s  (2.9s window)  So here are three questions.
+18  66.7s – 71.2s  (4.5s window)  What does it take to keep one light turning for a single day?
+19  71.1s – 72.4s  (1.4s window)  What breaks?
+20  72.3s – 76.4s  (4.0s window)  And what happens on the day everything does?
+21  76.2s – 81.6s  (5.3s window)  Let's start where the keeper's day starts: at sunrise, when the
+22  81.4s – 83.3s  (1.9s window)  light goes out.
+23  90.0s – 94.0s  (4.0s window)  The light is out, and the real work starts now.
+24  93.9s – 99.4s  (5.5s window)  The instructions are simple: lamps are lit punctually at sunset,
+25  99.3s – 101.6s  (2.3s window)  and put out at sunrise.
+26  101.5s – 107.7s  (6.2s window)  The lens above him has twenty-four panels and weighs six thousand pounds,
+27  107.6s – 111.3s  (3.8s window)  and the rules are strict about what may touch it.
+28  111.2s – 112.4s  (1.2s window)  Rouge.
+29  112.2s – 113.5s  (1.3s window)  Whiting.
+30  113.4s – 114.9s  (1.5s window)  Buffskins.
+31  114.8s – 116.6s  (1.8s window)  Cleaning cloths.
+32  116.4s – 118.0s  (1.5s window)  Nothing else.
+33  117.8s – 121.5s  (3.6s window)  But a clean lens does not stay clean.
+34  121.4s – 127.0s  (5.6s window)  A flame leaves soot, so the wicks have to be trimmed every four hours,
+35  126.8s – 129.9s  (3.0s window)  or oftener if necessary.
+36  129.7s – 131.5s  (1.7s window)  Day and night.
+37  131.3s – 135.5s  (4.1s window)  So the keeper cleans, trims, and cleans again.
+38  135.3s – 137.2s  (1.9s window)  The log shows it.
+39  137.1s – 141.7s  (4.6s window)  One day in October: lens cleaned three times.
+40  141.6s – 143.3s  (1.8s window)  Brass, seven.
+41  143.2s – 145.1s  (1.9s window)  Seven polishes.
+42  145.0s – 147.4s  (2.5s window)  The sea does not care.
+43  147.3s – 151.3s  (4.0s window)  And all of that assumes there is oil to burn.
+44  151.2s – 154.1s  (3.0s window)  Which brings us to the climb.
+45  162.8s – 166.0s  (3.1s window)  The fuel does not climb itself.
+46  165.8s – 171.4s  (5.5s window)  Different stations used different lamps and fuels, so for this part
+47  171.2s – 175.2s  (3.9s window)  we leave Point Reyes for a comparison.
+48  175.0s – 188.0s  (13.0s window)  At Cape Lookout, North Carolina, keepers carried two five-gallon cans of whale oil or kerosene up two hundred and sixteen steps to the lantern room,
+49  187.9s – 190.1s  (2.2s window)  at least once a day.
+50  190.0s – 193.6s  (3.6s window)  Each can weighed about forty-five pounds.
+51  193.5s – 197.6s  (4.1s window)  They may have lightened the load by hauling oil up the
+52  197.5s – 201.3s  (3.8s window)  outside of the tower with ropes and a horse.
+53  201.2s – 202.5s  (1.3s window)  May have.
+54  202.4s – 206.6s  (4.2s window)  Either way, it all ended at the top, in front of
+55  206.5s – 211.3s  (4.8s window)  a lens made of more than a thousand glass prisms.
+56  211.2s – 214.6s  (3.4s window)  But carrying it was only half the job.
+57  214.4s – 219.3s  (4.9s window)  The instructions say the keeper shall keep a daily journal of
+58  219.2s – 222.4s  (3.2s window)  the quantity of oil expended.
+59  222.3s – 227.3s  (5.0s window)  So every drop climbed the tower twice: once in a can,
+60  227.2s – 229.7s  (2.5s window)  and once in a ledger.
+61  229.5s – 234.5s  (5.0s window)  Now back to Point Reyes, because something has just broken.
+62  243.2s – 245.9s  (2.6s window)  Then things start to break.
+63  245.7s – 250.1s  (4.4s window)  The 1888 log has no poetry in it.
+64  250.0s – 253.7s  (3.7s window)  It has springs, and sirens, and coal.
+65  253.6s – 258.8s  (5.2s window)  July twentieth, four in the morning: a spring broke in the
+66  258.6s – 260.7s  (2.1s window)  cup of the piston.
+67  260.6s – 265.6s  (5.0s window)  September first: the siren broke about five in the evening,
+68  265.5s – 269.0s  (3.6s window)  and the keeper worked on it until twelve.
+69  268.9s – 270.2s  (1.3s window)  Midnight.
+70  270.1s – 275.4s  (5.3s window)  Five days later: the siren shafting got heated up, and,
+71  275.3s – 278.6s  (3.3s window)  in the keeper's words, she would not work.
+72  278.4s – 281.5s  (3.1s window)  Meanwhile the coal kept coming.
+73  281.4s – 287.9s  (6.5s window)  One entry, March sixteenth: keepers put down two hundred and twenty-six
+74  287.8s – 289.6s  (1.8s window)  sacks of coal.
+75  289.5s – 293.4s  (3.9s window)  The log does not say how much a sack weighed,
+76  293.3s – 295.3s  (2.1s window)  so we will not guess.
+77  295.2s – 301.5s  (6.3s window)  A lighthouse station was a small steam workshop standing in salt wind,
+78  301.4s – 304.6s  (3.2s window)  and something was always wearing out.
+79  304.4s – 308.0s  (3.5s window)  But repairs were the daytime problem.
+80  307.9s – 310.0s  (2.1s window)  Night had its own.
+81  319.7s – 323.5s  (3.7s window)  At sunset, the whole machine starts again.
+82  323.3s – 328.7s  (5.4s window)  The flame is lit, and behind it the lens begins to turn:
+83  328.6s – 334.9s  (6.3s window)  twenty-four panels, six thousand pounds of glass and brass, one revolution
+84  334.8s – 336.6s  (1.8s window)  every two minutes.
+85  336.4s – 342.2s  (5.7s window)  Twenty-four panels in a hundred and twenty seconds is one flash
+86  342.1s – 344.1s  (2.0s window)  every five seconds.
+87  344.0s – 348.0s  (4.1s window)  That pattern was the signature of Point Reyes.
+88  347.9s – 352.7s  (4.8s window)  But the weight only falls for two hours and twenty minutes.
+89  352.6s – 359.8s  (7.2s window)  So the keeper winds it, lifting a hundred-and-seventy-pound weight nine feet off the floor,
+90  359.6s – 362.1s  (2.4s window)  and then does it again.
+91  362.0s – 366.8s  (4.9s window)  On a twelve-hour winter night, that is about five times.
+92  366.7s – 372.7s  (6.0s window)  Between windings: trim the wicks, watch the flame, keep the glass dry.
+93  372.6s – 377.5s  (4.9s window)  Sleep, in short, is something that happens to other people.
+94  377.4s – 381.6s  (4.2s window)  And on some nights, the keeper did not get to stay
+95  381.4s – 383.8s  (2.3s window)  in the tower at all.
+96  392.5s – 396.2s  (3.8s window)  Then the fog came in, and fog meant sound.
+97  396.1s – 400.3s  (4.2s window)  A beam is useful only if someone can see it.
+98  400.2s – 404.0s  (3.8s window)  In thick fog, the station needed a voice.
+99  403.9s – 410.1s  (6.2s window)  At Point Reyes, that was a steam-powered fog signal, and steam meant coal.
+100  410.0s – 412.5s  (2.6s window)  The log reads like this.
+101  412.4s – 415.3s  (2.9s window)  June first: very foggy.
+102  415.2s – 420.6s  (5.4s window)  June second, two in the morning: the south siren got bunged up,
+103  420.5s – 424.4s  (3.9s window)  so the keeper changed over to the other one.
+104  424.3s – 429.2s  (4.9s window)  June fifth: they took the steam cutter off the south siren.
+105  429.1s – 431.6s  (2.4s window)  It had four cogs broke.
+106  431.4s – 433.5s  (2.1s window)  Now add the wind.
+107  433.4s – 438.0s  (4.6s window)  At Point Reyes, sixty-mile-an-hour winds are common.
+108  437.8s – 443.0s  (5.2s window)  The highest ever recorded was a hundred and thirty-three.
+109  442.9s – 448.4s  (5.5s window)  Keepers sometimes crawled between buildings on their hands and knees.
+110  448.2s – 453.3s  (5.1s window)  So picture it: darkness, fog, a jammed siren, and a man
+111  453.2s – 458.6s  (5.3s window)  on the ground carrying tools toward a machine that needs coal.
+112  458.4s – 464.1s  (5.6s window)  That picture is a reconstruction, not a log entry, but every
+113  463.9s – 466.9s  (2.9s window)  piece of it comes from the record.
+114  466.7s – 470.0s  (3.3s window)  And then there is June fourteenth.
+115  469.9s – 471.3s  (1.4s window)  No work.
+116  471.2s – 472.6s  (1.4s window)  Fog in.
+117  472.4s – 477.0s  (4.5s window)  And an assistant complaining about doing too much work.
+118  476.9s – 480.0s  (3.1s window)  Even the log has bad days.
+119  479.9s – 483.9s  (4.1s window)  The fog could hold on for many hours at a time.
+120  483.8s – 488.0s  (4.2s window)  Then, one day, it was not the weather that changed.
+121  487.9s – 489.9s  (2.0s window)  It was the ground.
+122  502.6s – 505.6s  (3.0s window)  I promised you thirteen minutes.
+123  505.4s – 507.0s  (1.6s window)  Here they are.
+124  506.9s – 513.5s  (6.6s window)  Eighteen years after that log, on April eighteenth, nineteen-oh-six, the ground
+125  513.4s – 516.1s  (2.7s window)  near Point Reyes moved.
+126  516.0s – 522.0s  (6.0s window)  The National Park Service records the greatest displacement in the area
+127  521.8s – 524.3s  (2.4s window)  at about twenty-four feet.
+128  524.2s – 527.0s  (2.9s window)  The lighthouse stayed standing.
+129  526.9s – 531.5s  (4.6s window)  The only damage was that the lens slipped off its tracks.
+130  531.3s – 534.9s  (3.6s window)  That lens weighs six thousand pounds.
+131  534.8s – 539.4s  (4.6s window)  The keepers got it back, though we do not know exactly how.
+132  539.3s – 544.2s  (4.9s window)  And according to the Park Service, the light was essentially off-line
+133  544.0s – 546.5s  (2.5s window)  for only thirteen minutes.
+134  546.4s – 551.2s  (4.8s window)  Thirteen minutes, after the ground moved twenty-four feet.
+135  551.1s – 556.5s  (5.4s window)  That was the job: not stopping everything from breaking, but making
+136  556.4s – 559.0s  (2.6s window)  sure the ships never knew.
+137  567.7s – 572.1s  (4.4s window)  And the keeper was not always the person you picture.
+138  572.0s – 577.1s  (5.1s window)  Robbins Reef, in New York Harbor, is another comparison.
+139  577.0s – 582.0s  (5.0s window)  Kate Walker kept that light for thirty-five years, and retired in
+140  581.9s – 585.4s  (3.5s window)  nineteen-nineteen at seventy-three.
+141  585.3s – 587.9s  (2.6s window)  She raised two children there.
+142  587.8s – 595.8s  (8.1s window)  In a New York Times interview she explained that the clockwork needed winding once in five hours,
+143  595.7s – 600.8s  (5.0s window)  but she wound it every three, 'so as to take no chances.'
+144  600.6s – 605.0s  (4.3s window)  In that same account she said that in nineteen years,
+145  604.9s – 609.9s  (5.1s window)  the light had never disappointed the sailors who depended on it.
+146  609.8s – 614.4s  (4.6s window)  When the fog signal broke, she rang the bell by hand,
+147  614.3s – 619.1s  (4.7s window)  until someone from the Lighthouse Depot could make the trip.
+148  618.9s – 624.5s  (5.5s window)  And she estimated that she had rescued fifty people from drowning.
+149  624.4s – 627.2s  (2.8s window)  The machinery was the job.
+150  627.1s – 629.9s  (2.9s window)  The people were the reason.
+151  638.6s – 643.0s  (4.3s window)  So, what did a lighthouse keeper actually do all day?
+152  642.8s – 650.0s  (7.1s window)  He, or she, cleaned glass, trimmed wicks, carried fuel, fixed siren after siren,
+153  649.9s – 656.6s  (6.7s window)  moved coal, wound a hundred-and-seventy-pound weight again and again, and waited
+154  656.5s – 658.7s  (2.2s window)  for something to fail.
+155  658.5s – 662.6s  (4.1s window)  Then the sun went down, and it all started over.
+156  662.5s – 667.4s  (4.9s window)  A lighthouse was not just a tower with a lamp on top.
+157  667.3s – 672.0s  (4.7s window)  It was a promise, kept by hand: one clean lens,
+158  671.9s – 677.0s  (5.1s window)  one working machine, and one flash every five seconds.
+159  676.9s – 680.0s  (3.1s window)  The next job is much stranger.
+160  679.9s – 686.0s  (6.1s window)  If you want more forgotten jobs rebuilt from real records, subscribe.
+161  685.9s – 689.0s  (3.1s window)  Follow for more forgotten jobs.
 
 Fact status:
 CONFIRMED — U.S. Light-House Board instructions and the surviving 1888 Point Reyes keeper's log: 4 keepers on 6-hour rotating watches; clockwork rotated the lens and was rewound about every 2 h 20 min; wicks trimmed every 4 hours; the 21 Oct 1888 entry — lens cleaned 3 times, brightwork 7 times; the 16 Mar 1888 entry — 226 sacks of coal; oil carried up by hand in 5-gallon cans; 60 mph winds common, 133 mph record; the June 1888 entries — "at 2 am the south siren got bunged up on Hussey and changed off to right one", "four cogs broke"; Sept 1 — "worked till 12 mid".

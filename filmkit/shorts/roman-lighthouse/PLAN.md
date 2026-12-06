@@ -205,3 +205,18 @@ Branch `vibe/roman-lighthouse-c3b4b6` (already contains kit + smoke test). Per-s
 
 ## Revision 3 addendum — script v2 rebuild
 Narration replaced with "The Lighthouse Keeper — Fixed Script v2" verbatim (10 segments). Reordered by rising stakes: hook → map → morning → fuel → repairs → sunset/night → fog → earthquake → Kate Walker → ending. Hook opens at second 0 (cold open, LEAD=1); title is a 1.5 s overlay in the hook; the full-screen disclaimer became a 3 s lower-third in the Map. The "thirteen minutes" open loop from the hook is paid off in the earthquake chapter with a corner timer (00:00→13:00). All cards re-set per the v2 script; one card at a time. Voice re-generated (Kokoro bm_george @ 0.62 per AGENT_GUIDE.md §4 — the script's ElevenLabs reference is overridden by the guide) and re-measured: 584.7 s total, film 684.64 s (11:24.64), above the 8:30 floor. Kokoro at 0.62 runs slower than the script's 165 wpm estimate, so the film lands near 11:25 rather than the script's tight 9–10 min picture estimate; per the script's own rule no padding chapters were added.
+
+## Revision 4 — voiced delivery, per-cue sync (post-review fix)
+Viewer review of the revision-3 voiced mp4s reported: a sluggish read, captions
+drifting ahead of/behind the narration, and clips that appeared truncated or
+started after a pause. Root causes: whole-section voice blocks (one clip per
+act) with captions placed by word-proportion, and KOKORO_SPEED 0.62. Fix:
+- gen-voice-cues.js regenerates the narration as one silence-trimmed clip
+  per caption cue (161 clips, Kokoro bm_george @ 0.8); durations measured to
+  vcdur.json and baked into keeper.js as CDUR.
+- keeper.js now derives each caption start time from its clip measured
+  position (caption-voice lock by construction); sections derive from the
+  clips, and the title card anchors to the hook payoff line.
+- Film re-timed to 704.59 s (11:45); check passes; both versions re-rendered;
+  voice assembled by out/keeper_voice_build.sh and ducked into the SFX bed by
+  out/keeper_mix_voice.sh; ffprobe + encoded-frame verification repeated.
