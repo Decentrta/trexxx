@@ -1,0 +1,643 @@
+1
+00:00:01,000 --> 00:00:03,410
+This weight is sinking.
+
+2
+00:00:03,290 --> 00:00:07,660
+When it hits the floor, the lens stops turning, and the
+
+3
+00:00:07,540 --> 00:00:09,660
+light stops flashing.
+
+4
+00:00:09,540 --> 00:00:13,410
+It takes two hours and twenty minutes to fall.
+
+5
+00:00:13,290 --> 00:00:17,710
+Then somebody has to get out of bed and haul it back up.
+
+6
+00:00:17,590 --> 00:00:18,870
+All night.
+
+7
+00:00:18,750 --> 00:00:20,240
+Every night.
+
+8
+00:00:20,120 --> 00:00:22,500
+And that's the easy part.
+
+9
+00:00:22,380 --> 00:00:28,650
+Stay for one full shift at Point Reyes, California, in 1888,
+
+10
+00:00:28,530 --> 00:00:33,420
+and I'll show you the thirteen minutes this light went dark.
+
+11
+00:00:40,120 --> 00:00:45,820
+A keeper's log from 1888 survives, and it does not read
+
+12
+00:00:45,700 --> 00:00:47,430
+like a diary.
+
+13
+00:00:47,310 --> 00:00:53,190
+It reads like a repair ticket: a spring broke, a siren jammed,
+
+14
+00:00:53,070 --> 00:00:56,290
+a keeper worked until midnight.
+
+15
+00:00:56,170 --> 00:01:01,430
+Four people shared this work: a head keeper and three assistants,
+
+16
+00:01:01,310 --> 00:01:04,010
+on four six-hour watches.
+
+17
+00:01:03,890 --> 00:01:06,770
+So here are three questions.
+
+18
+00:01:06,650 --> 00:01:11,170
+What does it take to keep one light turning for a single day?
+
+19
+00:01:11,050 --> 00:01:12,440
+What breaks?
+
+20
+00:01:12,320 --> 00:01:16,350
+And what happens on the day everything does?
+
+21
+00:01:16,230 --> 00:01:21,560
+Let's start where the keeper's day starts: at sunrise, when the
+
+22
+00:01:21,440 --> 00:01:23,300
+light goes out.
+
+23
+00:01:30,000 --> 00:01:34,050
+The light is out, and the real work starts now.
+
+24
+00:01:33,930 --> 00:01:39,450
+The instructions are simple: lamps are lit punctually at sunset,
+
+25
+00:01:39,330 --> 00:01:41,580
+and put out at sunrise.
+
+26
+00:01:41,460 --> 00:01:47,680
+The lens above him has twenty-four panels and weighs six thousand pounds,
+
+27
+00:01:47,560 --> 00:01:51,350
+and the rules are strict about what may touch it.
+
+28
+00:01:51,230 --> 00:01:52,430
+Rouge.
+
+29
+00:01:52,240 --> 00:01:53,550
+Whiting.
+
+30
+00:01:53,430 --> 00:01:54,900
+Buffskins.
+
+31
+00:01:54,780 --> 00:01:56,560
+Cleaning cloths.
+
+32
+00:01:56,440 --> 00:01:57,960
+Nothing else.
+
+33
+00:01:57,840 --> 00:02:01,480
+But a clean lens does not stay clean.
+
+34
+00:02:01,360 --> 00:02:06,960
+A flame leaves soot, so the wicks have to be trimmed every four hours,
+
+35
+00:02:06,840 --> 00:02:09,850
+or oftener if necessary.
+
+36
+00:02:09,730 --> 00:02:11,460
+Day and night.
+
+37
+00:02:11,340 --> 00:02:15,450
+So the keeper cleans, trims, and cleans again.
+
+38
+00:02:15,330 --> 00:02:17,190
+The log shows it.
+
+39
+00:02:17,070 --> 00:02:21,700
+One day in October: lens cleaned three times.
+
+40
+00:02:21,580 --> 00:02:23,340
+Brass, seven.
+
+41
+00:02:23,220 --> 00:02:25,080
+Seven polishes.
+
+42
+00:02:24,960 --> 00:02:27,420
+The sea does not care.
+
+43
+00:02:27,300 --> 00:02:31,300
+And all of that assumes there is oil to burn.
+
+44
+00:02:31,180 --> 00:02:34,140
+Which brings us to the climb.
+
+45
+00:02:42,840 --> 00:02:45,950
+The fuel does not climb itself.
+
+46
+00:02:45,830 --> 00:02:51,350
+Different stations used different lamps and fuels, so for this part
+
+47
+00:02:51,230 --> 00:02:55,150
+we leave Point Reyes for a comparison.
+
+48
+00:02:55,030 --> 00:03:08,040
+At Cape Lookout, North Carolina, keepers carried two five-gallon cans of whale oil or kerosene up two hundred and sixteen steps to the lantern room,
+
+49
+00:03:07,920 --> 00:03:10,090
+at least once a day.
+
+50
+00:03:09,970 --> 00:03:13,610
+Each can weighed about forty-five pounds.
+
+51
+00:03:13,490 --> 00:03:17,620
+They may have lightened the load by hauling oil up the
+
+52
+00:03:17,500 --> 00:03:21,340
+outside of the tower with ropes and a horse.
+
+53
+00:03:21,220 --> 00:03:22,500
+May have.
+
+54
+00:03:22,380 --> 00:03:26,590
+Either way, it all ended at the top, in front of
+
+55
+00:03:26,470 --> 00:03:31,310
+a lens made of more than a thousand glass prisms.
+
+56
+00:03:31,190 --> 00:03:34,560
+But carrying it was only half the job.
+
+57
+00:03:34,440 --> 00:03:39,300
+The instructions say the keeper shall keep a daily journal of
+
+58
+00:03:39,180 --> 00:03:42,420
+the quantity of oil expended.
+
+59
+00:03:42,300 --> 00:03:47,290
+So every drop climbed the tower twice: once in a can,
+
+60
+00:03:47,170 --> 00:03:49,660
+and once in a ledger.
+
+61
+00:03:49,540 --> 00:03:54,540
+Now back to Point Reyes, because something has just broken.
+
+62
+00:04:03,240 --> 00:04:05,860
+Then things start to break.
+
+63
+00:04:05,740 --> 00:04:10,130
+The 1888 log has no poetry in it.
+
+64
+00:04:10,010 --> 00:04:13,700
+It has springs, and sirens, and coal.
+
+65
+00:04:13,580 --> 00:04:18,760
+July twentieth, four in the morning: a spring broke in the
+
+66
+00:04:18,640 --> 00:04:20,710
+cup of the piston.
+
+67
+00:04:20,590 --> 00:04:25,580
+September first: the siren broke about five in the evening,
+
+68
+00:04:25,460 --> 00:04:29,040
+and the keeper worked on it until twelve.
+
+69
+00:04:28,920 --> 00:04:30,200
+Midnight.
+
+70
+00:04:30,080 --> 00:04:35,390
+Five days later: the siren shafting got heated up, and,
+
+71
+00:04:35,270 --> 00:04:38,570
+in the keeper's words, she would not work.
+
+72
+00:04:38,450 --> 00:04:41,540
+Meanwhile the coal kept coming.
+
+73
+00:04:41,420 --> 00:04:47,880
+One entry, March sixteenth: keepers put down two hundred and twenty-six
+
+74
+00:04:47,760 --> 00:04:49,590
+sacks of coal.
+
+75
+00:04:49,470 --> 00:04:53,390
+The log does not say how much a sack weighed,
+
+76
+00:04:53,270 --> 00:04:55,340
+so we will not guess.
+
+77
+00:04:55,220 --> 00:05:01,520
+A lighthouse station was a small steam workshop standing in salt wind,
+
+78
+00:05:01,400 --> 00:05:04,570
+and something was always wearing out.
+
+79
+00:05:04,450 --> 00:05:07,980
+But repairs were the daytime problem.
+
+80
+00:05:07,860 --> 00:05:10,010
+Night had its own.
+
+81
+00:05:19,710 --> 00:05:23,450
+At sunset, the whole machine starts again.
+
+82
+00:05:23,330 --> 00:05:28,690
+The flame is lit, and behind it the lens begins to turn:
+
+83
+00:05:28,570 --> 00:05:34,900
+twenty-four panels, six thousand pounds of glass and brass, one revolution
+
+84
+00:05:34,780 --> 00:05:36,560
+every two minutes.
+
+85
+00:05:36,440 --> 00:05:42,170
+Twenty-four panels in a hundred and twenty seconds is one flash
+
+86
+00:05:42,050 --> 00:05:44,070
+every five seconds.
+
+87
+00:05:43,950 --> 00:05:48,030
+That pattern was the signature of Point Reyes.
+
+88
+00:05:47,910 --> 00:05:52,670
+But the weight only falls for two hours and twenty minutes.
+
+89
+00:05:52,550 --> 00:05:59,760
+So the keeper winds it, lifting a hundred-and-seventy-pound weight nine feet off the floor,
+
+90
+00:05:59,640 --> 00:06:02,070
+and then does it again.
+
+91
+00:06:01,950 --> 00:06:06,810
+On a twelve-hour winter night, that is about five times.
+
+92
+00:06:06,690 --> 00:06:12,680
+Between windings: trim the wicks, watch the flame, keep the glass dry.
+
+93
+00:06:12,560 --> 00:06:17,500
+Sleep, in short, is something that happens to other people.
+
+94
+00:06:17,380 --> 00:06:21,560
+And on some nights, the keeper did not get to stay
+
+95
+00:06:21,440 --> 00:06:23,750
+in the tower at all.
+
+96
+00:06:32,450 --> 00:06:36,240
+Then the fog came in, and fog meant sound.
+
+97
+00:06:36,120 --> 00:06:40,280
+A beam is useful only if someone can see it.
+
+98
+00:06:40,160 --> 00:06:43,980
+In thick fog, the station needed a voice.
+
+99
+00:06:43,860 --> 00:06:50,080
+At Point Reyes, that was a steam-powered fog signal, and steam meant coal.
+
+100
+00:06:49,960 --> 00:06:52,520
+The log reads like this.
+
+101
+00:06:52,400 --> 00:06:55,300
+June first: very foggy.
+
+102
+00:06:55,180 --> 00:07:00,620
+June second, two in the morning: the south siren got bunged up,
+
+103
+00:07:00,500 --> 00:07:04,420
+so the keeper changed over to the other one.
+
+104
+00:07:04,300 --> 00:07:09,240
+June fifth: they took the steam cutter off the south siren.
+
+105
+00:07:09,120 --> 00:07:11,550
+It had four cogs broke.
+
+106
+00:07:11,430 --> 00:07:13,500
+Now add the wind.
+
+107
+00:07:13,380 --> 00:07:17,960
+At Point Reyes, sixty-mile-an-hour winds are common.
+
+108
+00:07:17,840 --> 00:07:23,020
+The highest ever recorded was a hundred and thirty-three.
+
+109
+00:07:22,900 --> 00:07:28,360
+Keepers sometimes crawled between buildings on their hands and knees.
+
+110
+00:07:28,240 --> 00:07:33,340
+So picture it: darkness, fog, a jammed siren, and a man
+
+111
+00:07:33,220 --> 00:07:38,550
+on the ground carrying tools toward a machine that needs coal.
+
+112
+00:07:38,430 --> 00:07:44,050
+That picture is a reconstruction, not a log entry, but every
+
+113
+00:07:43,930 --> 00:07:46,860
+piece of it comes from the record.
+
+114
+00:07:46,740 --> 00:07:50,040
+And then there is June fourteenth.
+
+115
+00:07:49,920 --> 00:07:51,310
+No work.
+
+116
+00:07:51,190 --> 00:07:52,550
+Fog in.
+
+117
+00:07:52,430 --> 00:07:56,980
+And an assistant complaining about doing too much work.
+
+118
+00:07:56,860 --> 00:07:59,970
+Even the log has bad days.
+
+119
+00:07:59,850 --> 00:08:03,930
+The fog could hold on for many hours at a time.
+
+120
+00:08:03,810 --> 00:08:08,020
+Then, one day, it was not the weather that changed.
+
+121
+00:08:07,900 --> 00:08:09,870
+It was the ground.
+
+122
+00:08:22,570 --> 00:08:25,550
+I promised you thirteen minutes.
+
+123
+00:08:25,430 --> 00:08:27,000
+Here they are.
+
+124
+00:08:26,880 --> 00:08:33,520
+Eighteen years after that log, on April eighteenth, nineteen-oh-six, the ground
+
+125
+00:08:33,400 --> 00:08:36,120
+near Point Reyes moved.
+
+126
+00:08:36,000 --> 00:08:41,960
+The National Park Service records the greatest displacement in the area
+
+127
+00:08:41,840 --> 00:08:44,270
+at about twenty-four feet.
+
+128
+00:08:44,150 --> 00:08:47,000
+The lighthouse stayed standing.
+
+129
+00:08:46,880 --> 00:08:51,460
+The only damage was that the lens slipped off its tracks.
+
+130
+00:08:51,340 --> 00:08:54,900
+That lens weighs six thousand pounds.
+
+131
+00:08:54,780 --> 00:08:59,410
+The keepers got it back, though we do not know exactly how.
+
+132
+00:08:59,290 --> 00:09:04,150
+And according to the Park Service, the light was essentially off-line
+
+133
+00:09:04,030 --> 00:09:06,520
+for only thirteen minutes.
+
+134
+00:09:06,400 --> 00:09:11,210
+Thirteen minutes, after the ground moved twenty-four feet.
+
+135
+00:09:11,090 --> 00:09:16,480
+That was the job: not stopping everything from breaking, but making
+
+136
+00:09:16,360 --> 00:09:19,010
+sure the ships never knew.
+
+137
+00:09:27,710 --> 00:09:32,080
+And the keeper was not always the person you picture.
+
+138
+00:09:31,960 --> 00:09:37,080
+Robbins Reef, in New York Harbor, is another comparison.
+
+139
+00:09:36,960 --> 00:09:42,010
+Kate Walker kept that light for thirty-five years, and retired in
+
+140
+00:09:41,890 --> 00:09:45,370
+nineteen-nineteen at seventy-three.
+
+141
+00:09:45,250 --> 00:09:47,870
+She raised two children there.
+
+142
+00:09:47,750 --> 00:09:55,830
+In a New York Times interview she explained that the clockwork needed winding once in five hours,
+
+143
+00:09:55,710 --> 00:10:00,760
+but she wound it every three, 'so as to take no chances.'
+
+144
+00:10:00,640 --> 00:10:04,980
+In that same account she said that in nineteen years,
+
+145
+00:10:04,860 --> 00:10:09,930
+the light had never disappointed the sailors who depended on it.
+
+146
+00:10:09,810 --> 00:10:14,440
+When the fog signal broke, she rang the bell by hand,
+
+147
+00:10:14,320 --> 00:10:19,050
+until someone from the Lighthouse Depot could make the trip.
+
+148
+00:10:18,930 --> 00:10:24,470
+And she estimated that she had rescued fifty people from drowning.
+
+149
+00:10:24,350 --> 00:10:27,180
+The machinery was the job.
+
+150
+00:10:27,060 --> 00:10:29,920
+The people were the reason.
+
+151
+00:10:38,620 --> 00:10:42,960
+So, what did a lighthouse keeper actually do all day?
+
+152
+00:10:42,840 --> 00:10:49,980
+He, or she, cleaned glass, trimmed wicks, carried fuel, fixed siren after siren,
+
+153
+00:10:49,860 --> 00:10:56,580
+moved coal, wound a hundred-and-seventy-pound weight again and again, and waited
+
+154
+00:10:56,460 --> 00:10:58,660
+for something to fail.
+
+155
+00:10:58,540 --> 00:11:02,620
+Then the sun went down, and it all started over.
+
+156
+00:11:02,500 --> 00:11:07,440
+A lighthouse was not just a tower with a lamp on top.
+
+157
+00:11:07,320 --> 00:11:12,030
+It was a promise, kept by hand: one clean lens,
+
+158
+00:11:11,910 --> 00:11:16,980
+one working machine, and one flash every five seconds.
+
+159
+00:11:16,860 --> 00:11:20,000
+The next job is much stranger.
+
+160
+00:11:19,880 --> 00:11:25,970
+If you want more forgotten jobs rebuilt from real records, subscribe.
+
+161
+00:11:25,850 --> 00:11:28,990
+Follow for more forgotten jobs.
