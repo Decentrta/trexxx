@@ -33,17 +33,15 @@ const OPEX = -100;                                                              
 const ASSTX = 430;                                                                       // the second operator (assistant) x in the wireless room
 function kpos(t) {
   const { sec, shot } = shotAt(t);
-  if (sec === 0) {                                                                       // hook: figure in the cabin from the reply onward
-    if (shot === 1 || shot === 2) return { x: OPEX, y: 0, vis: 1 };
-    return { x: OPEX, y: 0, vis: 0 };
-  }
+  if (sec === 0) return { x: OPEX, y: 0, vis: 1 };                                       // hook: the pair in the wireless room throughout
   if (sec === 1) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 2) { if (shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 4) return { x: OPEX, y: 0, vis: 1 };                                       // ch3: two men at the open set (assistant added by the scene)
-  if (sec === 6) return { x: OPEX, y: 0, vis: 1 };                                       // ch5: evans alone in his cabin
-  if (sec === 7) return { x: OPEX, y: 0, vis: 1 };                                       // ch6: split-screen desks
-  if (sec === 8) { if (shot !== 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 9) { if (shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 2) { if (shot >= 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 3) { if (shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 5) { if (shot === 0) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 6) { if (shot === 0 || shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 7) { if (shot === 0 || shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 8) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 9) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
   if (sec === 10) return { x: OPEX, y: 0, vis: 0 };                                     // ending: the quiet desk, no figure
   return { x: OPEX, y: 0, vis: 0 };
 }
@@ -52,16 +50,18 @@ const GP = (() => { const dt = 1 / FPS, n = Math.ceil(DUR / dt) + 2, arr = new F
 function keeperPose(t) {
   const { sec, shot, f } = shotAt(t);
   if (sec === 0) {                                                                       // hook: writing the log, then the phones go down
-    if (shot === 1) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
+    if (shot === 0 || shot === 2) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
     return poseAt([[0, 'sit', {}]], 0);
   }
   if (sec === 1) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
   if (sec === 2) { if (shot === 1) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1); return poseAt([[0, 'sit', {}]], 0); }
+  if (sec === 3) { if (shot === 2) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1); return poseAt([[0, 'sit', {}]], 0); }
   if (sec === 4) return poseAt([[0, 'sit', { Rs: 65, Re: 10 }], [0.5, 'sit', { Rs: 50, Re: 24 }], [1, 'sit', { Rs: 65, Re: 10 }]], f * 3 % 1);
+  if (sec === 5) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1);
   if (sec === 6) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
   if (sec === 7) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
   if (sec === 8) { if (shot === 2) return poseAt([[0, 'lever', {}], [0.6, 'lever', {}], [1, 'lever', {}]], f % 1); return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1); }
-  if (sec === 9) { if (shot === 1) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1); return poseAt([[0, 'sit', {}]], 0); }
+  if (sec === 9) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
   if (sec === 10) return poseAt([[0, 'sit', {}]], 0);
   return poseAt([[0, 'sit', {}]], 0);
 }

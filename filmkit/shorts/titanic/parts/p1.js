@@ -21,11 +21,6 @@ function splitCues(text, maxW = 14) {
 }
 const CUES = NARR.map(t => splitCues(t));
 const cueFind = (sec, re) => { const i = CUES[sec].findIndex(c => re.test(c)); if (i < 0) throw new Error('cue not found in sec ' + sec + ': ' + re); return i; };
-const BR = {                                                                            // manual caption line breaks (max 2 lines)
-  ['0:' + cueFind(0, /^a wireless operator on a ship/)]: ['a wireless operator on a ship called the Californian', 'sent a friendly warning to the Titanic.'],
-  ['0:' + cueFind(0, /^Stay for one day/)]: ['Stay for one day at the Titanic\u2019s wireless desk,', 'and I\u2019ll show you what the busy man was busy with.'],
-  ['7:' + cueFind(7, /^which Evans took to mean/)]: ['which Evans took to mean \u201cKeep out; I am working Cape Race.\u201d', 'The page adds that this reading is uncertain.'],
-};
 function makeLines(i) {
   const cues = CUES[i];
   const norm = s => s.replace(/\s+/g, ' ').trim();
@@ -37,7 +32,7 @@ function makeLines(i) {
     const st = t0 + cum;
     cum += durs[k] + (k + 1 < cues.length ? ICGAP : 0);
     const en = k + 1 < cues.length ? t0 + cum - ICGAP + 0.24 : t0 + cum + 0.4;
-    out.push({ t: st, max: Math.max(1.2, en - st), txt: cues[k], br: BR[i + ':' + k] || null, hot: /forgotten jobs|subscribe/i.test(cues[k]) ? 1 : 0 });
+    out.push({ t: st, max: Math.max(1.2, en - st), txt: cues[k], hot: /forgotten jobs|subscribe/i.test(cues[k]) ? 1 : 0 });
   }
   return out;
 }
@@ -48,10 +43,10 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                    // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = cueT(0, cueFind(0, /^Stay for one day/), 0), TT1 = AS(1) - 0.35;           // title card, holds over the hook tail
+const TT0 = cueT(0, cueFind(0, /^They handled ordinary messages/), 0), TT1 = AS(1) - 0.35; // title card, holds over the hook tail
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 2, 7, 8], [0, 2, 3], [0, 6, 9], [0, 1, 4, 7], [0, 4], [0, 2, 4, 6, 8], [0, 8, 10], [0, 13], [0, 11, 12], [0, 1, 2], [0, 4, 6, 7]];
+const SHOT_CUES = [[0, 3, 4], [0, 2, 5], [0, 3, 5, 7], [0, 3, 4], [0, 4], [0, 3, 5], [0, 3, 5], [0, 4, 7], [0, 2, 4], [0, 3, 4], [0, 5, 10, 12]];
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec], tot = VDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -73,27 +68,24 @@ function camAt(t) {
   const wide = C(1.0, 960, -540);                                                       // diagrams, exteriors, the quiet desk
   const cab = C(1.0, 452, -300);                                                        // one operator at a cabin desk (feet clear of the captions)
   const room = C(1.0, 430, -300);                                                       // the wireless room, both operators in frame
-  if (sec === 0) {                                                                      // hook: the Californian's office, then the wireless room under the title
-    if (shot === 0) return cab;
-    if (shot === 1 || shot === 2) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(452, 430, u), lerp(-300, -296, u)); }
-    if (shot === 3) return room;
-    return wide;
+  if (sec === 0) {                                                                      // hook: close on Bride writing, then the room as the message tries to get through
+    if (shot === 0) return C(1.0, 660, -300);
+    return room;
   }
-  if (sec === 1) {                                                                      // map: room, outside aerial, questions
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(430, 410, u), -300); }
-    if (shot === 2) return room;
-    return wide;
+  if (sec === 1) return wide;                                                           // operating room + silent room (screen-space)
+  if (sec === 2) return shot === 0 ? wide : room;                                       // rota bars, then the desk, the room, the handover
+  if (sec === 3) return shot === 2 ? C(1.0, 880, -300) : wide;                          // rack + counter (screen-space), then the ledger
+  if (sec === 4) return wide;                                                           // bridge handoff + cape race (screen-space)
+  if (sec === 5) return shot === 0 ? C(1.0, 880, -300) : wide;                          // the ledger, then the route diagram
+  if (sec === 6) return shot === 1 ? room : wide;                                       // evans day bar, the Titanic pair, the calif deck
+  if (sec === 7) return shot === 1 ? cab : wide;                                        // split desks, evans cabin, two ships
+  if (sec === 8) return shot === 1 ? wide : cab;                                        // cottam cabin + carpathia
+  if (sec === 9) {                                                                      // the pair at work, carpathia, the room held close
+    if (shot === 2) return C(1.0, 300, -300);
+    return shot === 0 ? room : wide;
   }
-  if (sec === 2) return shot === 1 ? room : shot === 2 ? C(1.0, 880, -300) : wide;      // ch1: rota bars, midnight handover in the room, then the ledger
-  if (sec === 3) return wide;                                                           // ch2: rack + cape race map (screen-space)
-  if (sec === 4) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(340, 316, u), lerp(-300, -294, u)); }  // ch3: the set with its cover off
-  if (sec === 5) return wide;                                                           // ch4: warning icons + bridge (screen-space)
-  if (sec === 6) return shot === 0 ? cab : wide;                                        // ch5: evans cabin + day bars
-  if (sec === 7) return wide;                                                           // ch6: split-screen desks + outside (screen-space)
-  if (sec === 8) return shot === 1 ? wide : cab;                                        // ch7: cottam cabin + carpathia
-  if (sec === 9) return shot === 1 ? cab : wide;                                        // ch8: act page + full-circle clock
-  if (sec === 10) {                                                                     // ending: the quiet desk
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
+  if (sec === 10) {                                                                     // ending: the quiet desk, the act, quiet water
+    if (shot === 0 || shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
     return wide;
   }
   return wide;

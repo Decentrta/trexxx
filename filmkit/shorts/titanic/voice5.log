@@ -1,0 +1,23 @@
+s1c1/7 3.60s  s1c2/7 6.40s  s1c3/7 2.46s  s1c4/7 8.31s  s1c5/7 8.15s  s1c6/7 5.02s  s1c7/7 6.30s  
+sec 1: 7 cues, 40.2s speech
+s2c1/8 5.43s  s2c2/8 6.56s  s2c3/8 4.31s  s2c4/8 3.89s  s2c5/8 5.62s  s2c6/8 2.74s  s2c7/8 1.25s  s2c8/8 11.44s  
+sec 2: 8 cues, 41.2s speech
+s3c1/9 5.17s  s3c2/9 2.53s  s3c3/9 4.91s  s3c4/9 1.36s  s3c5/9 7.16s  s3c6/9 5.07s  s3c7/9 6.43s  s3c8/9 1.99s  s3c9/9 6.27s  
+sec 3: 9 cues, 40.9s speech
+s4c1/6 3.58s  s4c2/6 7.86s  s4c3/6 3.37s  s4c4/6 11.52s  s4c5/6 5.25s  s4c6/6 4.18s  
+sec 4: 6 cues, 35.8s speech
+s5c1/7 2.82s  s5c2/7 4.47s  s5c3/7 7.65s  s5c4/7 7.60s  s5c5/7 4.68s  s5c6/7 3.47s  s5c7/7 5.09s  
+sec 5: 7 cues, 35.8s speech
+s6c1/7 7.68s  s6c2/7 4.68s  s6c3/7 5.17s  s6c4/7 4.68s  s6c5/7 4.34s  s6c6/7 3.47s  s6c7/7 7.44s  
+sec 6: 7 cues, 37.5s speech
+s7c1/7 5.80s  s7c2/7 4.10s  s7c3/7 3.76s  s7c4/7 4.18s  s7c5/7 4.15s  s7c6/7 6.22s  s7c7/7 6.24s  
+sec 7: 7 cues, 34.5s speech
+s8c1/8 1.59s  s8c2/8 5.59s  s8c3/8 6.37s  s8c4/8 6.77s  s8c5/8 4.75s  s8c6/8 2.04s  s8c7/8 4.81s  s8c8/8 6.53s  
+sec 8: 8 cues, 38.5s speech
+s9c1/7 5.69s  s9c2/7 8.67s  s9c3/7 2.87s  s9c4/7 4.02s  s9c5/7 3.79s  s9c6/7 6.35s  s9c7/7 4.75s  
+sec 9: 7 cues, 36.2s speech
+s10c1/7 4.81s  s10c2/7 6.58s  s10c3/7 7.47s  s10c4/7 3.60s  s10c5/7 4.02s  s10c6/7 2.93s  s10c7/7 5.43s  
+sec 10: 7 cues, 34.8s speech
+s11c1/15 5.25s  s11c2/15 1.44s  s11c3/15 2.93s  s11c4/15 1.65s  s11c5/15 3.13s  s11c6/15 4.10s  s11c7/15 5.62s  s11c8/15 6.14s  s11c9/15 5.64s  s11c10/15 6.03s  s11c11/15 5.36s  s11c12/15 4.34s  s11c13/15 1.65s  s11c14/15 4.70s  s11c15/15 4.05s  
+sec 11: 15 cues, 62.0s speech
+total speech: 437.3 s -> vcdur.json

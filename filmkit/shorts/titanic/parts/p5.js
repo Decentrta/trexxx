@@ -31,19 +31,19 @@ function synth() {
   for (const [s, c, o] of MORSE_EV) morse(cueT(s, c, o));
   const clunk = (t0, amp, f) => { burst(t0, 0.4, (u) => amp * (Math.sin(TAU * f * u) * Math.exp(-u * 16) + 0.5 * Math.sin(TAU * f * 2.7 * u) * Math.exp(-u * 24) + 0.25 * Math.sin(TAU * f * 4.1 * u) * Math.exp(-u * 34))); burst(t0, 0.02, (u) => amp * 0.8 * (rnd() * 2 - 1) * Math.exp(-u * 150)); };
   clunk(cueT(0, 0, 0) + 0.5, 0.10, 120);
-  clunk(cueT(2, 10, 0) + 0.4, 0.07, 150);
-  clunk(cueT(4, 1, 0) + 0.3, 0.11, 130); clunk(cueT(4, 1, 0) + 1.0, 0.08, 105); clunk(cueT(4, 1, 0) + 2.1, 0.09, 150);
-  clunk(cueT(6, 3, 0) + 0.6, 0.09, 95);
-  clunk(cueT(9, 1, 0) + 0.4, 0.09, 110);
+  clunk(cueT(3, 4, 0) + 0.4, 0.07, 150);
+  clunk(cueT(4, 2, 0) + 0.3, 0.11, 130); clunk(cueT(4, 2, 0) + 1.0, 0.08, 105); clunk(cueT(4, 2, 0) + 2.1, 0.09, 150);
+  clunk(cueT(6, 1, 0) + 0.6, 0.09, 95);
+  clunk(cueT(9, 5, 0) + 0.4, 0.09, 110);
   const ping = (t0) => burst(t0, 1.4, (u) => 0.05 * Math.sin(TAU * 820 * u) * Math.exp(-u * 3.2) * Math.sin(Math.PI * Math.min(1, u / 0.02)));
-  ping(cueT(5, 2, 0) + 0.6);
-  ping(cueT(8, 11, 0) + 0.5);
+  ping(cueT(5, 0, 0) + 0.6);
+  ping(cueT(8, 3, 0) + 0.5);
   const page = (t0, d) => { for (let u = 0; u < d; u += 0.11) { const tt = t0 + u; burst(tt, 0.06, (v) => { let lp = 0; const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.5; return 0.045 * lp * Math.sin(Math.PI * Math.min(1, v / 0.06)); }); } };
-  for (const [s, c] of [[3, 1], [3, 5], [5, 6], [6, 8], [9, 1]]) page(cueT(s, c, 0) + 0.2, Math.min(2.6, LINES[G(s, c)].max - 0.4));
+  for (const [s, c] of [[3, 0], [3, 3], [4, 2], [5, 3], [8, 2]]) page(cueT(s, c, 0) + 0.2, Math.min(2.6, LINES[G(s, c)].max - 0.4));
   const whoosh = (t0, d, amp) => { let lp = 0; burst(t0, d, (u) => { const n2 = rnd() * 2 - 1; lp += (n2 - lp) * (0.05 + 0.2 * Math.sin(Math.PI * Math.min(1, u / d))); return amp * lp * Math.sin(Math.PI * Math.min(1, u / d)) * 1.8; }); };
   whoosh(cueT(1, 2, 0), 2.4, 0.3);
-  whoosh(cueT(7, 13, 0), 2.2, 0.26);
-  whoosh(cueT(8, 11, 0), 2.4, 0.28);
+  whoosh(cueT(7, 7, 0), 2.2, 0.26);
+  whoosh(cueT(8, 3, 0), 2.4, 0.28);
   burst(0.15, 2.2, (u) => 0.045 * Math.sin(TAU * 52 * u) * Math.sin(Math.PI * Math.min(1, u / 2.2)));
   { const te = AS(10) + (AE(10) - AS(10)) * 0.86; burst(te, 8, (u) => { const env = Math.min(1, u / 3) * (1 - Math.max(0, u - 6.5) / 1.5); return env * (0.03 * Math.sin(TAU * 164.8 * u) + 0.024 * Math.sin(TAU * 220 * u + 1) + 0.02 * Math.sin(TAU * 329.6 * u + 2)); }); }
   for (const Ln of LINES) { const i0 = Math.floor(Ln.t * SR), i1 = Math.floor((Ln.t + Ln.max) * SR); for (let i = i0; i < i1 && i < N; i++) { const k = Math.min(1, (i - i0) / (0.15 * SR), (i1 - i) / (0.25 * SR)); a[i] *= 1 - 0.3 * clamp(k, 0, 1); } }

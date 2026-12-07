@@ -1,407 +1,351 @@
 1
-00:00:01,000 --> 00:00:05,968
-On the evening of the fourteenth of April, nineteen twelve,
+00:00:01,000 --> 00:00:04,845
+Late on April 14, 1912,
 
 2
-00:00:05,808 --> 00:00:13,807
-a wireless operator on a ship called the Californian sent a friendly warning to the Titanic.
+00:00:04,685 --> 00:00:11,325
+Harold Bride was writing up the accounts at the Titanic’s wireless table.
 
 3
-00:00:13,647 --> 00:00:18,223
-"Say, old man, we are stopped and surrounded by ice."
+00:00:11,165 --> 00:00:13,860
+His headphones were still on.
 
 4
-00:00:18,063 --> 00:00:20,602
-The answer came straight back.
+00:00:13,700 --> 00:00:22,247
+A message from the Californian was trying to get through—but Bride was busy with another part of the job.
 
 5
-00:00:20,442 --> 00:00:25,096
-"Shut up, shut up, I am busy; I am working Cape Race."
+00:00:22,087 --> 00:00:30,478
+This is the detail that makes the wireless room feel less like a movie set and more like a workplace.
 
 6
-00:00:24,936 --> 00:00:30,061
-The Californian's operator was the only one on his ship.
+00:00:30,318 --> 00:00:35,573
+The operators did not spend every hour sending warnings.
 
 7
-00:00:29,901 --> 00:00:33,720
-He had been on duty since seven that morning.
+00:00:35,413 --> 00:00:42,109
+They handled ordinary messages, kept records, and listened for the next call.
 
 8
-00:00:33,560 --> 00:00:37,849
-He put down his headphones, and turned in for the night.
+00:00:46,709 --> 00:00:52,382
+The wireless operation was more than one man beside one key.
 
 9
-00:00:37,689 --> 00:00:42,109
-Stay for one day at the Titanic's wireless desk,
+00:00:52,222 --> 00:00:59,019
+Bride described an operating room where messages were received and recorded,
 
 10
-00:00:41,949 --> 00:00:46,424
-and I'll show you what the busy man was busy with.
+00:00:58,859 --> 00:01:03,409
+and a separate room containing the transmitting gear.
 
 11
-00:00:51,024 --> 00:00:56,331
-The Titanic had two wireless operators, both young men.
+00:01:03,249 --> 00:01:07,381
+The equipment could send signals across the sea,
 
 12
-00:00:56,171 --> 00:01:01,584
-Jack Phillips was the chief, and Harold Bride was his assistant.
+00:01:07,221 --> 00:01:13,078
+but people still had to listen, write, sort, and pass information along.
 
 13
-00:01:01,424 --> 00:01:06,967
-Their room held a transmitter, and an aerial strung between the masts.
+00:01:12,918 --> 00:01:15,900
+The room was close to the bridge.
 
 14
-00:01:06,807 --> 00:01:09,685
-So here are three questions.
+00:01:15,740 --> 00:01:17,234
+That mattered:
 
 15
-00:01:09,525 --> 00:01:12,168
-What was the wireless room for?
+00:01:17,074 --> 00:01:28,916
+a message for the captain or navigating staff could leave the wireless desk as a paper slip and become someone else’s responsibility.
 
 16
-00:01:12,008 --> 00:01:15,827
-Why did a friendly warning sound like noise?
+00:01:33,516 --> 00:01:38,928
+Jack Phillips was the chief operator; Bride was his assistant.
 
 17
-00:01:15,667 --> 00:01:18,362
-And what changed afterwards?
+00:01:38,768 --> 00:01:41,542
+At night, they divided the watch:
 
 18
-00:01:18,202 --> 00:01:20,875
-Let's start with the rota.
+00:01:41,382 --> 00:01:46,533
+Phillips from eight until two, Bride from two until eight.
 
 19
-00:01:25,475 --> 00:01:28,014
-Your day is a rota.
+00:01:46,373 --> 00:01:47,971
+During the day,
 
 20
-00:01:27,854 --> 00:01:30,288
-Two men shared one desk.
+00:01:47,811 --> 00:01:55,209
+they relieved each other as it suited them—but Bride said one of them was always on watch.
 
 21
-00:01:30,128 --> 00:01:37,996
-Bride told the British inquiry that Phillips kept the watch from eight at night until two in the morning,
+00:01:55,049 --> 00:02:00,357
+That meant the job had a rhythm: one man listening and sending,
 
 22
-00:01:37,836 --> 00:01:41,393
-and that he kept it from two until eight.
+00:02:00,197 --> 00:02:06,863
+the other resting or taking care of the work that accumulated around the wireless.
 
 23
-00:01:41,233 --> 00:01:46,933
-In the daytime, they relieved each other to suit each other's convenience.
+00:02:06,703 --> 00:02:08,928
+On this particular night,
 
 24
-00:01:46,773 --> 00:01:49,625
-But a constant watch was kept.
+00:02:08,768 --> 00:02:15,438
+Bride came on earlier than usual to give Phillips a rest after a busy night.
 
 25
-00:01:49,465 --> 00:01:53,598
-The handover did not always run on time.
+00:02:20,038 --> 00:02:23,856
+A lot of the traffic was for passengers.
 
 26
-00:01:53,438 --> 00:01:59,163
-Bride told the British inquiry he took over from Phillips at midnight,
+00:02:23,696 --> 00:02:31,799
+These personal telegrams—known as Marconigrams—shared the wireless with the ship’s own business.
 
 27
-00:01:59,003 --> 00:02:05,434
-two hours before his normal watch, because Phillips had had a busy night before.
+00:02:31,639 --> 00:02:35,249
+The operators had to handle both.
 
 28
-00:02:05,274 --> 00:02:08,597
-And the desk was not only for listening.
+00:02:35,089 --> 00:02:46,849
+Bride also told the inquiry that messages for Captain Smith came through “all the time,” though they did not necessarily concern navigation.
 
 29
-00:02:08,437 --> 00:02:13,774
-Asked what else he did, Bride said: "I was writing up the accounts."
+00:02:46,689 --> 00:02:52,180
+He described the practical work plainly: writing up the accounts.
 
 30
-00:02:18,374 --> 00:02:23,499
-Most of what went through the room had nothing to do with the ship.
+00:02:52,020 --> 00:02:56,599
+The desk was an office, not just a listening post.
 
 31
-00:02:23,339 --> 00:02:28,490
-Passengers sent personal messages, called Marconigrams.
+00:03:01,199 --> 00:03:04,260
+When a message was for the captain,
 
 32
-00:02:28,330 --> 00:02:31,391
-Accounts say the traffic was heavy.
+00:03:04,100 --> 00:03:08,807
+the operators’ work did not end when they decoded it.
 
 33
-00:02:31,231 --> 00:02:37,009
-Messages for Captain Smith came through, Bride said, "all the time."
+00:03:08,647 --> 00:03:16,541
+Bride said the message would be put on paper and delivered—sometimes by the operator himself.
 
 34
-00:02:36,849 --> 00:02:41,817
-Messages for the shore went to a station called Cape Race.
+00:03:16,381 --> 00:03:24,223
+He described being close enough to take it directly to the captain or a responsible officer.
 
 35
-00:02:41,657 --> 00:02:49,055
-When counsel asked whether Phillips had built up a considerable accumulation of messages,
+00:03:24,063 --> 00:03:28,979
+That handoff is easy to miss in a story about radio.
 
 36
-00:02:48,895 --> 00:02:51,407
-Bride answered: "Yes."
+00:03:28,819 --> 00:03:32,533
+The signal crossed the distance between ships;
 
 37
-00:02:51,247 --> 00:02:55,043
-That pile of messages was the job.
+00:03:32,373 --> 00:03:37,867
+the written message still had to cross the distance between rooms.
 
 38
-00:02:59,643 --> 00:03:02,208
-The pile may have had a cause.
+00:03:42,467 --> 00:03:50,387
+Bride later recalled an ice report from the Californian on the afternoon of April 14.
 
 39
-00:03:02,048 --> 00:03:07,826
-According to a letter Bride wrote, the set had broken down the day before,
+00:03:50,227 --> 00:03:55,143
+His account was not that he immediately stopped everything:
 
 40
-00:03:07,666 --> 00:03:12,033
-and the two men spent nearly six hours repairing it.
+00:03:54,983 --> 00:04:00,395
+he was writing accounts when the Californian first tried to reach him.
 
 41
-00:03:11,873 --> 00:03:15,849
-He put the fault down to burnt transformer leads.
+00:04:00,235 --> 00:04:05,151
+He later copied the report while it was being sent to another ship,
 
 42
-00:03:15,689 --> 00:03:22,254
-The sources I read do not say how much of the backlog that repair explains.
+00:04:04,991 --> 00:04:09,567
+acknowledged it, and took it to an officer on the bridge.
 
 43
-00:03:26,854 --> 00:03:30,385
-Warnings about ice came in all day,
+00:04:09,407 --> 00:04:13,122
+That is one warning, with a specific route.
 
 44
-00:03:30,225 --> 00:03:37,466
-from ships named La Touraine, Caronia, Noordam, Amerika, Baltic and Californian.
+00:04:12,962 --> 00:04:20,807
+The record does not let us assume that every ice report reached the bridge in the same way.
 
 45
-00:03:37,306 --> 00:03:41,569
-Bride said he took one of them, from the Californian,
+00:04:25,407 --> 00:04:31,446
+The Californian’s wireless room had one operator: Cyril Evans.
 
 46
-00:03:41,409 --> 00:03:46,821
-to an officer on the bridge about two minutes after it arrived.
+00:04:31,286 --> 00:04:35,627
+In testimony, he described a long day of work,
 
 47
-00:03:46,661 --> 00:03:51,682
-It was, he said, the only ice message that he handled.
+00:04:35,467 --> 00:04:39,469
+with breaks, followed by another evening watch.
 
 48
-00:03:51,522 --> 00:03:54,740
-Phillips probably received the rest.
+00:04:39,309 --> 00:04:43,728
+The Titanic had two men sharing its night watch;
 
 49
-00:03:54,580 --> 00:03:57,928
-Whether every warning reached the bridge,
+00:04:43,568 --> 00:04:47,962
+Evans had no second operator to take over.
 
 50
-00:03:57,768 --> 00:04:03,703
-including one from a ship called the Mesaba, is not clear from the record.
+00:04:47,802 --> 00:04:54,259
+The point is not that one arrangement was automatically right or wrong.
 
 51
-00:04:03,543 --> 00:04:06,970
-A warning was an ordinary message.
+00:04:54,099 --> 00:05:00,742
+It is that a wireless station depended on a person being there to hear a signal.
 
 52
-00:04:06,810 --> 00:04:09,195
-It went on the pile.
+00:05:06,342 --> 00:05:08,176
+Later that night,
 
 53
-00:04:13,795 --> 00:04:19,469
-The Californian had one wireless operator, and no assistant.
+00:05:08,016 --> 00:05:13,846
+Evans tried to reach the Titanic while Phillips was working Cape Race.
 
 54
-00:04:19,309 --> 00:04:22,344
-His name was Cyril Evans,
+00:05:13,686 --> 00:05:20,300
+The two inquiries preserve differing accounts of the exact words exchanged,
 
 55
-00:04:22,184 --> 00:04:26,969
-and he described his own day to the American inquiry.
+00:05:20,140 --> 00:05:27,145
+so this is not a moment to stage as a perfectly certain, dramatic quotation.
 
 56
-00:04:26,809 --> 00:04:32,195
-He was on duty from seven in the morning until half past eight.
+00:05:26,985 --> 00:05:31,980
+What Evans did say was that he heard the Titanic working,
 
 57
-00:04:32,035 --> 00:04:36,089
-On watch from nine until half past twelve.
+00:05:31,820 --> 00:05:34,097
+put down his headphones,
 
 58
-00:04:35,929 --> 00:04:38,598
-From one until three.
+00:05:33,937 --> 00:05:38,984
+and turned in at about half past eleven by ship’s time.
 
 59
-00:04:38,438 --> 00:04:41,839
-From three until half past five.
+00:05:38,824 --> 00:05:45,754
+He also testified that he did not receive the Titanic’s later distress call.
 
 60
-00:04:41,679 --> 00:04:46,282
-And from six o'clock, until twenty past eleven.
+00:05:51,354 --> 00:05:57,289
+On the Carpathia, Harold Cottam was also preparing to turn in.
 
 61
-00:04:46,122 --> 00:04:50,176
-Added up, that is nearly fifteen hours on watch.
+00:05:57,129 --> 00:06:06,042
+He told the British inquiry that he had been about to leave the instrument when he received the Titanic’s call for help.
 
 62
-00:04:50,016 --> 00:04:56,682
-At night, the Titanic's two operators split the clock between them, six hours each.
+00:06:05,882 --> 00:06:08,995
+He took the message to the captain,
 
 63
-00:04:56,522 --> 00:04:59,978
-Evans had nobody to hand it to.
+00:06:08,835 --> 00:06:13,098
+and the Carpathia turned toward the position given.
 
 64
-00:05:05,578 --> 00:05:12,819
-Then Evans called the Titanic again, because his ship had stopped, surrounded by ice.
+00:06:12,938 --> 00:06:16,966
+Now the wireless was doing a different job.
 
 65
-00:05:12,659 --> 00:05:16,478
-The record does not agree on the reply.
+00:06:16,806 --> 00:06:23,393
+The words were no longer passenger telegrams or routine ship-to-ship traffic.
 
 66
-00:05:16,318 --> 00:05:20,371
-At the American inquiry, Evans gave it as:
+00:06:23,233 --> 00:06:28,388
+They were a request for assistance, and another ship had heard them.
 
 67
-00:05:20,211 --> 00:05:23,168
-"Shut up, shut up, I am busy."
+00:06:33,988 --> 00:06:39,034
+The Titanic’s operators kept sending calls for help.
 
 68
-00:05:23,008 --> 00:05:27,506
-At the British inquiry, he said it was: "Keep out."
+00:06:38,874 --> 00:06:45,697
+Bride’s later accounts describe the two men working together: Phillips at the key,
 
 69
-00:05:27,346 --> 00:05:33,020
-Wikipedia says Phillips sent only three letters, D, D, D,
+00:06:45,537 --> 00:06:53,248
+Bride helping with messages and carrying information between the wireless room and the captain.
 
 70
-00:05:32,860 --> 00:05:37,828
-which Evans took to mean "Keep out; I am working Cape Race."
+00:06:53,088 --> 00:06:56,933
+The Carpathia answered and headed for them.
 
 71
-00:05:37,668 --> 00:05:42,061
-The page adds that this reading is uncertain.
+00:06:56,773 --> 00:07:01,036
+The wireless room had not become a different place.
 
 72
-00:05:41,901 --> 00:05:44,518
-Either way, Evans stopped.
+00:07:00,876 --> 00:07:04,042
+The same equipment, the same key,
 
 73
-00:05:44,358 --> 00:05:50,502
-He heard the Titanic working Cape Race, but did not take down the messages.
+00:07:03,882 --> 00:07:09,715
+and the same operators’ skills were now being used for a different purpose.
 
 74
-00:05:50,342 --> 00:05:53,978
-At about half past eleven, ship's time,
+00:07:14,315 --> 00:07:19,806
+So what did a Titanic wireless operator actually do all day?
 
 75
-00:05:53,818 --> 00:05:57,193
-he put the phones down and turned in.
+00:07:19,646 --> 00:07:21,322
+He kept watch.
 
 76
-00:05:57,033 --> 00:06:01,792
-Turning in at that hour was, in his words, "As a Rule."
+00:07:21,162 --> 00:07:24,328
+He sent and received messages.
 
 77
-00:06:01,632 --> 00:06:07,439
-He told the American inquiry that he never received the call for help.
+00:07:24,168 --> 00:07:26,054
+He wrote accounts.
 
 78
-00:06:13,039 --> 00:06:19,679
-Another ship, the Carpathia, had a Marconi operator named Harold Cottam.
+00:07:25,894 --> 00:07:29,269
+He passed information to the bridge.
 
 79
-00:06:19,519 --> 00:06:25,950
-He told the American Senate that he worked for the Marconi company all the time.
+00:07:29,109 --> 00:07:33,450
+He worked alongside another operator—and,
 
 80
-00:06:25,790 --> 00:06:31,150
-He said he was expected to be on duty the whole of the day,
+00:07:33,290 --> 00:07:39,146
+when the ordinary traffic became a call for help, he kept transmitting.
 
 81
-00:06:30,990 --> 00:06:32,719
-but not at night.
+00:07:38,986 --> 00:07:45,365
+The wireless desk was a telegram office connected to the wider world.
 
 82
-00:06:32,559 --> 00:06:37,658
-At night, he would stay up only for commercial or official work.
+00:07:45,205 --> 00:07:51,087
+Its most urgent work depended on everything around it: the equipment,
 
 83
-00:06:37,498 --> 00:06:41,056
-He usually retired about midnight.
+00:07:50,927 --> 00:07:57,202
+the messages, the people carrying them, and someone listening at the other end.
 
 84
-00:06:40,896 --> 00:06:49,181
-And he said that nothing in the Marconi system would detect a signal if the operator was not there.
+00:07:57,042 --> 00:08:02,637
+In the months that followed, new rules addressed radio licensing,
 
 85
-00:06:49,021 --> 00:06:52,370
-That night, his station was still open.
+00:08:02,477 --> 00:08:07,053
+interference, and the priority of distress calls.
 
 86
-00:06:52,210 --> 00:06:57,230
-Shortly after midnight, Captain Smith ordered a call for help.
+00:08:06,893 --> 00:08:08,779
+But on this night,
 
 87
-00:06:57,070 --> 00:07:01,411
-Phillips sent CQD, the old Marconi call.
+00:08:08,619 --> 00:08:13,561
+the system still came down to a person at a receiver,
 
 88
-00:07:01,251 --> 00:07:04,496
-Bride suggested the new one, SOS.
-
-89
-00:07:04,336 --> 00:07:09,016
-Phillips reached the Carpathia, and she headed for the scene.
-
-90
-00:07:08,856 --> 00:07:13,302
-The calls went on until the power was almost gone,
-
-91
-00:07:13,142 --> 00:07:16,546
-shortly after two in the morning.
-
-92
-00:07:22,146 --> 00:07:26,958
-The missed calls became part of the evidence for a new law.
-
-93
-00:07:26,798 --> 00:07:37,696
-Wikipedia says the American Radio Act of 1912 required ships to keep their distress frequency manned around the clock.
-
-94
-00:07:37,536 --> 00:07:41,018
-After that, somebody had to be listening.
-
-95
-00:07:45,618 --> 00:07:51,161
-So, what did a Titanic wireless operator actually do all day?
-
-96
-00:07:51,001 --> 00:07:52,991
-He worked a rota.
-
-97
-00:07:52,831 --> 00:07:57,590
-He sent other people's messages, wrote up the accounts,
-
-98
-00:07:57,430 --> 00:08:02,738
-repaired a broken set, and passed ice warnings to the bridge.
-
-99
-00:08:02,578 --> 00:08:07,520
-For most of that day, the work was messages and repairs.
-
-100
-00:08:07,360 --> 00:08:14,444
-The Titanic's wireless desk was a telegram office with a lifeline attached.
-
-101
-00:08:14,284 --> 00:08:17,424
-On one night, the two jobs met.
-
-102
-00:08:17,264 --> 00:08:23,515
-If you want more forgotten jobs rebuilt from real records, subscribe.
+00:08:13,401 --> 00:08:17,850
+hearing a signal and deciding what to do next.

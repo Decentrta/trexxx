@@ -1,40 +1,7 @@
 // @@CARDS@@
-const CARDS = [
-  { sec: 0, cue: 2, span: 1, kind: 'quote', txt: '\u201cSay, old man, we are stopped and surrounded by ice.\u201d', src: 'CALIFORNIAN TO TITANIC \u00b7 US INQUIRY' },
-  { sec: 0, cue: 4, span: 1, kind: 'quote', txt: '\u201cShut up, shut up, I am busy; I am working Cape Race.\u201d', src: 'TITANIC TO CALIFORNIAN \u00b7 US INQUIRY' },
-  { sec: 0, cue: 5, span: 2, kind: 'small', txt: 'ONE OPERATOR \u00b7 ON DUTY SINCE 7 AM' },
-  { sec: 1, cue: 0, span: 2, kind: 'small', txt: 'TWO OPERATORS \u00b7 JACK PHILLIPS, CHIEF \u00b7 HAROLD BRIDE, ASSISTANT' },
-  { sec: 1, cue: 3, span: 3, kind: 'q', txt: '1 \u00b7 WHAT WAS THE WIRELESS ROOM FOR? | 2 \u00b7 WHY DID A FRIENDLY WARNING SOUND LIKE NOISE? | 3 \u00b7 WHAT CHANGED AFTERWARDS?' },
-  { sec: 2, cue: 2, span: 3, kind: 'small', txt: 'PHILLIPS 8 PM TO 2 AM \u00b7 BRIDE 2 AM TO 8 AM' },
-  { sec: 2, cue: 10, span: 1, kind: 'quote', txt: '\u201cI was writing up the accounts.\u201d', src: 'HAROLD BRIDE \u00b7 BRITISH INQUIRY' },
-  { sec: 3, cue: 1, span: 2, kind: 'small', txt: 'MARCONIGRAMS \u00b7 PASSENGERS\u2019 PERSONAL MESSAGES' },
-  { sec: 3, cue: 3, span: 2, kind: 'small', txt: 'MESSAGES FOR THE CAPTAIN CAME \u201cALL THE TIME\u201d' },
-  { sec: 3, cue: 4, span: 2, kind: 'small', txt: 'CAPE RACE \u00b7 A STATION ASHORE' },
-  { sec: 4, cue: 1, span: 2, kind: 'small', txt: 'NEARLY SIX HOURS TO REPAIR THE SET \u00b7 BRIDE\u2019S LETTER' },
-  { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
-  { sec: 5, cue: 2, span: 2, kind: 'small', txt: 'THE CALIFORNIAN\u2019S WARNING TO THE BRIDGE \u00b7 ABOUT TWO MINUTES' },
-  { sec: 5, cue: 6, span: 2, kind: 'small', txt: 'MESABA WARNING \u00b7 REACHED THE BRIDGE? NOT CLEAR' },
-  { sec: 6, cue: 0, span: 2, kind: 'small', txt: 'ONE OPERATOR \u00b7 NO ASSISTANT' },
-  { sec: 6, cue: 3, span: 5, kind: 'small', txt: 'ON WATCH \u00b7 7:00 TO 8:30 \u00b7 9:00 TO 12:30 \u00b7 1:00 TO 3:00 \u00b7 3:00 TO 5:30 \u00b7 6:00 TO 11:20' },
-  { sec: 6, cue: 8, span: 1, kind: 'small', txt: 'NEARLY 15 HOURS ON WATCH \u00b7 ADDED UP FROM EVANS\u2019S OWN TIMES' },
-  { sec: 6, cue: 9, span: 1, kind: 'small', txt: 'AT NIGHT \u00b7 TITANIC\u2019S PAIR \u00b7 6 HOURS EACH' },
-  { sec: 7, cue: 2, span: 2, kind: 'quote', txt: '\u201cShut up, shut up, I am busy.\u201d', src: 'US INQUIRY' },
-  { sec: 7, cue: 4, span: 1, kind: 'quote', txt: '\u201cKeep out.\u201d', src: 'BRITISH INQUIRY' },
-  { sec: 7, cue: 5, span: 3, kind: 'quote', txt: '\u201cDDD\u201d \u2014 read as \u201cKeep out; I am working Cape Race\u201d', src: 'WIKIPEDIA\u2019S ACCOUNT \u00b7 UNCERTAIN' },
-  { sec: 7, cue: 10, span: 2, kind: 'small', txt: 'ABOUT 11:30 PM \u00b7 SHIP\u2019S TIME \u00b7 PHONES DOWN' },
-  { sec: 7, cue: 12, span: 1, kind: 'quote', txt: '\u201cAs a Rule. It all depends where we are.\u201d', src: 'CYRIL EVANS \u00b7 BRITISH INQUIRY' },
-  { sec: 7, cue: 13, span: 1, kind: 'small', txt: 'HE NEVER RECEIVED THE CALL FOR HELP \u00b7 EVANS, US INQUIRY' },
-  { sec: 8, cue: 0, span: 1, kind: 'small', txt: 'CARPATHIA \u00b7 HAROLD COTTAM \u00b7 MARCONI OPERATOR' },
-  { sec: 8, cue: 2, span: 2, kind: 'quote', txt: '\u201cThe whole of the day, daytime, but not at nights.\u201d', src: 'COTTAM \u00b7 US INQUIRY' },
-  { sec: 8, cue: 6, span: 1, kind: 'quote', txt: '\u201cThere is nothing in the Marconi system that would detect the signals if the operator is not present.\u201d', src: 'COTTAM \u00b7 US INQUIRY' },
-  { sec: 8, cue: 9, span: 1, kind: 'num', main: () => 'CQD', sub: 'MARCONI OPERATORS, 1904', col: ORG },
-  { sec: 8, cue: 10, span: 1, kind: 'num', main: () => 'SOS', sub: 'RATIFIED 1908', col: '#ffffff' },
-  { sec: 8, cue: 12, span: 2, kind: 'small', txt: 'ABOUT 2 AM \u00b7 POWER ALMOST GONE' },
-  { sec: 9, cue: 1, span: 1, kind: 'num', main: () => 'RADIO ACT OF 1912', sub: 'SHIPS TO MAN DISTRESS FREQUENCIES AROUND THE CLOCK', col: ORG },
-  { sec: 10, cue: 0, span: 1, kind: 'q', txt: 'WHAT DID A TITANIC WIRELESS OPERATOR ACTUALLY DO ALL DAY?' },
-];
+const CARDS = [];                                                                     // the new script has no Cards table - no cards
 // @@CLOCK@@
-const CLOCK_LBL = ['', 'THE WIRELESS ROOM', 'THE ROTA', 'THE TRAFFIC', 'THE BREAKDOWN', 'THE WARNINGS', 'THE OTHER DESK', 'THE ANSWER', 'THE ONE WHO LISTENED', 'THE RULE', ''];
+const CLOCK_LBL = ['', 'THREE ROOMS, ONE OPERATION', 'A WATCH SHARED BETWEEN TWO MEN', 'MESSAGES COMING IN FROM EVERYWHERE', 'WHEN PAPER BECOMES A HANDOFF', 'THE WARNING IN THE ACCOUNTS', 'A SECOND SHIP, A DIFFERENT WATCH', 'WHEN ONE SIGNAL INTERRUPTS ANOTHER', 'THE OPERATOR STILL AT HIS INSTRUMENT', 'THE WORK CHANGES', ''];   // the script doc's own section titles
 const atMin = m => m / (24 * 60);
 function clockMin(t) { return atMin(0); }
 // @@OVERLAYS@@
@@ -110,7 +77,7 @@ function drawEndCardText(ctx, t) {
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 + 110, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 186, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
   outlined(ctx, 'BASED ON PUBLISHED ACCOUNTS AND SURVIVING RECORDS', W / 2, y0 + 246, 30, PALE, 'center', a);
-  outlined(ctx, 'SOURCES: US SENATE AND BRITISH INQUIRY TRANSCRIPTS (TITANICINQUIRY.ORG) \u00b7 WIKIPEDIA', W / 2, y0 + 286, 30, PALE, 'center', a);
-  outlined(ctx, 'NATIONAL GEOGRAPHIC \u00b7 COMPUTERWORLD', W / 2, y0 + 324, 30, PALE, 'center', a);
+  outlined(ctx, 'SOURCES: US SENATE AND BRITISH INQUIRY TRANSCRIPTS (TITANICINQUIRY.ORG)', W / 2, y0 + 286, 30, PALE, 'center', a);
+  outlined(ctx, 'RADIO RULES: NATIONAL INSTITUTE OF STANDARDS AND TECHNOLOGY', W / 2, y0 + 324, 30, PALE, 'center', a);
   outlined(ctx, 'NO SINKING OR CASUALTIES ARE SHOWN', W / 2, y0 + 374, 30, PALE, 'center', a);
 }
