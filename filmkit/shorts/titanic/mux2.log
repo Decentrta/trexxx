@@ -1,0 +1,56 @@
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+  built with gcc 8 (Debian 8.3.0-6)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-debug --disable-ffplay --disable-indev=sndio --disable-outdev=sndio --cc=gcc --enable-fontconfig --enable-frei0r --enable-gnutls --enable-gmp --enable-libgme --enable-gray --enable-libaom --enable-libfribidi --enable-libass --enable-libvmaf --enable-libfreetype --enable-libmp3lame --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenjpeg --enable-librubberband --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libvorbis --enable-libopus --enable-libtheora --enable-libvidstab --enable-libvo-amrwbenc --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxml2 --enable-libdav1d --enable-libxvid --enable-libzvbi --enable-libzimg
+  libavutil      59.  8.100 / 59.  8.100
+  libavcodec     61.  3.100 / 61.  3.100
+  libavformat    61.  1.100 / 61.  1.100
+  libavdevice    61.  1.100 / 61.  1.100
+  libavfilter    10.  1.100 / 10.  1.100
+  libswscale      8.  1.100 /  8.  1.100
+  libswresample   5.  1.100 /  5.  1.100
+  libpostproc    58.  1.100 / 58.  1.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'out/titanic_2_5d.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.1.100
+  Duration: 00:08:27.20, start: 0.000000, bitrate: 668 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 522 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.3.100 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 137 kb/s (default)
+      Metadata:
+        handler_name    : SoundHandler
+        vendor_id       : [0][0][0][0]
+[aist#1:0/pcm_s16le @ 0x2e55ffc0] Guessed Channel Layout: mono
+Input #1, wav, from 'out/titanic_voiceover.wav':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:08:27.20, bitrate: 705 kb/s
+  Stream #1:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, mono, s16, 705 kb/s
+Stream mapping:
+  Stream #0:1 (aac) -> sidechaincompress
+  Stream #1:0 (pcm_s16le) -> aformat:default
+  Stream #0:0 -> #0:0 (copy)
+  amix:default -> Stream #0:1 (aac)
+Press [q] to stop, [?] for help
+Output #0, mp4, to 'out/titanic_final_deep.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.1.100
+  Stream #0:0(und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, q=2-31, 522 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.3.100 libx264
+  Stream #0:1: Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 192 kb/s
+      Metadata:
+        encoder         : Lavc61.3.100 aac
+size=    3328KiB time=00:00:35.48 bitrate= 768.4kbits/s speed=70.9x    size=    6656KiB time=00:01:09.70 bitrate= 782.2kbits/s speed=69.7x    size=    8960KiB time=00:01:37.05 bitrate= 756.2kbits/s speed=64.7x    size=   11264KiB time=00:02:02.48 bitrate= 753.4kbits/s speed=61.2x    size=   13312KiB time=00:02:33.92 bitrate= 708.5kbits/s speed=61.5x    size=   15872KiB time=00:03:02.13 bitrate= 713.9kbits/s speed=60.7x    size=   18688KiB time=00:03:31.67 bitrate= 723.2kbits/s speed=60.4x    size=   20480KiB time=00:04:03.08 bitrate= 690.2kbits/s speed=60.7x    size=   22528KiB time=00:04:30.60 bitrate= 682.0kbits/s speed=60.1x    size=   23808KiB time=00:04:56.89 bitrate= 656.9kbits/s speed=59.3x    size=   25600KiB time=00:05:27.16 bitrate= 641.0kbits/s speed=59.4x    size=   26880KiB time=00:05:54.31 bitrate= 621.5kbits/s speed=  59x    size=   29696KiB time=00:06:21.43 bitrate= 637.8kbits/s speed=58.6x    size=   32256KiB time=00:06:49.80 bitrate= 644.8kbits/s speed=58.5x    size=   34816KiB time=00:07:16.34 bitrate= 653.6kbits/s speed=58.1x    size=   37120KiB time=00:07:43.70 bitrate= 655.8kbits/s speed=57.9x    size=   40704KiB time=00:08:13.07 bitrate= 676.3kbits/s speed=  58x    [out#0/mp4 @ 0x2e560dc0] video:32349KiB audio:10295KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 1.259782%
+size=   43181KiB time=00:08:27.10 bitrate= 697.6kbits/s speed=57.2x    
+[aac @ 0x2e10b580] Qavg: 63133.883
