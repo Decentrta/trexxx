@@ -201,14 +201,14 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                     // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = cueT(0, cueFind(0, /^Stay for one patrol/), 0), TT1 = TT0 + 3.2;            // title card, 3 s
+const TT0 = cueT(0, cueFind(0, /^Stay for one patrol/), 0), TT1 = AS(1) - 0.35;         // title card, holds over the hook tail
 const BLACK_T = cueT(6, cueFind(6, /^According to one account/), 0);                    // the U-110 dead: captions only, on black
 const BLACK_END = (() => { const g = G(6, cueFind(6, /^Thirty-two were captured\.$/)); return LINES[g].t + LINES[g].max + 0.9; })();
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T && t < BLACK_END;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .062, .155, .286, .474, .543, .735, 1], [0, 1], [0, .16, .34, .48, .60, .705, 1], [0, .30, .48, .68, 1],
-  [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .38, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
-  [0, .55, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
+  [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .43, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
+  [0, .523, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
   const arr = SHOTF[sec];
@@ -230,7 +230,7 @@ function camAt(t) {
   if (sec === 2) {                                                                       // ch1: the watch
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.06, u), lerp(260, 220, u), lerp(-420, -450, u)); }
     if (shot === 4) return C(1.0, 300, -430);
-    if (shot === 5) return C(1.12, 260, -322);
+    if (shot === 5) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.12, 1.14, u), lerp(260, 240, u), lerp(-322, -320, u)); }
     return C(1.0, 960, -540);
   }
   if (sec === 3) {                                                                       // ch2: the machine
@@ -465,8 +465,8 @@ function captions(ctx, t) {
   const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
   const gap = nextT - (c.t + c.max);
   const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
-  const fOut = 0.2;
-  const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
+  const fOut = 0.12;
+  const a = clamp(Math.min((t - c.t) / 0.08, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let cfs = 30, ls = null;
   for (const fs of [54, 48, 42, 36, 30]) {
@@ -507,7 +507,7 @@ const CARDS = [
   { sec: 1, cue: 8, kind: 'q', txt: 'WHY WAS SENDING SO DANGEROUS?' },
   { sec: 1, cue: 9, kind: 'q', txt: 'WHAT HAPPENED WHEN THE ENEMY GOT THE MACHINE?' },
   { sec: 2, cue: 1, span: 2, kind: 'small', txt: 'HQ ASHORE DID THE TALKING' },
-  { sec: 2, cue: 3, span: 2, kind: 'small', txt: 'BROADCAST TIMES \u00b7 HIGH FREQUENCY' },
+  { sec: 2, cue: 3, span: 1, kind: 'small', txt: 'BROADCAST TIMES \u00b7 HIGH FREQUENCY' },
   { sec: 2, cue: 5, span: 2, kind: 'small', txt: 'EVERY MESSAGE NUMBERED' },
   { sec: 2, cue: 8, kind: 'num', main: () => 'ON THE SURFACE', sub: 'TO RECEIVE ON HIGH FREQUENCY', col: ORG },
   { sec: 2, cue: 9, span: 2, kind: 'small', txt: 'SUBMERGED \u00b7 THE LOW-FREQUENCY LOOP' },
@@ -517,17 +517,17 @@ const CARDS = [
   { sec: 3, cue: 3, kind: 'num', main: () => 'ABOUT 25 CHARACTERS', sub: 'A TYPICAL REPORT', col: '#ffffff' },
   { sec: 3, cue: 5, span: 1, kind: 'num', main: () => 'ENIGMA', sub: 'SCRAMBLED THE RESULT', col: ORG },
   { sec: 3, cue: 8, span: 2, kind: 'small', txt: 'OFF THE AIR BEFORE A BEARING' },
-  { sec: 3, cue: 10, span: 1, kind: 'num', main: () => 'ABOUT 20 SECONDS', sub: 'A ROUTINE MESSAGE', col: '#ffffff' },
-  { sec: 4, cue: 1, span: 2, kind: 'num', main: () => 'U-505 \u00b7 1944', sub: 'A FOLDER OF RADIO PAPERS', col: ORG },
+  { sec: 3, cue: 10, span: 2, kind: 'num', main: () => 'ABOUT 20 SECONDS', sub: 'A ROUTINE MESSAGE', col: '#ffffff' },
+  { sec: 4, cue: 1, span: 1, kind: 'num', main: () => 'U-505 \u00b7 1944', sub: 'A FOLDER OF RADIO PAPERS', col: ORG },
+  { sec: 4, cue: 2, span: 1, kind: 'small', txt: 'U-505 RADIO PAPERS, CAPTURED 1944' },
   { sec: 4, cue: 3, kind: 'small', txt: '8 JANUARY \u2013 18 FEBRUARY' },
   { sec: 4, cue: 4, kind: 'small', txt: 'SMALL STRIPS AND PIECES OF PAPER' },
   { sec: 4, cue: 5, kind: 'small', txt: 'EVERY MESSAGE: DATE + TIME' },
-  { sec: 4, cue: 6, span: 2, kind: 'small', txt: 'SCHEDULES OF FREQUENCIES' },
   { sec: 4, cue: 7, kind: 'small', txt: 'ATLANTIC \u00b7 AFRICA \u00b7 DIANA \u00b7 IRELAND' },
   { sec: 4, cue: 8, kind: 'small', txt: 'INSTRUCTIONS \u00b7 25 JANUARY' },
   { sec: 5, cue: 1, span: 2, kind: 'num', main: () => 'ABOUT A MINUTE', sub: 'OLD LOOP-ANTENNA BEARING', col: '#ffffff' },
   { sec: 5, cue: 3, span: 2, kind: 'num', main: () => 'HUFF-DUFF', sub: 'A BEARING ALMOST AT ONCE', col: ORG },
-  { sec: 5, cue: 5, span: 2, kind: 'small', txt: 'CARRIED BY CONVOY ESCORTS' },
+  { sec: 5, cue: 5, span: 1, kind: 'small', txt: 'CARRIED BY CONVOY ESCORTS' },
   { sec: 5, cue: 7, span: 2, kind: 'small', txt: 'RADAR ON THE SURFACE \u00b7 SONAR UNDER' },
   { sec: 5, cue: 9, span: 2, kind: 'small', txt: '20 SECONDS IS STILL TOO LONG' },
   { sec: 5, cue: 10, span: 1, kind: 'num', main: () => 'UNDER HALF A SECOND', sub: 'A WHOLE MESSAGE, BY MACHINE', col: '#ffffff' },
@@ -1006,7 +1006,7 @@ function drawGrid24(ctx, t, f) {                                                
 }
 function drawCutawayWalk(ctx, t, f) {                                                    // Type IXC bow-to-stern walk (US Navy S33 order); stops on the radio room
   drawSchedBg(ctx);
-  const off = lerp(0, 2140, ramp(f, 0.02, 0.8));                                         // bow -> radio room centred, then hold
+  const off = lerp(0, 2140, ramp(f, 0.02, 0.92));                                        // bow -> radio room centred, then hold
   const X = wx => wx - off, deck = 560, keel = 850;
   ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(X(40), deck); ctx.lineTo(X(4560), deck); ctx.stroke();
@@ -1054,16 +1054,27 @@ function drawCutawayWalk(ctx, t, f) {                                           
   if (vis(cx0 + 9 * CW)) { ctx.fillStyle = '#26314a'; for (const mx of [3830, 3950]) { ctx.beginPath(); ctx.ellipse(X(mx), 710, 40, 48, 0, 0, 6.283); ctx.fill(); } ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(3990), 740); ctx.lineTo(X(4180), 740); ctx.stroke(); }
   if (vis(cx0 + 10 * CW)) { for (const [ty, tx2] of [[660, 4260], [660, 4380]]) { ctx.fillStyle = '#26314a'; ctx.beginPath(); ctx.ellipse(X(tx2), ty, 46, 46, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.stroke(); } }
   const NAMES = [['FORWARD', 'TORPEDO ROOM'], ['PETTY OFFICERS\u2019', 'QUARTERS'], ['CHIEFS\u2019', 'QUARTERS'], ['GALLEY'], ['WARDROOM'], ['CAPTAIN\u2019S', 'STATEROOM'], ['CONTROL ROOM'], ['RADIO ROOM'], ['DIESEL', 'ENGINE ROOM'], ['ELECTRIC', 'MOTOR ROOM'], ['AFT TORPEDO', 'ROOM']];
-  const lt = bump(t, cueT(1, 10, 0), cueEnd(1, 10), 0.2);
-  for (let k = 0; k < 11; k++) {
-    if (lt > 0.02) break;                                                                // the disclaimer lower third owns the bottom strip
+  const hotA = 0.5 + 0.5 * Math.sin(t * 3.4);                                            // radio-room highlight pulse
+  if (f > 0.82 && vis(cx0 + 7 * CW)) {
+    ctx.strokeStyle = 'rgba(255,217,168,' + (0.55 + 0.35 * hotA).toFixed(3) + ')'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(X(2900) + 6, deck + 6, CW - 12, keel - deck - 12, 16); ctx.stroke();
+  }
+  if (vis(cx0 + 6 * CW) || vis(cx0 + 7 * CW)) {                                          // voice tube: control room <-> radio room (Navy: only a voice-tube link)
+    ctx.fillStyle = '#8a94a6';
+    ctx.fillRect(X(2884), 630, 32, 24);
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3; ctx.strokeRect(X(2884), 630, 32, 24);
+    const vtx = X(2900);
+    if (vtx > 150 && vtx < W - 150) label(ctx, 'vtube', 'VOICE TUBE', vtx, 600, 30, PALE, 0.85, t, 'center');
+  }
+  const qa = Math.max(bump(t, cueT(1, 7, 0), cueEnd(1, 7), 0.2), bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), bump(t, cueT(1, 9, 0), cueEnd(1, 9), 0.2));
+  for (let k = 0; qa <= 0.02 && k < 11; k++) {
     const rawx = X(cx0 + k * CW + CW / 2);
     if (rawx < 110 || rawx > W - 110) continue;                                          // skip labels that would clip at the frame edge
     const nx = rawx;
     const hot2 = k === 7 ? 1 : 0;
     const nm = NAMES[k];
-    if (nm.length === 1) label(ctx, 'cut' + k, nm[0], nx, 858, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center');
-    else { label(ctx, 'cut' + k + 'a', nm[0], nx, 832, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); label(ctx, 'cut' + k + 'b', nm[1], nx, 868, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); }
+    if (nm.length === 1) label(ctx, 'cut' + k, nm[0], nx, 793, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center');
+    else { label(ctx, 'cut' + k + 'a', nm[0], nx, 775, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); label(ctx, 'cut' + k + 'b', nm[1], nx, 811, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); }
   }
   const veil = 0.72 * ramp(t, cueT(1, 6, 0) - 0.2, cueT(1, 6, 0) + 0.4) * (1 - ramp(t, cueT(1, 10, 0) - 0.3, cueT(1, 10, 0) + 0.3));
   if (veil > 0.02) { ctx.fillStyle = 'rgba(4,6,14,' + veil.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); drawQuestions(ctx, t, f, true); }
@@ -1219,9 +1230,12 @@ function drawFolderS(ctx, t, f, shot) {
     ctx.fillStyle = '#e8e2d2'; ctx.fillRect(600, 300, 720, 480);
     ctx.fillStyle = 'rgba(60,60,80,0.35)'; for (let i = 0; i < 8; i++) ctx.fillRect(640, 340 + i * 52, 640, 8);
   } else if (shot === 1) {
-    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(360, 380, 1200, 300);
-    ctx.fillStyle = '#5a6880'; ctx.fillRect(460, 500, 1000, 26);
-    ctx.fillStyle = '#c8482c'; ctx.fillRect(460, 500, 560, 26);
+    ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.35), 520 + 5 * Math.sin(t * 0.5 + 1)); ctx.rotate(-0.015);   // typed page close-up
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-430, -290, 860, 580);
+    ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(-380, -230 + i * 58); ctx.lineTo(380, -230 + i * 58); ctx.stroke(); }
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = '#2a2a30'; ctx.fillRect(-380, -252 + i * 116, 130, 16); }
+    ctx.restore();
   } else if (shot === 2) {
     for (let i = 0; i < 14; i++) { const px = 500 + hash(i) * 900, py = 260 + hash(i + 30) * 480, rot = (hash(i + 9) - 0.5) * 0.7; ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.fillStyle = i % 3 ? '#e8e2d2' : '#f4efe2'; ctx.fillRect(-110, -34, 220, 68); ctx.fillStyle = 'rgba(60,60,80,0.5)'; for (let k = 0; k < 3; k++) ctx.fillRect(-90, -18 + k * 18, 180, 5); ctx.restore(); }
   } else if (shot === 3) {
@@ -1233,7 +1247,7 @@ function drawFolderS(ctx, t, f, shot) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(600, 340 + i * 70); ctx.lineTo(1320, 340 + i * 70); ctx.stroke(); }
     const names = ['ATLANTIC', 'AFRICA', 'DIANA', 'IRELAND'];
   } else {
-    ctx.fillStyle = '#e8e2d2'; ctx.save(); ctx.translate(960, 520); ctx.rotate(0.015); ctx.fillRect(-420, -280, 840, 560); ctx.restore();
+    ctx.fillStyle = '#e8e2d2'; ctx.save(); ctx.translate(960 + 7 * Math.sin(t * 0.3), 520 + 6 * Math.sin(t * 0.42 + 1)); ctx.rotate(0.015); ctx.fillRect(-420, -280, 840, 560); ctx.restore();
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(620, 340 + i * 58); ctx.lineTo(1300, 340 + i * 58); ctx.stroke(); }
   }
 }
@@ -1268,11 +1282,14 @@ function drawConvoyHunt(ctx, t, f) {
   ctx.strokeStyle = 'rgba(255,138,76,0.85)'; ctx.lineWidth = 6; ctx.setLineDash([18, 14]);
   ctx.beginPath(); ctx.moveTo(1200, 420); ctx.lineTo(1640, 730); ctx.stroke(); ctx.setLineDash([]);
   schBoat(ctx, 1660, 790, 1.05, t, 1, {});
-  const ax = 1280 + 260 * (f % 1), ay = 560 + 200 * (f % 1);                             // aircraft along the bearing line
-  ctx.save(); ctx.translate(ax, ay); ctx.rotate(0.72);
-  ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 10, 0, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-6, 0, 14, 52, 0, 0, 6.283); ctx.fill();
-  ctx.fillRect(-6, -6, 44, 12); ctx.restore();
+  const aa = bump(t, cueT(5, 6, 0), cueEnd(5, 6), 0.2);                                  // aircraft only on the hunter-ships-and-aircraft sentence
+  if (aa > 0.02) {
+    const ax = 1280 + 260 * (f % 1), ay = 560 + 200 * (f % 1);
+    ctx.save(); ctx.globalAlpha = aa; ctx.translate(ax, ay); ctx.rotate(0.72);
+    ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 10, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-6, 0, 14, 52, 0, 0, 6.283); ctx.fill();
+    ctx.fillRect(-6, -6, 44, 12); ctx.restore();
+  }
   label(ctx, 'hunt-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawRadarSonar(ctx, t, f) {
@@ -1339,13 +1356,25 @@ function drawU505S(ctx, t, f) {
 function drawNumbersS(ctx, t, shot) {
   drawSchedBg(ctx);
   if (shot === 0) {
+    const a = ramp(t, cueT(7, 3, 0), cueT(7, 3, 0) + 0.3);                               // the 57 starts on its own sentence
+    ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.3), 520 + 5 * Math.sin(t * 0.38)); ctx.rotate(-0.015);   // fleet list page holds before the numeral
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-430, -280, 860, 560);
+    ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(-370, -210 + i * 60); ctx.lineTo(370, -210 + i * 60); ctx.stroke(); }
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = '#2a2a30'; ctx.fillRect(210, -228 + i * 60, 120, 16); }
+    ctx.restore();
+    if (a < 0.02) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(960, 420 + 10 * Math.sin(t * 0.45));
     ctx.font = 'bold 220px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f4ecd8'; ctx.fillText('57', 960, 420);
+    ctx.fillStyle = '#f4ecd8'; ctx.fillText('57', 0, 0);
+    ctx.restore();
   } else {
+    ctx.save(); ctx.translate(0, 12 * Math.sin(t * 0.4));
     ctx.font = 'bold 200px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f4ecd8'; ctx.fillText('ABOUT 700', 960, 380);
     ctx.font = 'bold 130px CapFont';
     ctx.fillStyle = '#c9d4e8'; ctx.fillText('ABOUT 30,000', 960, 740);
+    ctx.restore();
   }
 }
 function drawDiaryS(ctx, t, f, shot) {
@@ -1355,7 +1384,8 @@ function drawDiaryS(ctx, t, f, shot) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(680, 400 + i * 60); ctx.lineTo(1240, 400 + i * 60); ctx.stroke(); }
     return;
   }
-  ctx.fillStyle = '#5c4632'; ctx.save(); ctx.translate(960, 560); ctx.rotate(-0.02); ctx.fillRect(-420, -300, 840, 600); ctx.restore();
+  ctx.fillStyle = '#5c4632'; ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.32), 560 + 5 * Math.sin(t * 0.41 + 1)); ctx.rotate(-0.02); ctx.fillRect(-420, -300, 840, 600); ctx.restore();
+  ctx.save(); ctx.translate(6 * Math.sin(t * 0.32), 5 * Math.sin(t * 0.41 + 1));
   ctx.fillStyle = '#f0ead8'; ctx.fillRect(580, 300, 380, 500); ctx.fillRect(960, 300, 380, 500);
   ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(960, 300); ctx.lineTo(960, 800); ctx.stroke();
@@ -1364,6 +1394,7 @@ function drawDiaryS(ctx, t, f, shot) {
     ctx.beginPath(); ctx.moveTo(610, 350 + i * 56); ctx.quadraticCurveTo(770, 344 + i * 56 + wob, 930, 350 + i * 56); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(990, 350 + i * 56); ctx.quadraticCurveTo(1150, 344 + i * 56 - wob, 1310, 350 + i * 56); ctx.stroke();
   }
+  ctx.restore();
   if (shot === 0) {
   } else if (shot === 1) {
   } else if (shot === 2) {

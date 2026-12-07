@@ -568,7 +568,7 @@ function drawConvoyHunt(ctx, t, f) {
   ctx.strokeStyle = 'rgba(255,138,76,0.85)'; ctx.lineWidth = 6; ctx.setLineDash([18, 14]);
   ctx.beginPath(); ctx.moveTo(1200, 420); ctx.lineTo(1640, 730); ctx.stroke(); ctx.setLineDash([]);
   schBoat(ctx, 1660, 790, 1.05, t, 1, {});
-  const aa = bump(t, cueT(5, 5, 0), cueEnd(5, 5), 0.2);                                  // aircraft only on the hunter-ships-and-aircraft sentence
+  const aa = bump(t, cueT(5, 6, 0), cueEnd(5, 6), 0.2);                                  // aircraft only on the hunter-ships-and-aircraft sentence
   if (aa > 0.02) {
     const ax = 1280 + 260 * (f % 1), ay = 560 + 200 * (f % 1);
     ctx.save(); ctx.globalAlpha = aa; ctx.translate(ax, ay); ctx.rotate(0.72);
@@ -643,6 +643,12 @@ function drawNumbersS(ctx, t, shot) {
   drawSchedBg(ctx);
   if (shot === 0) {
     const a = ramp(t, cueT(7, 3, 0), cueT(7, 3, 0) + 0.3);                               // the 57 starts on its own sentence
+    ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.3), 520 + 5 * Math.sin(t * 0.38)); ctx.rotate(-0.015);   // fleet list page holds before the numeral
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-430, -280, 860, 560);
+    ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(-370, -210 + i * 60); ctx.lineTo(370, -210 + i * 60); ctx.stroke(); }
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = '#2a2a30'; ctx.fillRect(210, -228 + i * 60, 120, 16); }
+    ctx.restore();
     if (a < 0.02) return;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(960, 420 + 10 * Math.sin(t * 0.45));
     ctx.font = 'bold 220px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
