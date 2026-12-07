@@ -1,0 +1,667 @@
+// @@SCENERY@@
+// ── Titanic wireless world: ONE world scale (figure 280 u = 1.7 m), desks, key, receivers, bunk ──
+const DESK = { x0: -20, x1: 620, top: -150 };
+const KEYB = { x0: 90, x1: 190, knob: [112, -212] };
+const WALLI = { x: -1100, y: -1000, w: 2560, h: 1000 };
+const BUNK = { x0: 760, x1: 1080, y0: -350, y1: -80 };
+const MORSE_EV = [[0, 0, 0.4], [0, 1, 0.4], [8, 9, 0.3], [8, 10, 0.3]];
+function keyTap(t) { let m = 0; for (const [s, c, o] of MORSE_EV) m = Math.max(m, bump(t, cueT(s, c, o), cueT(s, c, o) + 1.4, 0.08)); return m; }
+function cardActive(t, sec) {                                                           // a card is up in this section — labels stand down
+  for (let i = 0; i < CARDS.length; i++) {
+    const c = CARDS[i]; if (c.sec !== sec) continue;
+    const t0 = CUE_T[G(c.sec, c.cue)];
+    let t1 = cueEnd(c.sec, c.cue + (c.span ? c.span - 1 : 0));
+    if (i + 1 < CARDS.length) t1 = Math.min(t1, CUE_T[G(CARDS[i + 1].sec, CARDS[i + 1].cue)]);
+    if (t1 > t0 + 0.25 && t >= t0 - 0.1 && t <= t1) return true;
+  }
+  return false;
+}
+let SNAPC = null;
+const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
+function fig(ctx, L, x, y, pal, pose, F, t, f) {
+  const ff = f == null ? clamp(1.30 / Math.max(0.4, L.zl), 0.5, 2.2) : f;                // seated man ~295 px = 27% of frame height
+  return figure(ctx, L, x, y, pal, pose, F, t, { f: ff });
+}
+function figAt(ctx, L, tx, ty, pal, pose, F, t, f) {                                     // snap handR onto a contact point
+  if (!SNAPC) SNAPC = createCanvas(W, H);
+  const sc = SNAPC.getContext('2d'); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H);
+  const d0 = fig(sc, L, 0, 0, pal, pose, F, t, f);
+  const x = tx - d0.handR[0], y = ty - d0.handR[1];
+  if (!isFinite(x) || !isFinite(y)) throw new Error('figAt snap failed (NaN) at t=' + t.toFixed(2));
+  const d = fig(ctx, L, x, y, pal, pose, F, t, f);
+  TOUCH.push({ x: d.handR[0], y: d.handR[1], tx, ty, z: L.zl });
+  return d;
+}
+const POSE = name => poseAt([[0, name, {}]], 0);
+function rivets(ctx, x0, x1, y, n, z) { ctx.fillStyle = 'rgba(160,175,200,0.35)'; for (let i = 0; i < n; i++) { const rx = x0 + (i + 0.5) * (x1 - x0) / n; ctx.beginPath(); ctx.arc(rx, y, 3.5 * z, 0, 6.283); ctx.fill(); } }
+function drawStool(ctx, L, x) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#3a4050';
+  ctx.fillRect(S(x - 34), Y(-104), 68 * z, 12 * z);
+  ctx.fillRect(S(x - 28), Y(-104), 9 * z, 104 * z);
+  ctx.fillRect(S(x + 19), Y(-104), 9 * z, 104 * z);
+  ctx.fillStyle = '#4a5162'; ctx.fillRect(S(x - 34), Y(-104), 68 * z, 5 * z);
+}
+function drawKey(ctx, L, t) {
+  const S = L.sx, Y = L.sy, z = L.zl, tap = keyTap(t);
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(KEYB.x0), Y(-186), (KEYB.x1 - KEYB.x0) * z, 36 * z);
+  ctx.fillStyle = '#2c313e'; ctx.fillRect(S(KEYB.x0 + 4), Y(-186), (KEYB.x1 - KEYB.x0 - 8) * z, 8 * z);
+  const ang = -0.16 + 0.12 * Math.sin(t * 26) * tap;
+  const px = KEYB.x1 - 14, py = -196;
+  const kx = px + Math.cos(Math.PI + ang) * 62, ky = py - Math.sin(ang) * 62;
+  ctx.strokeStyle = '#9aa2b0'; ctx.lineWidth = 7 * z; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(S(px), Y(py)); ctx.lineTo(S(kx), Y(ky)); ctx.stroke();
+  ctx.fillStyle = '#1a1e28'; ctx.beginPath(); ctx.arc(S(px), Y(py), 8 * z, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#151922'; ctx.beginPath(); ctx.arc(S(kx), Y(ky), 15 * z, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#c8b028'; ctx.beginPath(); ctx.arc(S(kx), Y(ky), 4 * z, 0, 6.283); ctx.fill();
+}
+function drawReceiver(ctx, L, x0, w, h, t, live) {
+  const S = L.sx, Y = L.sy, z = L.zl, x1 = x0 + w;
+  ctx.fillStyle = '#232833'; ctx.fillRect(S(x0), Y(-150 - h), w * z, h * z);
+  ctx.fillStyle = '#2c313e'; ctx.fillRect(S(x0), Y(-150 - h), w * z, 8 * z);
+  ctx.strokeStyle = '#151922'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(x0), Y(-150 - h), w * z, h * z);
+  const dcx = x0 + w * 0.38, dcy = -150 - h * 0.52, dr = Math.min(w, h) * 0.30;
+  ctx.fillStyle = '#0e1119'; ctx.beginPath(); ctx.arc(S(dcx), Y(dcy), dr * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = live > 0.02 ? '#ffb066' : '#8a94a6'; ctx.lineWidth = 3 * z;
+  ctx.beginPath(); ctx.arc(S(dcx), Y(dcy), dr * z, 0, 6.283); ctx.stroke();
+  const na = -2.4 + (live > 0.02 ? 0.9 + 0.5 * Math.sin(t * 11) : 0.7);
+  ctx.strokeStyle = live > 0.02 ? '#ff8a4c' : '#9aa2b0'; ctx.lineWidth = 3.5 * z;
+  ctx.beginPath(); ctx.moveTo(S(dcx), Y(dcy)); ctx.lineTo(S(dcx + Math.cos(na) * dr * 0.82), Y(dcy + Math.sin(na) * dr * 0.82)); ctx.stroke();
+  ctx.fillStyle = '#14181f';
+  ctx.beginPath(); ctx.arc(S(x0 + w * 0.78), Y(dcy - dr * 0.5), 10 * z, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(S(x0 + w * 0.78), Y(dcy + dr * 0.7), 10 * z, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#1a1f29'; ctx.fillRect(S(x0 + w * 0.12), Y(-150 - h * 0.18), w * 0.76 * z, h * 0.09 * z);
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i === 0 && live > 0.02 ? '#ffb066' : '#3a4150'; ctx.fillRect(S(x0 + 10 + i * 14), Y(-150 - h * 0.82), 8 * z, 8 * z); }
+}
+function drawTransmitter(ctx, L, x0, w, h, t) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(x0), Y(-150 - h), w * z, h * z);
+  ctx.strokeStyle = '#151922'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(x0), Y(-150 - h), w * z, h * z);
+  ctx.fillStyle = '#151922';
+  for (let i = 0; i < 4; i++) ctx.fillRect(S(x0 + 12 + i * 16), Y(-150 - h * 0.75), 8 * z, h * 0.5 * z);
+  const dcx = x0 + w * 0.72, dcy = -150 - h * 0.42;
+  ctx.fillStyle = '#0e1119'; ctx.beginPath(); ctx.arc(S(dcx), Y(dcy), w * 0.16 * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2.5 * z; ctx.beginPath(); ctx.arc(S(dcx), Y(dcy), w * 0.16 * z, 0, 6.283); ctx.stroke();
+  ctx.fillStyle = '#2c313e'; ctx.fillRect(S(x0 + w * 0.16), Y(-150 - h * 0.14), w * 0.5 * z, 10 * z);
+}
+function drawHeadphones(ctx, L, d, t) {
+  const S = L.sx, Y = L.sy, z = L.zl, [hx, hy] = d.head, r = 44;
+  ctx.strokeStyle = '#454b58'; ctx.lineWidth = 9 * z;
+  ctx.beginPath(); ctx.arc(S(hx), Y(hy) + 6 * z, r * z, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.fillStyle = '#2a2e38';
+  ctx.beginPath(); ctx.arc(S(hx - r * 0.92), Y(hy) + 10 * z, 15 * z, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(S(hx + r * 0.92), Y(hy) + 10 * z, 15 * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#454b58'; ctx.lineWidth = 3 * z;
+  ctx.beginPath(); ctx.moveTo(S(hx - r * 0.92), Y(hy) + 24 * z); ctx.quadraticCurveTo(S(hx - r - 30), Y(hy) + 130 * z, S(hx - r * 0.3), Y(hy) + 190 * z); ctx.stroke();
+}
+function drawRoomShell(ctx, L, t) {                                                      // shared cabin/room walls, floor, porthole inside the wall
+  const S = L.sx, Y = L.sy, z = L.zl;
+  let g = vgrad(ctx, Y(-1000), Y(0), ['#39404f', '#2b3140', '#1e2330'], '#2b3140');
+  ctx.fillStyle = g; ctx.fillRect(0, Math.max(-2, Y(-1000)), W, Math.max(0, Math.min(H, Y(0)) - Math.max(-2, Y(-1000))));
+  ctx.fillStyle = vgrad(ctx, Y(0), Y(300), ['#3c3a36', '#282623', '#14120f'], '#2e2c29');
+  ctx.fillRect(0, Y(0), W, Math.max(0, H - Y(0)));
+  ctx.strokeStyle = 'rgba(12,10,8,0.5)'; ctx.lineWidth = 2;
+  for (let x = -2400; x < 4400; x += 150) { ctx.beginPath(); ctx.moveTo(S(x), Y(0)); ctx.lineTo(S(x + 40), Y(0) + 300 * z); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(140,155,180,0.16)'; ctx.lineWidth = 2 * z;
+  for (let y = -940; y < -100; y += 120) { ctx.beginPath(); ctx.moveTo(S(WALLI.x), Y(y)); ctx.lineTo(S(WALLI.x + WALLI.w), Y(y)); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(160,175,200,0.35)';
+  for (let y = -880; y < -100; y += 120) rivets(ctx, WALLI.x + 20, WALLI.x + WALLI.w - 20, y, 26, z);
+  ctx.fillStyle = '#10141f';                                                             // porthole, fully inside the wall
+  ctx.beginPath(); ctx.arc(S(1900), Y(-560), 95 * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 10 * z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,140,180,0.25)'; ctx.lineWidth = 3 * z;
+  ctx.beginPath(); ctx.arc(S(1900), Y(-560), 62 * z, 0, 6.283); ctx.stroke();
+}
+function drawBunk(ctx, L) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#20242e'; ctx.fillRect(S(BUNK.x0), Y(BUNK.y1), (BUNK.x1 - BUNK.x0) * z, 10 * z);
+  ctx.fillStyle = '#4a4238'; ctx.fillRect(S(BUNK.x0), Y(BUNK.y0), (BUNK.x1 - BUNK.x0) * z, 56 * z);
+  ctx.fillStyle = '#5c5346'; ctx.fillRect(S(BUNK.x0), Y(BUNK.y0), (BUNK.x1 - BUNK.x0) * z, 8 * z);
+  ctx.fillStyle = '#3a4050';
+  ctx.fillRect(S(BUNK.x0), Y(BUNK.y1), 10 * z, (BUNK.y1 - 0) * z); ctx.fillRect(S(BUNK.x1 - 10), Y(BUNK.y1), 10 * z, (BUNK.y1 - 0) * z);
+}
+function drawDeskBase(ctx, L, x0, x1, t) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(x0), Y(DESK.top), (x1 - x0) * z, 20 * z);
+  ctx.fillStyle = '#33261a';
+  ctx.fillRect(S(x0 + 12), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z); ctx.fillRect(S(x1 - 42), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(S(x0 + 46), Y(DESK.top - 4), 110 * z, 12 * z);
+  ctx.strokeStyle = 'rgba(60,60,80,0.55)'; ctx.lineWidth = 1.5 * z;
+  for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(S(x0 + 52), Y(DESK.top - 4 + i * 3.4)); ctx.lineTo(S(x0 + 150), Y(DESK.top - 4 + i * 3.4)); ctx.stroke(); }
+}
+function drawLamp(ctx, L, x, t, lit) {
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.strokeStyle = '#454b58'; ctx.lineWidth = 5 * z;
+  ctx.beginPath(); ctx.moveTo(S(x), Y(DESK.top)); ctx.lineTo(S(x), Y(DESK.top - 120)); ctx.stroke();
+  ctx.fillStyle = lit > 0.02 ? '#caa54a' : '#2a2e38';
+  ctx.beginPath(); ctx.ellipse(S(x + 26), Y(DESK.top - 128), 44 * z, 20 * z, -0.35, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#2a2e38'; ctx.lineWidth = 3 * z; ctx.stroke();
+  if (lit > 0.02) glow(ctx, S(x + 30), Y(DESK.top - 160), 300 * z, '255,200,130', 0.16 * lit);
+}
+function drawPhonesOnDesk(ctx, L, x, t) {                                                // headphones resting on the desk
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.lineWidth = 11 * z; ctx.strokeStyle = '#3c414c';
+  ctx.save(); ctx.translate(S(x), Y(DESK.top - 6));
+  ctx.beginPath(); ctx.arc(0, 0, 52 * z, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#1c2028'; ctx.beginPath(); ctx.ellipse(-52 * z, 12 * z, 17 * z, 26 * z, 0, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(52 * z, 12 * z, 17 * z, 26 * z, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+// ── cabins ──
+function drawCabin(ctx, L, t, o) {                                                       // the Californian / Carpathia cabin: small desk, bunk, lamp
+  const o2 = o || {};
+  drawRoomShell(ctx, L, t);
+  drawBunk(ctx, L);
+  ctx.strokeStyle = '#454b58'; ctx.lineWidth = 5 * L.zl;
+  ctx.beginPath(); ctx.moveTo(L.sx(240), L.sy(-150)); ctx.quadraticCurveTo(L.sx(180), L.sy(-40), L.sx(60), L.sy(-60)); ctx.stroke();
+  drawDeskBase(ctx, L, DESK.x0, DESK.x1, t);
+  drawReceiver(ctx, L, 240, 190, 200, t, o2.live ? keyTap(t) : 0);
+  drawTransmitter(ctx, L, 470, 140, 180, t);
+  drawKey(ctx, L, t);
+  drawLamp(ctx, L, 700, t, o2.lit == null ? 1 : o2.lit);
+  if (o2.phonesDown) drawPhonesOnDesk(ctx, L, 610, t);
+}
+function drawWirelessRoom(ctx, L, t, o) {                                                // the Titanic's room: long desk, two sets, two operators
+  const o2 = o || {};
+  drawRoomShell(ctx, L, t);
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.strokeStyle = '#4a5162'; ctx.lineWidth = 14 * z;                                   // overhead shelf/wire run
+  ctx.beginPath(); ctx.moveTo(S(-700), Y(-905)); ctx.lineTo(S(2200), Y(-905)); ctx.stroke();
+  drawDeskBase(ctx, L, DESK.x0, 1000, t);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(640), Y(DESK.top), 360 * z, 20 * z);         // assistant's writing desk
+  ctx.fillStyle = '#33261a'; ctx.fillRect(S(660), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z); ctx.fillRect(S(930), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z);
+  drawReceiver(ctx, L, 240, 190, 200, t, o2.live ? 1 : 0);
+  drawTransmitter(ctx, L, 470, 140, 180, t);
+  drawKey(ctx, L, t);
+  drawLamp(ctx, L, 1150, t, 1);
+  const stack = o2.stack == null ? 3 : o2.stack;                                         // stacked message forms
+  for (let i = 0; i < stack; i++) { ctx.fillStyle = i % 2 ? '#efe9d8' : '#f4efe2'; ctx.fillRect(S(560 + (i % 2) * 6), Y(DESK.top - 10 - i * 7), 90 * z, 7 * z); }
+  glow(ctx, S(300), Y(-360), 260 * z, '255,190,110', 0.1);
+}
+// ── schematic helpers (screen-space) ──
+function drawSchedBg(ctx) {
+  ctx.fillStyle = DEEP ? '#0c1322' : '#152036'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(120,140,180,0.05)';
+  for (let i = 0; i < 12; i++) ctx.fillRect(0, i * 96, W, 2);
+}
+function schBox(ctx, x, y, w, h, txt, t, a, fs) {
+  ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
+  ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); ctx.restore();
+  if (txt) outlined(ctx, txt, x + w / 2, y + h / 2, fs || 30, PALE, 'center', a == null ? 1 : a);
+}
+function arrow(ctx, x0, y0, x1, y1, a) {
+  ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  const dx = x1 - x0, dy = y1 - y0, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * 16, y1 - uy * 16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * 22 - uy * 10, y1 - uy * 22 + ux * 10); ctx.lineTo(x1 - ux * 22 + uy * 10, y1 - uy * 22 - ux * 10); ctx.closePath(); ctx.fillStyle = '#8a94a6'; ctx.fill();
+  ctx.restore();
+}
+function schShip(ctx, x, y, s, t, a, opts) {                                             // steamer icon: hull, superstructure, funnels, masts + aerial
+  const o = opts || {};
+  ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
+  const bob = 3 * Math.sin(t * 0.8 + x * 0.01);
+  ctx.translate(x, y + bob);
+  const L = s, H2 = L * 0.085;
+  ctx.fillStyle = o.col || '#0d1322';
+  ctx.beginPath();                                                                       // hull: long, low
+  ctx.moveTo(-L / 2, 0); ctx.lineTo(L / 2, 0); ctx.lineTo(L / 2 - L * 0.06, H2); ctx.lineTo(-L / 2 + L * 0.05, H2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = o.col || '#0d1322';
+  ctx.fillRect(-L * 0.30, -H2 * 1.1, L * 0.46, H2 * 1.1);                                // superstructure
+  ctx.fillRect(-L * 0.10, -H2 * 1.9, L * 0.10, H2 * 0.8);                                // bridge
+  for (let i = 0; i < 4; i++) { const fx = -L * 0.24 + i * L * 0.13; ctx.fillRect(fx, -H2 * 2.6, L * 0.055, H2 * 1.5); }   // four funnels
+  ctx.strokeStyle = o.col || '#0d1322'; ctx.lineWidth = Math.max(2, L * 0.012);          // two masts
+  ctx.beginPath(); ctx.moveTo(-L * 0.38, 0); ctx.lineTo(-L * 0.38, -H2 * 3.4); ctx.moveTo(L * 0.40, 0); ctx.lineTo(L * 0.40, -H2 * 3.2); ctx.stroke();
+  ctx.lineWidth = Math.max(1, L * 0.006);
+  ctx.beginPath(); ctx.moveTo(-L * 0.38, -H2 * 3.3); ctx.quadraticCurveTo(0, -H2 * 2.7, L * 0.40, -H2 * 3.1); ctx.stroke();  // aerial between the masts
+  ctx.restore();
+  return { left: x - L / 2, right: x + L / 2, top: y - H2 * 3.4 };
+}
+function shipNight(ctx, t, o) {                                                          // outside shot: steamer at night, lights, ice shapes
+  const o2 = o || {};
+  const hy = 560;
+  let g = ctx.createLinearGradient(0, 0, 0, hy);
+  g.addColorStop(0, '#141b2c'); g.addColorStop(0.72, '#232c42'); g.addColorStop(1, '#2c3244');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy);
+  ctx.fillStyle = 'rgba(150,158,172,0.45)';
+  for (let i = 0; i < 3; i++) { const cx = (i * 760 + 260 + t * 6) % (W + 700) - 350, cy = 110 + i * 50; ctx.beginPath(); ctx.ellipse(cx, cy, 230 - i * 22, 30 - i * 3, 0, 0, 6.283); ctx.fill(); }
+  let sg = ctx.createLinearGradient(0, hy, 0, H); sg.addColorStop(0, '#1a2338'); sg.addColorStop(1, '#0b0f1c');
+  ctx.fillStyle = sg; ctx.fillRect(0, hy, W, H - hy);
+  ctx.strokeStyle = 'rgba(200,214,236,0.16)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 7; i++) { const wy = hy + 30 + i * 52, wo = 30 * Math.sin(t * 0.9 + i * 1.6); ctx.beginPath(); ctx.moveTo(-40 + wo, wy); ctx.quadraticCurveTo(W / 2 + wo, wy - 8, W + 40 + wo, wy); ctx.stroke(); }
+  if (o2.ice) {                                                                          // calm ice field: still shapes, no collision
+    for (const [ix, iw, ih] of [[320, 190, 26], [620, 120, 18], [1430, 230, 30], [1680, 130, 20]]) {
+      ctx.fillStyle = '#39435c';
+      ctx.beginPath(); ctx.moveTo(ix - iw / 2, hy + 26); ctx.lineTo(ix - iw * 0.3, hy + 26 - ih); ctx.lineTo(ix + iw * 0.25, hy + 26 - ih * 0.8); ctx.lineTo(ix + iw / 2, hy + 26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4a5570'; ctx.fillRect(ix - iw / 2, hy + 22, iw, 8);
+    }
+  }
+  const heave = 10 * Math.sin(t * 0.6), turn = o2.turn ? ramp(o2.turn, 0, 1) * 0.05 : 0;
+  ctx.save(); ctx.translate(960, hy + 14 + heave); ctx.rotate(turn * 0.3);
+  const L = 900, H2 = L * 0.085;
+  ctx.fillStyle = '#0c111e';
+  ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.quadraticCurveTo(-L / 2 - 30, -H2 * 0.6, -L * 0.44, -H2 * 1.1); ctx.lineTo(L / 2 - L * 0.03, -H2 * 0.2); ctx.lineTo(L / 2, 0); ctx.lineTo(L / 2 - L * 0.06, H2); ctx.lineTo(-L / 2 + L * 0.05, H2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#111726';                                                             // superstructure decks
+  ctx.fillRect(-L * 0.30, -H2 * 2.1, L * 0.46, H2 * 2.1);
+  ctx.fillRect(-L * 0.18, -H2 * 3.1, L * 0.30, H2 * 1.0);
+  ctx.fillRect(-L * 0.10, -H2 * 3.9, L * 0.10, H2 * 0.8);
+  for (let i = 0; i < 4; i++) { const fx = -L * 0.24 + i * L * 0.13; ctx.fillStyle = '#0c111e'; ctx.fillRect(fx, -H2 * 5.0, L * 0.055, H2 * 1.9); }  // four funnels
+  ctx.strokeStyle = '#0c111e'; ctx.lineWidth = 9;                                        // masts + aerial between them
+  ctx.beginPath(); ctx.moveTo(-L * 0.38, -H2 * 1.0); ctx.lineTo(-L * 0.38, -H2 * 6.2); ctx.moveTo(L * 0.40, -H2 * 1.0); ctx.lineTo(L * 0.40, -H2 * 6.0); ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(200,214,236,0.5)';
+  ctx.beginPath(); ctx.moveTo(-L * 0.38, -H2 * 6.0); ctx.quadraticCurveTo(0, -H2 * 4.6, L * 0.40, -H2 * 5.8); ctx.stroke();
+  if (!o2.dark) {                                                                        // lit portholes and deckhouse
+    ctx.fillStyle = 'rgba(255,196,120,0.85)';
+    for (let i = 0; i < 9; i++) ctx.fillRect(-L * 0.28 + i * L * 0.072, -H2 * 1.6, L * 0.016, H2 * 0.55);
+    ctx.fillStyle = 'rgba(255,208,140,0.7)';
+    for (let i = 0; i < 7; i++) ctx.fillRect(-L * 0.27 + i * L * 0.072, -H2 * 2.9, L * 0.016, H2 * 0.5);
+    glow(ctx, 0, -H2 * 2.2, 420, '255,200,130', o2.dim ? 0.05 : 0.10);
+  }
+  ctx.restore();
+  if (o2.dark) { ctx.fillStyle = 'rgba(5,8,16,0.45)'; ctx.fillRect(0, 0, W, H); }
+  label(ctx, (o2.id || 'ship') + '-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCalifornianNight(ctx, t) { shipNight(ctx, t, { ice: true, dark: true, id: 'californian' }); }
+function drawTitanicNight(ctx, t) { shipNight(ctx, t, { id: 'titanic' }); }
+function drawTwoShips(ctx, t) {                                                          // the Californian dark, the Titanic lit, sea between
+  ctx.save(); ctx.translate(0, 0);
+  ctx.scale(1, 1);
+  shipNight(ctx, t, { id: 'twoships' });
+  ctx.restore();
+  ctx.fillStyle = 'rgba(5,8,16,0.55)'; ctx.fillRect(0, 0, 620, H);                       // the Californian side goes dark
+  label(ctx, 'two-dark', 'CALIFORNIAN \u00b7 DARK', 300, 640, 30, PALE, 0.85, t, 'center');
+  label(ctx, 'two-lit', 'TITANIC \u00b7 LIGHTS ON', 1620, 640, 30, PALE, 0.85, t, 'center');
+}
+// @@RENDERFRAME-HELPERS@@
+function drawKeyClose(ctx, t) {                                                          // cold open: the Morse key, a hand at rest on the knob
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#241c12'; ctx.fillRect(0, 720, W, H - 720);
+  ctx.fillStyle = '#2e2418'; ctx.fillRect(0, 720, W, 14);
+  ctx.strokeStyle = 'rgba(140,155,180,0.15)'; ctx.lineWidth = 4;
+  for (let i = 0; i < 5; i++) { const x = 120 + i * 420; ctx.beginPath(); ctx.moveTo(x, 80); ctx.quadraticCurveTo(x + 40, 400, x + 20, 720); ctx.stroke(); }
+  glow(ctx, 960, 260, 340, '255,200,130', 0.07 + 0.02 * Math.sin(t * 1.3));
+  const kx = 800, ky = 700, tap = keyTap(t);
+  ctx.fillStyle = '#5c4632'; ctx.fillRect(kx - 210, ky, 420, 56);
+  ctx.fillStyle = '#6b543c'; ctx.fillRect(kx - 210, ky, 420, 12);
+  ctx.fillStyle = '#b08d3e'; ctx.fillRect(kx - 90, ky - 34, 44, 34);
+  ctx.save(); ctx.translate(kx + 10, ky - 44); ctx.rotate(-0.1 + 0.1 * tap);
+  ctx.fillStyle = '#c9a86a'; ctx.fillRect(-10, -10, 230, 18);
+  ctx.fillStyle = '#1a140c'; ctx.beginPath(); ctx.arc(230, 4, 30, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2c2318'; ctx.beginPath(); ctx.arc(230, 4, 30, -0.5, 1.2); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(kx - 34, ky - 40); ctx.lineTo(kx - 20, ky - 30); ctx.stroke();
+  if (tap > 0.02) { ctx.strokeStyle = 'rgba(255,214,150,' + (0.7 * tap).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(kx - 40, ky - 52); ctx.lineTo(kx - 60, ky - 90); ctx.lineTo(kx - 44, ky - 128); ctx.stroke(); }
+  ctx.fillStyle = '#3a2c22';
+  ctx.save(); ctx.translate(kx + 236, ky - 6);
+  ctx.beginPath(); ctx.roundRect(-40, -46, 150, 96, 34); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(90, -30, 60, 70, 22); ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 12; ctx.strokeStyle = '#3a2c22';                                       // headphones on the desk
+  ctx.save(); ctx.translate(1180, 668);
+  ctx.beginPath(); ctx.arc(0, 0, 58, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#1c1710'; ctx.beginPath(); ctx.ellipse(-58, 16, 20, 30, 0, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(58, 16, 20, 30, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+  label(ctx, 'key-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawRotaBars(ctx, t, f) {                                                       // ch1: a 24-hour bar, two night blocks fill
+  drawSchedBg(ctx);
+  const x0 = 260, x1 = 1660, y0 = 430, bh = 96;
+  ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y0, x1 - x0, bh);
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3; ctx.strokeRect(x0, y0, x1 - x0, bh);
+  for (let i = 1; i < 24; i++) { const tx = x0 + (x1 - x0) * i / 24; ctx.strokeStyle = 'rgba(138,148,166,0.35)'; ctx.lineWidth = i % 6 === 0 ? 3 : 1.5; ctx.beginPath(); ctx.moveTo(tx, y0); ctx.lineTo(tx, y0 + bh); ctx.stroke(); }
+  const at = h => x0 + (x1 - x0) * h / 24;
+  const b1 = ramp(t, cueT(2, 2, 0), cueT(2, 2, 0) + 1.2), b2 = ramp(t, cueT(2, 3, 0), cueT(2, 3, 0) + 1.2);
+  const pulse = 0.75 + 0.25 * Math.sin(t * 2.2);
+  ctx.fillStyle = `rgba(255,138,76,${(0.85 * pulse).toFixed(3)})`; ctx.fillRect(at(20), y0 + 10, (at(26) - at(20)) * b1, bh - 20);
+  ctx.fillStyle = `rgba(201,212,232,${(0.8 * pulse).toFixed(3)})`; ctx.fillRect(at(2), y0 + 10, (at(8) - at(2)) * b2, bh - 20);
+  ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y0 - 78, x1 - x0, 56);
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0 - 78, x1 - x0, 56);
+  label(ctx, 'rota-scale', 'ONE DAY \u00b7 24 HOURS', (x0 + x1) / 2, y0 - 50, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rota-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+  if (f > 0.7) { ctx.fillStyle = `rgba(12,19,34,${(0.4 * ramp(f, 0.7, 0.95)).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+}
+function drawLedgerScene(ctx, cam, t) {                                                  // ch1: the desk was also for the accounts
+  const L = layer(cam, 1);
+  drawCabin(ctx, L, t, { lit: 1 });
+  drawStool(ctx, L, OPEX);
+  const d = figAt(ctx, L, 560, DESK.top - 26, keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawHeadphones(ctx, L, d, t);
+}
+function drawRack(ctx, t, f) {                                                           // ch2: the pigeonhole rack fills with Marconigrams
+  drawSchedBg(ctx);
+  const drift = 8 * Math.sin(t * 0.3);
+  ctx.save(); ctx.translate(drift, 5 * Math.sin(t * 0.4 + 1));
+  const rx = 560, ry = 250, cw = 190, ch = 130;
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(rx - 30, ry - 26, 4 * cw + 60, 3 * ch + 90);
+  ctx.fillStyle = '#5c4632'; ctx.fillRect(rx - 30, ry - 26, 4 * cw + 60, 16);
+  const fill = ramp(f, 0.06, 0.9);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const cx = rx + c * cw, cy = ry + r * ch;
+    ctx.fillStyle = '#2c2118'; ctx.fillRect(cx + 8, cy + 8, cw - 16, ch - 16);
+    const cell = clamp(fill * 12 - (r * 4 + c), 0, 1);
+    const n = Math.floor(cell * 4);
+    for (let k = 0; k < n; k++) { ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.save(); ctx.translate(cx + cw / 2 + 8 - k * 9, cy + ch / 2 + 4); ctx.rotate((hash(r * 7 + c * 4 + k) - 0.5) * 0.16); ctx.fillRect(-44, -30, 88, 60); ctx.fillStyle = 'rgba(60,60,80,0.5)'; for (let ln = 0; ln < 3; ln++) ctx.fillRect(-34, -18 + ln * 14, 68, 4); ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.restore(); }
+  }
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(300, 700, 1320, 26);                           // the desk under the rack, forms piling up
+  ctx.fillStyle = '#3a2c1e'; ctx.fillRect(330, 726, 46, 90); ctx.fillRect(1614, 726, 46, 90);
+  const pile = Math.floor(clamp(fill, 0, 1) * 9);
+  for (let k = 0; k < pile; k++) { ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.save(); ctx.translate(960 + (hash(k) - 0.5) * 400, 694 - k * 7); ctx.rotate((hash(k + 30) - 0.5) * 0.2); ctx.fillRect(-90, -5, 180, 10); ctx.restore(); }
+  ctx.restore();
+  label(ctx, 'rack-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCapeRace(ctx, t, f) {                                                       // ch2: ship to a station on a coast
+  drawSchedBg(ctx);
+  const drift = 10 * Math.sin(t * 0.28);
+  ctx.save(); ctx.translate(drift, 6 * Math.sin(t * 0.36));
+  const seaY = 600;
+  ctx.fillStyle = 'rgba(38,58,96,0.4)'; ctx.fillRect(120, seaY, 1680, 220);
+  ctx.strokeStyle = '#7c94c4'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(120, seaY); ctx.lineTo(1800, seaY); ctx.stroke();
+  for (let x = 160; x < 1800; x += 170) { ctx.beginPath(); ctx.moveTo(x, seaY + 26); ctx.quadraticCurveTo(x + 42, seaY + 14, x + 86, seaY + 26); ctx.stroke(); }
+  ctx.fillStyle = '#3a4152';                                                             // the coast
+  ctx.beginPath(); ctx.moveTo(180, 520); ctx.quadraticCurveTo(360, 470, 520, 540); ctx.lineTo(560, 820); ctx.lineTo(180, 820); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2c3242'; ctx.fillRect(300, 440, 130, 100);                           // the station building with its mast
+  ctx.fillStyle = '#232837'; ctx.beginPath(); ctx.moveTo(285, 440); ctx.lineTo(365, 395); ctx.lineTo(445, 440); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(365, 395); ctx.lineTo(365, 330); ctx.moveTo(340, 342); ctx.lineTo(390, 342); ctx.stroke();
+  schShip(ctx, 1350, seaY + 4, 330, t, 1, {});
+  ctx.strokeStyle = 'rgba(255,138,76,0.8)'; ctx.lineWidth = 5; ctx.setLineDash([16, 14]);
+  const ph = 0.55 + 0.45 * Math.sin(t * 2.0);
+  ctx.globalAlpha = ph;
+  ctx.beginPath(); ctx.moveTo(1200, seaY - 60); ctx.quadraticCurveTo(800, 430, 460, 480); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.setLineDash([]);
+  arrow(ctx, 500, 486, 440, 470, 0.9);
+  ctx.restore();
+  label(ctx, 'cr-cape', 'CAPE RACE', 400, 590, 34, PALE, 0.95, t, 'center');
+  label(ctx, 'cr-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawOpenSet(ctx, cam, t) {                                                      // ch3: the set with its cover off, two figures, a lamp
+  const L = layer(cam, 1);
+  drawRoomShell(ctx, L, t);
+  drawBunk(ctx, L);
+  drawDeskBase(ctx, L, DESK.x0, DESK.x1, t);
+  const S = L.sx, Y = L.sy, z = L.zl;
+  ctx.save();                                                                            // the cover, off and leaning
+  ctx.translate(S(330), Y(-330)); ctx.rotate(0.5);
+  ctx.fillStyle = '#232833'; ctx.fillRect(-120 * z, -12 * z, 240 * z, 22 * z);
+  ctx.strokeStyle = '#151922'; ctx.lineWidth = 3 * z; ctx.strokeRect(-120 * z, -12 * z, 240 * z, 22 * z);
+  ctx.restore();
+  drawReceiver(ctx, L, 240, 190, 200, t, 0.2 + 0.2 * Math.sin(t * 0.7));
+  ctx.save(); ctx.translate(S(310), Y(-320)); ctx.rotate(-0.2);                          // transformer with scorched leads
+  ctx.fillStyle = '#20242e'; ctx.fillRect(-70 * z, -50 * z, 140 * z, 90 * z);
+  ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 3 * z;
+  for (const dx of [-40, 0, 40]) { ctx.beginPath(); ctx.moveTo(dx * z, -50 * z); ctx.quadraticCurveTo(dx * 1.4 * z, -84 * z, dx * 1.8 * z, -70 * z); ctx.stroke(); }
+  ctx.restore();
+  drawTransmitter(ctx, L, 470, 140, 180, t);
+  drawKey(ctx, L, t);
+  drawLamp(ctx, L, 700, t, 1);
+  drawStool(ctx, L, OPEX); drawStool(ctx, L, ASSTX);
+  const d1 = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t);
+  drawHeadphones(ctx, L, d1, t);
+  const d2 = fig(ctx, L, ASSTX, 0, keeperPal(t), POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.4, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
+  drawHeadphones(ctx, L, d2, t);
+  if (!cardActive(t, 4)) {
+    label(ctx, 'openchief', 'CHIEF', L.sx(OPEX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'openasst', 'ASSISTANT', L.sx(ASSTX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+  }
+}
+function drawWarningIcons(ctx, t, f, mesaba) {                                          // ch4: six named ships, then the Mesaba question mark
+  drawSchedBg(ctx);
+  const drift = 8 * Math.sin(t * 0.3);
+  ctx.save(); ctx.translate(drift, 4 * Math.sin(t * 0.4));
+  const names = ['LA TOURAINE', 'CARONIA', 'NOORDAM', 'AMERIKA', 'BALTIC', 'CALIFORNIAN'];
+  for (let i = 0; i < 6; i++) {
+    const x = 300 + (i % 3) * 480, y = 330 + Math.floor(i / 3) * 320;
+    const lit = bump(t, cueT(5, 0, 0) + i * 0.45, cueEnd(5, 1), 0.2);
+    schShip(ctx, x, y, 300, t, 0.9, { col: lit > 0.02 ? '#1a2336' : '#0d1322' });
+    if (lit > 0.02) { ctx.save(); ctx.globalAlpha = 0.5 * lit; ctx.strokeStyle = '#ffb066'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 20, 150, 0, 6.283); ctx.stroke(); ctx.restore(); }
+    label(ctx, 'warn' + i, names[i], x, y + 120, 30, lit > 0.02 ? '#ffd9a8' : PALE, lit > 0.02 ? 1 : 0.85, t, 'center');
+  }
+  if (mesaba > 0.02) {
+    ctx.save(); ctx.globalAlpha = mesaba;
+    schShip(ctx, 960, 180, 240, t, 1, { col: '#1a2336' });
+    ctx.font = 'bold 64px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffd9a8'; ctx.fillText('?', 1050, 120);
+    ctx.restore();
+  }
+  ctx.restore();
+  label(ctx, 'warn-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawBridgeHandoff(ctx, t, f) {                                                  // ch4: an officer takes the slip on the bridge
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#1a2030'; ctx.fillRect(0, 0, W, 720);                                 // bridge front: windows inside the wall
+  ctx.fillStyle = '#101626'; ctx.fillRect(0, 720, W, H - 720);
+  ctx.fillStyle = '#232c44';                                                             // window wall (windows fully inside)
+  for (const wx of [180, 620, 1060, 1500]) { ctx.fillRect(wx, 160, 260, 330); ctx.fillStyle = '#232c44'; ctx.strokeStyle = '#3c465e'; ctx.lineWidth = 8; ctx.strokeRect(wx, 160, 260, 330); ctx.fillStyle = '#232c44'; }
+  ctx.strokeStyle = 'rgba(140,155,180,0.25)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 560); ctx.lineTo(W, 560); ctx.stroke();                 // bridge rail
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(360, 560, 1200, 22);
+  const slipX = 930, slipY = 640;
+  ctx.save(); ctx.translate(slipX, slipY); ctx.rotate(-0.05);                            // the message slip, between the two figures
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-80, -26, 160, 52);
+  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-62, -14 + k * 12, 124, 4);
+  ctx.restore();
+  const L = { zl: 1, sx: wx => wx, sy: wy => wy };                                      // screen-locked: hands meet the slip on the bridge floor line
+  const d1 = figAt(ctx, L, slipX - 86, slipY + 2, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.9, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  const d2 = figAt(ctx, L, slipX + 86, slipY + 2, '#4a4438', POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  drawHeadphones(ctx, L, d1, t);
+  label(ctx, 'br-op', 'OPERATOR', 790, 370, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'br-off', 'OFFICER', 1070, 370, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'bridge-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawEvansDay(ctx, t, f) {                                                       // ch5: one cabin, one man, the day-bar fills
+  const L = layer(camAt(t), 1);
+  drawCabin(ctx, L, t, { lit: 1 });
+  drawStool(ctx, L, OPEX);
+  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawHeadphones(ctx, L, d, t);
+  const x0 = 300, x1 = 1620, y0 = 880, bh = 60;                                          // the 24-hour day-bar
+  ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(x0 - 14, y0 - 12, x1 - x0 + 28, bh + 24);
+  ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y0, x1 - x0, bh);
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, x1 - x0, bh);
+  const at = h => x0 + (x1 - x0) * h / 24;
+  for (let i = 0; i < 24; i += 2) { ctx.strokeStyle = 'rgba(138,148,166,0.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(at(i), y0); ctx.lineTo(at(i), y0 + bh); ctx.stroke(); }
+  const blocks = [[7, 8.5, 3], [9, 12.5, 4], [13, 15, 5], [15, 17.5, 6], [18, 23.333, 7]];
+  for (const [h0, h1, cue] of blocks) {
+    const p = ramp(t, cueT(6, cue, 0), cueT(6, cue, 0) + 0.9); if (p <= 0.01) continue;
+    ctx.fillStyle = 'rgba(255,138,76,0.9)'; ctx.fillRect(at(h0), y0 + 8, (at(h1) - at(h0)) * p, bh - 16);
+  }
+  label(ctx, 'evans-day', 'EVANS \u00b7 ONE DAY', (x0 + x1) / 2, y0 - 34, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'evans-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawWatchCompare(ctx, t, f) {                                                   // ch5: nearly 15 hours vs 6 hours each
+  drawSchedBg(ctx);
+  const x0 = 280, x1 = 1640;
+  const bar = (y, hrs, col, tag) => {
+    const w = (x1 - x0) * hrs / 15;
+    ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y, x1 - x0, 84);
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2; ctx.strokeRect(x0, y, x1 - x0, 84);
+    ctx.fillStyle = col; ctx.fillRect(x0, y + 8, w, 68);
+    label(ctx, 'wc' + y, tag, x0 + 16, y + 42, 30, '#10141f', 1, t, 'left');
+  };
+  const g1 = ramp(t, cueT(6, 8, 0), cueT(6, 8, 0) + 0.8);
+  const g2 = ramp(t, cueT(6, 9, 0), cueT(6, 9, 0) + 0.8);
+  ctx.save(); ctx.globalAlpha = g1; bar(320, 14.83, '#ff8a4c', 'EVANS \u00b7 NEARLY 15 HOURS'); ctx.restore();
+  ctx.save(); ctx.globalAlpha = g2;
+  bar(560, 6, '#c9d4e8', 'PHILLIPS \u00b7 6 HOURS');
+  bar(740, 6, '#c9d4e8', 'BRIDE \u00b7 6 HOURS');
+  ctx.restore();
+  label(ctx, 'wc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawSplitDesks(ctx, t, f) {                                                     // ch6: two desks side by side, the left one goes dark
+  drawSchedBg(ctx);
+  const darkL = ramp(t, cueT(7, 11, 0), cueT(7, 11, 0) + 0.9);
+  const half = (x0, litL, tapLive) => {
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 950, H); ctx.clip();
+    ctx.fillStyle = litL > 0.5 ? '#1a2030' : '#10141f'; ctx.fillRect(x0, 0, 950, H);
+    ctx.fillStyle = '#141a28'; ctx.fillRect(x0, 620, 950, 26);
+    ctx.fillStyle = '#4a3826'; ctx.fillRect(x0 + 150, 560, 640, 22);
+    ctx.fillStyle = '#33261a'; ctx.fillRect(x0 + 180, 582, 34, 120); ctx.fillRect(x0 + 726, 582, 34, 120);
+    ctx.fillStyle = '#232833'; ctx.fillRect(x0 + 260, 400, 200, 160); ctx.strokeStyle = '#151922'; ctx.lineWidth = 3; ctx.strokeRect(x0 + 260, 400, 200, 160);
+    ctx.fillStyle = '#0e1119'; ctx.beginPath(); ctx.arc(x0 + 330, 470, 44, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = tapLive > 0.02 ? '#ffb066' : (litL > 0.5 ? '#8a94a6' : '#4a5062'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x0 + 330, 470, 44, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = '#20242e'; ctx.fillRect(x0 + 500, 420, 150, 130); ctx.strokeRect(x0 + 500, 420, 150, 130);
+    ctx.fillStyle = '#20242e'; ctx.fillRect(x0 + 560, 508, 110, 34);                     // the key
+    ctx.fillStyle = '#151922'; ctx.beginPath(); ctx.arc(x0 + 640, 496, 15, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#9aa2b0'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    const ang = -0.2 + (tapLive > 0.02 ? 0.14 * Math.sin(t * 26) : 0);
+    ctx.beginPath(); ctx.moveTo(x0 + 628, 500); ctx.lineTo(x0 + 628 + Math.cos(Math.PI + ang) * 56, 500 - Math.sin(ang) * 56); ctx.stroke();
+    ctx.fillStyle = litL > 0.5 ? '#caa54a' : '#2a2e38';                                  // the lamp
+    ctx.beginPath(); ctx.ellipse(x0 + 760, 520, 40, 18, -0.35, 0, 6.283); ctx.fill();
+    if (litL > 0.5) glow(ctx, x0 + 764, 500, 240, '255,200,130', 0.14);
+    ctx.lineWidth = 10; ctx.strokeStyle = litL > 0.5 ? '#3c414c' : '#2a2f38';            // headphones on the desk
+    ctx.save(); ctx.translate(x0 + 430, 552); ctx.beginPath(); ctx.arc(0, 0, 46, Math.PI, 0); ctx.stroke(); ctx.restore();
+    ctx.restore();
+  };
+  const tapT = keyTap(t);
+  half(10, 1 - darkL, tapT);                                                             // the Californian's desk
+  half(960, 1, tapT);                                                                    // the Titanic's desk
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(960, 60); ctx.lineTo(960, H - 60); ctx.stroke();
+  label(ctx, 'spl-left', darkL > 0.5 ? 'CALIFORNIAN \u00b7 TURNED IN' : 'CALIFORNIAN', 485, 850, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'spl-right', 'TITANIC \u00b7 WORKING CAPE RACE', 1435, 850, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'split-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCottamCabin(ctx, cam, t, dim) {                                             // ch7: a figure, headphones, a lamp
+  const L = layer(cam, 1);
+  drawCabin(ctx, L, t, { lit: dim ? ramp(t, cueT(8, 12, 0), cueT(8, 12, 0) + 1.4) : 1, live: true });
+  drawStool(ctx, L, OPEX);
+  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawHeadphones(ctx, L, d, t);
+}
+function drawCarpathiaUnderway(ctx, t) {                                                 // ch7: underway at night, the bow turns
+  shipNight(ctx, t, { id: 'carpathia', turn: ramp(t, cueT(8, 11, 0), cueT(8, 11, 0) + 2.2) });
+}
+function drawActPage(ctx, t, f) {                                                        // ch8: the Act, on paper
+  drawSchedBg(ctx);
+  const drift = 7 * Math.sin(t * 0.3);
+  ctx.save(); ctx.translate(960 + drift, 520 + 5 * Math.sin(t * 0.4 + 1)); ctx.rotate(-0.015);
+  ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-440, -300, 880, 600);
+  ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.moveTo(-380, -220 + i * 52); ctx.lineTo(380, -220 + i * 52); ctx.stroke(); }
+  ctx.fillStyle = '#2a2a30'; ctx.fillRect(-380, -262, 560, 20);
+  ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 3;                                       // a plain seal circle, no text
+  ctx.beginPath(); ctx.arc(290, -180, 52, 0, 6.283); ctx.stroke();
+  ctx.beginPath(); ctx.arc(290, -180, 38, 0, 6.283); ctx.stroke();
+  ctx.restore();
+  label(ctx, 'act-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawClockDesk(ctx, cam, t) {                                                    // ch8: a desk with a figure, the clock shows a full circle
+  const L = layer(cam, 1);
+  drawRoomShell(ctx, L, t);
+  const S = L.sx, Y = L.sy, z = L.zl;
+  const cx = 1050, cy = -520, r = 120;                                                  // the clock, fully manned: a full amber ring
+  ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(cx), Y(cy), r * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 6 * z; ctx.stroke();
+  ctx.strokeStyle = '#ffb066'; ctx.lineWidth = 12 * z;
+  ctx.beginPath(); ctx.arc(S(cx), Y(cy), r * 0.78 * z, 0, 6.283); ctx.stroke();
+  for (let i = 0; i < 24; i++) { const a = i * 0.2618; ctx.strokeStyle = 'rgba(138,148,166,0.7)'; ctx.lineWidth = 3 * z; ctx.beginPath(); ctx.moveTo(S(cx + Math.cos(a) * r * 0.9), Y(cy + Math.sin(a) * r * 0.9)); ctx.lineTo(S(cx + Math.cos(a) * r), Y(cy + Math.sin(a) * r)); ctx.stroke(); }
+  drawDeskBase(ctx, L, DESK.x0, DESK.x1, t);
+  drawReceiver(ctx, L, 240, 190, 200, t, 0.5 + 0.5 * Math.sin(t * 1.1));
+  drawTransmitter(ctx, L, 470, 140, 180, t);
+  drawKey(ctx, L, t);
+  drawLamp(ctx, L, 700, t, 1);
+  drawStool(ctx, L, OPEX);
+  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t);
+  drawHeadphones(ctx, L, d, t);
+  label(ctx, 'clock-24', 'MANNED AROUND THE CLOCK', S(cx), Y(cy + r + 56), 30, PALE, 0.9, t, 'center');
+}
+function drawQuietDesk(ctx, cam, t, dim) {                                               // ending: the Titanic desk, quiet
+  const L = layer(cam, 1);
+  drawWirelessRoom(ctx, L, t, { live: 0, stack: 8 });
+  if (dim) { ctx.fillStyle = 'rgba(5,8,16,' + (0.55 * dim).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+}
+// @@SCENES-DISPATCH@@
+function drawSc0(ctx, cam, t) {                                                          // hook: key close, the cabin, the room under the title
+  const { shot, f } = shotAt(t);
+  if (shot === 0) { drawKeyClose(ctx, t); return; }
+  if (shot === 3) { const L = layer(cam, 1); drawWirelessRoom(ctx, L, t, { live: 0, stack: 5 }); drawStool(ctx, L, OPEX); const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t); drawHeadphones(ctx, L, d, t); return; }
+  const L = layer(cam, 1);
+  const lit = t < cueT(0, 7, 0) ? 1 : Math.max(0, 1 - ramp(t, cueT(0, 7, 0), cueT(0, 7, 0) + 1.1));   // the light goes out at "turned in"
+  drawCabin(ctx, L, t, { lit, live: true, phonesDown: t >= cueT(0, 7, 0) });
+  drawStool(ctx, L, OPEX);
+  if (lit > 0.25) { const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t); drawHeadphones(ctx, L, d, t); }
+}
+function drawSc1(ctx, cam, t) {                                                          // map: the room, the ship at night, the questions
+  const { shot } = shotAt(t);
+  if (shot === 1) { drawTitanicNight(ctx, t); return; }
+  const L = layer(cam, 1);
+  drawWirelessRoom(ctx, L, t, { live: shot === 0 ? 1 : 0, stack: 5 });
+  drawStool(ctx, L, OPEX); drawStool(ctx, L, ASSTX);
+  const d1 = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), shot === 0 ? keeperPose(t) : POSE('sit'), keeperFace(t), t);
+  drawHeadphones(ctx, L, d1, t);
+  const d2 = figAt(ctx, L, 760, DESK.top - 30, '#4a4438', POSE('sit'), { psi: 0, pitch: 0.16, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
+  if (!cardActive(t, 1)) {
+    label(ctx, 'map-chief', 'CHIEF', L.sx(OPEX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'map-asst', 'ASSISTANT', L.sx(ASSTX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+  }
+}
+function drawSc2(ctx, cam, t) {                                                          // ch1: rota bars, then the ledger
+  const { shot } = shotAt(t);
+  if (shot === 0) drawRotaBars(ctx, t, shotAt(t).f);
+  else drawLedgerScene(ctx, cam, t);
+}
+function drawSc3(ctx, cam, t) {                                                          // ch2: the rack, cape race, the pile
+  const { shot } = shotAt(t);
+  if (shot === 0) drawRack(ctx, t, shotAt(t).f);
+  else if (shot === 1) drawCapeRace(ctx, t, shotAt(t).f);
+  else drawRack(ctx, t, 0.98);
+}
+function drawSc4(ctx, cam, t) { drawOpenSet(ctx, cam, t); }                              // ch3: the breakdown
+function drawSc5(ctx, cam, t) {                                                          // ch4: warnings
+  const { shot } = shotAt(t);
+  if (shot === 0 || shot === 2) drawWarningIcons(ctx, t, shotAt(t).f, shot === 2 ? bump(t, cueT(5, 7, 0), cueEnd(5, 7), 0.2) : 0);
+  else if (shot === 1) drawBridgeHandoff(ctx, t, shotAt(t).f);
+  else drawRack(ctx, t, 0.9);
+}
+function drawSc6(ctx, cam, t) {                                                          // ch5: the other desk
+  const { shot } = shotAt(t);
+  if (shot === 0) drawEvansDay(ctx, t, shotAt(t).f);
+  else drawWatchCompare(ctx, t, shotAt(t).f);
+}
+function drawSc7(ctx, cam, t) {                                                          // ch6: the answer
+  const { shot } = shotAt(t);
+  if (shot === 0) drawSplitDesks(ctx, t, shotAt(t).f);
+  else drawTwoShips(ctx, t);
+}
+function drawSc8(ctx, cam, t) {                                                          // ch7: the one who listened
+  const { shot } = shotAt(t);
+  if (shot === 1) drawCarpathiaUnderway(ctx, t);
+  else drawCottamCabin(ctx, cam, t, shot === 2);
+}
+function drawSc9(ctx, cam, t) {                                                          // ch8: the rule
+  const { shot } = shotAt(t);
+  if (shot === 0) drawActPage(ctx, t, shotAt(t).f);
+  else drawClockDesk(ctx, cam, t);
+}
+function drawSc10(ctx, cam, t) {                                                         // ending: the quiet desk
+  const { shot } = shotAt(t);
+  drawQuietDesk(ctx, cam, t, shot === 2 ? ramp(shotAt(t).f, 0, 0.5) : 0);
+}
+// @@RENDERFRAME@@
+function renderFrame(ctx, t) {
+  RECTS.length = 0;
+  TOUCH.length = 0;
+  const st = shotAt(t), sec = st.sec, cam = camAt(t);
+  if (DEEP) { cam.x += 3 * Math.sin(t * 0.7); cam.y += 2.5 * Math.sin(t * 1.1 + 1); }
+  ctx.fillStyle = '#1c2438'; ctx.fillRect(0, 0, W, H);
+  if (sec === 0) drawSc0(ctx, cam, t);
+  else if (sec === 1) drawSc1(ctx, cam, t);
+  else if (sec === 2) drawSc2(ctx, cam, t);
+  else if (sec === 3) drawSc3(ctx, cam, t);
+  else if (sec === 4) drawSc4(ctx, cam, t);
+  else if (sec === 5) drawSc5(ctx, cam, t);
+  else if (sec === 6) drawSc6(ctx, cam, t);
+  else if (sec === 7) drawSc7(ctx, cam, t);
+  else if (sec === 8) drawSc8(ctx, cam, t);
+  else if (sec === 9) drawSc9(ctx, cam, t);
+  else drawSc10(ctx, cam, t);
+  for (const tc of TOUCH) { if (!isFinite(tc.x + tc.y)) throw new Error('hand contact NaN at t=' + t.toFixed(2)); const d = Math.hypot(tc.x - tc.tx, tc.y - tc.ty) * tc.z; if (d > 5) throw new Error(`hand off contact by ${d.toFixed(1)}px at t=${t.toFixed(2)}`); }
+  if (DEEP) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const sx = (((hash(i) * 2300 + t * (22 + 160 * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.05 + 0.05 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
+  for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
+  const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(4,6,14,${DEEP ? 0.5 : 0.28})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  overlays(ctx, t);
+  if (sec === 10) drawEndCardText(ctx, t);
+  captions(ctx, t);
+  const fo = ramp(t, DUR - 1.0, DUR); if (fo > 0) { ctx.fillStyle = `rgba(3,5,12,${fo})`; ctx.fillRect(0, 0, W, H); }
+}
