@@ -51,7 +51,7 @@ const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.lengt
 const TT0 = cueT(0, cueFind(0, /^Stay for one day/), 0), TT1 = AS(1) - 0.35;           // title card, holds over the hook tail
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 2, 7, 8], [0, 2, 3], [0, 6], [0, 5, 8], [0, 4], [0, 2, 6, 8], [0, 8], [0, 13], [0, 11, 12], [0, 2], [0, 4, 6]];
+const SHOT_CUES = [[0, 2, 7, 8], [0, 2, 3], [0, 6, 9], [0, 1, 4, 7], [0, 4], [0, 2, 4, 6, 8], [0, 8, 10], [0, 13], [0, 11, 12], [0, 1, 2], [0, 4, 6, 7]];
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec], tot = VDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -84,7 +84,7 @@ function camAt(t) {
     if (shot === 2) return room;
     return wide;
   }
-  if (sec === 2) return shot === 1 ? C(1.0, 880, -300) : wide;                          // ch1: rota bars, then the ledger
+  if (sec === 2) return shot === 1 ? room : shot === 2 ? C(1.0, 880, -300) : wide;      // ch1: rota bars, midnight handover in the room, then the ledger
   if (sec === 3) return wide;                                                           // ch2: rack + cape race map (screen-space)
   if (sec === 4) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(340, 316, u), lerp(-300, -294, u)); }  // ch3: the set with its cover off
   if (sec === 5) return wide;                                                           // ch4: warning icons + bridge (screen-space)

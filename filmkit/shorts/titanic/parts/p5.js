@@ -31,7 +31,7 @@ function synth() {
   for (const [s, c, o] of MORSE_EV) morse(cueT(s, c, o));
   const clunk = (t0, amp, f) => { burst(t0, 0.4, (u) => amp * (Math.sin(TAU * f * u) * Math.exp(-u * 16) + 0.5 * Math.sin(TAU * f * 2.7 * u) * Math.exp(-u * 24) + 0.25 * Math.sin(TAU * f * 4.1 * u) * Math.exp(-u * 34))); burst(t0, 0.02, (u) => amp * 0.8 * (rnd() * 2 - 1) * Math.exp(-u * 150)); };
   clunk(cueT(0, 0, 0) + 0.5, 0.10, 120);
-  clunk(cueT(2, 7, 0) + 0.4, 0.07, 150);
+  clunk(cueT(2, 10, 0) + 0.4, 0.07, 150);
   clunk(cueT(4, 1, 0) + 0.3, 0.11, 130); clunk(cueT(4, 1, 0) + 1.0, 0.08, 105); clunk(cueT(4, 1, 0) + 2.1, 0.09, 150);
   clunk(cueT(6, 3, 0) + 0.6, 0.09, 95);
   clunk(cueT(9, 1, 0) + 0.4, 0.09, 110);

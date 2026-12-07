@@ -141,7 +141,7 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
 const TAILS = [4, 4, 4, 4, 4, 4, 5, 5, 5, 4, 6];                                       // visual beats after each section
-const CDUR = [[4.728163,7.758367,4.336327,2.298776,4.414694,4.884898,3.578776,4.04898,4.179592,4.075102],[5.067755,5.172245,5.302857,2.638367,2.403265,3.578776,2.45551,2.272653],[2.298776,2.194286,7.627755,3.317551,5.459592,2.612245,3.082449,4.937143],[4.884898,9.116735,3.761633,4.388571,4.806531,4.728163,7.157551,2.272653,3.395918],[2.324898,5.537959,4.127347,3.73551,6.164898],[3.291429,7.000816,4.022857,5.172245,4.780408,2.977959,3.108571,5.694694,3.186939,1.985306],[5.433469,2.795102,4.545306,5.146122,3.813878,2.429388,3.160816,4.362449,3.813878,6.426122,3.056327],[7.000816,3.578776,3.813878,2.716735,4.257959,5.433469,4.728163,4.153469,2.377143,5.903673,3.395918,3.134694,4.519184,5.407347],[6.4,6.19102,5.12,1.48898,4.858776,3.317551,8.045714,3.108571,4.780408,4.101224,3.004082,4.440816,4.205714,3.004082],[4.571429,10.657959,3.082449],[5.302857,1.750204,4.519184,5.067755,3.709388,6.844082,2.899592,5.851429]];
+const CDUR = [[4.728163,7.758367,4.336327,2.298776,4.414694,4.884898,3.578776,4.04898,4.179592,4.075102],[5.067755,5.172245,5.302857,2.638367,2.403265,3.578776,2.45551,2.272653],[2.298776,2.194286,7.627755,3.317551,5.459592,2.612245,3.892245,5.485714,6.19102,3.082449,4.937143],[4.884898,4.91102,2.821224,5.537959,4.728163,7.157551,2.272653,3.395918],[2.324898,5.537959,4.127347,3.73551,6.164898],[3.291429,7.000816,4.022857,5.172245,4.780408,2.977959,3.108571,5.694694,3.186939,1.985306],[5.433469,2.795102,4.545306,5.146122,3.813878,2.429388,3.160816,4.362449,3.813878,6.426122,3.056327],[7.000816,3.578776,3.813878,2.716735,4.257959,5.433469,4.728163,4.153469,2.377143,5.903673,3.395918,3.134694,4.519184,5.407347],[6.4,6.19102,5.12,1.48898,4.858776,3.317551,8.045714,3.108571,4.780408,4.101224,3.004082,4.440816,4.205714,3.004082],[4.571429,10.657959,3.082449],[5.302857,1.750204,4.519184,5.067755,4.702041,6.844082,2.899592,5.851429]];
 const ICGAP = 0.08;                                                                    // short pause between caption cues
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
@@ -191,7 +191,7 @@ const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.lengt
 const TT0 = cueT(0, cueFind(0, /^Stay for one day/), 0), TT1 = AS(1) - 0.35;           // title card, holds over the hook tail
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 2, 7, 8], [0, 2, 3], [0, 6], [0, 5, 8], [0, 4], [0, 2, 6, 8], [0, 8], [0, 13], [0, 11, 12], [0, 2], [0, 4, 6]];
+const SHOT_CUES = [[0, 2, 7, 8], [0, 2, 3], [0, 6, 9], [0, 1, 4, 7], [0, 4], [0, 2, 4, 6, 8], [0, 8, 10], [0, 13], [0, 11, 12], [0, 1, 2], [0, 4, 6, 7]];
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec], tot = VDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -224,7 +224,7 @@ function camAt(t) {
     if (shot === 2) return room;
     return wide;
   }
-  if (sec === 2) return shot === 1 ? C(1.0, 880, -300) : wide;                          // ch1: rota bars, then the ledger
+  if (sec === 2) return shot === 1 ? room : shot === 2 ? C(1.0, 880, -300) : wide;      // ch1: rota bars, midnight handover in the room, then the ledger
   if (sec === 3) return wide;                                                           // ch2: rack + cape race map (screen-space)
   if (sec === 4) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(340, 316, u), lerp(-300, -294, u)); }  // ch3: the set with its cover off
   if (sec === 5) return wide;                                                           // ch4: warning icons + bridge (screen-space)
@@ -486,10 +486,10 @@ const CARDS = [
   { sec: 1, cue: 0, span: 2, kind: 'small', txt: 'TWO OPERATORS \u00b7 JACK PHILLIPS, CHIEF \u00b7 HAROLD BRIDE, ASSISTANT' },
   { sec: 1, cue: 3, span: 3, kind: 'q', txt: '1 \u00b7 WHAT WAS THE WIRELESS ROOM FOR? | 2 \u00b7 WHY DID A FRIENDLY WARNING SOUND LIKE NOISE? | 3 \u00b7 WHAT CHANGED AFTERWARDS?' },
   { sec: 2, cue: 2, span: 3, kind: 'small', txt: 'PHILLIPS 8 PM TO 2 AM \u00b7 BRIDE 2 AM TO 8 AM' },
-  { sec: 2, cue: 7, span: 1, kind: 'quote', txt: '\u201cI was writing up the accounts.\u201d', src: 'HAROLD BRIDE \u00b7 BRITISH INQUIRY' },
+  { sec: 2, cue: 10, span: 1, kind: 'quote', txt: '\u201cI was writing up the accounts.\u201d', src: 'HAROLD BRIDE \u00b7 BRITISH INQUIRY' },
   { sec: 3, cue: 1, span: 2, kind: 'small', txt: 'MARCONIGRAMS \u00b7 PASSENGERS\u2019 PERSONAL MESSAGES' },
   { sec: 3, cue: 3, span: 2, kind: 'small', txt: 'MESSAGES FOR THE CAPTAIN CAME \u201cALL THE TIME\u201d' },
-  { sec: 3, cue: 5, span: 2, kind: 'small', txt: 'CAPE RACE \u00b7 A STATION ASHORE' },
+  { sec: 3, cue: 4, span: 2, kind: 'small', txt: 'CAPE RACE \u00b7 A STATION ASHORE' },
   { sec: 4, cue: 1, span: 2, kind: 'small', txt: 'NEARLY SIX HOURS TO REPAIR THE SET \u00b7 BRIDE\u2019S LETTER' },
   { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
   { sec: 5, cue: 2, span: 2, kind: 'small', txt: 'THE CALIFORNIAN\u2019S WARNING TO THE BRIDGE \u00b7 ABOUT TWO MINUTES' },
@@ -648,8 +648,8 @@ function drawQCardMap(ctx, c, a, t) {                                           
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 44 + k * 58, 44, '#ffd9a8', 'center', a));
 }
 function drawEndCardText(ctx, t) {
-  const st = shotAt(t); if (st.sec !== 10 || st.ft < 0.80) return;
-  const a = ramp(st.ft, 0.80, 0.87);
+  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 3) return;                      // the end card rides the last shot only
+  const a = ramp(st.f, 0.10, 0.40);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 590); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 590, t);
@@ -705,6 +705,8 @@ let SNAPC = null;
 const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
 const PAL_ASST = { ...PALS.marconi, shirt: '#8d7f68', shirtD: '#6e6250', pants: '#3c3831', pantsD: '#2d2a25', vest: '#4a3b2a' };   // the assistant: tweed jacket
 const PAL_OFF = { ...PALS.marconi, shirt: '#33405c', shirtD: '#27314a', pants: '#27314a', pantsD: '#1d2537', vest: '#33405c' };     // the officer: dark uniform jacket
+const PAL_PAX = { ...PALS.marconi, shirt: '#6e5f4b', shirtD: '#54483a', pants: '#2e2a24', pantsD: '#221f1a', vest: '#3d3428' };    // a passenger: brown lounge suit, no cap
+const PAL_CREW = { ...PALS.marconi, shirt: '#4a4438', shirtD: '#37332a', pants: '#27241d', pantsD: '#1c1a15', vest: '#332f26' };   // a crewman: dark working jacket
 function drawWaistcoat(ctx, d, pal) {                                                    // 1912 civilian operator: dark waistcoat over a white shirt, no cap
   if (!pal || !pal.vest || !d || !d.neckS || !d.hipS || !isFinite(d.neckS[0] + d.neckS[1] + d.hipS[0] + d.hipS[1])) return;
   const [nx, ny] = d.neckS, [hx, hy] = d.hipS, len = Math.hypot(hx - nx, hy - ny);
@@ -1329,6 +1331,119 @@ function drawQuietDesk(ctx, cam, t, dim) {                                      
   if (dim) { ctx.fillStyle = 'rgba(5,8,16,' + (0.55 * dim).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }
 // @@SCENES-DISPATCH@@
+function drawHandover(ctx, cam, t) {                                                     // ch1: the midnight handover - the assistant comes in at the door
+  const L = layer(cam, 1);
+  drawWirelessRoom(ctx, L, t, { live: 0, stack: 5 });
+  drawStool(ctx, L, OPX); drawStool(ctx, L, ASX);
+  const d1 = figKey(ctx, L, OPX, 0, keeperPal(t), POSE('sit'), keeperFace(t), t, null, KEYB.knob);
+  drawHeadphones(ctx, L, d1, t);
+  const u = ramp(shotAt(t).f, 0.05, 0.85), wx = lerp(1330, 1120, u);                     // the assistant walks in from the door
+  figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.08, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 42, vx: -42 });
+}
+function drawCounterScene(ctx, t) {                                                      // ch2: a passenger writes a Marconigram at the counter
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#241d14'; ctx.fillRect(0, 0, W, 480);                                 // the purser's lobby wall
+  ctx.fillStyle = '#3a2c1e'; ctx.fillRect(0, 480, W, 280);                               // wood wainscot
+  ctx.strokeStyle = 'rgba(18,12,6,0.5)'; ctx.lineWidth = 4;
+  for (let x = 40; x < W; x += 240) { ctx.beginPath(); ctx.moveTo(x, 500); ctx.lineTo(x, 744); ctx.stroke(); }
+  ctx.fillStyle = '#5c4632'; ctx.fillRect(0, 466, W, 14);
+  ctx.fillStyle = '#101626'; ctx.fillRect(0, 760, W, H - 760);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(120, 560, 1080, 30);                           // the counter
+  ctx.fillStyle = '#33261a'; ctx.fillRect(150, 590, 26, 214); ctx.fillRect(1140, 590, 26, 214);
+  ctx.save(); ctx.translate(650, 552); ctx.rotate(-0.04); marconigram(ctx, 220, 140, 4); ctx.restore();   // the form on the counter
+  const L = { zl: 1, sx: wx => wx, sy: wy => wy };
+  figAt(ctx, L, 612, 546, PAL_PAX, POSE('stand'), { psi: 0, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);   // hand resting on the form
+  const cyc = Math.sin(t * 0.32), dir = Math.cos(t * 0.32) >= 0 ? 1 : -1;                // the crewman paces his run with the forms
+  const wx = 1250 + 430 * cyc, spd = Math.abs(150 * Math.cos(t * 0.32));
+  const d2 = figure(ctx, L, wx, 812, PAL_CREW, dir > 0 ? POSE('walk') : POSE('walkL'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: spd, vx: 150 * dir });
+  if (d2 && d2.handR) {                                                                  // the forms in his hands, drawn at the hand so they stay held
+    const hx = wx + d2.handR[0], hy = 812 + d2.handR[1];
+    ctx.save(); ctx.translate(hx + 14, hy); ctx.rotate(0.1); marconigram(ctx, 96, 60, 9); ctx.rotate(-0.2); marconigram(ctx, 96, 60, 10); ctx.restore();
+  }
+  label(ctx, 'counter-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function nightBase(ctx, t, hy) {                                                         // shared night sky + sea for the deck exteriors
+  let g = ctx.createLinearGradient(0, 0, 0, hy);
+  g.addColorStop(0, '#10182a'); g.addColorStop(0.72, '#1d2740'); g.addColorStop(1, '#252c40');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy);
+  ctx.fillStyle = 'rgba(200,214,236,0.5)';
+  for (let i = 0; i < 46; i++) { const sx = (hash(i * 13) * 2100 + t * 3) % 2000 - 40, sy = hash(i * 7 + 2) * (hy - 80); ctx.fillRect(sx, sy, 2, 2); }
+  let sg = ctx.createLinearGradient(0, hy, 0, H); sg.addColorStop(0, '#16203a'); sg.addColorStop(1, '#0a0e1a');
+  ctx.fillStyle = sg; ctx.fillRect(0, hy, W, H - hy);
+  ctx.strokeStyle = 'rgba(200,214,236,0.14)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 5; i++) { const wy = hy + 34 + i * 60, wo = 26 * Math.sin(t * 0.8 + i * 1.7); ctx.beginPath(); ctx.moveTo(-40 + wo, wy); ctx.quadraticCurveTo(W / 2 + wo, wy - 8, W + 40 + wo, wy); ctx.stroke(); }
+}
+function drawDeckWalk(ctx, t) {                                                          // ch3: the aerial run along the deck at night
+  const hy = 700;
+  nightBase(ctx, t, hy);
+  ctx.fillStyle = '#141a29'; ctx.fillRect(0, hy, W, 150);                                // the deck planks
+  ctx.strokeStyle = 'rgba(140,155,180,0.3)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(120 + i * 160, hy + 8); ctx.lineTo(20 + i * 160, hy + 148); ctx.stroke(); }
+  ctx.strokeStyle = '#0e1422'; ctx.lineWidth = 10;
+  for (const mx of [220, 1700]) { ctx.beginPath(); ctx.moveTo(mx, hy); ctx.lineTo(mx, 190); ctx.stroke(); }                                // two masts
+  ctx.strokeStyle = 'rgba(200,214,236,0.5)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(220, 205); ctx.quadraticCurveTo(960, 300, 1700, 210); ctx.stroke();   // the aerial, sagging
+  ctx.strokeStyle = 'rgba(140,155,180,0.35)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, 660); ctx.lineTo(W, 660); ctx.stroke();                 // the rail
+  for (let x = 40; x < W; x += 160) { ctx.beginPath(); ctx.moveTo(x, 660); ctx.lineTo(x, hy); ctx.stroke(); }
+  ctx.fillStyle = '#111726'; ctx.fillRect(760, 470, 400, 230);                           // a deckhouse
+  ctx.fillStyle = 'rgba(255,196,120,0.8)'; ctx.fillRect(820, 520, 70, 90);               // one lit window
+  glow(ctx, 855, 565, 200, '255,196,120', 0.12);
+  const cyc = Math.sin(t * 0.36), dir = Math.cos(t * 0.36) >= 0 ? 1 : -1;                // a crewman on his walk along the deck
+  const wx = 960 + 560 * cyc, spd = Math.abs(160 * Math.cos(t * 0.36));
+  figure(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, hy - 2, PAL_CREW, dir > 0 ? POSE('walk') : POSE('walkL'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: spd, vx: 160 * dir });
+  label(ctx, 'deckwalk-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawBridgeExterior(ctx, t) {                                                    // ch4: the bridge from outside at night, one lamp on
+  const hy = 620;
+  nightBase(ctx, t, hy);
+  ctx.fillStyle = '#0d1322'; ctx.fillRect(360, 250, 1200, 370);                          // the wheelhouse, seen from the wing
+  ctx.strokeStyle = '#232c44'; ctx.lineWidth = 10; ctx.strokeRect(360, 250, 1200, 370);
+  ctx.fillStyle = '#0a0f1c';                                                             // three windows, one lit
+  ctx.fillRect(430, 310, 300, 220); ctx.fillRect(810, 310, 300, 220); ctx.fillRect(1190, 310, 300, 220);
+  ctx.fillStyle = 'rgba(255,196,120,0.85)'; ctx.fillRect(818, 318, 284, 204);
+  glow(ctx, 960, 420, 380, '255,196,120', 0.12);
+  ctx.strokeStyle = 'rgba(140,155,180,0.4)'; ctx.lineWidth = 7;                          // the wing rail
+  ctx.beginPath(); ctx.moveTo(0, 620); ctx.lineTo(W, 620); ctx.stroke();
+  for (let x = 30; x < W; x += 150) { ctx.beginPath(); ctx.moveTo(x, 620); ctx.lineTo(x, 780); ctx.stroke(); }
+  ctx.fillStyle = '#0e1422'; ctx.fillRect(0, 700, W, 26);                                // the wing deck edge
+  label(ctx, 'brx-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCalifDeck(ctx, t) {                                                         // ch5: the Californian's deck at night, a single light
+  const hy = 680;
+  nightBase(ctx, t, hy);
+  ctx.fillStyle = '#121828'; ctx.fillRect(0, hy, W, 170);                                // the deck
+  ctx.strokeStyle = '#0e1422'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(1500, hy); ctx.lineTo(1500, 160); ctx.stroke();            // the mast
+  ctx.strokeStyle = 'rgba(200,214,236,0.4)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(1500, 175); ctx.quadraticCurveTo(960, 300, 300, 240); ctx.stroke();   // stays + aerial
+  ctx.fillStyle = '#0d1322'; ctx.fillRect(180, 430, 420, 250);                           // the deckhouse, dark
+  ctx.fillStyle = 'rgba(255,208,140,0.75)'; ctx.fillRect(240, 490, 64, 88);              // a single light
+  glow(ctx, 272, 534, 240, '255,208,140', 0.14);
+  ctx.strokeStyle = 'rgba(140,155,180,0.3)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, 640); ctx.lineTo(W, 640); ctx.stroke();
+  for (let x = 40; x < W; x += 170) { ctx.beginPath(); ctx.moveTo(x, 640); ctx.lineTo(x, hy); ctx.stroke(); }
+  label(ctx, 'caldeck-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawQuietWater(ctx, t) {                                                       // ending: the ship on quiet water, lights low
+  shipNight(ctx, t, { id: 'quiet', dim: true });
+  ctx.fillStyle = 'rgba(4,6,14,0.30)'; ctx.fillRect(0, 0, W, H);                        // a lighter veil than the wreck shots, so it never reads as black
+}
+function drawShoreAntenna(ctx, t) {                                                      // ch8: a shore station's antenna at night
+  const hy = 640;
+  nightBase(ctx, t, hy);
+  ctx.fillStyle = '#131a10'; ctx.fillRect(0, hy, W, H - hy);                             // the headland
+  ctx.fillStyle = '#0d1322'; ctx.fillRect(760, 430, 400, 230);                           // the station hut
+  ctx.fillStyle = 'rgba(255,196,120,0.8)'; ctx.fillRect(830, 480, 80, 100);              // one lit window
+  glow(ctx, 870, 530, 220, '255,196,120', 0.12);
+  ctx.strokeStyle = '#0a0f1c'; ctx.lineWidth = 12;                                       // the antenna mast
+  ctx.beginPath(); ctx.moveTo(1350, hy); ctx.lineTo(1350, 120); ctx.stroke();
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(1230, hy); ctx.lineTo(1350, 260); ctx.moveTo(1470, hy); ctx.lineTo(1350, 260); ctx.stroke();   // guys
+  ctx.strokeStyle = 'rgba(200,214,236,0.45)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(1350, 140); ctx.quadraticCurveTo(900, 250, 430, 300); ctx.lineTo(430, 430); ctx.stroke();      // the wire down to the hut
+  label(ctx, 'ant-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
 function drawSc0(ctx, cam, t) {                                                          // hook: the Californian's office, then the Titanic's room
   const { shot } = shotAt(t);
   if (shot !== 3) {
@@ -1366,25 +1481,33 @@ function drawSc1(ctx, cam, t) {                                                 
 function drawSc2(ctx, cam, t) {                                                          // ch1: rota bars, then the ledger
   const { shot } = shotAt(t);
   if (shot === 0) drawRotaBars(ctx, t, shotAt(t).f);
+  else if (shot === 1) drawHandover(ctx, cam, t);
   else drawLedgerScene(ctx, cam, t);
 }
 function drawSc3(ctx, cam, t) {                                                          // ch2: the rack, cape race, the pile
   const { shot } = shotAt(t);
   if (shot === 0) drawRack(ctx, t, shotAt(t).f);
-  else if (shot === 1) drawCapeRace(ctx, t, shotAt(t).f);
+  else if (shot === 1) drawCounterScene(ctx, t);
+  else if (shot === 2) drawCapeRace(ctx, t, shotAt(t).f);
   else drawRack(ctx, t, 0.98);
 }
-function drawSc4(ctx, cam, t) { drawOpenSet(ctx, cam, t); }                              // ch3: the breakdown
+function drawSc4(ctx, cam, t) {                                                          // ch3: the breakdown, then the deck walk
+  if (shotAt(t).shot === 1) drawDeckWalk(ctx, t);
+  else drawOpenSet(ctx, cam, t);
+}
 function drawSc5(ctx, cam, t) {                                                          // ch4: warnings
   const { shot } = shotAt(t);
-  if (shot === 0 || shot === 2) drawWarningIcons(ctx, t, shotAt(t).f, shot === 2 ? bump(t, cueT(5, 7, 0), cueEnd(5, 7), 0.2) : 0);
+  if (shot === 0) drawWarningIcons(ctx, t, shotAt(t).f, 0);
   else if (shot === 1) drawBridgeHandoff(ctx, t, shotAt(t).f);
+  else if (shot === 2) drawBridgeExterior(ctx, t);
+  else if (shot === 3) drawWarningIcons(ctx, t, shotAt(t).f, bump(t, cueT(5, 7, 0), cueEnd(5, 7), 0.2));
   else drawRack(ctx, t, 0.9);
 }
 function drawSc6(ctx, cam, t) {                                                          // ch5: the other desk
   const { shot } = shotAt(t);
   if (shot === 0) drawEvansDay(ctx, t, shotAt(t).f);
-  else drawWatchCompare(ctx, t, shotAt(t).f);
+  else if (shot === 1) drawWatchCompare(ctx, t, shotAt(t).f);
+  else drawCalifDeck(ctx, t);
 }
 function drawSc7(ctx, cam, t) {                                                          // ch6: the answer
   const { shot } = shotAt(t);
@@ -1399,11 +1522,13 @@ function drawSc8(ctx, cam, t) {                                                 
 function drawSc9(ctx, cam, t) {                                                          // ch8: the rule
   const { shot } = shotAt(t);
   if (shot === 0) drawActPage(ctx, t, shotAt(t).f);
-  else drawClockDesk(ctx, cam, t);
+  else if (shot === 1) drawClockDesk(ctx, cam, t);
+  else drawShoreAntenna(ctx, t);
 }
 function drawSc10(ctx, cam, t) {                                                         // ending: the quiet desk
   const { shot } = shotAt(t);
-  drawQuietDesk(ctx, cam, t, shot === 2 ? ramp(shotAt(t).f, 0, 0.5) : 0);
+  if (shot === 2) drawQuietWater(ctx, t);
+  else drawQuietDesk(ctx, cam, t, shot === 3 ? ramp(shotAt(t).f, 0, 0.5) : 0);
 }
 function renderFrame(ctx, t) {
   RECTS.length = 0;
@@ -1464,7 +1589,7 @@ function synth() {
   for (const [s, c, o] of MORSE_EV) morse(cueT(s, c, o));
   const clunk = (t0, amp, f) => { burst(t0, 0.4, (u) => amp * (Math.sin(TAU * f * u) * Math.exp(-u * 16) + 0.5 * Math.sin(TAU * f * 2.7 * u) * Math.exp(-u * 24) + 0.25 * Math.sin(TAU * f * 4.1 * u) * Math.exp(-u * 34))); burst(t0, 0.02, (u) => amp * 0.8 * (rnd() * 2 - 1) * Math.exp(-u * 150)); };
   clunk(cueT(0, 0, 0) + 0.5, 0.10, 120);
-  clunk(cueT(2, 7, 0) + 0.4, 0.07, 150);
+  clunk(cueT(2, 10, 0) + 0.4, 0.07, 150);
   clunk(cueT(4, 1, 0) + 0.3, 0.11, 130); clunk(cueT(4, 1, 0) + 1.0, 0.08, 105); clunk(cueT(4, 1, 0) + 2.1, 0.09, 150);
   clunk(cueT(6, 3, 0) + 0.6, 0.09, 95);
   clunk(cueT(9, 1, 0) + 0.4, 0.09, 110);

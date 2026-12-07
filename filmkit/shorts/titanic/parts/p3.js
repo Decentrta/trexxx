@@ -6,10 +6,10 @@ const CARDS = [
   { sec: 1, cue: 0, span: 2, kind: 'small', txt: 'TWO OPERATORS \u00b7 JACK PHILLIPS, CHIEF \u00b7 HAROLD BRIDE, ASSISTANT' },
   { sec: 1, cue: 3, span: 3, kind: 'q', txt: '1 \u00b7 WHAT WAS THE WIRELESS ROOM FOR? | 2 \u00b7 WHY DID A FRIENDLY WARNING SOUND LIKE NOISE? | 3 \u00b7 WHAT CHANGED AFTERWARDS?' },
   { sec: 2, cue: 2, span: 3, kind: 'small', txt: 'PHILLIPS 8 PM TO 2 AM \u00b7 BRIDE 2 AM TO 8 AM' },
-  { sec: 2, cue: 7, span: 1, kind: 'quote', txt: '\u201cI was writing up the accounts.\u201d', src: 'HAROLD BRIDE \u00b7 BRITISH INQUIRY' },
+  { sec: 2, cue: 10, span: 1, kind: 'quote', txt: '\u201cI was writing up the accounts.\u201d', src: 'HAROLD BRIDE \u00b7 BRITISH INQUIRY' },
   { sec: 3, cue: 1, span: 2, kind: 'small', txt: 'MARCONIGRAMS \u00b7 PASSENGERS\u2019 PERSONAL MESSAGES' },
   { sec: 3, cue: 3, span: 2, kind: 'small', txt: 'MESSAGES FOR THE CAPTAIN CAME \u201cALL THE TIME\u201d' },
-  { sec: 3, cue: 5, span: 2, kind: 'small', txt: 'CAPE RACE \u00b7 A STATION ASHORE' },
+  { sec: 3, cue: 4, span: 2, kind: 'small', txt: 'CAPE RACE \u00b7 A STATION ASHORE' },
   { sec: 4, cue: 1, span: 2, kind: 'small', txt: 'NEARLY SIX HOURS TO REPAIR THE SET \u00b7 BRIDE\u2019S LETTER' },
   { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
   { sec: 5, cue: 2, span: 2, kind: 'small', txt: 'THE CALIFORNIAN\u2019S WARNING TO THE BRIDGE \u00b7 ABOUT TWO MINUTES' },
@@ -101,8 +101,8 @@ function drawQCardMap(ctx, c, a, t) {                                           
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 44 + k * 58, 44, '#ffd9a8', 'center', a));
 }
 function drawEndCardText(ctx, t) {
-  const st = shotAt(t); if (st.sec !== 10 || st.ft < 0.80) return;
-  const a = ramp(st.ft, 0.80, 0.87);
+  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 3) return;                      // the end card rides the last shot only
+  const a = ramp(st.f, 0.10, 0.40);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 590); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 590, t);
