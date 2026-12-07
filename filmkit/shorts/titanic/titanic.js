@@ -213,7 +213,8 @@ function camAt(t) {
   const wide = C(1.0, 960, -540);                                                       // diagrams, exteriors, the quiet desk
   const cab = C(1.0, 452, -300);                                                        // one operator at a cabin desk (feet clear of the captions)
   const room = C(1.0, 430, -300);                                                       // the wireless room, both operators in frame
-  if (sec === 0) {                                                                      // hook: key close, cabin, wireless room under the title
+  if (sec === 0) {                                                                      // hook: the Californian's office, then the wireless room under the title
+    if (shot === 0) return cab;
     if (shot === 1 || shot === 2) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(452, 430, u), lerp(-300, -296, u)); }
     if (shot === 3) return room;
     return wide;
@@ -360,6 +361,8 @@ function layer(cam, p) { const pe = DEEP ? p : 1, cx = cam.x * pe, zl = cam.z; r
 // ── keeper palettes (colour script) ──
 const BASEP = { skin: '#d8b08a', skinD: '#b58c66', hair: '#2b211b', shoe: '#2a211c', torsoW: 26, legW: 11, armW: 10, hood: 0, skirt: 1, trim: '#8a6a1c', belt: '#3a2a22', windSh: 0 };
 const PALS = {
+  marconi: { ...BASEP, shirt: '#ece6d8', shirtD: '#c9c2b2', pants: '#343941', pantsD: '#272b32', vest: '#2c313b', trim: '#8a7a4c', belt: '#1d2126' },   // 1912 Marconi civilian dress: white shirt, dark waistcoat and trousers, no cap
+
   night: { ...BASEP, shirt: '#9aa2b0', shirtD: '#767e8c', pants: '#6a7080', pantsD: '#4e5460', trim: '#5a6070', belt: '#3a3f4c' },
   tunic: { ...BASEP, shirt: '#dccca4', shirtD: '#b6a47a', pants: '#5a5344', pantsD: '#423d32', cap: '#2d3a5c', trim: '#8a3b2c', belt: '#5a2f22' },
   navy:  { ...BASEP, shirt: '#2d3f66', shirtD: '#22304c', pants: '#22304c', pantsD: '#182238', cap: '#1c2942', trim: '#8a6a1c' },
@@ -369,7 +372,7 @@ const PALS = {
   kate:  { ...BASEP, shirt: '#2b3a6b', shirtD: '#202c50', pants: '#232f52', pantsD: '#1a2340', hair: '#4a3526', bun: 1, trim: '#d8d8e0', belt: '#1a2340', apron: '#e8e6df' },
 };
 const KEEPO = { ...PALS.oil };
-const PALSEC = ['navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'night', 'navy', 'navy'];
+const PALSEC = ['marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi'];
 const keeperPal = t => PALSEC[sceneAt(t)] === 'oil' ? KEEPO : PALS[PALSEC[sceneAt(t)]];
 
 // ── operator paths / poses / faces per section ──
@@ -682,7 +685,8 @@ function drawKeeperMain(ctx, cam, t, opt) {
 
 // ── Titanic wireless world: ONE world scale (figure 280 u = 1.7 m), desks, key, receivers, bunk ──
 const DESK = { x0: -20, x1: 620, top: -150 };
-const KEYB = { x0: 90, x1: 190, knob: [112, -212] };
+const KEYB = { x0: 0, x1: 100, knob: [24, -196] };                                       // the key at the desk's left end, within the seated operator's reach
+const OPX = -70, ASX = 650;                                                              // stool positions: each operator sits BESIDE a desk end, hip on the seat
 const WALLI = { x: -1100, y: -1000, w: 2560, h: 1000 };
 const BUNK = { x0: 760, x1: 1080, y0: -350, y1: -80 };
 const MORSE_EV = [[0, 0, 0.4], [0, 1, 0.4], [8, 9, 0.3], [8, 10, 0.3]];
@@ -699,29 +703,94 @@ function cardActive(t, sec) {                                                   
 }
 let SNAPC = null;
 const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
-function fig(ctx, L, x, y, pal, pose, F, t, f) {
-  const ff = f == null ? clamp(1.30 / Math.max(0.4, L.zl), 0.5, 2.2) : f;                // seated man ~295 px = 27% of frame height
-  return figure(ctx, L, x, y, pal, pose, F, t, { f: ff });
+const PAL_ASST = { ...PALS.marconi, shirt: '#8d7f68', shirtD: '#6e6250', pants: '#3c3831', pantsD: '#2d2a25', vest: '#4a3b2a' };   // the assistant: tweed jacket
+const PAL_OFF = { ...PALS.marconi, shirt: '#33405c', shirtD: '#27314a', pants: '#27314a', pantsD: '#1d2537', vest: '#33405c' };     // the officer: dark uniform jacket
+function drawWaistcoat(ctx, d, pal) {                                                    // 1912 civilian operator: dark waistcoat over a white shirt, no cap
+  if (!pal || !pal.vest || !d || !d.neckS || !d.hipS || !isFinite(d.neckS[0] + d.neckS[1] + d.hipS[0] + d.hipS[1])) return;
+  const [nx, ny] = d.neckS, [hx, hy] = d.hipS, len = Math.hypot(hx - nx, hy - ny);
+  if (len < 10) return;
+  const ux = (hx - nx) / len, uy = (hy - ny) / len, px = -uy, py = ux;
+  const a = 0.14, b = 0.99, wA = len * 0.21, wB = len * 0.175;
+  const ax = nx + ux * len * a, ay = ny + uy * len * a, bx = nx + ux * len * b, by = ny + uy * len * b;
+  ctx.save();
+  ctx.fillStyle = pal.vest;
+  ctx.beginPath();
+  ctx.moveTo(ax + px * wA, ay + py * wA); ctx.lineTo(bx + px * wB, by + py * wB);
+  ctx.lineTo(bx - px * wB, by - py * wB); ctx.lineTo(ax - px * wA, ay - py * wA);
+  ctx.closePath(); ctx.fill();
+  if (DEEP) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(ax + px * wA, ay + py * wA); ctx.lineTo(ax + px * wA * 0.3, ay + py * wA * 0.3); ctx.lineTo(bx + px * wB * 0.3, by + py * wB * 0.3); ctx.lineTo(bx + px * wB, by + py * wB); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#f2ecdc';                                                             // the shirt showing in a V at the collar
+  ctx.beginPath();
+  ctx.moveTo(ax + px * wA * 0.8, ay + py * wA * 0.8); ctx.lineTo(nx + ux * len * 0.34, ny + uy * len * 0.34);
+  ctx.lineTo(ax - px * wA * 0.8, ay - py * wA * 0.8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b8a44c';                                                             // waistcoat buttons
+  for (let i = 0; i < 3; i++) { const u = 0.46 + i * 0.16; ctx.beginPath(); ctx.arc(nx + ux * len * u, ny + uy * len * u, Math.max(1.5, len * 0.028), 0, 6.283); ctx.fill(); }
+  ctx.restore();
 }
-function figAt(ctx, L, tx, ty, pal, pose, F, t, f) {                                     // snap handR onto a contact point
+const SITF = 1.28;                                                                       // seated figures: hip lands exactly on the stool seat (-134)
+function fig(ctx, L, x, y, pal, pose, F, t, f) {
+  const ff = f != null ? f : (pose && pose.name === 'sit' ? SITF : clamp(1.30 / Math.max(0.4, L.zl), 0.5, 2.2));
+  if (pose && pose.name === 'sit') pose = Object.assign({}, pose, { hipDrop: 112, thighL: 76, shinL: 78 });   // hip ON the seat, feet on the floor via the leg IK
+  const d = figure(ctx, L, x, y, pal, pose, F, t, { f: ff });
+  const rw = p => [L.sx(x + (p[0] - x) * ff), L.sy(y + (p[1] - y) * ff)];                // dbg points are unscaled local units — map to the rendered screen pos
+  d.headS = rw(d.head); d.neckS = rw(d.neck); d.hipS = rw(d.hip);
+  d.rend = p => rw(p);
+  d.ff = ff;
+  drawWaistcoat(ctx, d, pal);
+  return d;
+}
+function figAt(ctx, L, tx, ty, pal, pose, F, t, f) {                                     // snap the rendered hand onto a contact point
+  const ff = f != null ? f : (pose && pose.name === 'sit' ? SITF : clamp(1.30 / Math.max(0.4, L.zl), 0.5, 2.2));
   if (!SNAPC) SNAPC = createCanvas(W, H);
   const sc = SNAPC.getContext('2d'); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H);
-  const d0 = fig(sc, L, 0, 0, pal, pose, F, t, f);
-  const x = tx - d0.handR[0], y = ty - d0.handR[1];
+  const d0 = fig(sc, L, 0, 0, pal, pose, F, t, ff);
+  const x = tx - d0.handR[0] * ff, y = ty - d0.handR[1] * ff;
   if (!isFinite(x) || !isFinite(y)) throw new Error('figAt snap failed (NaN) at t=' + t.toFixed(2));
-  const d = fig(ctx, L, x, y, pal, pose, F, t, f);
-  TOUCH.push({ x: d.handR[0], y: d.handR[1], tx, ty, z: L.zl });
+  const d = fig(ctx, L, x, y, pal, pose, F, t, ff);
+  TOUCH.push({ x: x + d0.handR[0] * ff, y: y + d0.handR[1] * ff, tx, ty, z: L.zl });
   return d;
+}
+function figKey(ctx, L, x, y, pal, pose, F, t, f, target) {                              // seat the figure, then solve the arm so the rendered hand lands on target
+  const ff = f == null ? SITF : f;
+  if (pose && pose.name === 'sit') pose = Object.assign({}, pose, { hipDrop: 112, thighL: 76, shinL: 78 });
+  const s = 280 / 300, UL = 56 * s, FA = 52 * s;
+  if (!SNAPC) SNAPC = createCanvas(W, H);
+  const sc = SNAPC.getContext('2d'); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, W, H);
+  const d0 = fig(sc, L, x, y, pal, pose, F, t, ff);
+  const hip = [d0.hip[0] - x, d0.hip[1] - y];                                            // post-rotation local units (pseudo-world minus origin)
+  const vx = d0.neck[0] - d0.hip[0], vy = d0.neck[1] - d0.hip[1], vl = Math.hypot(vx, vy);
+  if (!(vl > 4) || !isFinite(vl)) return fig(ctx, L, x, y, pal, pose, F, t, ff);
+  const c = -vy / vl, sn = vx / vl;                                                      // lean rotation R(lean) = [[c,-sn],[sn,c]]
+  const p = [(target[0] - x) / ff, (target[1] - y) / ff];                                // target: rendered world -> post-rotation local
+  const rel = [p[0] - hip[0], p[1] - hip[1]];
+  const tx = c * rel[0] + sn * rel[1] + hip[0], ty = -sn * rel[0] + c * rel[1] + hip[1]; // pre-rotation local frame (where the arm angles live)
+  const shx = 10 * s, shy = hip[1] - 72 * s;
+  let dx = tx - shx, dy = ty - shy, dist = Math.hypot(dx, dy);
+  const dM = (UL + FA) * 0.995, dm = Math.abs(UL - FA) + 6;
+  if (dist > dM) { dx *= dM / dist; dy *= dM / dist; dist = dM; }
+  if (dist < dm) { const u = dm / Math.max(0.001, dist); dx *= u; dy *= u; dist = dm; }
+  const phi = Math.atan2(dx, dy), psi = Math.acos(clamp((UL * UL + dist * dist - FA * FA) / (2 * UL * dist), -1, 1));
+  const elbow = aS => { const ex = shx + Math.sin(aS) * UL, ey = shy + Math.cos(aS) * UL; return [aS, ex, ey, Math.atan2(tx - ex, ty - ey) - aS]; };
+  const e1 = elbow(phi - psi), e2 = elbow(phi + psi), pick = e1[2] > e2[2] ? e1 : e2;    // the elbow that hangs lower reads naturally
+  let Rs = pick[0] * 180 / Math.PI, Re = pick[3] * 180 / Math.PI;
+  Re = ((Re + 540) % 360) - 180 + 1.6 * Math.sin(t * 2.1);                               // a small live beat at the key
+  const d = fig(ctx, L, x, y, pal, Object.assign({}, pose, { Rs, Re }), F, t, ff);
+  TOUCH.push({ x: x + (d.handR[0] - x) * ff, y: y + (d.handR[1] - y) * ff, tx: target[0], ty: target[1], z: L.zl });
+  return d;
+}
+function figDesk(ctx, L, x, pal, pose, F, t, f, target) {                                // seated: solve the arm, hip on the stool; standing: keep the hand snap
+  if (pose && pose.name === 'sit') return figKey(ctx, L, x, 0, pal, pose, F, t, f, target);
+  return figAt(ctx, L, target[0], target[1], pal, pose, F, t, f);
 }
 const POSE = name => poseAt([[0, name, {}]], 0);
 function rivets(ctx, x0, x1, y, n, z) { ctx.fillStyle = 'rgba(160,175,200,0.35)'; for (let i = 0; i < n; i++) { const rx = x0 + (i + 0.5) * (x1 - x0) / n; ctx.beginPath(); ctx.arc(rx, y, 3.5 * z, 0, 6.283); ctx.fill(); } }
 function drawStool(ctx, L, x) {
   const S = L.sx, Y = L.sy, z = L.zl;
   ctx.fillStyle = '#3a4050';
-  ctx.fillRect(S(x - 34), Y(-104), 68 * z, 12 * z);
-  ctx.fillRect(S(x - 28), Y(-104), 9 * z, 104 * z);
-  ctx.fillRect(S(x + 19), Y(-104), 9 * z, 104 * z);
-  ctx.fillStyle = '#4a5162'; ctx.fillRect(S(x - 34), Y(-104), 68 * z, 5 * z);
+  ctx.fillRect(S(x - 34), Y(-134), 68 * z, 12 * z);
+  ctx.fillRect(S(x - 28), Y(-134), 9 * z, 134 * z);
+  ctx.fillRect(S(x + 19), Y(-134), 9 * z, 134 * z);
+  ctx.fillStyle = '#4a5162'; ctx.fillRect(S(x - 34), Y(-134), 68 * z, 5 * z);
 }
 function drawKey(ctx, L, t) {
   const S = L.sx, Y = L.sy, z = L.zl, tap = keyTap(t);
@@ -766,16 +835,16 @@ function drawTransmitter(ctx, L, x0, w, h, t) {
   ctx.fillStyle = '#2c313e'; ctx.fillRect(S(x0 + w * 0.16), Y(-150 - h * 0.14), w * 0.5 * z, 10 * z);
 }
 function drawHeadphones(ctx, L, d, t) {
-  const S = L.sx, Y = L.sy, z = L.zl, [hx, hy] = d.head, r = 44;
+  const z = L.zl, [hx, hy] = d.headS || [L.sx(d.head[0]), L.sy(d.head[1])], r = 44;
   ctx.strokeStyle = '#454b58'; ctx.lineWidth = 9 * z;
-  ctx.beginPath(); ctx.arc(S(hx), Y(hy) + 6 * z, r * z, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx, hy + 6 * z, r * z, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
   ctx.fillStyle = '#2a2e38';
-  ctx.beginPath(); ctx.arc(S(hx - r * 0.92), Y(hy) + 10 * z, 15 * z, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.arc(S(hx + r * 0.92), Y(hy) + 10 * z, 15 * z, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx - r * 0.92 * z, hy + 10 * z, 15 * z, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx + r * 0.92 * z, hy + 10 * z, 15 * z, 0, 6.283); ctx.fill();
   ctx.strokeStyle = '#454b58'; ctx.lineWidth = 3 * z;
-  ctx.beginPath(); ctx.moveTo(S(hx - r * 0.92), Y(hy) + 24 * z); ctx.quadraticCurveTo(S(hx - r - 30), Y(hy) + 130 * z, S(hx - r * 0.3), Y(hy) + 190 * z); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx - r * 0.92 * z, hy + 24 * z); ctx.quadraticCurveTo(hx - (r + 30) * z, hy + 130 * z, hx - r * 0.3 * z, hy + 190 * z); ctx.stroke();
 }
-function drawRoomShell(ctx, L, t) {                                                      // shared cabin/room walls, floor, porthole inside the wall
+function drawRoomShell(ctx, L, t, o) {                                                   // shared cabin/room walls, floor, porthole inside the wall
   const S = L.sx, Y = L.sy, z = L.zl;
   let g = vgrad(ctx, Y(-1000), Y(0), ['#39404f', '#2b3140', '#1e2330'], '#2b3140');
   ctx.fillStyle = g; ctx.fillRect(0, Math.max(-2, Y(-1000)), W, Math.max(0, Math.min(H, Y(0)) - Math.max(-2, Y(-1000))));
@@ -787,11 +856,30 @@ function drawRoomShell(ctx, L, t) {                                             
   for (let y = -940; y < -100; y += 120) { ctx.beginPath(); ctx.moveTo(S(WALLI.x), Y(y)); ctx.lineTo(S(WALLI.x + WALLI.w), Y(y)); ctx.stroke(); }
   ctx.fillStyle = 'rgba(160,175,200,0.35)';
   for (let y = -880; y < -100; y += 120) rivets(ctx, WALLI.x + 20, WALLI.x + WALLI.w - 20, y, 26, z);
+  if (o && o.wood) {                                                                     // the Marconi room: wood wainscot panelling
+    ctx.fillStyle = '#4a3826'; ctx.fillRect(S(WALLI.x), Y(-470), WALLI.w * z, 470 * z);
+    ctx.fillStyle = 'rgba(18,12,6,0.45)';
+    for (let x = WALLI.x + 60; x < WALLI.x + WALLI.w; x += 240) ctx.fillRect(S(x), Y(-440), 6 * z, 410 * z);
+    ctx.fillStyle = '#5c4632'; ctx.fillRect(S(WALLI.x), Y(-486), WALLI.w * z, 16 * z);
+    ctx.fillStyle = 'rgba(255,220,160,0.05)'; ctx.fillRect(S(WALLI.x), Y(-470), WALLI.w * z, 470 * z);
+  }
+  if (o && o.door) {                                                                     // the Silent Room door, sign on the upper panel
+    const dx0 = 1120, dx1 = 1360;
+    ctx.fillStyle = '#5c4632'; ctx.fillRect(S(dx0 - 10), Y(-830), (dx1 - dx0 + 20) * z, 830 * z);
+    ctx.fillStyle = '#3a2c1e'; ctx.fillRect(S(dx0), Y(-810), (dx1 - dx0) * z, 810 * z);
+    ctx.fillStyle = 'rgba(18,12,6,0.5)'; ctx.fillRect(S(dx0 + 26), Y(-780), (dx1 - dx0 - 52) * z, 180 * z);
+    ctx.fillRect(S(dx0 + 26), Y(-460), (dx1 - dx0 - 52) * z, 380 * z);
+    ctx.fillStyle = '#8a94a6'; ctx.beginPath(); ctx.arc(S(dx1 - 28), Y(-420), 7 * z, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
+    ctx.strokeStyle = 'rgba(60,50,30,0.8)'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
+    if (o && o.noSignClaim) outlined(ctx, 'SILENT ROOM', S(dx0 + (dx1 - dx0) / 2), Y(-560), 30, '#20242c', 'center', 1);
+    else label(ctx, 'silentroom', 'SILENT ROOM', S(dx0 + (dx1 - dx0) / 2), Y(-560), 30, '#20242c', 1, t, 'center');
+  }
   ctx.fillStyle = '#10141f';                                                             // porthole, fully inside the wall
-  ctx.beginPath(); ctx.arc(S(1900), Y(-560), 95 * z, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(S(1900), Y(-640), 95 * z, 0, 6.283); ctx.fill();
   ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 10 * z; ctx.stroke();
   ctx.strokeStyle = 'rgba(120,140,180,0.25)'; ctx.lineWidth = 3 * z;
-  ctx.beginPath(); ctx.arc(S(1900), Y(-560), 62 * z, 0, 6.283); ctx.stroke();
+  ctx.beginPath(); ctx.arc(S(1900), Y(-640), 62 * z, 0, 6.283); ctx.stroke();
 }
 function drawBunk(ctx, L) {
   const S = L.sx, Y = L.sy, z = L.zl;
@@ -806,9 +894,9 @@ function drawDeskBase(ctx, L, x0, x1, t) {
   ctx.fillStyle = '#4a3826'; ctx.fillRect(S(x0), Y(DESK.top), (x1 - x0) * z, 20 * z);
   ctx.fillStyle = '#33261a';
   ctx.fillRect(S(x0 + 12), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z); ctx.fillRect(S(x1 - 42), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z);
-  ctx.fillStyle = '#f4efe2'; ctx.fillRect(S(x0 + 46), Y(DESK.top - 4), 110 * z, 12 * z);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(S(x0 + 150), Y(DESK.top - 4), 100 * z, 12 * z);
   ctx.strokeStyle = 'rgba(60,60,80,0.55)'; ctx.lineWidth = 1.5 * z;
-  for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(S(x0 + 52), Y(DESK.top - 4 + i * 3.4)); ctx.lineTo(S(x0 + 150), Y(DESK.top - 4 + i * 3.4)); ctx.stroke(); }
+  for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(S(x0 + 156), Y(DESK.top - 4 + i * 3.4)); ctx.lineTo(S(x0 + 244), Y(DESK.top - 4 + i * 3.4)); ctx.stroke(); }
 }
 function drawLamp(ctx, L, x, t, lit) {
   const S = L.sx, Y = L.sy, z = L.zl;
@@ -828,6 +916,27 @@ function drawPhonesOnDesk(ctx, L, x, t) {                                       
   ctx.beginPath(); ctx.ellipse(52 * z, 12 * z, 17 * z, 26 * z, 0, 0, 6.283); ctx.fill();
   ctx.restore();
 }
+function marconigram(ctx, w, h, seed) {                                                  // a 1912 Marconi form: cream paper, dark header band, ruled blocks
+  const sd = seed == null ? 0 : seed;
+  ctx.fillStyle = sd % 2 ? '#efe7d3' : '#f3ecdb';
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.strokeStyle = 'rgba(96,84,60,0.55)'; ctx.lineWidth = Math.max(1, h * 0.012); ctx.strokeRect(-w / 2, -h / 2, w, h);
+  const hb = h * 0.24;
+  ctx.fillStyle = '#20242c'; ctx.fillRect(-w / 2 + w * 0.02, -h / 2 + h * 0.03, w * 0.96, hb);
+  ctx.fillStyle = '#f3ecdb'; ctx.font = 'bold ' + Math.round(Math.max(30, h * 0.20)) + 'px CapFont';
+  const tw = ctx.measureText('MARCONIGRAM').width;
+  ctx.save(); ctx.translate(0, -h / 2 + h * 0.03 + hb / 2); if (tw > w * 0.88) ctx.scale((w * 0.88) / tw, 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MARCONIGRAM', 0, 0); ctx.restore();
+  ctx.strokeStyle = 'rgba(96,84,60,0.5)'; ctx.lineWidth = Math.max(1, h * 0.010);
+  for (let i = 1; i <= 3; i++) { const yy = -h / 2 + h * 0.03 + hb + (h * 0.70) * i / 4; ctx.beginPath(); ctx.moveTo(-w / 2 + w * 0.10, yy); ctx.lineTo(w / 2 - w * 0.10, yy); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0, -h / 2 + h * 0.03 + hb); ctx.lineTo(0, h / 2 - h * 0.06); ctx.stroke();
+}
+function marconigramW(ctx, L, x, y, w, h, rot, seed) {                                   // world-space form; header stays 30 px or more on screen
+  const z = L.zl;
+  ctx.save(); ctx.translate(L.sx(x), L.sy(y)); ctx.rotate(rot || 0);
+  marconigram(ctx, w * z, h * z, seed);
+  ctx.restore();
+}
 // ── cabins ──
 function drawCabin(ctx, L, t, o) {                                                       // the Californian / Carpathia cabin: small desk, bunk, lamp
   const o2 = o || {};
@@ -844,19 +953,19 @@ function drawCabin(ctx, L, t, o) {                                              
 }
 function drawWirelessRoom(ctx, L, t, o) {                                                // the Titanic's room: long desk, two sets, two operators
   const o2 = o || {};
-  drawRoomShell(ctx, L, t);
+  drawRoomShell(ctx, L, t, { wood: 1, door: 1, noSignClaim: o2.noSignClaim });
   const S = L.sx, Y = L.sy, z = L.zl;
   ctx.strokeStyle = '#4a5162'; ctx.lineWidth = 14 * z;                                   // overhead shelf/wire run
   ctx.beginPath(); ctx.moveTo(S(-700), Y(-905)); ctx.lineTo(S(2200), Y(-905)); ctx.stroke();
   drawDeskBase(ctx, L, DESK.x0, 1000, t);
-  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(640), Y(DESK.top), 360 * z, 20 * z);         // assistant's writing desk
-  ctx.fillStyle = '#33261a'; ctx.fillRect(S(660), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z); ctx.fillRect(S(930), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(S(700), Y(DESK.top), 360 * z, 20 * z);         // assistant's writing desk, clear of the chief's stool
+  ctx.fillStyle = '#33261a'; ctx.fillRect(S(720), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z); ctx.fillRect(S(990), Y(DESK.top + 20), 30 * z, (-DESK.top - 20) * z);
   drawReceiver(ctx, L, 240, 190, 200, t, o2.live ? 1 : 0);
   drawTransmitter(ctx, L, 470, 140, 180, t);
   drawKey(ctx, L, t);
-  drawLamp(ctx, L, 1150, t, 1);
-  const stack = o2.stack == null ? 3 : o2.stack;                                         // stacked message forms
-  for (let i = 0; i < stack; i++) { ctx.fillStyle = i % 2 ? '#efe9d8' : '#f4efe2'; ctx.fillRect(S(560 + (i % 2) * 6), Y(DESK.top - 10 - i * 7), 90 * z, 7 * z); }
+  drawLamp(ctx, L, 960, t, 1);
+  const stack = o2.stack == null ? 3 : o2.stack;                                         // Marconigram forms propped on the assistant desk
+  for (let i = 0; i < stack; i++) marconigramW(ctx, L, 820 + (i % 2) * 12, DESK.top - 74 - Math.floor(i / 2) * 22, 200, 140, (hash(i * 3 + 1) - 0.5) * 0.08, i);
   glow(ctx, S(300), Y(-360), 260 * z, '255,190,110', 0.1);
 }
 // ── schematic helpers (screen-space) ──
@@ -955,38 +1064,6 @@ function drawTwoShips(ctx, t) {                                                 
   label(ctx, 'two-lit', 'TITANIC \u00b7 LIGHTS ON', 1620, 640, 30, PALE, 0.85, t, 'center');
 }
 // @@RENDERFRAME-HELPERS@@
-function drawKeyClose(ctx, t) {                                                          // cold open: the Morse key, a hand at rest on the knob
-  drawSchedBg(ctx);
-  ctx.fillStyle = '#241c12'; ctx.fillRect(0, 720, W, H - 720);
-  ctx.fillStyle = '#2e2418'; ctx.fillRect(0, 720, W, 14);
-  ctx.strokeStyle = 'rgba(140,155,180,0.15)'; ctx.lineWidth = 4;
-  for (let i = 0; i < 5; i++) { const x = 120 + i * 420; ctx.beginPath(); ctx.moveTo(x, 80); ctx.quadraticCurveTo(x + 40, 400, x + 20, 720); ctx.stroke(); }
-  glow(ctx, 960, 260, 340, '255,200,130', 0.07 + 0.02 * Math.sin(t * 1.3));
-  const kx = 800, ky = 700, tap = keyTap(t);
-  ctx.fillStyle = '#5c4632'; ctx.fillRect(kx - 210, ky, 420, 56);
-  ctx.fillStyle = '#6b543c'; ctx.fillRect(kx - 210, ky, 420, 12);
-  ctx.fillStyle = '#b08d3e'; ctx.fillRect(kx - 90, ky - 34, 44, 34);
-  ctx.save(); ctx.translate(kx + 10, ky - 44); ctx.rotate(-0.1 + 0.1 * tap);
-  ctx.fillStyle = '#c9a86a'; ctx.fillRect(-10, -10, 230, 18);
-  ctx.fillStyle = '#1a140c'; ctx.beginPath(); ctx.arc(230, 4, 30, 0, 6.283); ctx.fill();
-  ctx.fillStyle = '#2c2318'; ctx.beginPath(); ctx.arc(230, 4, 30, -0.5, 1.2); ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(kx - 34, ky - 40); ctx.lineTo(kx - 20, ky - 30); ctx.stroke();
-  if (tap > 0.02) { ctx.strokeStyle = 'rgba(255,214,150,' + (0.7 * tap).toFixed(3) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(kx - 40, ky - 52); ctx.lineTo(kx - 60, ky - 90); ctx.lineTo(kx - 44, ky - 128); ctx.stroke(); }
-  ctx.fillStyle = '#3a2c22';
-  ctx.save(); ctx.translate(kx + 236, ky - 6);
-  ctx.beginPath(); ctx.roundRect(-40, -46, 150, 96, 34); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(90, -30, 60, 70, 22); ctx.fill();
-  ctx.restore();
-  ctx.lineWidth = 12; ctx.strokeStyle = '#3a2c22';                                       // headphones on the desk
-  ctx.save(); ctx.translate(1180, 668);
-  ctx.beginPath(); ctx.arc(0, 0, 58, Math.PI, 0); ctx.stroke();
-  ctx.fillStyle = '#1c1710'; ctx.beginPath(); ctx.ellipse(-58, 16, 20, 30, 0, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(58, 16, 20, 30, 0, 0, 6.283); ctx.fill();
-  ctx.restore();
-  label(ctx, 'key-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
-}
 function drawRotaBars(ctx, t, f) {                                                       // ch1: a 24-hour bar, two night blocks fill
   drawSchedBg(ctx);
   const x0 = 260, x1 = 1660, y0 = 430, bh = 96;
@@ -1007,29 +1084,29 @@ function drawRotaBars(ctx, t, f) {                                              
 function drawLedgerScene(ctx, cam, t) {                                                  // ch1: the desk was also for the accounts
   const L = layer(cam, 1);
   drawCabin(ctx, L, t, { lit: 1 });
-  drawStool(ctx, L, OPEX);
-  const d = figAt(ctx, L, 560, DESK.top - 26, keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawStool(ctx, L, 640);
+  const d = figKey(ctx, L, 640, 0, keeperPal(t), keeperPose(t), keeperFace(t), t, null, [560, -170]);
   drawHeadphones(ctx, L, d, t);
 }
 function drawRack(ctx, t, f) {                                                           // ch2: the pigeonhole rack fills with Marconigrams
   drawSchedBg(ctx);
   const drift = 8 * Math.sin(t * 0.3);
   ctx.save(); ctx.translate(drift, 5 * Math.sin(t * 0.4 + 1));
-  const rx = 560, ry = 250, cw = 190, ch = 130;
-  ctx.fillStyle = '#4a3826'; ctx.fillRect(rx - 30, ry - 26, 4 * cw + 60, 3 * ch + 90);
-  ctx.fillStyle = '#5c4632'; ctx.fillRect(rx - 30, ry - 26, 4 * cw + 60, 16);
+  const rx = 420, ry = 262, cw = 300, ch = 190;
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(rx - 30, ry - 28, 3 * cw + 60, 2 * ch + 92);
+  ctx.fillStyle = '#5c4632'; ctx.fillRect(rx - 30, ry - 28, 3 * cw + 60, 16);
   const fill = ramp(f, 0.06, 0.9);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
     const cx = rx + c * cw, cy = ry + r * ch;
     ctx.fillStyle = '#2c2118'; ctx.fillRect(cx + 8, cy + 8, cw - 16, ch - 16);
-    const cell = clamp(fill * 12 - (r * 4 + c), 0, 1);
-    const n = Math.floor(cell * 4);
-    for (let k = 0; k < n; k++) { ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.save(); ctx.translate(cx + cw / 2 + 8 - k * 9, cy + ch / 2 + 4); ctx.rotate((hash(r * 7 + c * 4 + k) - 0.5) * 0.16); ctx.fillRect(-44, -30, 88, 60); ctx.fillStyle = 'rgba(60,60,80,0.5)'; for (let ln = 0; ln < 3; ln++) ctx.fillRect(-34, -18 + ln * 14, 68, 4); ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.restore(); }
+    const cell = clamp(fill * 6 - (r * 3 + c), 0, 1);
+    const n = Math.floor(cell * 2.2);
+    for (let k = 0; k < n; k++) { ctx.save(); ctx.translate(cx + cw / 2 - k * 16, cy + ch / 2 + 4 - k * 5); ctx.rotate((hash(r * 7 + c * 3 + k) - 0.5) * 0.12); marconigram(ctx, 232, 150, r * 3 + c * 2 + k); ctx.restore(); }
   }
   ctx.fillStyle = '#4a3826'; ctx.fillRect(300, 700, 1320, 26);                           // the desk under the rack, forms piling up
   ctx.fillStyle = '#3a2c1e'; ctx.fillRect(330, 726, 46, 90); ctx.fillRect(1614, 726, 46, 90);
   const pile = Math.floor(clamp(fill, 0, 1) * 9);
-  for (let k = 0; k < pile; k++) { ctx.fillStyle = k % 2 ? '#efe9d8' : '#f4efe2'; ctx.save(); ctx.translate(960 + (hash(k) - 0.5) * 400, 694 - k * 7); ctx.rotate((hash(k + 30) - 0.5) * 0.2); ctx.fillRect(-90, -5, 180, 10); ctx.restore(); }
+  for (let k = 0; k < pile; k++) { ctx.save(); ctx.translate(620 + (hash(k) - 0.5) * 180, 664 - k * 5); ctx.rotate((hash(k + 30) - 0.5) * 0.2); marconigram(ctx, 210, 132, k); ctx.restore(); }
   ctx.restore();
   label(ctx, 'rack-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
@@ -1059,8 +1136,7 @@ function drawCapeRace(ctx, t, f) {                                              
 }
 function drawOpenSet(ctx, cam, t) {                                                      // ch3: the set with its cover off, two figures, a lamp
   const L = layer(cam, 1);
-  drawRoomShell(ctx, L, t);
-  drawBunk(ctx, L);
+  drawRoomShell(ctx, L, t, { wood: 1, door: 1 });                                        // the repair happens in the Marconi room
   drawDeskBase(ctx, L, DESK.x0, DESK.x1, t);
   const S = L.sx, Y = L.sy, z = L.zl;
   ctx.save();                                                                            // the cover, off and leaning
@@ -1077,14 +1153,14 @@ function drawOpenSet(ctx, cam, t) {                                             
   drawTransmitter(ctx, L, 470, 140, 180, t);
   drawKey(ctx, L, t);
   drawLamp(ctx, L, 700, t, 1);
-  drawStool(ctx, L, OPEX); drawStool(ctx, L, ASSTX);
-  const d1 = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t);
+  drawStool(ctx, L, OPX); drawStool(ctx, L, ASX);
+  const d1 = figKey(ctx, L, OPX, 0, keeperPal(t), POSE('sit'), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d1, t);
-  const d2 = fig(ctx, L, ASSTX, 0, keeperPal(t), POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.4, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
+  const d2 = fig(ctx, L, ASX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.4, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
   drawHeadphones(ctx, L, d2, t);
   if (!cardActive(t, 4)) {
-    label(ctx, 'openchief', 'CHIEF', L.sx(OPEX), L.sy(-660), 30, PALE, 0.9, t, 'center');
-    label(ctx, 'openasst', 'ASSISTANT', L.sx(ASSTX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'openchief', 'CHIEF', L.sx(OPX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'openasst', 'ASSISTANT', L.sx(ASX), L.sy(-660), 30, PALE, 0.9, t, 'center');
   }
 }
 function drawWarningIcons(ctx, t, f, mesaba) {                                          // ch4: six named ships, then the Mesaba question mark
@@ -1125,7 +1201,7 @@ function drawBridgeHandoff(ctx, t, f) {                                         
   ctx.restore();
   const L = { zl: 1, sx: wx => wx, sy: wy => wy };                                      // screen-locked: hands meet the slip on the bridge floor line
   const d1 = figAt(ctx, L, slipX - 86, slipY + 2, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.9, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  const d2 = figAt(ctx, L, slipX + 86, slipY + 2, '#4a4438', POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  const d2 = figAt(ctx, L, slipX + 86, slipY + 2, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
   drawHeadphones(ctx, L, d1, t);
   label(ctx, 'br-op', 'OPERATOR', 790, 370, 30, PALE, 0.9, t, 'center');
   label(ctx, 'br-off', 'OFFICER', 1070, 370, 30, PALE, 0.9, t, 'center');
@@ -1134,8 +1210,8 @@ function drawBridgeHandoff(ctx, t, f) {                                         
 function drawEvansDay(ctx, t, f) {                                                       // ch5: one cabin, one man, the day-bar fills
   const L = layer(camAt(t), 1);
   drawCabin(ctx, L, t, { lit: 1 });
-  drawStool(ctx, L, OPEX);
-  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawStool(ctx, L, OPX);
+  const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
   const x0 = 300, x1 = 1620, y0 = 880, bh = 60;                                          // the 24-hour day-bar
   ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(x0 - 14, y0 - 12, x1 - x0 + 28, bh + 24);
@@ -1206,8 +1282,8 @@ function drawSplitDesks(ctx, t, f) {                                            
 function drawCottamCabin(ctx, cam, t, dim) {                                             // ch7: a figure, headphones, a lamp
   const L = layer(cam, 1);
   drawCabin(ctx, L, t, { lit: dim ? ramp(t, cueT(8, 12, 0), cueT(8, 12, 0) + 1.4) : 1, live: true });
-  drawStool(ctx, L, OPEX);
-  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t);
+  drawStool(ctx, L, OPX);
+  const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
 }
 function drawCarpathiaUnderway(ctx, t) {                                                 // ch7: underway at night, the bow turns
@@ -1242,39 +1318,49 @@ function drawClockDesk(ctx, cam, t) {                                           
   drawTransmitter(ctx, L, 470, 140, 180, t);
   drawKey(ctx, L, t);
   drawLamp(ctx, L, 700, t, 1);
-  drawStool(ctx, L, OPEX);
-  const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t);
+  drawStool(ctx, L, OPX);
+  const d = figKey(ctx, L, OPX, 0, keeperPal(t), POSE('sit'), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
   label(ctx, 'clock-24', 'MANNED AROUND THE CLOCK', S(cx), Y(cy + r + 56), 30, PALE, 0.9, t, 'center');
 }
 function drawQuietDesk(ctx, cam, t, dim) {                                               // ending: the Titanic desk, quiet
   const L = layer(cam, 1);
-  drawWirelessRoom(ctx, L, t, { live: 0, stack: 8 });
+  drawWirelessRoom(ctx, L, t, { live: 0, stack: 8, noSignClaim: 1 });                    // the end-card panel covers the door sign, so it claims no text rect
   if (dim) { ctx.fillStyle = 'rgba(5,8,16,' + (0.55 * dim).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }
 // @@SCENES-DISPATCH@@
-function drawSc0(ctx, cam, t) {                                                          // hook: key close, the cabin, the room under the title
-  const { shot, f } = shotAt(t);
-  if (shot === 0) { drawKeyClose(ctx, t); return; }
-  if (shot === 3) { const L = layer(cam, 1); drawWirelessRoom(ctx, L, t, { live: 0, stack: 5 }); drawStool(ctx, L, OPEX); const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), POSE('sit'), keeperFace(t), t); drawHeadphones(ctx, L, d, t); return; }
+function drawSc0(ctx, cam, t) {                                                          // hook: the Californian's office, then the Titanic's room
+  const { shot } = shotAt(t);
+  if (shot !== 3) {
+    const L = layer(cam, 1);
+    const lit = t < cueT(0, 7, 0) ? 1 : Math.max(0, 1 - ramp(t, cueT(0, 7, 0), cueT(0, 7, 0) + 1.1));   // the light goes out at "turned in"
+    drawCabin(ctx, L, t, { lit, live: true, phonesDown: t >= cueT(0, 7, 0) });
+    drawStool(ctx, L, OPX);
+    if (lit > 0.25) { const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob); drawHeadphones(ctx, L, d, t); }
+    if (!cardActive(t, 0)) label(ctx, 'hk-cal', 'CALIFORNIAN \u00b7 WIRELESS OFFICE', 150, 116, 30, PALE, 0.9, t, 'left');
+    return;
+  }
   const L = layer(cam, 1);
-  const lit = t < cueT(0, 7, 0) ? 1 : Math.max(0, 1 - ramp(t, cueT(0, 7, 0), cueT(0, 7, 0) + 1.1));   // the light goes out at "turned in"
-  drawCabin(ctx, L, t, { lit, live: true, phonesDown: t >= cueT(0, 7, 0) });
-  drawStool(ctx, L, OPEX);
-  if (lit > 0.25) { const d = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), keeperPose(t), keeperFace(t), t); drawHeadphones(ctx, L, d, t); }
+  drawWirelessRoom(ctx, L, t, { live: 0, stack: 5 });
+  drawStool(ctx, L, OPX); drawStool(ctx, L, ASX);
+  const d1 = figKey(ctx, L, OPX, 0, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
+  drawHeadphones(ctx, L, d1, t);
+  const d2 = figKey(ctx, L, ASX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.16, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, null, [740, -165]);
+  drawHeadphones(ctx, L, d2, t);
 }
 function drawSc1(ctx, cam, t) {                                                          // map: the room, the ship at night, the questions
   const { shot } = shotAt(t);
   if (shot === 1) { drawTitanicNight(ctx, t); return; }
   const L = layer(cam, 1);
   drawWirelessRoom(ctx, L, t, { live: shot === 0 ? 1 : 0, stack: 5 });
-  drawStool(ctx, L, OPEX); drawStool(ctx, L, ASSTX);
-  const d1 = figAt(ctx, L, KEYB.knob[0], KEYB.knob[1], keeperPal(t), shot === 0 ? keeperPose(t) : POSE('sit'), keeperFace(t), t);
+  drawStool(ctx, L, OPX); drawStool(ctx, L, ASX);
+  const d1 = figKey(ctx, L, OPX, 0, keeperPal(t), shot === 0 ? keeperPose(t) : POSE('sit'), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d1, t);
-  const d2 = figAt(ctx, L, 760, DESK.top - 30, '#4a4438', POSE('sit'), { psi: 0, pitch: 0.16, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
+  const d2 = figKey(ctx, L, ASX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.16, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, null, [740, -165]);
+  drawHeadphones(ctx, L, d2, t);
   if (!cardActive(t, 1)) {
-    label(ctx, 'map-chief', 'CHIEF', L.sx(OPEX), L.sy(-660), 30, PALE, 0.9, t, 'center');
-    label(ctx, 'map-asst', 'ASSISTANT', L.sx(ASSTX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'map-chief', 'CHIEF', L.sx(OPX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'map-asst', 'ASSISTANT', L.sx(ASX), L.sy(-660), 30, PALE, 0.9, t, 'center');
   }
 }
 function drawSc2(ctx, cam, t) {                                                          // ch1: rota bars, then the ledger

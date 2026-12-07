@@ -73,7 +73,8 @@ function camAt(t) {
   const wide = C(1.0, 960, -540);                                                       // diagrams, exteriors, the quiet desk
   const cab = C(1.0, 452, -300);                                                        // one operator at a cabin desk (feet clear of the captions)
   const room = C(1.0, 430, -300);                                                       // the wireless room, both operators in frame
-  if (sec === 0) {                                                                      // hook: key close, cabin, wireless room under the title
+  if (sec === 0) {                                                                      // hook: the Californian's office, then the wireless room under the title
+    if (shot === 0) return cab;
     if (shot === 1 || shot === 2) { const u = ramp(f, 0.1, 0.9); return C(1.0, lerp(452, 430, u), lerp(-300, -296, u)); }
     if (shot === 3) return room;
     return wide;

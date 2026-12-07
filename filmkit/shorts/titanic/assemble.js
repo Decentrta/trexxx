@@ -50,7 +50,8 @@ s = cut(s, 'const SKY_SEC = [', 'function skyAt(t) {', skyArr + '\n');
 s = replaceLine(s, 'const nightAmt = t =>', section(p2, 'NIGHT').trim());
 s = replaceLine(s, 'const wind = t =>', section(p2, 'WIND').trim());
 s = replaceLine(s, 'const fogD = t =>', section(p2, 'FOG').trim());
-s = replaceLine(s, 'const PALSEC =', "const PALSEC = ['navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'navy', 'night', 'navy', 'navy'];");
+s = replaceLine(s, 'const PALSEC =', "const PALSEC = ['marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi', 'marconi'];");
+s = s.replace('const PALS = {', "const PALS = {\n  marconi: { ...BASEP, shirt: '#ece6d8', shirtD: '#c9c2b2', pants: '#343941', pantsD: '#272b32', vest: '#2c313b', trim: '#8a7a4c', belt: '#1d2126' },   // 1912 Marconi civilian dress: white shirt, dark waistcoat and trousers, no cap\n");
 
 s = cut(s, '// ── keeper paths / poses / faces per section ──', '// ── generic figure wrapper + crowd ──', section(p2, 'POSES'));
 
