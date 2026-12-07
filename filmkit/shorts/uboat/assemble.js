@@ -74,11 +74,13 @@ s = s.replace("outlined(ctx, `${hh}:${String(mm).padStart(2, '0')}:${String(ss).
   "outlined(ctx, n.barLabel || `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 480, 342, 30, PALE, 'left', a);");
 s = s.replace("outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 30, 26, PALE, 'center', a * 0.9);",
   "outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 30, 30, PALE, 'center', a * 0.9);");
+s = s.replace('const bh = 66 + ls.length * 60 + 64, by = 380;',
+  'const bh = 66 + ls.length * 60 + 64, by = sceneAt(t) === 2 ? 265 : 380;');      // keep the quote card clear of the receiver dial
 
 s = cut(s, 'function drawLowerThird(ctx, a, t) {', 'function drawQTimer(ctx, f, t) {', `function drawLowerThird(ctx, a, t) {
   ctx.font = 'bold 30px CapFont';
   const ls = wrap(ctx, 'BASED ON PUBLISHED ACCOUNTS AND SURVIVING RECORDS.', 1240);
-  const bh = ls.length * 40 + 28, by = 884 - bh;
+  const bh = ls.length * 40 + 28, by = 110;                                             // top strip: clears the compartment labels and the caption zone
   ctx.save(); ctx.globalAlpha = a * 0.85; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(90, by, 1290, bh); ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(90, by, 1290, bh); ctx.restore();
   claim('lthird', 90, by - 6, 1290, bh + 12, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 110, by + 34 + k * 40, 34, '#f2ecdc', 'left', a));
