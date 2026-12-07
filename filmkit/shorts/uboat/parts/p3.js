@@ -1,8 +1,8 @@
 // @@CARDS@@
 const CARDS = [
   { sec: 0, cue: 0, span: 1, kind: 'num', main: () => '20 SECONDS', sub: 'TO SEND A SHORT SIGNAL', col: ORG },
-  { sec: 0, cue: 1, span: 3, kind: 'num', main: () => 'ABOUT A MINUTE', sub: 'TO TAKE A BEARING', col: '#ffffff' },
-  { sec: 0, cue: 4, span: 1, kind: 'small', txt: 'ONE ESTIMATE \u00b7 ABOUT 1 IN 4 U-BOATS SUNK' },
+  { sec: 0, cue: 1, span: 1, kind: 'num', main: () => 'ABOUT A MINUTE', sub: 'TO TAKE A BEARING', col: '#ffffff' },
+  { sec: 0, cue: 4, span: 1, kind: 'small', txt: '24% OF U-BOATS SUNK, ONE ESTIMATE' },
   { sec: 1, cue: 0, span: 1, kind: 'small', txt: 'THREE QUESTIONS' },
   { sec: 1, cue: 1, kind: 'q', txt: 'WHAT WAS HE LISTENING FOR?' },
   { sec: 1, cue: 2, kind: 'q', txt: 'WHY WAS SENDING SO DANGEROUS?' },
@@ -16,9 +16,9 @@ const CARDS = [
   { sec: 2, cue: 14, kind: 'quote', txt: '"In the radio room it never gets below 38\u00b0 C [100\u00b0 F]."', src: 'U-505 DIARY, 1944 (TRANSLATION)' },
   { sec: 3, cue: 0, span: 2, kind: 'num', main: () => 'THE SHORT SIGNAL BOOK', sub: 'COMMON PHRASES \u2192 SHORT CODE', col: ORG },
   { sec: 3, cue: 2, kind: 'num', main: () => 'ABOUT 25 CHARACTERS', sub: 'A TYPICAL REPORT', col: '#ffffff' },
-  { sec: 3, cue: 4, span: 3, kind: 'num', main: () => 'ENIGMA', sub: 'SCRAMBLED THE RESULT', col: ORG },
+  { sec: 3, cue: 4, span: 1, kind: 'num', main: () => 'ENIGMA', sub: 'SCRAMBLED THE RESULT', col: ORG },
   { sec: 3, cue: 7, span: 2, kind: 'small', txt: 'OFF THE AIR BEFORE A BEARING' },
-  { sec: 3, cue: 9, span: 2, kind: 'num', main: () => 'ABOUT 20 SECONDS', sub: 'A ROUTINE MESSAGE', col: '#ffffff' },
+  { sec: 3, cue: 9, span: 1, kind: 'num', main: () => 'ABOUT 20 SECONDS', sub: 'A ROUTINE MESSAGE', col: '#ffffff' },
   { sec: 4, cue: 0, span: 2, kind: 'num', main: () => 'U-505 \u00b7 1944', sub: 'A FOLDER OF RADIO PAPERS', col: ORG },
   { sec: 4, cue: 2, kind: 'small', txt: '8 JANUARY \u2013 18 FEBRUARY' },
   { sec: 4, cue: 3, kind: 'small', txt: 'SMALL STRIPS AND PIECES OF PAPER' },
@@ -31,17 +31,17 @@ const CARDS = [
   { sec: 5, cue: 4, span: 2, kind: 'small', txt: 'CARRIED BY CONVOY ESCORTS' },
   { sec: 5, cue: 6, span: 2, kind: 'small', txt: 'RADAR ON THE SURFACE \u00b7 SONAR UNDER' },
   { sec: 5, cue: 8, span: 2, kind: 'small', txt: '20 SECONDS IS STILL TOO LONG' },
-  { sec: 5, cue: 9, span: 3, kind: 'num', main: () => 'UNDER HALF A SECOND', sub: 'A WHOLE MESSAGE, BY MACHINE', col: '#ffffff' },
+  { sec: 5, cue: 9, span: 1, kind: 'num', main: () => 'UNDER HALF A SECOND', sub: 'A WHOLE MESSAGE, BY MACHINE', col: '#ffffff' },
   { sec: 5, cue: 12, kind: 'small', txt: 'EVERY TRANSMISSION WAS A RISK' },
-  { sec: 6, cue: 0, span: 3, kind: 'num', main: () => '9 MAY 1941', sub: 'U-110 \u00b7 CONVOY OB 318', col: ORG },
+  { sec: 6, cue: 0, span: 1, kind: 'num', main: () => '9 MAY 1941', sub: 'U-110 \u00b7 CONVOY OB 318', col: ORG },
   { sec: 6, cue: 2, kind: 'small', txt: 'THE BOAT WAS BOARDED' },
   { sec: 6, cue: 3, kind: 'num', main: () => 'ENIGMA + SHORT SIGNAL BOOK', sub: 'TAKEN FROM U-110', col: '#ffffff' },
-  { sec: 6, cue: 10, span: 3, kind: 'num', main: () => 'SHARK', sub: 'FOUR-ROTOR KEY \u00b7 FEBRUARY 1942', col: ORG },
+  { sec: 6, cue: 10, span: 2, kind: 'num', main: () => 'SHARK', sub: 'FOUR-ROTOR KEY \u00b7 FEBRUARY 1942', col: ORG },
   { sec: 6, cue: 12, span: 2, kind: 'small', txt: 'BLACKED OUT UNTIL 30 OCTOBER' },
   { sec: 6, cue: 16, span: 2, kind: 'num', main: () => '4 JUNE 1944', sub: 'U-505 CAPTURED \u00b7 ROTORS, CODEBOOKS, RADIO GEAR', col: ORG },
   { sec: 7, cue: 0, span: 2, kind: 'num', main: () => '57 U-BOATS', sub: 'AT THE START \u00b7 AT LEAST 300 WANTED', col: '#ffffff' },
   { sec: 7, cue: 2, kind: 'num', main: () => 'ABOUT 700 LOST', sub: 'WITH ABOUT 30,000 CREWMEN \u00b7 ONE ESTIMATE', col: '#ffffff' },
-  { sec: 8, cue: 0, span: 2, kind: 'num', main: () => 'HIRSCHFELD \u00b7 U-109', sub: 'SENIOR TELEGRAPHIST', col: ORG },
+  { sec: 8, cue: 0, span: 1, kind: 'num', main: () => 'HIRSCHFELD \u00b7 U-109', sub: 'SENIOR TELEGRAPHIST', col: ORG },
   { sec: 8, cue: 1, span: 2, kind: 'small', txt: 'A DIARY \u2014 A COURT-MARTIAL OFFENCE' },
   { sec: 8, cue: 3, span: 2, kind: 'small', txt: 'ANOTHER DIARY \u00b7 FOUND ON U-505' },
   { sec: 8, cue: 7, kind: 'quote', txt: '"We have already gone three evenings without sausage."', src: 'DIARY FOUND ON U-505' },
@@ -50,10 +50,10 @@ const CARDS = [
   { sec: 8, cue: 11, kind: 'num', main: () => 'LAST ENTRY \u00b7 4 JUNE 1944', col: '#ffffff' },
   { sec: 8, cue: 12, kind: 'small', txt: 'THE DAY THE BOAT WAS CAPTURED' },
   { sec: 9, cue: 0, span: 3, kind: 'small', txt: 'LISTEN \u00b7 CHECK THE NUMBERS \u00b7 SEND \u00b7 WAIT' },
-  { sec: 9, cue: 4, span: 2, kind: 'num', main: () => 'HIDDEN BY THE SEA', sub: 'GIVEN AWAY BY THE AIR', col: ORG },
+  { sec: 9, cue: 4, span: 1, kind: 'num', main: () => 'HIDDEN BY THE SEA', sub: 'GIVEN AWAY BY THE AIR', col: ORG },
 ];
 // @@CLOCK@@
-const CLOCK_LBL = ['THE RADIO ROOM', 'THREE QUESTIONS', 'THE WATCH', 'THE MACHINE', 'THE PAPER', 'THE PROBLEM', 'THE STORY', 'THE NUMBERS', 'THE DIARIES', 'TODAY'];
+const CLOCK_LBL = ['', 'THREE QUESTIONS', 'THE WATCH', 'THE MACHINE', 'THE PAPER', 'THE PROBLEM', 'THE STORY', 'THE NUMBERS', 'THE DIARIES', ''];
 const atMin = m => m / (24 * 60);
 function clockMin(t) { return atMin(0); }
 // @@OVERLAYS@@
@@ -81,10 +81,12 @@ function drawDateChip(ctx, t) {
   const sec = sceneAt(t), ca = t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
   if (ca < 0.02 || (sec === 9 && shotAt(t).ft > 0.76)) return;
   const lbl = CLOCK_LBL[sec];
+  if (!lbl) return;
   ctx.font = 'bold 30px CapFont'; const w = ctx.measureText(lbl).width;
-  ctx.save(); ctx.globalAlpha = ca * 0.9; ctx.fillStyle = 'rgba(8,12,24,0.88)'; ctx.fillRect(1576, 150, w + 76, 64); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(1576, 150, w + 76, 64); ctx.restore();
-  claim('chip', 1570, 144, w + 88, 76, t);
-  outlined(ctx, lbl, 1614, 182, 30, PALE, 'left', ca);
+  const bx = Math.max(40, W - 40 - (w + 76));
+  ctx.save(); ctx.globalAlpha = ca * 0.9; ctx.fillStyle = 'rgba(8,12,24,0.88)'; ctx.fillRect(bx, 150, w + 76, 64); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(bx, 150, w + 76, 64); ctx.restore();
+  claim('chip', bx - 6, 144, w + 88, 76, t);
+  outlined(ctx, lbl, bx + 38, 182, 30, PALE, 'left', ca);
 }
 function overlays(ctx, t) {
   if (t < 1.2) return;
@@ -107,7 +109,6 @@ function overlays(ctx, t) {
     else drawSmall(ctx, c, a, t);
   }
   if (sec === 1 && shotAt(t).shot === 2) { const a = bump(t, cueT(1, 4, 0), cueEnd(1, 4), 0.2); if (a > 0.02) drawLowerThird(ctx, a, t); }
-  if (sec === 6 && !isBlack(t) && shotAt(t).shot <= 1) label(ctx, 'recon', 'RECONSTRUCTION', 90, 340, 36, PALE, 0.85, t, 'left');
 }
 function drawQCardMap(ctx, c, a, t) {
   ctx.font = 'bold 64px CapFont'; const w0 = ctx.measureText(c.txt).width;

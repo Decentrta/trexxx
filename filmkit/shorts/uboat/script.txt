@@ -24,17 +24,17 @@ sec8 CH7 THE DIARIES — Hirschfeld U-109; the U-505 diary; rations, repairs, th
 sec9 ENDING — listen, check, send, wait; hidden by the sea, given away by the air; end card.
 
 CLOCK/DATE CHIP (top-right, replaces the 24-hour clock — no meaningful time-of-day in this episode)
-sec0 THE RADIO ROOM   sec1 THREE QUESTIONS  sec2 THE WATCH      sec3 THE MACHINE
+sec0 (none)          sec1 THREE QUESTIONS  sec2 THE WATCH      sec3 THE MACHINE
 sec4 THE PAPER        sec5 THE PROBLEM      sec6 THE STORY     sec7 THE NUMBERS
-sec8 THE DIARIES      sec9 TODAY
+sec8 THE DIARIES      sec9 (none — never TODAY)
 
 CARDS AND QUOTES TABLE — the ONLY allowed card texts. cue = caption cue index in its section
 (0-based). span = number of cues the card stays up. Every card starts on the first word of its sentence.
 
 sec  cue  span  kind    text                                            sub / src
 0    0    1     num     20 SECONDS                                      TO SEND A SHORT SIGNAL
-0    1    3     num     ABOUT A MINUTE                                  TO TAKE A BEARING
-0    4    1     small   ONE ESTIMATE · ABOUT 1 IN 4 U-BOATS SUNK
+0    1    1     num     ABOUT A MINUTE                                  TO TAKE A BEARING
+0    4    1     small   24% OF U-BOATS SUNK, ONE ESTIMATE
 1    0    1     small   THREE QUESTIONS
 1    1    1     q       WHAT WAS HE LISTENING FOR?
 1    2    1     q       WHY WAS SENDING SO DANGEROUS?
@@ -48,9 +48,9 @@ sec  cue  span  kind    text                                            sub / sr
 2    14   1     quote   "In the radio room it never gets below 38° C [100° F]."   U-505 DIARY, 1944 (TRANSLATION)
 3    0    2     num     THE SHORT SIGNAL BOOK                           COMMON PHRASES → SHORT CODE
 3    2    1     num     ABOUT 25 CHARACTERS                             A TYPICAL REPORT
-3    4    3     num     ENIGMA                                          SCRAMBLED THE RESULT
+3    4    1     num     ENIGMA                                          SCRAMBLED THE RESULT
 3    7    2     small   OFF THE AIR BEFORE A BEARING
-3    9    2     num     ABOUT 20 SECONDS                                A ROUTINE MESSAGE
+3    9    1     num     ABOUT 20 SECONDS                                A ROUTINE MESSAGE
 4    0    2     num     U-505 · 1944                                    A FOLDER OF RADIO PAPERS
 4    2    1     small   8 JANUARY – 18 FEBRUARY
 4    3    1     small   SMALL STRIPS AND PIECES OF PAPER
@@ -63,17 +63,17 @@ sec  cue  span  kind    text                                            sub / sr
 5    4    2     small   CARRIED BY CONVOY ESCORTS
 5    6    2     small   RADAR ON THE SURFACE · SONAR UNDER
 5    8    2     small   20 SECONDS IS STILL TOO LONG
-5    9    3     num     UNDER HALF A SECOND                             A WHOLE MESSAGE, BY MACHINE
+5    9    1     num     UNDER HALF A SECOND                             A WHOLE MESSAGE, BY MACHINE
 5    12   1     small   EVERY TRANSMISSION WAS A RISK
-6    0    3     num     9 MAY 1941                                      U-110 · CONVOY OB 318
+6    0    1     num     9 MAY 1941                                      U-110 · CONVOY OB 318
 6    2    1     small   THE BOAT WAS BOARDED
 6    3    1     num     ENIGMA + SHORT SIGNAL BOOK                      TAKEN FROM U-110
-6    10   3     num     SHARK                                           FOUR-ROTOR KEY · FEBRUARY 1942
+6    10   2     num     SHARK                                           FOUR-ROTOR KEY · FEBRUARY 1942
 6    12   2     small   BLACKED OUT UNTIL 30 OCTOBER
 6    16   2     num     4 JUNE 1944                                     U-505 CAPTURED · ROTORS, CODEBOOKS, RADIO GEAR
 7    0    2     num     57 U-BOATS                                      AT THE START · AT LEAST 300 WANTED
 7    2    1     num     ABOUT 700 LOST                                  WITH ABOUT 30,000 CREWMEN · ONE ESTIMATE
-8    0    2     num     HIRSCHFELD · U-109                              SENIOR TELEGRAPHIST
+8    0    1     num     HIRSCHFELD · U-109                              SENIOR TELEGRAPHIST
 8    1    2     small   A DIARY — A COURT-MARTIAL OFFENCE
 8    3    2     small   ANOTHER DIARY · FOUND ON U-505
 8    7    1     quote   "We have already gone three evenings without sausage."                  DIARY FOUND ON U-505
@@ -82,23 +82,46 @@ sec  cue  span  kind    text                                            sub / sr
 8    11   1     num     LAST ENTRY · 4 JUNE 1944
 8    12   1     small   THE DAY THE BOAT WAS CAPTURED
 9    0    3     small   LISTEN · CHECK THE NUMBERS · SEND · WAIT
-9    4    2     num     HIDDEN BY THE SEA                               GIVEN AWAY BY THE AIR
+9    4    1     num     HIDDEN BY THE SEA                               GIVEN AWAY BY THE AIR
 
 NO CARD DURING THE U-110 SECTION (sec6 cues 4–7): "According to one account, Lemp tried to swim back
 to destroy the secret material, / and was never seen again. / Fifteen men were killed. / Thirty-two
 were captured." Captions continue over a somber chart-table scene (below); a deliberate 1.2 s silence
 before "Fifteen men were killed." No figures, no imagery of loss, no count-ups; nothing on black.
 
-U-110 CHART-TABLE SCENE (sec6 cues 4–7) — map + still life, sober:
-- Dark navy Atlantic chart: faint grid, dashed convoy lane OB 318, a small marked position.
-- Still life on the chart table: a U-boat cap, binoculars, a folded signal form. Nothing else.
+U-110 SECTION (sec6) — plain map, then box-and-book still life; labelled ILLUSTRATION:
+- No cap, no binoculars, no boat-to-boat arrow, no boats or water in the still life.
+- sec6 shots 0/2 + the cues 4–7 window: plain dark chart, faint grid, dashed OB 318 lane, ONE pulsing marker.
+- sec6 shot1 and shot5 (and shot3): still life on a plain table — the cipher box and a book;
+  shot3 adds a pencil and a blank worksheet. Nothing else. Numbers held still, no count-up.
 
-OUTSIDE-THE-BOAT SHOTS (no combat, no attacks, no sinking; calm sea and sky only):
-- sec0 shot0 — open sea at dusk from deck level: the conning tower silhouette against the sky.
-- sec0 shot1 — forward torpedo room: four bow tubes, racks, hull frames (interior of the boat).
-- sec0 shot2 — control room pass-through: helm wheel, periscope well, depth gauges, then the radio room.
-- sec2 shot0 — surfaced: the boat on a swell, aerials and the loop antenna against the sky.
-- sec9 shot1 — empty sea horizon (the 'hidden by the sea' beat), no boat, no text but the card.
+OUTSIDE-THE-BOAT SHOTS (no combat, no attacks, no sinking; calm sea and sky only; all labelled ILLUSTRATION):
+
+BOAT PROPORTIONS — one master boat, reused everywhere (Type IXC: 76.76 m long, 6.76 m beam → about 11:1;
+draught 4.7 m; tower top about 4.9 m above the waterline). On a 1,000 px hull: freeboard 27 px, keel 61 px
+below the waterline, tower top 65 px above it; a 1.7 m man is about 22 px. Long, low, flat decked; short
+rounded tower with NO windows and NO spire; 10.5 cm deck gun FORWARD of the tower. Map icons stay long and
+low — never a bowl or a ship hull.
+
+- sec0 shot0 — opening exterior: grey Atlantic dawn, master boat on the surface, antenna wires, tiny
+  lookouts on the bridge, under 4 s, then the hook continues inside.
+- sec0 shot1 — two timer bars: the 20 s bar finishes inside the 60 s bar.
+- sec0 shot2 — bearing line snaps across the map and hits the boat icon at once ("It did not hold.").
+- sec0 shot3 — 24% grid: 100 small boat icons, 24 lit. Nothing sinks on screen.
+- sec0 shots 4–5 — BOAT CUTAWALK: slow side-view bow-to-stern walk, SIMPLIFIED ILLUSTRATION, running
+  under the last hook sentences; camera stops on the radio room. Compartment order from the Type IXC
+  layout page, with the radio room placed AFT of the control room from a real Type IX cutaway drawing:
+  forward torpedo room (4 tubes, bunks), petty officers' bunks, galley, officers' quarters, control room
+  (conning tower, two periscopes above), RADIO ROOM, diesel engine room, electric motor room, aft torpedo
+  room (2 tubes). Compartment names are labels only; no new narration; nobody fires a torpedo.
+- sec2 shot0 — surfaced: the boat on a swell, mast antenna wires and the loop antenna against the sky.
+- sec2 shot4 — periscope view: round masked view with crosshairs, a small escort on the far horizon, the
+  view sinks toward the sea. Label: WHAT THE CAPTAIN WOULD SEE · ILLUSTRATION. The radio operator is not
+  shown looking through it.
+- sec5 shot2 — convoy escorts: rotating DF antenna on the escort mast, an aircraft crosses along the
+  bearing line. Radar rings, then sonar rings. No hits, no firing, no damage.
+- sec9 shot1 — ending split frame: sea line; radio waves rise from the mast and fade above; the boat lies
+  quiet in the water below.
 
 CAPTION SPLITS (max 2 lines; manual breaks at these two cues)
 - sec0 cue6: break before "learned to send as few as possible."

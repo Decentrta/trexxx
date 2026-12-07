@@ -31,13 +31,13 @@ function drawSky(ctx, cam, t) {
 const OPEX = -100;                                                                       // operator (seated) x in the radio-room world
 function kpos(t) {
   const { sec, shot } = shotAt(t);
-  if (sec === 0) {                                                                       // hook — outside, through the boat, into the radio room
-    if (shot === 3 || shot === 4) return { x: OPEX, y: 0, vis: 1 };
+  if (sec === 0) {                                                                       // hook — operator only in the final wide shot
+    if (shot === 6) return { x: OPEX, y: 0, vis: 1 };
     return { x: OPEX, y: 0, vis: 0 };
   }
   if (sec === 1) return { x: 160, y: 0, vis: 0 };                                        // questions only
   if (sec === 2) {                                                                       // ch1: listening, then the 38 °C room
-    if (shot === 0 || shot === 4) return { x: OPEX, y: 0, vis: 1 };
+    if (shot === 5) return { x: OPEX, y: 0, vis: 1 };
     return { x: OPEX, y: 0, vis: 0 };
   }
   if (sec === 3) {                                                                       // ch2: sending, 20 s on the air
@@ -59,14 +59,10 @@ const GP = (() => { const dt = 1 / FPS, n = Math.ceil(DUR / dt) + 2, arr = new F
 function keeperPose(t) {
   const { sec, shot, f } = shotAt(t);
   if (sec === 0) {
-    if (shot === 3) {                                                                    // sending: uneven key taps, pauses between groups
-      const ph = f * 3.4 % 1;
-      return poseAt([[0, 'lever', {}], [0.18, 'lever', { Re: 64 }], [0.28, 'lever', { Re: 42 }], [0.5, 'lever', { Re: 62 }], [0.58, 'lever', { Re: 44 }], [0.86, 'lever', { Re: 56 }], [1, 'lever', {}]], ph);
-    }
     return poseAt([[0, 'sit', { Rs: 60, Re: 18 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 60, Re: 18 }]], f * 2 % 1);
   }
   if (sec === 2) {
-    if (shot === 0) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.4, 'sit', { Rs: 70, Re: 8 }], [0.7, 'sit', { Rs: 55, Re: 20 }]], f * 3 % 1);
+    if (shot === 5) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.4, 'sit', { Rs: 70, Re: 8 }], [0.7, 'sit', { Rs: 55, Re: 20 }]], f * 3 % 1);
     return poseAt([[0, 'sit', {}]], 0);
   }
   if (sec === 3) { if (shot === 3) return poseAt([[0, 'lever', {}], [0.4, 'lever', {}], [0.8, 'sit', { Rs: 55, Re: 20 }]], f * 3 % 1); return poseAt([[0, 'sit', {}]], 0); }
@@ -78,7 +74,7 @@ function keeperFace(t) {
   const { sec, shot } = shotAt(t);
   const F = { psi: 0, pitch: 0, gx: 0.8, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 };
   if (sec === 0) { F.psi = 1; F.gx = 0.6 + 0.25 * Math.sin(t * 0.7); F.gy = 0.15 * Math.sin(t * 0.41); }
-  if (sec === 2 && shot === 4) { F.psi = 0; F.pitch = 0.14; F.gx = 0.6; }
+  if (sec === 2 && shot === 5) { F.psi = 0; F.pitch = 0.14; F.gx = 0.6; }
   if (sec === 3 && shot === 3) { F.psi = 0; F.gx = 0.9; }
   if (sec === 5 && shot === 5) { F.psi = 0; F.gx = 0.5; }
   if (sec === 9 && shot === 2) { F.psi = 0; F.gx = 0.7; }

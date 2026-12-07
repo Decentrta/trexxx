@@ -66,7 +66,7 @@ const BLACK_T = cueT(6, cueFind(6, /^According to one account/), 0);            
 const BLACK_END = (() => { const g = G(6, cueFind(6, /^Thirty-two were captured\.$/)); return LINES[g].t + LINES[g].max + 0.9; })();
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T && t < BLACK_END;
 // ── shots (fractions of each section window) ──
-const SHOTF = [[0, .13, .30, .48, .68, 1], [0, .14, .82, 1], [0, .16, .34, .48, .62, 1], [0, .30, .48, .68, 1],
+const SHOTF = [[0, .13, .27, .38, .49, .565, .641, 1], [0, .14, .82, 1], [0, .16, .34, .48, .60, .705, 1], [0, .30, .48, .68, 1],
   [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .38, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
   [0, .55, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
 function shotAt(t) {
@@ -82,35 +82,33 @@ function shotAt(t) {
 function camAt(t) {
   const { sec, shot, f } = shotAt(t);
   const C = (z, x, y) => ({ z, x, y });
-  if (sec === 0) {                                                                       // hook: outside, through the boat, into the radio room
-    if (shot === 0) return C(1.0, 960, -540);                                            // open sea / conning tower (screen-space drift)
-    if (shot === 1) return C(1.0, 960, -540);                                            // torpedo room (screen-space)
-    if (shot === 2) return C(1.0, 960, -540);                                            // control room pass-through (screen-space)
-    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.15, 1.25, u), lerp(160, 120, u), lerp(-410, -425, u)); }
-    { const u = ramp(f, 0.1, 0.9); return C(lerp(0.95, 1.0, u), lerp(320, 260, u), lerp(-420, -450, u)); }
+  if (sec === 0) {                                                                       // hook: opening exterior, diagrams, cutaway walk, radio room
+    if (shot <= 5) return C(1.0, 960, -540);                                             // screen-space shots 0-5
+    { const u = ramp(f, 0.1, 0.9); return C(lerp(1.12, 1.14, u), lerp(300, 260, u), lerp(-356, -350, u)); }
   }
   if (sec === 1) return C(1.0, 960, -540);                                               // questions (screen-space)
   if (sec === 2) {                                                                       // ch1: the watch
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.06, u), lerp(260, 220, u), lerp(-420, -450, u)); }
     if (shot === 4) return C(1.0, 300, -430);
+    if (shot === 5) return C(1.12, 260, -356);
     return C(1.0, 960, -540);
   }
   if (sec === 3) {                                                                       // ch2: the machine
-    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.08, u), lerp(300, 260, u), lerp(-410, -440, u)); }
+    if (shot === 3) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.08, u), lerp(300, 260, u), lerp(-405, -375, u)); }
     return C(1.0, 960, -540);
   }
   if (sec === 4) return C(1.0, 960, -540);                                               // ch3: the paper (screen-space)
   if (sec === 5) {                                                                       // ch4: the problem
-    if (shot === 7) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.1, u), lerp(240, 300, u), lerp(-420, -450, u)); }
+    if (shot === 7) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.12, 1.14, u), lerp(240, 300, u), lerp(-356, -350, u)); }
     return C(1.0, 960, -540);
   }
   if (sec === 6) return C(1.0, 960, -540);                                               // ch5: the story (screen-space + black)
   if (sec === 7) return C(1.0, 960, -540);                                               // ch6: numbers (screen-space)
   if (sec === 8) return C(1.0, 960, -540);                                               // ch7: diaries (screen-space)
   if (sec === 9) {                                                                       // ending
-    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.05, 1.12, u), lerp(260, 220, u), lerp(-430, -450, u)); }
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.12, 1.14, u), lerp(260, 220, u), lerp(-356, -350, u)); }
     if (shot === 1) return C(1.0, 960, -540);
-    if (shot === 2) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.2, u), lerp(-260, -200, u), lerp(-440, -460, u)); }
+    if (shot === 2) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.14, 1.2, u), lerp(-260, -200, u), lerp(-355, -338, u)); }
     return C(1.0, 960, -540);
   }
   return C(1.0, 960, -540);
