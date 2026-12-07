@@ -292,7 +292,7 @@ function drawGrid24(ctx, t, f) {                                                
 }
 function drawCutawayWalk(ctx, t, f) {                                                    // Type IXC bow-to-stern walk (US Navy S33 order); stops on the radio room
   drawSchedBg(ctx);
-  const off = lerp(0, 2140, ramp(f, 0.02, 0.8));                                         // bow -> radio room centred, then hold
+  const off = lerp(0, 2140, ramp(f, 0.02, 0.92));                                        // bow -> radio room centred, then hold
   const X = wx => wx - off, deck = 560, keel = 850;
   ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(X(40), deck); ctx.lineTo(X(4560), deck); ctx.stroke();
@@ -340,16 +340,27 @@ function drawCutawayWalk(ctx, t, f) {                                           
   if (vis(cx0 + 9 * CW)) { ctx.fillStyle = '#26314a'; for (const mx of [3830, 3950]) { ctx.beginPath(); ctx.ellipse(X(mx), 710, 40, 48, 0, 0, 6.283); ctx.fill(); } ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(3990), 740); ctx.lineTo(X(4180), 740); ctx.stroke(); }
   if (vis(cx0 + 10 * CW)) { for (const [ty, tx2] of [[660, 4260], [660, 4380]]) { ctx.fillStyle = '#26314a'; ctx.beginPath(); ctx.ellipse(X(tx2), ty, 46, 46, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.stroke(); } }
   const NAMES = [['FORWARD', 'TORPEDO ROOM'], ['PETTY OFFICERS\u2019', 'QUARTERS'], ['CHIEFS\u2019', 'QUARTERS'], ['GALLEY'], ['WARDROOM'], ['CAPTAIN\u2019S', 'STATEROOM'], ['CONTROL ROOM'], ['RADIO ROOM'], ['DIESEL', 'ENGINE ROOM'], ['ELECTRIC', 'MOTOR ROOM'], ['AFT TORPEDO', 'ROOM']];
-  const lt = bump(t, cueT(1, 10, 0), cueEnd(1, 10), 0.2);
-  for (let k = 0; k < 11; k++) {
-    if (lt > 0.02) break;                                                                // the disclaimer lower third owns the bottom strip
+  const hotA = 0.5 + 0.5 * Math.sin(t * 3.4);                                            // radio-room highlight pulse
+  if (f > 0.82 && vis(cx0 + 7 * CW)) {
+    ctx.strokeStyle = 'rgba(255,217,168,' + (0.55 + 0.35 * hotA).toFixed(3) + ')'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.roundRect(X(2900) + 6, deck + 6, CW - 12, keel - deck - 12, 16); ctx.stroke();
+  }
+  if (vis(cx0 + 6 * CW) || vis(cx0 + 7 * CW)) {                                          // voice tube: control room <-> radio room (Navy: only a voice-tube link)
+    ctx.fillStyle = '#8a94a6';
+    ctx.fillRect(X(2884), 630, 32, 24);
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3; ctx.strokeRect(X(2884), 630, 32, 24);
+    const vtx = X(2900);
+    if (vtx > 150 && vtx < W - 150) label(ctx, 'vtube', 'VOICE TUBE', vtx, 600, 30, PALE, 0.85, t, 'center');
+  }
+  const qa = Math.max(bump(t, cueT(1, 7, 0), cueEnd(1, 7), 0.2), bump(t, cueT(1, 8, 0), cueEnd(1, 8), 0.2), bump(t, cueT(1, 9, 0), cueEnd(1, 9), 0.2));
+  for (let k = 0; qa <= 0.02 && k < 11; k++) {
     const rawx = X(cx0 + k * CW + CW / 2);
     if (rawx < 110 || rawx > W - 110) continue;                                          // skip labels that would clip at the frame edge
     const nx = rawx;
     const hot2 = k === 7 ? 1 : 0;
     const nm = NAMES[k];
-    if (nm.length === 1) label(ctx, 'cut' + k, nm[0], nx, 858, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center');
-    else { label(ctx, 'cut' + k + 'a', nm[0], nx, 832, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); label(ctx, 'cut' + k + 'b', nm[1], nx, 868, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); }
+    if (nm.length === 1) label(ctx, 'cut' + k, nm[0], nx, 793, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center');
+    else { label(ctx, 'cut' + k + 'a', nm[0], nx, 775, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); label(ctx, 'cut' + k + 'b', nm[1], nx, 811, 30, hot2 ? '#ffd9a8' : PALE, hot2 ? 1 : 0.85, t, 'center'); }
   }
   const veil = 0.72 * ramp(t, cueT(1, 6, 0) - 0.2, cueT(1, 6, 0) + 0.4) * (1 - ramp(t, cueT(1, 10, 0) - 0.3, cueT(1, 10, 0) + 0.3));
   if (veil > 0.02) { ctx.fillStyle = 'rgba(4,6,14,' + veil.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); drawQuestions(ctx, t, f, true); }
@@ -505,9 +516,12 @@ function drawFolderS(ctx, t, f, shot) {
     ctx.fillStyle = '#e8e2d2'; ctx.fillRect(600, 300, 720, 480);
     ctx.fillStyle = 'rgba(60,60,80,0.35)'; for (let i = 0; i < 8; i++) ctx.fillRect(640, 340 + i * 52, 640, 8);
   } else if (shot === 1) {
-    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(360, 380, 1200, 300);
-    ctx.fillStyle = '#5a6880'; ctx.fillRect(460, 500, 1000, 26);
-    ctx.fillStyle = '#c8482c'; ctx.fillRect(460, 500, 560, 26);
+    ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.35), 520 + 5 * Math.sin(t * 0.5 + 1)); ctx.rotate(-0.015);   // typed page close-up
+    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-430, -290, 860, 580);
+    ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(-380, -230 + i * 58); ctx.lineTo(380, -230 + i * 58); ctx.stroke(); }
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = '#2a2a30'; ctx.fillRect(-380, -252 + i * 116, 130, 16); }
+    ctx.restore();
   } else if (shot === 2) {
     for (let i = 0; i < 14; i++) { const px = 500 + hash(i) * 900, py = 260 + hash(i + 30) * 480, rot = (hash(i + 9) - 0.5) * 0.7; ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.fillStyle = i % 3 ? '#e8e2d2' : '#f4efe2'; ctx.fillRect(-110, -34, 220, 68); ctx.fillStyle = 'rgba(60,60,80,0.5)'; for (let k = 0; k < 3; k++) ctx.fillRect(-90, -18 + k * 18, 180, 5); ctx.restore(); }
   } else if (shot === 3) {
@@ -519,7 +533,7 @@ function drawFolderS(ctx, t, f, shot) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(600, 340 + i * 70); ctx.lineTo(1320, 340 + i * 70); ctx.stroke(); }
     const names = ['ATLANTIC', 'AFRICA', 'DIANA', 'IRELAND'];
   } else {
-    ctx.fillStyle = '#e8e2d2'; ctx.save(); ctx.translate(960, 520); ctx.rotate(0.015); ctx.fillRect(-420, -280, 840, 560); ctx.restore();
+    ctx.fillStyle = '#e8e2d2'; ctx.save(); ctx.translate(960 + 7 * Math.sin(t * 0.3), 520 + 6 * Math.sin(t * 0.42 + 1)); ctx.rotate(0.015); ctx.fillRect(-420, -280, 840, 560); ctx.restore();
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(620, 340 + i * 58); ctx.lineTo(1300, 340 + i * 58); ctx.stroke(); }
   }
 }
@@ -554,11 +568,14 @@ function drawConvoyHunt(ctx, t, f) {
   ctx.strokeStyle = 'rgba(255,138,76,0.85)'; ctx.lineWidth = 6; ctx.setLineDash([18, 14]);
   ctx.beginPath(); ctx.moveTo(1200, 420); ctx.lineTo(1640, 730); ctx.stroke(); ctx.setLineDash([]);
   schBoat(ctx, 1660, 790, 1.05, t, 1, {});
-  const ax = 1280 + 260 * (f % 1), ay = 560 + 200 * (f % 1);                             // aircraft along the bearing line
-  ctx.save(); ctx.translate(ax, ay); ctx.rotate(0.72);
-  ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 10, 0, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-6, 0, 14, 52, 0, 0, 6.283); ctx.fill();
-  ctx.fillRect(-6, -6, 44, 12); ctx.restore();
+  const aa = bump(t, cueT(5, 5, 0), cueEnd(5, 5), 0.2);                                  // aircraft only on the hunter-ships-and-aircraft sentence
+  if (aa > 0.02) {
+    const ax = 1280 + 260 * (f % 1), ay = 560 + 200 * (f % 1);
+    ctx.save(); ctx.globalAlpha = aa; ctx.translate(ax, ay); ctx.rotate(0.72);
+    ctx.fillStyle = '#c9d4e8'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 10, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-6, 0, 14, 52, 0, 0, 6.283); ctx.fill();
+    ctx.fillRect(-6, -6, 44, 12); ctx.restore();
+  }
   label(ctx, 'hunt-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawRadarSonar(ctx, t, f) {
@@ -625,13 +642,19 @@ function drawU505S(ctx, t, f) {
 function drawNumbersS(ctx, t, shot) {
   drawSchedBg(ctx);
   if (shot === 0) {
+    const a = ramp(t, cueT(7, 3, 0), cueT(7, 3, 0) + 0.3);                               // the 57 starts on its own sentence
+    if (a < 0.02) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(960, 420 + 10 * Math.sin(t * 0.45));
     ctx.font = 'bold 220px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f4ecd8'; ctx.fillText('57', 960, 420);
+    ctx.fillStyle = '#f4ecd8'; ctx.fillText('57', 0, 0);
+    ctx.restore();
   } else {
+    ctx.save(); ctx.translate(0, 12 * Math.sin(t * 0.4));
     ctx.font = 'bold 200px CapFont'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f4ecd8'; ctx.fillText('ABOUT 700', 960, 380);
     ctx.font = 'bold 130px CapFont';
     ctx.fillStyle = '#c9d4e8'; ctx.fillText('ABOUT 30,000', 960, 740);
+    ctx.restore();
   }
 }
 function drawDiaryS(ctx, t, f, shot) {
@@ -641,7 +664,8 @@ function drawDiaryS(ctx, t, f, shot) {
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(680, 400 + i * 60); ctx.lineTo(1240, 400 + i * 60); ctx.stroke(); }
     return;
   }
-  ctx.fillStyle = '#5c4632'; ctx.save(); ctx.translate(960, 560); ctx.rotate(-0.02); ctx.fillRect(-420, -300, 840, 600); ctx.restore();
+  ctx.fillStyle = '#5c4632'; ctx.save(); ctx.translate(960 + 6 * Math.sin(t * 0.32), 560 + 5 * Math.sin(t * 0.41 + 1)); ctx.rotate(-0.02); ctx.fillRect(-420, -300, 840, 600); ctx.restore();
+  ctx.save(); ctx.translate(6 * Math.sin(t * 0.32), 5 * Math.sin(t * 0.41 + 1));
   ctx.fillStyle = '#f0ead8'; ctx.fillRect(580, 300, 380, 500); ctx.fillRect(960, 300, 380, 500);
   ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(960, 300); ctx.lineTo(960, 800); ctx.stroke();
@@ -650,6 +674,7 @@ function drawDiaryS(ctx, t, f, shot) {
     ctx.beginPath(); ctx.moveTo(610, 350 + i * 56); ctx.quadraticCurveTo(770, 344 + i * 56 + wob, 930, 350 + i * 56); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(990, 350 + i * 56); ctx.quadraticCurveTo(1150, 344 + i * 56 - wob, 1310, 350 + i * 56); ctx.stroke();
   }
+  ctx.restore();
   if (shot === 0) {
   } else if (shot === 1) {
   } else if (shot === 2) {

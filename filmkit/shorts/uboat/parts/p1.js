@@ -61,14 +61,14 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                     // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = cueT(0, cueFind(0, /^Stay for one patrol/), 0), TT1 = TT0 + 3.2;            // title card, 3 s
+const TT0 = cueT(0, cueFind(0, /^Stay for one patrol/), 0), TT1 = AS(1) - 0.35;         // title card, holds over the hook tail
 const BLACK_T = cueT(6, cueFind(6, /^According to one account/), 0);                    // the U-110 dead: captions only, on black
 const BLACK_END = (() => { const g = G(6, cueFind(6, /^Thirty-two were captured\.$/)); return LINES[g].t + LINES[g].max + 0.9; })();
 const isBlack = t => sceneAt(t) === 6 && t >= BLACK_T && t < BLACK_END;
 // ── shots (fractions of each section window) ──
 const SHOTF = [[0, .062, .155, .286, .474, .543, .735, 1], [0, 1], [0, .16, .34, .48, .60, .705, 1], [0, .30, .48, .68, 1],
-  [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .38, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
-  [0, .55, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
+  [0, .19, .30, .43, .53, .76, 1], [0, .13, .27, .43, .49, .56, .68, .79, 1], [0, .12, .21, .34, .44, .53, .64, 1],
+  [0, .523, 1], [0, .14, .23, .46, .56, 1], [0, .32, .62, .80, 1]];
 function shotAt(t) {
   const sec = sceneAt(t);
   const arr = SHOTF[sec];
@@ -90,7 +90,7 @@ function camAt(t) {
   if (sec === 2) {                                                                       // ch1: the watch
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.0, 1.06, u), lerp(260, 220, u), lerp(-420, -450, u)); }
     if (shot === 4) return C(1.0, 300, -430);
-    if (shot === 5) return C(1.12, 260, -322);
+    if (shot === 5) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.12, 1.14, u), lerp(260, 240, u), lerp(-322, -320, u)); }
     return C(1.0, 960, -540);
   }
   if (sec === 3) {                                                                       // ch2: the machine

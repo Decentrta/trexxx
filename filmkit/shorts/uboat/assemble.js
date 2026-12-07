@@ -137,8 +137,8 @@ s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
   const nextT = act + 1 < LINES.length ? LINES[act + 1].t : Infinity;
   const gap = nextT - (c.t + c.max);
   const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
-  const fOut = 0.2;
-  const a = clamp(Math.min((t - c.t) / 0.12, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
+  const fOut = 0.12;
+  const a = clamp(Math.min((t - c.t) / 0.08, (tEnd - t) / fOut, 1), 0, 1); if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let cfs = 30, ls = null;
   for (const fs of [54, 48, 42, 36, 30]) {
