@@ -141,7 +141,7 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
 const TAILS = [4, 4, 4, 4, 4, 4, 5, 5, 5, 4, 6];                                       // visual beats after each section
-const CDUR = [[3.604898,6.4,2.45551,8.306939,8.150204,5.01551,6.29551],[5.433469,6.556735,4.310204,3.892245,5.616327,2.742857,1.253878,11.441633],[5.172245,2.533878,4.91102,1.358367,7.157551,5.067755,6.426122,1.985306,6.269388],[3.578776,7.862857,3.369796,11.52,5.250612,4.179592],[2.821224,4.466939,7.653878,7.601633,4.675918,3.474286,5.093878],[7.68,4.675918,5.172245,4.675918,4.336327,3.474286,7.444898],[5.799184,4.101224,3.761633,4.179592,4.153469,6.217143,6.243265],[1.593469,5.590204,6.373878,6.765714,4.754286,2.037551,4.806531,6.530612],[5.694694,8.672653,2.873469,4.022857,3.787755,6.347755,4.754286],[4.806531,6.582857,7.47102,3.604898,4.022857,2.925714,5.433469],[5.250612,1.436735,2.925714,1.645714,3.134694,4.101224,5.616327,6.138776,5.642449,6.034286,5.355102,4.336327,1.645714,4.702041,4.04898]];
+const CDUR = [[3.657143,6.164898,3.474286,1.802449,3.552653,3.73551,2.690612,3.134694,3.134694,3.265306],[5.459592,4.91102,4.702041,1.906939,3.94449,1.985306,1.776327,2.847347,2.847347,1.671837],[1.724082,3.787755,3.213061,2.298776,4.231837,3.317551,3.552653,2.403265,3.970612],[3.787755,3.84,1.906939,4.284082,3.866122,3.134694,3.866122,0.705306,1.436735,3.73551],[2.168163,3.526531,6.452245,5.172245,3.892245,2.246531,3.970612,4.153469,2.873469,2.272653,2.115918,5.198367,4.153469,4.257959],[2.56,5.642449,2.403265,4.623673,2.142041,2.377143,3.578776,3.657143,3.004082,2.194286,4.075102,1.593469,3.265306,2.324898,2.66449,2.481633,4.493061],[4.101224,3.395918,3.813878,0.888163,2.951837,1.828571,2.377143,0.600816,3.343673,3.004082,4.989388,2.35102],[5.511837,2.821224,3.030204,2.089796,3.343673,4.231837,3.787755,3.134694,1.880816,2.690612,2.403265,3.160816,2.011429,1.906939,2.899592,4.675918,2.037551,3.709388,4.04898],[4.963265,0.888163,3.186939,2.246531,3.291429,1.802449,2.873469,2.246531,0.653061,0.600816,2.847347,1.828571,3.892245,3.709388,1.515102,4.179592,4.284082,2.377143,3.265306,2.272653],[3.657143,8.646531,2.45551],[4.04898,1.28,3.395918,3.970612,2.821224,5.302857,2.272653,4.414694]];
 const ICGAP = 0.08;                                                                    // short pause between caption cues
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
@@ -183,10 +183,10 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                    // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = cueT(0, cueFind(0, /^They handled ordinary messages/), 0), TT1 = AS(1) - 0.35; // title card, holds over the hook tail
+const TT0 = cueT(0, cueFind(0, /^Stay for one day/), 0), TT1 = AS(1) - 0.35; // title card, holds over the hook tail
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 3, 4], [0, 2, 5], [0, 3, 5, 7], [0, 3, 4], [0, 4], [0, 3, 5], [0, 3, 5], [0, 4, 7], [0, 2, 4], [0, 3, 4], [0, 5, 10, 12]];
+const SHOT_CUES = [[0, 2, 3, 5, 8], [0, 3, 5], [0, 4, 5, 7], [0, 1, 2, 5], [0, 3, 4, 5, 12], [0, 2, 4, 5, 8, 9, 15], [0, 1, 9], [0, 1, 8, 12, 18], [0, 1, 4, 5, 10, 13, 15, 16, 18], [0, 2], [0, 1, 5]]; // 50 shots, each starting on the first word of its brief row
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec], tot = VDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -208,24 +208,22 @@ function camAt(t) {
   const wide = C(1.0, 960, -540);                                                       // diagrams, exteriors, the quiet desk
   const cab = C(1.0, 452, -300);                                                        // one operator at a cabin desk (feet clear of the captions)
   const room = C(1.0, 430, -300);                                                       // the wireless room, both operators in frame
-  if (sec === 0) {                                                                      // hook: close on Bride writing, then the room as the message tries to get through
-    if (shot === 0) return C(1.0, 660, -300);
-    return room;
+  if (sec === 0) {                                                                      // hook: calif exterior, evans cabin, titanic night, evans close, glide to the room
+    if (shot === 1 || shot === 3) return cab;
+    if (shot === 4) return room;
+    return wide;
   }
-  if (sec === 1) return wide;                                                           // operating room + silent room (screen-space)
-  if (sec === 2) return shot === 0 ? wide : room;                                       // rota bars, then the desk, the room, the handover
-  if (sec === 3) return shot === 2 ? C(1.0, 880, -300) : wide;                          // rack + counter (screen-space), then the ledger
-  if (sec === 4) return wide;                                                           // bridge handoff + cape race (screen-space)
-  if (sec === 5) return shot === 0 ? C(1.0, 880, -300) : wide;                          // the ledger, then the route diagram
-  if (sec === 6) return shot === 1 ? room : wide;                                       // evans day bar, the Titanic pair, the calif deck
-  if (sec === 7) return shot === 1 ? cab : wide;                                        // split desks, evans cabin, two ships
-  if (sec === 8) return shot === 1 ? wide : cab;                                        // cottam cabin + carpathia
-  if (sec === 9) {                                                                      // the pair at work, carpathia, the room held close
-    if (shot === 2) return C(1.0, 300, -300);
-    return shot === 0 ? room : wide;
-  }
-  if (sec === 10) {                                                                     // ending: the quiet desk, the act, quiet water
-    if (shot === 0 || shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
+  if (sec === 1) return shot === 1 ? room : wide;                                       // three-room cutaway, the pair, pan along the dark ship
+  if (sec === 2) return shot === 0 ? wide : room;                                       // rota bars, handover, bunk-to-desk, ledger insert
+  if (sec === 3) return wide;                                                           // forms, hand insert, strip map, boat deck (all screen-space)
+  if (sec === 4) return shot === 4 ? room : wide;                                       // silent room, inserts, mast tilt, reach circle, the repair
+  if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
+  if (sec === 6) return shot === 0 ? cab : wide;                                        // one desk one chair, sun crossing + bar, compare bars
+  if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
+  if (sec === 8) return shot >= 1 && shot <= 4 ? cab : wide;                            // carpathia, cottam cabin, inserts, captain, turn, CQD room
+  if (sec === 9) return wide;                                                           // the Act page, three clocks
+  if (sec === 10) {                                                                     // ending: the quiet desk, five inserts, the ship at night
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
     return wide;
   }
   return wide;
@@ -372,15 +370,16 @@ const OPEX = -100;                                                              
 const ASSTX = 430;                                                                       // the second operator (assistant) x in the wireless room
 function kpos(t) {
   const { sec, shot } = shotAt(t);
-  if (sec === 0) return { x: OPEX, y: 0, vis: 1 };                                       // hook: the pair in the wireless room throughout
-  if (sec === 1) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 2) { if (shot >= 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 3) { if (shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 5) { if (shot === 0) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 6) { if (shot === 0 || shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 7) { if (shot === 0 || shot === 1) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 8) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
-  if (sec === 9) { if (shot === 0 || shot === 2) return { x: OPEX, y: 0, vis: 1 }; return { x: OPEX, y: 0, vis: 0 }; }
+  if (sec === 0) return shot === 1 || shot === 3 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };   // evans alone in his cabin
+  if (sec === 1) return shot === 1 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };                 // the pair in the Marconi room
+  if (sec === 2) return shot === 1 ? { x: OPEX, y: 0, vis: 1 } : shot === 2 ? { x: 880, y: 0, vis: 1 } : shot === 3 ? { x: ASX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 3) return { x: OPEX, y: 0, vis: 0 };                                       // traffic: screen-space inserts and the deck walk
+  if (sec === 4) return shot === 4 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 5) return shot === 3 || shot === 4 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 6) return shot === 0 || shot === 1 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };   // evans at his own desk
+  if (sec === 7) return shot === 2 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 8) return shot >= 1 && shot <= 4 || shot === 7 || shot === 8 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 9) return { x: OPEX, y: 0, vis: 0 };
   if (sec === 10) return { x: OPEX, y: 0, vis: 0 };                                     // ending: the quiet desk, no figure
   return { x: OPEX, y: 0, vis: 0 };
 }
@@ -388,21 +387,21 @@ function kspeed(t) { const a = kpos(t - 0.03), b = kpos(t + 0.03); return Math.h
 const GP = (() => { const dt = 1 / FPS, n = Math.ceil(DUR / dt) + 2, arr = new Float64Array(n), L = (78 + 70) * (280 / 300); let acc = 0; for (let i = 0; i < n; i++) { const spd = Math.abs(kspeed(i * dt)); if (spd > 8) { const swing = 19 + clamp((spd - 150) * 0.04, 0, 9); acc += Math.max(1.2, Math.min((Math.PI * spd) / Math.max(1, 2 * L * Math.sin(swing * Math.PI / 180)), 11)) * dt; } arr[i] = acc; } return { dt, arr }; })();
 function keeperPose(t) {
   const { sec, shot, f } = shotAt(t);
-  if (sec === 0) {                                                                       // hook: writing the log, then the phones go down
-    if (shot === 0 || shot === 2) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
-    return poseAt([[0, 'sit', {}]], 0);
-  }
-  if (sec === 1) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
-  if (sec === 2) { if (shot === 1) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1); return poseAt([[0, 'sit', {}]], 0); }
-  if (sec === 3) { if (shot === 2) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1); return poseAt([[0, 'sit', {}]], 0); }
-  if (sec === 4) return poseAt([[0, 'sit', { Rs: 65, Re: 10 }], [0.5, 'sit', { Rs: 50, Re: 24 }], [1, 'sit', { Rs: 65, Re: 10 }]], f * 3 % 1);
-  if (sec === 5) return poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1);
-  if (sec === 6) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
-  if (sec === 7) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
-  if (sec === 8) { if (shot === 2) return poseAt([[0, 'lever', {}], [0.6, 'lever', {}], [1, 'lever', {}]], f % 1); return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1); }
-  if (sec === 9) return poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 65, Re: 12 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);
-  if (sec === 10) return poseAt([[0, 'sit', {}]], 0);
-  return poseAt([[0, 'sit', {}]], 0);
+  const WRITE = poseAt([[0, 'sit', { Rs: 60, Re: 14 }], [0.5, 'sit', { Rs: 70, Re: 8 }], [1, 'sit', { Rs: 60, Re: 14 }]], f * 2 % 1);   // pen on the page
+  const SEND = poseAt([[0, 'sit', { Rs: 55, Re: 20 }], [0.5, 'sit', { Rs: 45, Re: 26 }], [1, 'sit', { Rs: 55, Re: 20 }]], f * 2 % 1);   // fingers on the key
+  const STILL = poseAt([[0, 'sit', {}]], 0);
+  if (sec === 0) return shot === 1 || shot === 3 ? SEND : STILL;                        // evans listens and taps, then the phones come down
+  if (sec === 1) return SEND;
+  if (sec === 2) return shot === 1 ? WRITE : STILL;                                     // handover, then the midnight walk, then the assistant writes
+  if (sec === 3) return STILL;
+  if (sec === 4) return shot === 4 ? SEND : STILL;                                      // the repair
+  if (sec === 5) return shot === 3 || shot === 4 ? SEND : STILL;                        // phillips tilts his head and taps a short reply
+  if (sec === 6) return shot === 0 || shot === 1 ? SEND : STILL;                        // evans on watch
+  if (sec === 7) return shot === 2 ? STILL : SEND;
+  if (sec === 8) return shot === 2 || shot === 3 ? WRITE : SEND;                        // cottam turns his head and writes on a pad
+  if (sec === 9) return STILL;
+  if (sec === 10) return STILL;
+  return STILL;
 }
 function keeperFace(t) {
   const { sec, shot } = shotAt(t);
@@ -457,7 +456,7 @@ function captions(ctx, t) {
 }
 
 // ── 24-hour clock (top-right, 160 px) ──
-const CLOCK_LBL = ['', 'THREE ROOMS, ONE OPERATION', 'A WATCH SHARED BETWEEN TWO MEN', 'MESSAGES COMING IN FROM EVERYWHERE', 'WHEN PAPER BECOMES A HANDOFF', 'THE WARNING IN THE ACCOUNTS', 'A SECOND SHIP, A DIFFERENT WATCH', 'WHEN ONE SIGNAL INTERRUPTS ANOTHER', 'THE OPERATOR STILL AT HIS INSTRUMENT', 'THE WORK CHANGES', ''];   // the script doc's own section titles
+const CLOCK_LBL = ['', 'THE WIRELESS SUITE', 'THE ROTA', 'THE TRAFFIC', 'THE MACHINE', 'THE WARNINGS', 'THE OTHER DESK', 'THE ANSWER', 'THE ONE WHO LISTENED', 'THE RULE', '']; // the writer doc's section titles
 const atMin = m => m / (24 * 60);
 function clockMin(t) { return atMin(0); }
 function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
@@ -471,7 +470,56 @@ function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
 }
 
 // ── giant number cards (top-left), comparison chips, log cards ──
-const CARDS = [];                                                                     // the new script has no Cards table - no cards
+// The 46 card texts from the builder brief section G - the only allowed on-screen card texts.
+// Each card starts on the first word of its own sentence; spans cover multi-cue sentences.
+const CARDS = [
+  { sec: 0, cue: 2, kind: 'quote', txt: '"SAY, OLD MAN, WE ARE STOPPED AND SURROUNDED BY ICE."' },
+  { sec: 0, cue: 4, kind: 'quote', txt: '"SHUT UP, SHUT UP, I AM BUSY; I AM WORKING CAPE RACE."' },
+  { sec: 0, cue: 6, kind: 'small', txt: 'ONE OPERATOR \u00b7 ON DUTY SINCE 7 AM' },
+  { sec: 1, cue: 1, span: 2, kind: 'small', txt: 'THE WIRELESS SUITE \u00b7 SILENT ROOM \u00b7 MARCONI ROOM \u00b7 BED ROOM \u00b7 ONE SUMMARY, SOURCE UNNAMED' },
+  { sec: 1, cue: 4, kind: 'small', txt: 'TWO OPERATORS \u00b7 JACK PHILLIPS, CHIEF \u00b7 HAROLD BRIDE, ASSISTANT' },
+  { sec: 1, cue: 6, span: 3, kind: 'q', txt: '1 \u00b7 WHAT WAS THE WIRELESS ROOM FOR? | 2 \u00b7 WHY DID A FRIENDLY WARNING SOUND LIKE NOISE? | 3 \u00b7 WHAT DID THE SAME JOB LOOK LIKE ON THE OTHER SHIP?' },
+  { sec: 2, cue: 1, span: 3, kind: 'small', txt: 'A WATCH OF SIX HOURS \u00b7 PHILLIPS 8 PM TO 2 AM \u00b7 BRIDE 2 AM TO 8 AM' },
+  { sec: 2, cue: 5, kind: 'small', txt: 'BRIDE TOOK OVER AT MIDNIGHT \u00b7 TWO HOURS EARLY' },
+  { sec: 2, cue: 8, kind: 'quote', txt: '"I WAS WRITING UP THE ACCOUNTS." \u2014 HAROLD BRIDE' },
+  { sec: 3, cue: 1, kind: 'small', txt: 'MARCONIGRAMS \u00b7 PASSENGERS\u2019 PERSONAL MESSAGES' },
+  { sec: 3, cue: 2, span: 3, kind: 'small', txt: 'ABOUT 250 TELEGRAMS \u00b7 SOUTHAMPTON TO CAPE RACE \u00b7 BRIDE' },
+  { sec: 3, cue: 6, span: 2, kind: 'quote', txt: '"I WAS DELIVERING THEM FOR MR. PHILLIPS." \u2014 BRIDE' },
+  { sec: 3, cue: 8, span: 2, kind: 'small', txt: 'MESSAGES FOR THE CAPTAIN CAME THROUGH \u201cALL THE TIME\u201d' },
+  { sec: 4, cue: 1, span: 2, kind: 'quote', txt: '"IT WAS A 5 KILOWATT, THE DISK DISCHARGER FITTED WITH MAGNETIC DETECTOR AND VALVE AND RECEIVER AND EMERGENCY GEARS." \u2014 BRIDE' },
+  { sec: 4, cue: 4, kind: 'small', txt: 'THE AERIAL \u00b7 WIRES BETWEEN THE TWO MASTS' },
+  { sec: 4, cue: 7, span: 3, kind: 'small', txt: 'EVANS \u00b7 FURTHEST REACH 250 MILES \u00b7 60-VOLT DYNAMO' },
+  { sec: 4, cue: 11, kind: 'small', txt: 'TITANIC \u00b7 HIGHER AERIAL \u00b7 MORE SENSITIVE DETECTOR \u00b7 EVANS\u2019S UNDERSTANDING' },
+  { sec: 4, cue: 12, span: 2, kind: 'small', txt: 'NEARLY SIX HOURS TO REPAIR THE SET \u00b7 BRIDE\u2019S LETTER' },
+  { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
+  { sec: 5, cue: 3, kind: 'quote', txt: '"THREE LARGE BERGS FIVE MILES TO SOUTHWARD OF US." \u2014 THE CALIFORNIAN\u2019S MESSAGE' },
+  { sec: 5, cue: 6, span: 2, kind: 'quote', txt: '\u201cIT IS ALL RIGHT. I HEARD YOU SENDING IT TO THE \u2018ANTILLIAN,\u2019 AND I HAVE GOT IT.\u201d \u2014 EVANS' },
+  { sec: 5, cue: 9, span: 2, kind: 'quote', txt: 'AMERICAN INQUIRY \u00b7 \u201cI RECEIVED THAT MESSAGE MYSELF AND DELIVERED IT TO THE CAPTAIN.\u201d \u2014 BRIDE' },
+  { sec: 5, cue: 11, span: 3, kind: 'small', txt: 'BRITISH INQUIRY \u00b7 DELIVERED TO THE OFFICER ON THE BRIDGE \u00b7 ABOUT TWO MINUTES \u00b7 BRIDE' },
+  { sec: 5, cue: 15, span: 2, kind: 'small', txt: 'MESABA WARNING \u00b7 REACHED THE BRIDGE? NOT CLEAR' },
+  { sec: 6, cue: 0, kind: 'small', txt: 'ONE OPERATOR \u00b7 NO ASSISTANT' },
+  { sec: 6, cue: 1, span: 8, kind: 'small', txt: 'ON WATCH \u00b7 7:00 TO 8:30 \u00b7 9:00 TO 12:30 \u00b7 1:00 TO 3:00 \u00b7 3:00 TO 5:30 \u00b7 6:00 TO 11:20 \u00b7 BREAKFAST AND DINNER' },
+  { sec: 6, cue: 9, kind: 'small', txt: 'NEARLY 15 HOURS ON WATCH \u00b7 ADDED UP FROM EVANS\u2019S OWN TIMES' },
+  { sec: 6, cue: 10, span: 2, kind: 'small', txt: 'AT NIGHT \u00b7 TITANIC\u2019S PAIR \u00b7 6 HOURS EACH' },
+  { sec: 7, cue: 3, kind: 'quote', txt: '\u201cSHUT UP, SHUT UP, I AM BUSY.\u201d \u00b7 US INQUIRY' },
+  { sec: 7, cue: 4, kind: 'quote', txt: '\u201cKEEP OUT.\u201d \u00b7 BRITISH INQUIRY' },
+  { sec: 7, cue: 5, span: 3, kind: 'quote', txt: '\u201cDDD\u201d \u00b7 READ AS \u201cKEEP OUT; I AM WORKING CAPE RACE\u201d \u00b7 WIKIPEDIA\u2019S ACCOUNT' },
+  { sec: 7, cue: 9, span: 2, kind: 'small', txt: 'ABOUT 11:30 PM \u00b7 SHIP\u2019S TIME \u00b7 PHONES DOWN' },
+  { sec: 7, cue: 11, kind: 'quote', txt: '\u201cAS A RULE. IT ALL DEPENDS WHERE WE ARE.\u201d \u2014 EVANS' },
+  { sec: 7, cue: 17, kind: 'quote', txt: '\u201cAND, OF COURSE, YOU CANNOT DO THAT WHEN YOU ARE ASLEEP IN BED?\u201d \u201cNO.\u201d \u2014 EVANS' },
+  { sec: 7, cue: 18, kind: 'small', txt: 'HE NEVER RECEIVED THE CALL FOR HELP \u00b7 EVANS, US INQUIRY' },
+  { sec: 8, cue: 0, kind: 'small', txt: 'CARPATHIA \u00b7 HAROLD COTTAM \u00b7 MARCONI OPERATOR' },
+  { sec: 8, cue: 4, kind: 'quote', txt: '\u201cI WAS WAITING FOR THE PARISIAN.\u201d \u2014 COTTAM' },
+  { sec: 8, cue: 6, span: 4, kind: 'quote', txt: '\u201cCOME AT ONCE. IT IS A DISTRESS MESSAGE; C. Q. D.\u201d \u2014 COTTAM' },
+  { sec: 8, cue: 12, kind: 'quote', txt: '\u201cA MATTER OF A COUPLE OF MINUTES.\u201d \u2014 COTTAM' },
+  { sec: 8, cue: 13, span: 2, kind: 'small', txt: 'THE CAPTAIN WROTE THE POSITION ON \u201cA LITTLE SLIP OF PAPER\u201d' },
+  { sec: 8, cue: 16, kind: 'small', txt: 'CQD \u00b7 MARCONI OPERATORS, 1904' },
+  { sec: 8, cue: 17, kind: 'small', txt: 'SOS \u00b7 RATIFIED 1908' },
+  { sec: 8, cue: 18, span: 2, kind: 'small', txt: 'ABOUT 2 AM \u00b7 POWER ALMOST GONE' },
+  { sec: 9, cue: 1, kind: 'small', txt: 'RADIO ACT OF 1912 \u00b7 SHIPS TO MAN DISTRESS FREQUENCIES AROUND THE CLOCK (SINGLE SOURCE)' },
+  { sec: 10, cue: 0, kind: 'small', txt: 'WHAT DID A TITANIC WIRELESS OPERATOR ACTUALLY DO ALL DAY?' },
+  { sec: 10, cue: 5, span: 2, kind: 'small', txt: 'A TELEGRAM OFFICE WITH A LIFELINE ATTACHED.' }
+];
 function drawNum(ctx, n, a, t, t0, t1) {
   const p = clamp((t - t0) / Math.max(0.1, t1 - t0), 0, 1);
   ctx.font = 'bold 92px CapFont'; const mw = ctx.measureText(n.main(p)).width;
@@ -607,7 +655,7 @@ function drawQCardMap(ctx, c, a, t) {                                           
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 44 + k * 58, 44, '#ffd9a8', 'center', a));
 }
 function drawEndCardText(ctx, t) {
-  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 3) return;                      // the end card rides the last shot only
+  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 2) return;                      // the end card rides the last shot only
   const a = ramp(st.f, 0.10, 0.40);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 590); ctx.restore();
@@ -648,7 +696,7 @@ const KEYB = { x0: 0, x1: 100, knob: [24, -196] };                              
 const OPX = -70, ASX = 650;                                                              // stool positions: each operator sits BESIDE a desk end, hip on the seat
 const WALLI = { x: -1100, y: -1000, w: 2560, h: 1000 };
 const BUNK = { x0: 760, x1: 1080, y0: -350, y1: -80 };
-const MORSE_EV = [[0, 3, 0.2], [0, 5, 0.3], [1, 3, 0.2], [8, 1, 0.3], [8, 6, 0.3]];
+const MORSE_EV = [[0, 2, 0.3], [0, 4, 0.3], [5, 6, 0.2], [7, 5, 0.3], [8, 6, 0.3], [8, 17, 0.3]]; // writer v2: evans's hello, the shut-up reply, the antillian ack, DDD, CQD, SOS
 function keyTap(t) { let m = 0; for (const [s, c, o] of MORSE_EV) m = Math.max(m, bump(t, cueT(s, c, o), cueT(s, c, o) + 1.4, 0.08)); return m; }
 function cardActive(t, sec) {                                                           // a card is up in this section — labels stand down
   for (let i = 0; i < CARDS.length; i++) {
@@ -1034,21 +1082,31 @@ function shipNight(ctx, t, o) {                                                 
   for (let bx = L * 0.15; bx > -L * 0.24; bx -= L * 0.048) ctx.fillRect(bx - L * 0.017, -H2 * 2.35 - H2 * 0.22, L * 0.034, H2 * 0.22);
   ctx.fillStyle = '#434c60';                                                             // the bridge, forward of the funnels
   ctx.beginPath(); ctx.moveTo(L * 0.14, -H2 * 2.35); ctx.lineTo(L * 0.24, -H2 * 2.35); ctx.lineTo(L * 0.235, -H2 * 2.8); ctx.lineTo(L * 0.155, -H2 * 2.8); ctx.closePath(); ctx.fill();
-  for (let i = 0; i < NF; i++) {                                                         // raked funnels, buff with black tops
-    const cx0 = NF === 4 ? L * 0.06 - i * L * 0.13 : NF === 2 ? L * 0.02 - i * L * 0.26 : -L * 0.08;
-    const fw = L * 0.021, fb = -H2 * 2.35, ft = -H2 * 3.9, rake = L * 0.016;
-    ctx.fillStyle = '#6b5124';
+  for (let i = 0; i < NF; i++) {                                                         // raked funnels, buff with black tops (or Cunard red)
+    const cx0 = NF === 4 ? L * 0.06 - i * L * 0.13 : NF === 2 ? L * 0.02 - i * L * 0.26 : NF === 1 ? -L * 0.02 : -L * 0.08;
+    const fw = NF === 1 ? L * 0.03 : L * 0.021, fb = -H2 * 2.35, ft = -H2 * 3.9, rake = L * 0.016;
+    ctx.fillStyle = o2.redFunnel ? '#7a2f26' : '#6b5124';
     ctx.beginPath(); ctx.moveTo(cx0 - fw, fb); ctx.lineTo(cx0 + fw, fb); ctx.lineTo(cx0 + fw * 0.92 - rake, ft); ctx.lineTo(cx0 - fw * 0.92 - rake, ft); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#0a0e18';
     ctx.beginPath(); ctx.moveTo(cx0 - fw * 0.92 - rake, ft + (fb - ft) * 0.24); ctx.lineTo(cx0 + fw * 0.92 - rake, ft + (fb - ft) * 0.24); ctx.lineTo(cx0 + fw * 0.92 - rake, ft); ctx.lineTo(cx0 - fw * 0.92 - rake, ft); ctx.closePath(); ctx.fill();
   }
-  ctx.strokeStyle = '#0a0e18'; ctx.lineWidth = Math.max(4, L * 0.006);                   // two masts, raked, with stays and the aerial between them
-  const m1x = L * 0.245, m1y = -H2 * 4.6, m2x = -L * 0.38, m2y = -H2 * 4.3;
-  ctx.beginPath(); ctx.moveTo(m1x, -H2 * 2.35); ctx.lineTo(m1x - L * 0.03, m1y); ctx.moveTo(m2x, -H2 * 0.95); ctx.lineTo(m2x - L * 0.03, m2y); ctx.stroke();
+  const NM = o2.masts == null ? 2 : o2.masts;                                            // Titanic: two masts; Californian/Carpathia: four, with cranes
+  ctx.strokeStyle = '#0a0e18'; ctx.lineWidth = Math.max(4, L * 0.006);                   // raked masts, with stays and the aerial between them
+  const mastXs = NM === 2 ? [L * 0.245, -L * 0.38] : [L * 0.40, L * 0.13, -L * 0.20, -L * 0.44];
+  const mastTop = mastXs.map((mx, i) => [mx - L * 0.02, (NM === 2 ? (i === 0 ? -H2 * 4.6 : -H2 * 4.3) : -H2 * (3.9 + 0.15 * (i % 2))) ]);
+  ctx.beginPath();
+  mastXs.forEach((mx, i) => { const base = NM === 2 ? (i === 0 ? -H2 * 2.35 : -H2 * 0.95) : -H2 * 1.1; ctx.moveTo(mx, base); ctx.lineTo(mastTop[i][0], mastTop[i][1]); });
+  ctx.stroke();
+  if (NM === 4) {                                                                        // cargo derricks at the masts
+    ctx.lineWidth = Math.max(2.5, L * 0.004);
+    ctx.beginPath();
+    mastXs.forEach((mx, i) => { const ty = mastTop[i][1]; ctx.moveTo(mx, ty + H2 * 0.8); ctx.lineTo(mx + L * 0.045, ty + H2 * 1.3); ctx.moveTo(mx, ty + H2 * 0.8); ctx.lineTo(mx - L * 0.045, ty + H2 * 1.3); });
+    ctx.stroke();
+  }
   ctx.strokeStyle = 'rgba(200,214,236,0.35)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(m1x - L * 0.03, m1y); ctx.lineTo(L * 0.5, -H2 * 1.95); ctx.moveTo(m2x - L * 0.03, m2y); ctx.lineTo(-L * 0.47, -H2 * 0.95); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mastTop[0][0], mastTop[0][1]); ctx.lineTo(L * 0.5, -H2 * 1.95); ctx.moveTo(mastTop[mastTop.length - 1][0], mastTop[mastTop.length - 1][1]); ctx.lineTo(-L * 0.47, -H2 * 0.95); ctx.stroke();
   ctx.strokeStyle = 'rgba(200,214,236,0.5)'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(m1x - L * 0.03, m1y); ctx.quadraticCurveTo((m1x + m2x) / 2, Math.min(m1y, m2y) + H2 * 1.1, m2x - L * 0.03, m2y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mastTop[0][0], mastTop[0][1]); ctx.quadraticCurveTo((mastTop[0][0] + mastTop[mastTop.length - 1][0]) / 2, Math.min(mastTop[0][1], mastTop[mastTop.length - 1][1]) + H2 * 1.1, mastTop[mastTop.length - 1][0], mastTop[mastTop.length - 1][1]); ctx.stroke();
   if (!o2.dark) {                                                                        // lit portholes and deckhouse windows
     ctx.fillStyle = 'rgba(255,196,120,0.85)';
     for (const py of [-H2 * 0.75, -H2 * 0.4]) for (let px = -L * 0.4; px < L * 0.36; px += L * 0.045) { ctx.beginPath(); ctx.arc(px, py, Math.max(2.2, L * 0.0026), 0, 6.283); ctx.fill(); }
@@ -1061,7 +1119,7 @@ function shipNight(ctx, t, o) {                                                 
   if (o2.dark) { ctx.fillStyle = 'rgba(5,8,16,0.10)'; ctx.fillRect(0, 0, W, H); }        // a light veil only - the ice and the silhouette must read
   label(ctx, (o2.id || 'ship') + '-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8 * (o2.label == null ? 1 : o2.label), t, 'right');
 }
-function drawCalifornianNight(ctx, t) { shipNight(ctx, t, { ice: true, dark: true, id: 'californian', small: true, funnels: 1 }); }
+function drawCalifornianNight(ctx, t) { shipNight(ctx, t, { ice: true, dark: true, id: 'californian', small: true, funnels: 1, masts: 4 }); }
 function drawTitanicNight(ctx, t) { shipNight(ctx, t, { id: 'titanic' }); }
 function drawTwoShips(ctx, t) {                                                          // the Californian dark, the Titanic lit, ice between them
   shipNight(ctx, t, { id: 'twoships', ice: true });
@@ -1167,8 +1225,8 @@ function drawOpenSet(ctx, cam, t) {                                             
   const d2 = fig(ctx, L, ASX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.4, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t);
   drawHeadphones(ctx, L, d2, t);
   if (!cardActive(t, 4)) {
-    label(ctx, 'openchief', 'CHIEF', L.sx(OPX), L.sy(-660), 30, PALE, 0.9, t, 'center');
-    label(ctx, 'openasst', 'ASSISTANT', L.sx(ASX), L.sy(-660), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'openchief', 'CHIEF', L.sx(OPX), L.sy(-516), 30, PALE, 0.9, t, 'center');
+    label(ctx, 'openasst', 'ASSISTANT', L.sx(ASX), L.sy(-516), 30, PALE, 0.9, t, 'center');
   }
 }
 function drawWarningIcons(ctx, t, f, mesaba) {                                          // ch4: six named ships, then the Mesaba question mark
@@ -1228,9 +1286,9 @@ function drawEvansDay(ctx, t, f) {                                              
   const at = h => x0 + (x1 - x0) * h / 24;
   for (let i = 0; i < 24; i += 2) { ctx.strokeStyle = 'rgba(138,148,166,0.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(at(i), y0); ctx.lineTo(at(i), y0 + bh); ctx.stroke(); }
   const blocks = [[7, 8.5], [9, 12.5], [13, 15], [15, 17.5], [18, 23.333]];
-  blocks.forEach((b, k) => b[2] = k);                                                    // each block staggers off its own beat, starting at cue 1
+  blocks.forEach((b, k) => b[2] = k);                                                    // each block draws on its own sentence (cues 2..8)
   for (const [h0, h1, k] of blocks) {
-    const p = ramp(t, cueT(6, 1, 0) + k * 0.9, cueT(6, 1, 0) + k * 0.9 + 0.9); if (p <= 0.01) continue;
+    const p = ramp(t, cueT(6, Math.min(2 + k, 8), 0), cueT(6, Math.min(2 + k, 8), 0) + 0.9); if (p <= 0.01) continue;
     ctx.fillStyle = 'rgba(255,138,76,0.9)'; ctx.fillRect(at(h0), y0 + 8, (at(h1) - at(h0)) * p, bh - 16);
   }
   label(ctx, 'evans-day', 'EVANS \u00b7 ONE DAY', (x0 + x1) / 2, y0 - 34, 30, PALE, 0.9, t, 'center');
@@ -1246,8 +1304,8 @@ function drawWatchCompare(ctx, t, f) {                                          
     ctx.fillStyle = col; ctx.fillRect(x0, y + 8, w, 68);
     label(ctx, 'wc' + y, tag, x0 + 16, y + 42, 30, '#10141f', 1, t, 'left');
   };
-  const g1 = ramp(t, cueT(6, 8, 0), cueT(6, 8, 0) + 0.8);
-  const g2 = ramp(t, cueT(6, 9, 0), cueT(6, 9, 0) + 0.8);
+  const g1 = ramp(t, cueT(6, 9, 0), cueT(6, 9, 0) + 0.8);
+  const g2 = ramp(t, cueT(6, 10, 0), cueT(6, 10, 0) + 0.8);
   ctx.save(); ctx.globalAlpha = g1; bar(320, 14.83, '#ff8a4c', 'EVANS \u00b7 NEARLY 15 HOURS'); ctx.restore();
   ctx.save(); ctx.globalAlpha = g2;
   bar(560, 6, '#c9d4e8', 'PHILLIPS \u00b7 6 HOURS');
@@ -1257,7 +1315,7 @@ function drawWatchCompare(ctx, t, f) {                                          
 }
 function drawSplitDesks(ctx, t, f) {                                                     // ch6: two desks side by side, the left one goes dark
   drawSchedBg(ctx);
-  const darkL = ramp(t, cueT(7, 3, 0), cueT(7, 3, 0) + 0.9);                            // Evans gives up late in the split-desk shot
+  const darkL = ramp(t, cueT(7, 8, 0), cueT(7, 8, 0) + 0.9);                            // Evans gives up on 'Either way, Evans stopped'
   const half = (x0, litL, tapLive) => {
     ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 950, H); ctx.clip();
     ctx.fillStyle = litL > 0.5 ? '#1a2030' : '#10141f'; ctx.fillRect(x0, 0, 950, H);
@@ -1295,8 +1353,8 @@ function drawCottamCabin(ctx, cam, t, dim) {                                    
   const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
 }
-function drawCarpathiaUnderway(ctx, t) {                                                 // ch7: underway at night, the bow turns on its own sentence
-  shipNight(ctx, t, { id: 'carpathia', turn: ramp(t, cueT(8, 3, 0), cueT(8, 3, 0) + 2.2), funnels: 2 });
+function drawCarpathiaUnderway(ctx, t) {                                                 // ch7: underway at night - ONE red funnel, four masts with cranes, the bow turns on its own sentence
+  shipNight(ctx, t, { id: 'carpathia', turn: ramp(t, cueT(8, 15, 0), cueT(8, 15, 0) + 2.2), funnels: 1, redFunnel: true, masts: 4 });
 }
 function drawActPage(ctx, t, f) {                                                        // ch8: the Act, on paper
   drawSchedBg(ctx);
@@ -1525,93 +1583,294 @@ function drawIceRoute(ctx, t) {                                                 
   label(ctx, 'ice-title', 'ICE REPORT \u00b7 APRIL 14', 150, 116, 30, PALE, 0.9, t, 'left');
   label(ctx, 'ice-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
-function drawSc0(ctx, cam, t) {                                                          // hook: Bride writing the accounts, the message trying to get through, the workplace
-  const st = shotAt(t), shot = st.shot;
-  const { L } = drawRoomPair(ctx, cam, t, { live: shot === 1 ? 1 : 0, asstGx: shot === 1 ? 0.25 : 0.55 });
-  if (shot === 0) drawAccountBook(ctx, L, t);
-  label(ctx, 'hk-room', 'TITANIC \u00b7 WIRELESS ROOM', 150, 116, 30, PALE, 0.9, t, 'left');
+function drawThreeRooms(ctx, t) {                                                        // map: three rooms side by side, each lights as its name is said
+  drawSchedBg(ctx);
+  const rooms = [['SILENT ROOM', 'TRANSMITTING GEAR', 1], ['MARCONI ROOM', 'THE OPERATORS', 2], ['BED ROOM', 'THE BUNK', 2]];
+  const lit = [ramp(t, cueT(1, 1, 0), cueT(1, 1, 0) + 0.7), ramp(t, cueT(1, 2, 0), cueT(1, 2, 0) + 0.7), ramp(t, cueT(1, 2, 0) + 0.9, cueT(1, 2, 0) + 1.6)];
+  rooms.forEach((r, i) => {
+    const x = 190 + i * 540, y = 300, w = 440, h = 380;
+    ctx.save(); ctx.globalAlpha = 0.35 + 0.65 * lit[i];
+    ctx.fillStyle = i === 2 ? '#4a3826' : '#39404f'; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+    if (i === 0) {                                                                       // the transmitting cabinet inside the silent room
+      ctx.fillStyle = '#20242e'; ctx.fillRect(x + 60, y + 120, 150, 200);
+      ctx.fillStyle = '#0e1119'; ctx.beginPath(); ctx.arc(x + 135, y + 200, 52, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#151922'; for (let k = 0; k < 3; k++) ctx.fillRect(x + 240 + k * 36, y + 140, 22, 110);
+    } else if (i === 1) {                                                                // the desk, the key, the set
+      ctx.fillStyle = '#4a3826'; ctx.fillRect(x + 50, y + 250, 340, 18);
+      ctx.fillStyle = '#232833'; ctx.fillRect(x + 90, y + 140, 120, 100);
+      ctx.fillStyle = '#20242e'; ctx.fillRect(x + 290, y + 190, 80, 50);
+    } else {                                                                             // the bunk
+      ctx.fillStyle = '#4a4238'; ctx.fillRect(x + 60, y + 200, 320, 60);
+      ctx.fillStyle = '#5c5346'; ctx.fillRect(x + 60, y + 200, 320, 10);
+      ctx.fillStyle = '#3a4050'; ctx.fillRect(x + 60, y + 260, 12, 120); ctx.fillRect(x + 368, y + 260, 12, 120);
+    }
+    if (lit[i] > 0.02) { ctx.save(); ctx.globalAlpha = 0.25 * lit[i]; glow(ctx, x + w / 2, y + h / 2, 320, '255,200,130', 0.5); ctx.restore(); }
+    label(ctx, 'r3n' + i, r[0], x + w / 2, y + h + 56, 34, lit[i] > 0.5 ? '#ffd9a8' : PALE, 0.95, t, 'center');
+  });
+  label(ctx, 'r3-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
-function drawSc1(ctx, cam, t) {                                                          // three rooms: the operating room, the silent room, the slip toward the bridge
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 1) { drawSilentRoom(ctx, t); return; }
-  drawRoomPair(ctx, cam, t, { live: 1 });
+function drawFormHand(ctx, t) {                                                          // traffic: a hand (no face) writes on a form and passes it along
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(0, 620, W, 240);
+  ctx.fillStyle = '#33261a'; ctx.fillRect(0, 860, W, H - 860);
+  ctx.save(); ctx.translate(760, 470); ctx.rotate(-0.03); marconigram(ctx, 560, 350, 3); ctx.restore();
+  const u = ramp(t, cueT(3, 1, 0.6), cueT(3, 2, 0));
+  const L = { zl: 1, sx: v => v, sy: v => v };
+  const px = lerp(760, 1500, clamp(u, 0, 1));
+  if (u > 0.01) { ctx.save(); ctx.translate(px, lerp(470, 380, u)); ctx.rotate(-0.03); marconigram(ctx, 300, 190, 5); ctx.restore(); }
+  figAt(ctx, L, 620, 540, PAL_CREW, POSE('stand'), { psi: 0, gx: 0.9, gy: 0.2, blink: 0, fear: 0, smile: 0 }, t, 1.0);
+  label(ctx, 'fh-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawStripMap(ctx, t) {                                                          // traffic: Southampton to Cape Race, a slip stack between the labels
+  drawSchedBg(ctx);
+  const y = 520;
+  ctx.strokeStyle = '#7c94c4'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(260, y); ctx.lineTo(1660, y); ctx.stroke();
+  for (let x = 300; x < 1660; x += 120) { ctx.beginPath(); ctx.moveTo(x, y + 22); ctx.quadraticCurveTo(x + 30, y + 10, x + 60, y + 22); ctx.stroke(); }
+  schShip(ctx, 960, y - 6, 300, t, 1, {});
+  label(ctx, 'sm-a', 'SOUTHAMPTON', 260, y - 110, 34, PALE, 1, t, 'center');
+  label(ctx, 'sm-b', 'CAPE RACE', 1660, y - 110, 34, PALE, 1, t, 'center');
+  for (let k = 0; k < 7; k++) { ctx.save(); ctx.translate(930 + (hash(k) - 0.5) * 60, y - 210 - k * 14); ctx.rotate((hash(k + 9) - 0.5) * 0.16); marconigram(ctx, 190, 120, k); ctx.restore(); }
+  label(ctx, 'sm-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 960, 880, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'sm-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawDeckWalkAsst(ctx, t) {                                                      // traffic: Bride leaves the suite door with a slip, along the boat deck
+  const hy = 700;
+  nightBase(ctx, t, hy);
+  ctx.fillStyle = '#141a29'; ctx.fillRect(0, hy, W, 150);
+  ctx.strokeStyle = 'rgba(140,155,180,0.3)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(120 + i * 160, hy + 8); ctx.lineTo(20 + i * 160, hy + 148); ctx.stroke(); }
+  ctx.strokeStyle = '#0e1422'; ctx.lineWidth = 10;
+  for (const mx of [220, 1700]) { ctx.beginPath(); ctx.moveTo(mx, hy); ctx.lineTo(mx, 190); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(200,214,236,0.5)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(220, 205); ctx.quadraticCurveTo(960, 300, 1700, 210); ctx.stroke();
+  ctx.strokeStyle = 'rgba(140,155,180,0.35)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(0, 660); ctx.lineTo(W, 660); ctx.stroke();
+  for (let x = 40; x < W; x += 160) { ctx.beginPath(); ctx.moveTo(x, 660); ctx.lineTo(x, hy); ctx.stroke(); }
+  ctx.fillStyle = '#111726'; ctx.fillRect(560, 470, 400, 230);                           // the wireless suite deckhouse, one lit window
+  ctx.fillStyle = 'rgba(255,196,120,0.8)'; ctx.fillRect(620, 520, 70, 90);
+  glow(ctx, 655, 565, 200, '255,196,120', 0.12);
+  label(ctx, 'bdeck-door', 'WIRELESS SUITE', 760, 452, 30, PALE, 0.9, t, 'center');
+  const u = ramp(shotAt(t).f, 0.06, 0.92), wx = lerp(640, 1780, u);
+  const d = figure(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, hy - 2, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 96, vx: 96 });
+  drawSlipAtHand(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, d, t);
+  label(ctx, 'bdeck-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawMachineInserts(ctx, t) {                                                    // machine: motor, transformer coil, spark gap - one label at a time
+  drawSchedBg(ctx);
+  const k = cueFind(4, /^The transmitter/), u = ramp(t, cueT(4, k, 0), cueT(4, k, 0) + 0.8);
+  const step = clamp(Math.floor((t - cueT(4, k, 0)) / 2.6), 0, 2);
+  const cx = 960, cy = 480;
+  ctx.save(); ctx.translate(cx, cy);
+  if (step === 0) {                                                                      // the motor-generator: flywheel turning
+    ctx.fillStyle = '#2c313e'; ctx.beginPath(); ctx.arc(0, 40, 210, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#151922'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 40, 210, 0, 6.283); ctx.stroke();
+    ctx.save(); ctx.rotate(t * 9);
+    ctx.strokeStyle = '#454b58'; ctx.lineWidth = 18;
+    for (let s = 0; s < 4; s++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(178, 0); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle = '#1a1e28'; ctx.beginPath(); ctx.arc(0, 40, 40, 0, 6.283); ctx.fill();
+    label(ctx, 'mi-l', 'MOTOR', 0, -290, 34, PALE, u, t, 'center');
+  } else if (step === 1) {                                                               // the transformer with its coil windings
+    ctx.fillStyle = '#20242e'; ctx.fillRect(-240, -160, 480, 320);
+    ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 8;
+    for (let s = 0; s < 5; s++) { ctx.beginPath(); ctx.arc(0, -100 + s * 52, 150 + s * 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    label(ctx, 'mi-l', 'TRANSFORMER', 0, -290, 34, PALE, u, t, 'center');
+  } else {                                                                               // the spark gap: light only, no sparks drawn as bolts
+    ctx.fillStyle = '#20242e'; ctx.fillRect(-240, -120, 480, 260);
+    const gap = 46, ph = 0.5 + 0.5 * Math.sin(t * 17);
+    ctx.fillStyle = '#9aa2b0'; ctx.fillRect(-150 - 26, -40, 52, 150); ctx.fillRect(150 - 26, -40, 52, 150);
+    if (ph > 0.35) glow(ctx, 0, -30, 260, '255,190,120', 0.4 * ph);
+    ctx.fillStyle = `rgba(255,214,150,${0.5 * ph})`; ctx.beginPath(); ctx.arc(0, -30, 16, 0, 6.283); ctx.fill();
+    label(ctx, 'mi-l', 'SPARK GAP', 0, -290, 34, PALE, u, t, 'center');
+  }
+  ctx.restore();
+  label(ctx, 'mi-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawMastTilt(ctx, t, f) {                                                       // machine: the camera tilts up a mast to the wires between the two masts
+  const hy = 640, dy = lerp(0, 420, ramp(f, 0.05, 0.9));                                 // the world slides down as the camera tilts up
+  nightBase(ctx, t, hy);
+  ctx.save(); ctx.translate(0, dy);
+  ctx.fillStyle = '#141a29'; ctx.fillRect(-40, hy, W + 80, 320);
+  ctx.strokeStyle = '#0e1422'; ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.moveTo(300, hy + 40); ctx.lineTo(280, 60); ctx.moveTo(1620, hy + 40); ctx.lineTo(1640, 80); ctx.stroke();
+  ctx.strokeStyle = 'rgba(200,214,236,0.55)'; ctx.lineWidth = 3;
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(286, 100 + k * 26); ctx.quadraticCurveTo(960, 210 + k * 30, 1634, 120 + k * 26); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,208,140,0.8)'; ctx.fillRect(760, hy - 220, 90, 110);         // the wireless room's lit window high on the deck
+  glow(ctx, 805, hy - 165, 240, '255,208,140', 0.13);
+  ctx.restore();
+  label(ctx, 'mt-card', 'THE AERIAL \u00b7 WIRES BETWEEN THE TWO MASTS', 960, 130, 30, PALE, 0.9 * ramp(f, 0.5, 0.8), t, 'center');
+  label(ctx, 'mt-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawReachCircle(ctx, t) {                                                       // machine: the 250-mile circle, no positions, no scale
+  drawSchedBg(ctx);
+  const c1 = ramp(t, cueT(4, 7, 0), cueT(4, 7, 0) + 1.0), c2 = ramp(t, cueT(4, 11, 0), cueT(4, 11, 0) + 1.0);
+  ctx.strokeStyle = '#ff8a4c'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(680, 500, 300, 0, 6.283 * clamp(c1, 0.01, 1)); ctx.stroke();
+  schShip(ctx, 680, 500, 220, t, c1, { col: '#1a2336' });
+  label(ctx, 'rc-evans', 'EVANS \u00b7 250 MILES', 680, 190, 34, '#ffd9a8', c1, t, 'center');
+  label(ctx, 'rc-nocape', 'COULD NOT HEAR CAPE RACE', 680, 860, 30, PALE, c1, t, 'center');
+  schShip(ctx, 1480, 500, 320, t, c2, {});
+  label(ctx, 'rc-ttn', 'TITANIC \u00b7 HIGHER AERIAL \u00b7 MORE SENSITIVE DETECTOR', 1480, 190, 30, '#ffd9a8', c2, t, 'center');
+  label(ctx, 'rc-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 960, 930, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCaptainsTable(ctx, t) {                                                     // warnings: Captain Lord writes the slip at his table, then hands it over
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#2a2320'; ctx.fillRect(0, 0, W, 500);
+  ctx.fillStyle = '#3a2c1e'; ctx.fillRect(0, 500, W, 300);
+  ctx.strokeStyle = 'rgba(18,12,6,0.5)'; ctx.lineWidth = 4;
+  for (let x = 40; x < W; x += 240) { ctx.beginPath(); ctx.moveTo(x, 520); ctx.lineTo(x, 790); ctx.stroke(); }
+  ctx.fillStyle = '#101626'; ctx.fillRect(0, 800, W, H - 800);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(360, 600, 800, 26);
+  ctx.fillStyle = '#33261a'; ctx.fillRect(390, 626, 30, 190); ctx.fillRect(1100, 626, 30, 190);
+  const u = ramp(shotAt(t).f, 0.15, 0.75);
+  const slipX = lerp(700, 1060, u), slipY = 596;
+  ctx.save(); ctx.translate(slipX, slipY); ctx.rotate(-0.05);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-90, -30, 180, 60);
+  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
+  ctx.restore();
+  const L = { zl: 1, sx: v => v, sy: v => v };
+  figAt(ctx, L, 560, 640, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  if (u > 0.5) figAt(ctx, L, 1260, 640, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  label(ctx, 'ct-lord', 'CAPTAIN LORD', 560, 420, 30, PALE, 0.9, t, 'center');
+  if (u > 0.5) label(ctx, 'ct-evans', 'EVANS', 1260, 420, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'ct-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawAntillian(ctx, t) {                                                         // warnings: the key, then the line out to the Antillian
+  drawSchedBg(ctx);
+  const y = 520;
+  schShip(ctx, 420, y, 280, t, 1, { col: '#1a2336' });
+  schShip(ctx, 1500, y, 280, t, 1, {});
+  label(ctx, 'an-c', 'CALIFORNIAN', 420, y - 160, 34, PALE, 1, t, 'center');
+  label(ctx, 'an-a', 'ANTILLIAN', 1500, y - 160, 34, PALE, 1, t, 'center');
+  const u = ramp(t, cueT(5, 4, 0.4), cueT(5, 5, 0) + 0.6);
+  ctx.strokeStyle = 'rgba(255,138,76,0.85)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(560, y - 40); ctx.lineTo(560 + (1360 - 0) * clamp(u, 0, 1), y - 40); ctx.stroke();
+  if (u > 0.9) arrow(ctx, 1830, y - 40, 1870, y - 40, 0.9);
+  label(ctx, 'an-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawInquirySplit(ctx, t) {                                                      // warnings: the two inquiries, the slip reaching two different hands
+  drawSchedBg(ctx);
+  const half = (x0, title, who, live) => {
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 950, H); ctx.clip();
+    ctx.fillStyle = '#161d2e'; ctx.fillRect(x0, 0, 950, H);
+    ctx.fillStyle = '#1f2739'; ctx.fillRect(x0 + 140, 300, 660, 330);
+    ctx.strokeStyle = '#3c465e'; ctx.lineWidth = 8; ctx.strokeRect(x0 + 140, 300, 660, 330);
+    const sx = x0 + 470, sy = lerp(420, 560, ramp(t, cueT(5, live ? 9 : 11, 0), cueT(5, live ? 10 : 12, 0)));
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.05);
+    ctx.fillStyle = '#f4efe2'; ctx.fillRect(-80, -26, 160, 52);
+    ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-62, -14 + k * 12, 124, 4);
+    ctx.restore();
+    const L = { zl: 1, sx: v => v, sy: v => v };
+    figAt(ctx, L, sx + 120, sy + 4, live ? PAL_OFF : PAL_CREW, POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+    label(ctx, 'iq-w' + x0, who, x0 + 470, 780, 30, PALE, 0.95, t, 'center');
+    ctx.restore();
+    label(ctx, 'iq-t' + x0, title, x0 + 470, 150, 36, '#ffd9a8', 1, t, 'center');
+  };
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4;
+  half(10, 'AMERICAN INQUIRY', 'THE CAPTAIN', 1);
+  half(960, 'BRITISH INQUIRY', 'THE OFFICER ON THE BRIDGE', 0);
+  ctx.beginPath(); ctx.moveTo(960, 60); ctx.lineTo(960, H - 60); ctx.stroke();
+  label(ctx, 'iq-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawDetector(ctx, t) {                                                          // answer: the magnetic detector with its wind-up key, still
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#232833'; ctx.fillRect(310, 330, 1300, 380);
+  ctx.strokeStyle = '#151922'; ctx.lineWidth = 6; ctx.strokeRect(310, 330, 1300, 380);
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 10;                                       // the crank, turning slowly
+  ctx.save(); ctx.translate(470, 520); ctx.rotate(t * 1.6);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(90, 0); ctx.lineTo(90, -34); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#1a1e28'; ctx.beginPath(); ctx.arc(470, 520, 26, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#151922'; ctx.fillRect(600, 430, 620, 60);                            // the glass tube with its wire loop
+  ctx.fillStyle = '#454b58'; for (let k = 0; k < 24; k++) ctx.fillRect(620 + k * 25, 438, 8, 44);
+  ctx.strokeStyle = '#9aa2b0'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(620, 460); ctx.lineTo(520, 460); ctx.moveTo(1200, 460); ctx.lineTo(1300, 460); ctx.stroke();
+  label(ctx, 'dt-l', 'THE DETECTOR \u00b7 WOUND BY HAND', 960, 240, 34, PALE, 1, t, 'center');
+  label(ctx, 'dt-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawCaptainCabin(ctx, t) {                                                      // listened: the Carpathia's captain writes the position, Cottam takes it
+  drawSchedBg(ctx);
+  ctx.fillStyle = '#2a2320'; ctx.fillRect(0, 0, W, 520);
+  ctx.fillStyle = '#3a2c1e'; ctx.fillRect(0, 520, W, 280);
+  ctx.fillStyle = '#101626'; ctx.fillRect(0, 800, W, H - 800);
+  ctx.fillStyle = '#4a3826'; ctx.fillRect(420, 590, 900, 26);
+  ctx.fillStyle = '#33261a'; ctx.fillRect(450, 616, 30, 200); ctx.fillRect(1260, 616, 30, 200);
+  const u = ramp(shotAt(t).f, 0.2, 0.8);
+  const slipX = lerp(760, 1180, u);
+  ctx.save(); ctx.translate(slipX, 586); ctx.rotate(-0.05);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-90, -30, 180, 60);
+  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
+  ctx.restore();
+  const L = { zl: 1, sx: v => v, sy: v => v };
+  figAt(ctx, L, 620, 630, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  if (u > 0.5) figAt(ctx, L, 1320, 630, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  label(ctx, 'cc-cap', 'THE CAPTAIN', 620, 410, 30, PALE, 0.9, t, 'center');
+  if (u > 0.5) label(ctx, 'cc-cot', 'COTTAM', 1320, 410, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'cc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawClockShips(ctx, t) {                                                        // the rule: three ships, each ringed by a full 24-hour clock
+  drawSchedBg(ctx);
+  const names = ['CALIFORNIAN', 'TITANIC', 'CARPATHIA'];
+  const lit = ramp(t, cueT(9, 2, 0), cueT(9, 2, 0) + 1.2);
+  for (let i = 0; i < 3; i++) {
+    const x = 400 + i * 560, y = 470;
+    schShip(ctx, x, y + 60, 240, t, 1, { col: '#1a2336' });
+    label(ctx, 'cs-n' + i, names[i], x, y + 240, 30, PALE, 0.95, t, 'center');
+    const on = lit > 0.01;
+    ctx.strokeStyle = on ? '#ffb066' : '#4a5062'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.arc(x, y, 170, 0, 6.283 * (on ? clamp(lit, 0.02, 1) : 0.02)); ctx.stroke();
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 190, 0, 6.283); ctx.stroke();
+    if (on) label(ctx, 'cs-24' + i, 'MANNED AROUND THE CLOCK', x, y - 210, 30, '#ffd9a8', lit, t, 'center');
+  }
+  label(ctx, 'cs-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
+}
+function drawBunkWake(ctx, cam, t, f) {                                                  // rota: Bride gets up at midnight, a clock reads 12, he sits at the desk
   const L = layer(cam, 1);
-  label(ctx, 'map-chief', 'CHIEF', L.sx(OPX), L.sy(-516), 30, PALE, 0.9, t, 'center');
-  label(ctx, 'map-asst', 'ASSISTANT', L.sx(ASX), L.sy(-516), 30, PALE, 0.9, t, 'center');
-  if (shot === 2) {                                                                      // a crewman carries the slip up toward the bridge door
-    const u = ramp(st.f, 0.08, 0.9), wx = lerp(760, 1250, u);
-    const d3 = figure(ctx, L, wx, 0, PAL_CREW, POSE('walk'), { psi: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 30, vx: 30 });
-    drawSlipAtHand(ctx, L, wx, d3, t);
+  drawWirelessRoom(ctx, L, t, { live: 0, stack: 5 });
+  drawBunk(ctx, L);
+  const S = L.sx, Y = L.sy, z = L.zl;
+  const cx = 1560, cy = -700, r = 70;                                                    // the clock reads midnight
+  ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(cx), Y(cy), r * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4 * z; ctx.stroke();
+  ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5 * z;
+  ctx.beginPath(); ctx.moveTo(S(cx), Y(cy)); ctx.lineTo(S(cx), Y(cy - r * 0.62)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(S(cx), Y(cy)); ctx.lineTo(S(cx + r * 0.5), Y(cy - r * 0.28)); ctx.stroke();
+  label(ctx, 'bw-12', 'MIDNIGHT', S(cx), Y(cy + r + 52), 30, PALE, 0.9, t, 'center');
+  if (f < 0.55) {                                                                        // up from the bunk, jacket on, walking to the desk
+    const wx = lerp(880, 460, ramp(f, 0.1, 0.55));
+    figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.06, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 60, vx: -60 });
+  } else {
+    const d = figKey(ctx, L, OPX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, null, KEYB.knob);
+    drawHeadphones(ctx, L, d, t);
   }
 }
-function drawSc2(ctx, cam, t) {                                                          // the rota: two names, the rhythm, the early handover
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) drawRotaBars(ctx, t, st.f);
-  else if (shot === 1) drawLedgerScene(ctx, cam, t, 0);
-  else if (shot === 2) drawRoomPair(ctx, cam, t, { live: 1 });
-  else drawHandover(ctx, cam, t);
-}
-function drawSc3(ctx, cam, t) {                                                          // the traffic: passengers at the counter, the rack filling, the accounts
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) drawCounterScene(ctx, t);
-  else if (shot === 1) drawRack(ctx, t, st.f);
-  else drawLedgerScene(ctx, cam, t, 0);
-}
-function drawSc4(ctx, cam, t) {                                                          // the handoff: paper to the bridge, the signal across the sea
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) drawBridgeHandoff(ctx, t, st.f);
-  else drawCapeRace(ctx, t, st.f);
-}
-function drawSc5(ctx, cam, t) {                                                          // the warning in the accounts: writing when the Californian called, then the route
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) drawLedgerScene(ctx, cam, t, 1);
-  else drawIceRoute(ctx, t);
-}
-function drawSc6(ctx, cam, t) {                                                          // the other desk: Evans's day alone, the Titanic's pair, his deck at night
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) drawEvansDay(ctx, t, st.f);
-  else if (shot === 1) drawRoomPair(ctx, cam, t, { live: 0 });
-  else drawCalifDeck(ctx, t);
-}
-function drawSc7(ctx, cam, t) {                                                          // one signal interrupts another: the two sets, Evans turns in, the two ships
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 0) { drawSplitDesks(ctx, t, st.f); return; }
-  if (shot === 1) {                                                                      // his own cabin: the phones go down beside the key, the light dies
-    const L = layer(cam, 1), f = st.f;
-    const lit = Math.max(0.35, 1 - ramp(f, 0.5, 0.9));
-    drawCabin(ctx, L, t, { lit });
-    if (f > 0.45) drawPhonesOnDesk(ctx, L, 30, t);                                       // the phones rest where his hand lowers them
-    drawStool(ctx, L, OPX);
-    const k = ramp(f, 0.28, 0.42);
-    const target = [lerp(KEYB.knob[0], 10, k), lerp(KEYB.knob[1], -160, k)];             // the hand slides from the knob onto the desk, both in reach
+function drawEvansStops(ctx, cam, t, f) {                                                // answer: Evans sets the phones down, stands, the lamp goes out
+  const L = layer(cam, 1);
+  const lit = Math.max(0.3, 1 - ramp(f, 0.55, 0.95));
+  drawCabin(ctx, L, t, { lit });
+  drawStool(ctx, L, OPX);
+  if (f > 0.3) drawPhonesOnDesk(ctx, L, 30, t);
+  const k = ramp(f, 0.12, 0.3);
+  const target = [lerp(KEYB.knob[0], 10, k), lerp(KEYB.knob[1], -160, k)];
+  if (f < 0.55) {
     const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, target);
-    if (f <= 0.42) drawHeadphones(ctx, L, d, t);
-    return;
-  }
-  drawTwoShips(ctx, t);
-}
-function drawSc8(ctx, cam, t) {                                                          // the one who listened: Cottam at the set, the Carpathia turns, back to the set
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 1) drawCarpathiaUnderway(ctx, t);
-  else drawCottamCabin(ctx, cam, t, 0);
-}
-function drawSc9(ctx, cam, t) {                                                          // the work changes: Phillips sending, Bride carries the word out, the room unchanged
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 1) { drawCarpathiaUnderway(ctx, t); return; }
-  if (shot === 2) { drawRoomPair(ctx, cam, t, { live: 1 }); return; }
-  const f = st.f;
-  const { L } = drawRoomPair(ctx, cam, t, { live: 1, asstWalks: f > 0.15 });
-  if (f > 0.15) {                                                                        // Bride carries a slip toward the silent-room door
-    const wx = lerp(ASX, 1250, ramp(f, 0.15, 0.85));
-    const d3 = figure(ctx, L, wx, 0, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 98, vx: 98 });
-    drawSlipAtHand(ctx, L, wx, d3, t);
+    if (f <= 0.3) drawHeadphones(ctx, L, d, t);
+  } else {
+    const u = ramp(f, 0.55, 0.9);
+    figure(ctx, L, lerp(OPX, OPX + 120, u), 0, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 40, vx: 40 });
   }
 }
-function drawSc10(ctx, cam, t) {                                                         // what the job was: the desk, the new rules, the quiet water
-  const st = shotAt(t), shot = st.shot;
-  if (shot === 2) drawActPage(ctx, t, st.f);
-  else if (shot === 3) drawQuietWater(ctx, t);
-  else drawQuietDesk(ctx, cam, t, 0);
+function drawFiveInserts(ctx, t, f) {                                                    // ending: five quick inserts, cut on each item
+  const i = clamp(Math.floor(f * 5), 0, 4);
+  if (i === 0) drawLedgerScene(camAt(t), t, 0);
+  else if (i === 1) drawDeckWalk(t);
+  else if (i === 2) drawWarningIcons(t, 1, 0);
+  else if (i === 3) drawOpenSet(camAt(t), t);
+  else drawBridgeHandoff(t, 0.9);
 }
 function renderFrame(ctx, t) {
   RECTS.length = 0;
@@ -1672,19 +1931,20 @@ function synth() {
   for (const [s, c, o] of MORSE_EV) morse(cueT(s, c, o));
   const clunk = (t0, amp, f) => { burst(t0, 0.4, (u) => amp * (Math.sin(TAU * f * u) * Math.exp(-u * 16) + 0.5 * Math.sin(TAU * f * 2.7 * u) * Math.exp(-u * 24) + 0.25 * Math.sin(TAU * f * 4.1 * u) * Math.exp(-u * 34))); burst(t0, 0.02, (u) => amp * 0.8 * (rnd() * 2 - 1) * Math.exp(-u * 150)); };
   clunk(cueT(0, 0, 0) + 0.5, 0.10, 120);
-  clunk(cueT(3, 4, 0) + 0.4, 0.07, 150);
+  clunk(cueT(3, 2, 0) + 0.4, 0.07, 150);                                                // the strip map draws on
   clunk(cueT(4, 2, 0) + 0.3, 0.11, 130); clunk(cueT(4, 2, 0) + 1.0, 0.08, 105); clunk(cueT(4, 2, 0) + 2.1, 0.09, 150);
-  clunk(cueT(6, 1, 0) + 0.6, 0.09, 95);
-  clunk(cueT(9, 5, 0) + 0.4, 0.09, 110);
+  clunk(cueT(6, 2, 0) + 0.6, 0.09, 95);                                                 // the first watch block fills
+  clunk(cueT(9, 1, 0) + 0.4, 0.09, 110);                                                // the Act page
   const ping = (t0) => burst(t0, 1.4, (u) => 0.05 * Math.sin(TAU * 820 * u) * Math.exp(-u * 3.2) * Math.sin(Math.PI * Math.min(1, u / 0.02)));
   ping(cueT(5, 0, 0) + 0.6);
-  ping(cueT(8, 3, 0) + 0.5);
+  ping(cueT(8, 5, 0) + 0.5);                                                            // 'Then the Titanic called'
+  ping(cueT(7, 0, 0) + 0.5);                                                            // 'Then Evans called the Titanic again'
   const page = (t0, d) => { for (let u = 0; u < d; u += 0.11) { const tt = t0 + u; burst(tt, 0.06, (v) => { let lp = 0; const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.5; return 0.045 * lp * Math.sin(Math.PI * Math.min(1, v / 0.06)); }); } };
-  for (const [s, c] of [[3, 0], [3, 3], [4, 2], [5, 3], [8, 2]]) page(cueT(s, c, 0) + 0.2, Math.min(2.6, LINES[G(s, c)].max - 0.4));
+  for (const [s, c] of [[2, 8], [3, 0], [3, 3], [4, 2], [5, 3], [8, 2]]) page(cueT(s, c, 0) + 0.2, Math.min(2.6, LINES[G(s, c)].max - 0.4));
   const whoosh = (t0, d, amp) => { let lp = 0; burst(t0, d, (u) => { const n2 = rnd() * 2 - 1; lp += (n2 - lp) * (0.05 + 0.2 * Math.sin(Math.PI * Math.min(1, u / d))); return amp * lp * Math.sin(Math.PI * Math.min(1, u / d)) * 1.8; }); };
-  whoosh(cueT(1, 2, 0), 2.4, 0.3);
-  whoosh(cueT(7, 7, 0), 2.2, 0.26);
-  whoosh(cueT(8, 3, 0), 2.4, 0.28);
+  whoosh(cueT(0, 8, 0), 2.4, 0.3);                                                      // the glide from the ship into the Marconi room
+  whoosh(cueT(8, 15, 0), 2.2, 0.26);                                                    // the Carpathia's bow swings
+  whoosh(cueT(1, 0, 0), 2.4, 0.28);                                                     // the three-room reveal
   burst(0.15, 2.2, (u) => 0.045 * Math.sin(TAU * 52 * u) * Math.sin(Math.PI * Math.min(1, u / 2.2)));
   { const te = AS(10) + (AE(10) - AS(10)) * 0.86; burst(te, 8, (u) => { const env = Math.min(1, u / 3) * (1 - Math.max(0, u - 6.5) / 1.5); return env * (0.03 * Math.sin(TAU * 164.8 * u) + 0.024 * Math.sin(TAU * 220 * u + 1) + 0.02 * Math.sin(TAU * 329.6 * u + 2)); }); }
   for (const Ln of LINES) { const i0 = Math.floor(Ln.t * SR), i1 = Math.floor((Ln.t + Ln.max) * SR); for (let i = i0; i < i1 && i < N; i++) { const k = Math.min(1, (i - i0) / (0.15 * SR), (i1 - i) / (0.25 * SR)); a[i] *= 1 - 0.3 * clamp(k, 0, 1); } }
