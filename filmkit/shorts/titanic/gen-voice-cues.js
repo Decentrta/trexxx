@@ -23,7 +23,7 @@ function splitCues(text, maxW = 14) {
   for (const tok of text.split(/\s+/)) {
     if (!tok) continue;
     cur.push(tok);
-    if (/[.!?]["')\]]?$/.test(tok)) { sents.push(cur); cur = []; }
+    if (/[.!?]["')\]]?$/.test(tok) && !/^(Mr|Mrs|Dr|St|No)\.$/.test(tok)) { sents.push(cur); cur = []; }
   }
   if (cur.length) sents.push(cur);
   const cues = [];
