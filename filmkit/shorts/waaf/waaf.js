@@ -1237,10 +1237,12 @@ function drawSc6(ctx, cam, t) {                                                 
   }
   else if (st.shot === 2) {                                                              // when a squadron is in action, its lamp lights up
     ctx.fillStyle = '#14161f'; ctx.fillRect(0, 0, W, H);
+    waafGlow(ctx, 960, 460, 520, '232,196,110', 0.10);
     drawToteBoard(ctx, 460, 260, 1000, 420, t, 3 + (st.f > 0.45 ? 1 : 0), false);
   }
   else if (st.shot === 3) {                                                              // the lamps step up one after another
     ctx.fillStyle = '#14161f'; ctx.fillRect(0, 0, W, H);
+    waafGlow(ctx, 960, 460, 520, '232,196,110', 0.10);
     drawToteBoard(ctx, 460, 260, 1000, 420, t, 4 + Math.floor(st.f * 5), false);
   }
   else {                                                                                 // a decision starts with a counter: table, arrow, board
@@ -1483,6 +1485,7 @@ function drawSc10(ctx, cam, t) {                                                
     const b = st.f * 3;
     if (b < 1) {
       ctx.fillStyle = '#12161f'; ctx.fillRect(0, 0, W, H);
+      waafGlow(ctx, 960, 560, 620, '255,214,150', 0.12);
       ctx.globalAlpha = ramp(b, 0.1, 0.6);
       drawHeadsetProp(ctx, 960, 360, 1.8, t);
       ctx.globalAlpha = 1;
