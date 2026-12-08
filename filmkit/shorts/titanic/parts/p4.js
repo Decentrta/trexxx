@@ -960,7 +960,6 @@ function drawDeckWalkAsst(ctx, t) {                                             
   ctx.fillStyle = '#111726'; ctx.fillRect(560, 470, 400, 230);                           // the wireless suite deckhouse, one lit window
   ctx.fillStyle = 'rgba(255,196,120,0.8)'; ctx.fillRect(620, 520, 70, 90);
   glow(ctx, 655, 565, 200, '255,196,120', 0.12);
-  label(ctx, 'bdeck-door', 'WIRELESS SUITE', 760, 452, 30, PALE, 0.9, t, 'center');
   const u = ramp(shotAt(t).f, 0.06, 0.92), wx = lerp(640, 1780, u);
   const d = figure(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, hy - 2, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 96, vx: 96 });
   drawSlipAtHand(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, d, t);
@@ -1009,7 +1008,6 @@ function drawMastTilt(ctx, t, f) {                                              
   ctx.fillStyle = 'rgba(255,208,140,0.8)'; ctx.fillRect(760, hy - 220, 90, 110);         // the wireless room's lit window high on the deck
   glow(ctx, 805, hy - 165, 240, '255,208,140', 0.13);
   ctx.restore();
-  label(ctx, 'mt-card', 'THE AERIAL \u00b7 WIRES BETWEEN THE TWO MASTS', 960, 130, 30, PALE, 0.9 * ramp(f, 0.5, 0.8), t, 'center');
   label(ctx, 'mt-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawReachCircle(ctx, t) {                                                       // machine: the 250-mile circle, no positions, no scale
@@ -1018,11 +1016,11 @@ function drawReachCircle(ctx, t) {                                              
   ctx.strokeStyle = '#ff8a4c'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.arc(680, 500, 300, 0, 6.283 * clamp(c1, 0.01, 1)); ctx.stroke();
   schShip(ctx, 680, 500, 220, t, c1, { col: '#1a2336' });
-  label(ctx, 'rc-evans', 'EVANS \u00b7 250 MILES', 680, 190, 34, '#ffd9a8', c1, t, 'center');
-  label(ctx, 'rc-nocape', 'COULD NOT HEAR CAPE RACE', 680, 860, 30, PALE, c1, t, 'center');
+  label(ctx, 'rc-evans', 'EVANS', 680, 660, 34, '#ffd9a8', c1, t, 'center');
+  label(ctx, 'rc-nocape', 'COULD NOT HEAR CAPE RACE', 680, 710, 30, PALE, c1, t, 'center');
   schShip(ctx, 1480, 500, 320, t, c2, {});
-  label(ctx, 'rc-ttn', 'TITANIC \u00b7 HIGHER AERIAL \u00b7 MORE SENSITIVE DETECTOR', 1480, 190, 30, '#ffd9a8', c2, t, 'center');
-  label(ctx, 'rc-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 960, 930, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rc-ttn', 'TITANIC', 1480, 700, 34, '#ffd9a8', c2, t, 'center');
+  label(ctx, 'rc-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 170, 856, 30, PALE, 0.9, t, 'left');
   label(ctx, 'rc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawCaptainsTable(ctx, t) {                                                     // warnings: Captain Lord writes the slip at his table, then hands it over
@@ -1043,8 +1041,8 @@ function drawCaptainsTable(ctx, t) {                                            
   const L = { zl: 1, sx: v => v, sy: v => v };
   figAt(ctx, L, 560, 640, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
   if (u > 0.5) figAt(ctx, L, 1260, 640, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  label(ctx, 'ct-lord', 'CAPTAIN LORD', 560, 420, 30, PALE, 0.9, t, 'center');
-  if (u > 0.5) label(ctx, 'ct-evans', 'EVANS', 1260, 420, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'ct-lord', 'CAPTAIN LORD', 250, 130, 30, PALE, 0.9, t, 'left');
+  if (u > 0.5) label(ctx, 'ct-evans', 'EVANS', 250, 178, 30, PALE, 0.9, t, 'left');
   label(ctx, 'ct-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawAntillian(ctx, t) {                                                         // warnings: the key, then the line out to the Antillian
@@ -1076,7 +1074,7 @@ function drawInquirySplit(ctx, t) {                                             
     figAt(ctx, L, sx + 120, sy + 4, live ? PAL_OFF : PAL_CREW, POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
     label(ctx, 'iq-w' + x0, who, x0 + 470, 780, 30, PALE, 0.95, t, 'center');
     ctx.restore();
-    label(ctx, 'iq-t' + x0, title, x0 + 470, 150, 36, '#ffd9a8', 1, t, 'center');
+    label(ctx, 'iq-t' + x0, title, x0 + 470, 86, 36, '#ffd9a8', 1, t, 'center');
   };
   ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4;
   half(10, 'AMERICAN INQUIRY', 'THE CAPTAIN', 1);
@@ -1116,8 +1114,8 @@ function drawCaptainCabin(ctx, t) {                                             
   const L = { zl: 1, sx: v => v, sy: v => v };
   figAt(ctx, L, 620, 630, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
   if (u > 0.5) figAt(ctx, L, 1320, 630, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  label(ctx, 'cc-cap', 'THE CAPTAIN', 620, 410, 30, PALE, 0.9, t, 'center');
-  if (u > 0.5) label(ctx, 'cc-cot', 'COTTAM', 1320, 410, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'cc-cap', 'THE CAPTAIN', 250, 700, 30, PALE, 0.9, t, 'left');
+  if (u > 0.5) label(ctx, 'cc-cot', 'COTTAM', 250, 748, 30, PALE, 0.9, t, 'left');
   label(ctx, 'cc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawClockShips(ctx, t) {                                                        // the rule: three ships, each ringed by a full 24-hour clock
@@ -1175,13 +1173,12 @@ function drawEvansStops(ctx, cam, t, f) {                                       
 }
 function drawFiveInserts(ctx, t, f) {                                                    // ending: five quick inserts, cut on each item
   const i = clamp(Math.floor(f * 5), 0, 4);
-  if (i === 0) drawLedgerScene(camAt(t), t, 0);
-  else if (i === 1) drawDeckWalk(t);
-  else if (i === 2) drawWarningIcons(t, 1, 0);
-  else if (i === 3) drawOpenSet(camAt(t), t);
-  else drawBridgeHandoff(t, 0.9);
+  if (i === 0) drawLedgerScene(ctx, camAt(t), t, 0);
+  else if (i === 1) drawDeckWalk(ctx, t);
+  else if (i === 2) drawWarningIcons(ctx, t, 1, 0);
+  else if (i === 3) drawOpenSet(ctx, camAt(t), t);
+  else drawBridgeHandoff(ctx, t, 0.9);
 }
-// @@SCENES-DISPATCH@@
 function drawSc0(ctx, cam, t) {                                                          // hook: the calif among ice, evans alone, the titanic, phones down, glide in
   const st = shotAt(t), shot = st.shot, f = st.f;
   if (shot === 0) {                                                                      // 1: dusk on the stopped Californian, light fades to night

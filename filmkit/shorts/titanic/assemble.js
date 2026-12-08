@@ -129,6 +129,16 @@ s = s.replace("function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c
   claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 : 100, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 84, 160 + k * 44, fs, PALE, 'left', a));
 }`);
+s = s.replace(/function drawQuoteCard\(ctx, c, a, t\) \{[\s\S]*?\n\}/,
+`function drawQuoteCard(ctx, c, a, t) {
+  ctx.font = 'bold 50px CapFont'; const ls = wrap(ctx, c.txt, 1300);
+  const hasSrc = c.src && c.src.length;
+  const bh = 66 + ls.length * 60 + (hasSrc ? 72 : 50), by = 380;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(W / 2 - 740, by, 1480, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 740, by, 1480, bh); ctx.restore();
+  claim('qc' + c.sec + c.f0, W / 2 - 740, by - 8, 1480, bh + 16, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 62 + k * 60, 50, '#ffe9c4', 'center', a));
+  if (hasSrc) outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 34, 30, PALE, 'center', a * 0.9);
+}`);
 s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
 `function captions(ctx, t) {
   let act = -1;

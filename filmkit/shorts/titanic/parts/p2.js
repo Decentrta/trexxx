@@ -35,7 +35,7 @@ function kpos(t) {
   const { sec, shot } = shotAt(t);
   if (sec === 0) return shot === 1 || shot === 3 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };   // evans alone in his cabin
   if (sec === 1) return shot === 1 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };                 // the pair in the Marconi room
-  if (sec === 2) return shot === 1 ? { x: OPEX, y: 0, vis: 1 } : shot === 2 ? { x: 880, y: 0, vis: 1 } : shot === 3 ? { x: ASX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
+  if (sec === 2) return shot === 1 ? { x: OPEX, y: 0, vis: 1 } : shot === 2 ? { x: 880, y: 0, vis: 1 } : shot === 3 ? { x: 650, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };   // 650 = ASX (p4 const, not yet initialised at load time)
   if (sec === 3) return { x: OPEX, y: 0, vis: 0 };                                       // traffic: screen-space inserts and the deck walk
   if (sec === 4) return shot === 4 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
   if (sec === 5) return shot === 3 || shot === 4 ? { x: OPEX, y: 0, vis: 1 } : { x: OPEX, y: 0, vis: 0 };
