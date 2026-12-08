@@ -1,0 +1,44 @@
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+  built with gcc 8 (Debian 8.3.0-6)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-debug --disable-ffplay --disable-indev=sndio --disable-outdev=sndio --cc=gcc --enable-fontconfig --enable-frei0r --enable-gnutls --enable-gmp --enable-libgme --enable-gray --enable-libaom --enable-libfribidi --enable-libass --enable-libvmaf --enable-libfreetype --enable-libmp3lame --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenjpeg --enable-librubberband --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libvorbis --enable-libopus --enable-libtheora --enable-libvidstab --enable-libvo-amrwbenc --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxml2 --enable-libdav1d --enable-libxvid --enable-libzvbi --enable-libzimg
+  libavutil      59.  8.100 / 59.  8.100
+  libavcodec     61.  3.100 / 61.  3.100
+  libavformat    61.  1.100 / 61.  1.100
+  libavdevice    61.  1.100 / 61.  1.100
+  libavfilter    10.  1.100 / 10.  1.100
+  libswscale      8.  1.100 /  8.  1.100
+  libswresample   5.  1.100 /  5.  1.100
+  libpostproc    58.  1.100 / 58.  1.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'out/titanic_2d_v5_scriptrev3.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.1.100
+  Duration: 00:08:29.45, start: 0.000000, bitrate: 471 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 325 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.3.100 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 136 kb/s (default)
+      Metadata:
+        handler_name    : SoundHandler
+        vendor_id       : [0][0][0][0]
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf61.1.100
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 1920x1080, q=2-31, 200 kb/s, 30 fps, 30 tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc61.3.100 wrapped_avframe
+frame=  402 fps=0.0 q=-0.0 size=N/A time=00:00:13.40 bitrate=N/A speed=26.8x    frame=  888 fps=888 q=-0.0 size=N/A time=00:00:29.60 bitrate=N/A speed=29.6x    frame= 1432 fps=954 q=-0.0 size=N/A time=00:00:47.73 bitrate=N/A speed=31.8x    frame= 1981 fps=990 q=-0.0 size=N/A time=00:01:06.03 bitrate=N/A speed=  33x    frame= 2459 fps=983 q=-0.0 size=N/A time=00:01:21.96 bitrate=N/A speed=32.8x    frame= 2996 fps=998 q=-0.0 size=N/A time=00:01:39.86 bitrate=N/A speed=33.3x    frame= 3497 fps=998 q=-0.0 size=N/A time=00:01:56.56 bitrate=N/A speed=33.3x    frame= 3977 fps=993 q=-0.0 size=N/A time=00:02:12.56 bitrate=N/A speed=33.1x    frame= 4519 fps=1003 q=-0.0 size=N/A time=00:02:30.63 bitrate=N/A speed=33.4x    frame= 5047 fps=1008 q=-0.0 size=N/A time=00:02:48.23 bitrate=N/A speed=33.6x    frame= 5550 fps=1008 q=-0.0 size=N/A time=00:03:05.00 bitrate=N/A speed=33.6x    frame= 6096 fps=1015 q=-0.0 size=N/A time=00:03:23.26 bitrate=N/A speed=33.8x    frame= 6665 fps=1024 q=-0.0 size=N/A time=00:03:42.16 bitrate=N/A speed=34.1x    frame= 7267 fps=1037 q=-0.0 size=N/A time=00:04:02.23 bitrate=N/A speed=34.6x    frame= 7812 fps=1040 q=-0.0 size=N/A time=00:04:20.40 bitrate=N/A speed=34.7x    frame= 8342 fps=1042 q=-0.0 size=N/A time=00:04:38.06 bitrate=N/A speed=34.7x    frame= 8879 fps=1043 q=-0.0 size=N/A time=00:04:56.03 bitrate=N/A speed=34.8x    frame= 9438 fps=1048 q=-0.0 size=N/A time=00:05:14.60 bitrate=N/A speed=34.9x    frame= 9997 fps=1051 q=-0.0 size=N/A time=00:05:33.23 bitrate=N/A speed=  35x    frame=10521 fps=1051 q=-0.0 size=N/A time=00:05:50.70 bitrate=N/A speed=  35x    frame=11093 fps=1055 q=-0.0 size=N/A time=00:06:09.76 bitrate=N/A speed=35.2x    frame=11647 fps=1058 q=-0.0 size=N/A time=00:06:28.23 bitrate=N/A speed=35.3x    frame=12161 fps=1056 q=-0.0 size=N/A time=00:06:45.36 bitrate=N/A speed=35.2x    frame=12691 fps=1056 q=-0.0 size=N/A time=00:07:03.03 bitrate=N/A speed=35.2x    frame=13256 fps=1059 q=-0.0 size=N/A time=00:07:21.86 bitrate=N/A speed=35.3x    frame=13773 fps=1058 q=-0.0 size=N/A time=00:07:39.10 bitrate=N/A speed=35.3x    frame=14248 fps=1054 q=-0.0 size=N/A time=00:07:54.93 bitrate=N/A speed=35.1x    frame=14775 fps=1054 q=-0.0 size=N/A time=00:08:12.50 bitrate=N/A speed=35.1x    frame=15234 fps=1049 q=-0.0 size=N/A time=00:08:27.80 bitrate=N/A speed=  35x    [blackdetect @ 0x7fda14002400] black_start:509.3 black_end:509.4 black_duration:0.1
+[out#0/null @ 0x8eb7f80] video:6567KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=15283 fps=1050 q=-0.0 Lsize=N/A time=00:08:29.43 bitrate=N/A speed=  35x    

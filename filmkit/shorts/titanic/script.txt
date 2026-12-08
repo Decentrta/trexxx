@@ -1,0 +1,215 @@
+Titanic Wireless Operators — Script
+
+Dec 7, 2026 · @Richard Lemord
+
+How to use this
+
+This is the voice-over, picture plan and card list for "What Did the Titanic's Wireless Operators Actually Do All Day?", about 7 to 8 minutes at the pace of your last two films.
+
+- The angle: the job, not the sinking. The video follows one wireless desk through one working day and ends when the call for help is answered. It never shows the sinking, people in the water, or a death count.
+- Card texts: only the lines in the Cards and quotes table may appear on screen. Quotes must match the table exactly.
+- Facts: every line was checked against a page I opened. Claims that rest on one source, or that sources disagree on, are hedged in the narration and listed under Sources and open questions.
+- Clocks: the inquiries use two clocks, ship's time and New York time. The narration says "ship's time" or avoids clock times where I could not confirm which one a source used.
+- Not yet done: the narration has not been voiced. Nobody has heard it yet, so check the pace by ear.
+
+The script
+
+The voice-over is 950 words by my count, about 7 minutes at the 136 words per minute your U-boat build ran at overall. The tease line in brackets is not spoken.
+
+Hook
+
+On the evening of the fourteenth of April, nineteen twelve, a wireless operator on a ship called the Californian sent a friendly warning to the Titanic. "Say, old man, we are stopped and surrounded by ice."
+
+The answer came straight back. "Shut up, shut up, I am busy; I am working Cape Race."
+
+The Californian's operator was the only one on his ship. He had been on duty since seven that morning. He put down his headphones, and turned in for the night.
+
+Stay for one day at the Titanic's wireless desk, and I'll show you what the busy man was busy with.
+
+Map
+
+The Titanic had two wireless operators, both young men. Jack Phillips was the chief, and Harold Bride was his assistant. Their room held a transmitter, and an aerial strung between the masts.
+
+So here are three questions. What was the wireless room for? Why did a friendly warning sound like noise? And what changed afterwards?
+
+Let's start with the rota.
+
+Chapter 1 - The Rota
+
+Your day is a rota.
+
+Two men shared one desk. Bride told the British inquiry that Phillips kept the watch from eight at night until two in the morning, and that he kept it from two until eight. In the daytime, they relieved each other to suit each other's convenience. But a constant watch was kept.
+
+The handover did not always run on time. Bride told the British inquiry he took over from Phillips at midnight, two hours before his normal watch, because Phillips had had a busy night before.
+
+And the desk was not only for listening. Asked what else he did, Bride said: "I was writing up the accounts."
+
+Chapter 2 - The Traffic
+
+Most of what went through the room had nothing to do with the ship.
+
+Passengers sent personal messages, called Marconigrams. Accounts say the traffic was heavy. Messages for Captain Smith came through, Bride said, "all the time."
+
+Messages for the shore went to a station called Cape Race. When counsel asked whether Phillips had built up a considerable accumulation of messages, Bride answered: "Yes."
+
+That pile of messages was the job.
+
+Chapter 3 - The Breakdown
+
+The pile may have had a cause.
+
+According to a letter Bride wrote, the set had broken down the day before, and the two men spent nearly six hours repairing it. He put the fault down to burnt transformer leads.
+
+The sources I read do not say how much of the backlog that repair explains.
+
+Chapter 4 - The Warnings
+
+Warnings about ice came in all day, from ships named La Touraine, Caronia, Noordam, Amerika, Baltic and Californian.
+
+Bride said he took one of them, from the Californian, to an officer on the bridge about two minutes after it arrived. It was, he said, the only ice message that he handled. Phillips probably received the rest.
+
+Whether every warning reached the bridge, including one from a ship called the Mesaba, is not clear from the record.
+
+A warning was an ordinary message. It went on the pile.
+
+Chapter 5 - The Other Desk
+
+The Californian had one wireless operator, and no assistant. His name was Cyril Evans, and he described his own day to the American inquiry.
+
+He was on duty from seven in the morning until half past eight. On watch from nine until half past twelve. From one until three. From three until half past five. And from six o'clock, until twenty past eleven.
+
+Added up, that is nearly fifteen hours on watch. At night, the Titanic's two operators split the clock between them, six hours each. Evans had nobody to hand it to.
+
+Chapter 6 - The Answer
+
+Then Evans called the Titanic again, because his ship had stopped, surrounded by ice.
+
+The record does not agree on the reply. At the American inquiry, Evans gave it as: "Shut up, shut up, I am busy." At the British inquiry, he said it was: "Keep out." Wikipedia says Phillips sent only three letters, D, D, D, which Evans took to mean "Keep out; I am working Cape Race." The page adds that this reading is uncertain.
+
+Either way, Evans stopped. He heard the Titanic working Cape Race, but did not take down the messages. At about half past eleven, ship's time, he put the phones down and turned in. Turning in at that hour was, in his words, "As a Rule."
+
+He told the American inquiry that he never received the call for help.
+
+Chapter 7 - The One Who Listened
+
+Another ship, the Carpathia, had a Marconi operator named Harold Cottam.
+
+He told the American Senate that he worked for the Marconi company all the time. He said he was expected to be on duty the whole of the day, but not at night. At night, he would stay up only for commercial or official work. He usually retired about midnight. And he said that nothing in the Marconi system would detect a signal if the operator was not there.
+
+That night, his station was still open.
+
+Shortly after midnight, Captain Smith ordered a call for help. Phillips sent CQD, the old Marconi call. Bride suggested the new one, SOS. Phillips reached the Carpathia, and she headed for the scene.
+
+The calls went on until the power was almost gone, shortly after two in the morning.
+
+Chapter 8 - The Rule
+
+The missed calls became part of the evidence for a new law.
+
+Wikipedia says the American Radio Act of 1912 required ships to keep their distress frequency manned around the clock.
+
+After that, somebody had to be listening.
+
+Ending
+
+So, what did a Titanic wireless operator actually do all day?
+
+He worked a rota. He sent other people's messages, wrote up the accounts, repaired a broken set, and passed ice warnings to the bridge. For most of that day, the work was messages and repairs.
+
+The Titanic's wireless desk was a telegram office with a lifeline attached. On one night, the two jobs met.
+
+[NEXT VIDEO TEASE: one sentence naming the next job and one surprising, sourced fact.]
+
+If you want more forgotten jobs rebuilt from real records, subscribe.
+
+Picture plan
+
+One picture per sentence group, each changing on the first word of its sentence. Every section also needs an outside shot, so the viewer sees where each desk sits.
+
+| Section | Main picture | Outside-the-ship shot |
+| Hook | Close on a hand on a Morse key, then the Californian's cabin: a small desk, headphones, one man, a bunk behind him. At "put down his headphones" the headphones go on the desk, the light goes out. | The Californian at night, stopped, ice shapes on the water. Lights low. |
+| Map | Two figures at the Titanic's wireless desk, one at the key, one at a second set. Label "CHIEF" and "ASSISTANT" on the figures. | The ship at night, an aerial drawn between the two masts. |
+| 1 The Rota | A 24-hour clock bar with two blocks, 8 PM to 2 AM and 2 AM to 8 AM, then a figure at a ledger writing. | None. |
+| 2 The Traffic | A pigeonhole rack of message forms filling up, a figure carrying a message toward the bridge. | The ship with a dotted line to a small station building on a coast labelled CAPE RACE. |
+| 3 The Breakdown | The set with its cover off, two figures at it, a lamp. No spark or smoke. | None. |
+| 4 The Warnings | Six small ship icons in a row, each with its name, then the bridge: an officer taking a slip from a figure. The Mesaba icon gets a question mark. | None. |
+| 5 The Other Desk | The Californian cabin again, one figure, and a day-bar for Evans (07:00 to 23:20 with the watch blocks filled), next to a six-hour bar for the Titanic's pair. | None. |
+| 6 The Answer | Two desks side by side, split screen, with the three versions of the reply appearing one at a time. At "turned in", the Californian's desk goes dark. | The Californian dark, the Titanic lit, between them a stretch of sea. |
+| 7 The One Who Listened | The Carpathia's cabin: a figure, headphones on, a lamp. | The Carpathia underway at night. At "she headed for the scene" the bow turns. |
+| 8 The Rule | A page with the Act's title, then a desk with a figure at it and a clock showing a full circle. | None. |
+| Ending | The Titanic desk, quiet, the stacked forms, the key, the headphones. | None. |
+
+Rules for every frame
+
+- Figures are 25 to 35% of the frame height. Text is at least 30 px, and the caption zone is y > 872 at 1080p.
+- Hands touch props. Windows sit inside walls. No vehicle inside a building. One real-world scale, man 1.7 m.
+- No sinking, no lifeboats, no people in the water, no ice strike, no casualty count or victim names. The video ends at the power failing, with a quiet desk.
+- The sea and ice shots show no collision. The "Californian" stopped among ice is a calm night scene.
+- Draw the ships from a photograph or line drawing the builder can see. I did not open one, and I have not checked the ships' proportions or number of funnels. Do not label any dimensions.
+- No count-up numbers anywhere, and no clock ticking down.
+
+Cards and quotes
+
+These are the only card texts allowed. One card at a time, each starting on the first word of its "Starts on" sentence. "US" is the American Senate inquiry and "BR" the British inquiry, with the question numbers from titanicinquiry.org. Rows marked recheck rest on a summarising fetch, so confirm the exact words against the raw transcript before they go on screen.
+
+| Card text | Starts on | Source | Note |
+| “SAY, OLD MAN, WE ARE STOPPED AND SURROUNDED BY ICE.” | "Say, old man" | US, Evans, Q11361 | Exact. |
+| “SHUT UP, SHUT UP, I AM BUSY; I AM WORKING CAPE RACE.” | "The answer came straight back" | US, Evans, Q11361 | Exact. |
+| ONE OPERATOR · ON DUTY SINCE 7 AM | "The Californian's operator was the only one" | BR Q8926, Q8929 | Evans agreed he had no assistant and started about 7 in the morning. |
+| 1 · WHAT WAS THE WIRELESS ROOM FOR? 2 · WHY DID A FRIENDLY WARNING SOUND LIKE NOISE? 3 · WHAT CHANGED AFTERWARDS? | "So here are three questions" | Script | One card, three lines, all filled. |
+| TWO OPERATORS · JACK PHILLIPS, CHIEF · HAROLD BRIDE, ASSISTANT | "The Titanic had two wireless operators" | Computerworld; National Geographic |  |
+| PHILLIPS 8 PM TO 2 AM · BRIDE 2 AM TO 8 AM | "Two men shared one desk" | BR, Bride, Q16333, Q16334 | Night watches. Bride said they relieved each other in the daytime. |
+| “I WAS WRITING UP THE ACCOUNTS.” — HAROLD BRIDE | "And the desk was not only for listening" | BR, Bride, Q16388 to Q16391 | Exact. |
+| MARCONIGRAMS · PASSENGERS' PERSONAL MESSAGES | "Passengers sent personal messages" | National Geographic; Computerworld |  |
+| MESSAGES FOR THE CAPTAIN CAME “ALL THE TIME” | "Messages for Captain Smith" | BR, Bride, Q16422 | The words "all the time" are in the answer. |
+| CAPE RACE · A STATION ASHORE | "Messages for the shore" | BR, Bride; my wording | Testimony names Cape Race. "A station ashore" is my gloss, not from a page I opened. See open questions. |
+| NEARLY SIX HOURS TO REPAIR THE SET · BRIDE'S LETTER | "According to a letter Bride wrote" | Wikipedia, Jack Phillips | Single source, citing Bride's letter. |
+| ICE WARNINGS · LA TOURAINE · CARONIA · NOORDAM · AMERIKA · BALTIC · CALIFORNIAN | "Warnings about ice came in all day" | Wikipedia, Jack Phillips |  |
+| THE CALIFORNIAN'S WARNING TO THE BRIDGE · ABOUT TWO MINUTES | "Bride said he took one of them" | BR, Bride, Q16412, Q16428 |  |
+| MESABA WARNING · REACHED THE BRIDGE? NOT CLEAR | "Whether every warning reached the bridge" | Wikipedia, Jack Phillips | Wikipedia says this is unclear. |
+| ONE OPERATOR · NO ASSISTANT | "The Californian had one wireless operator" | BR, Evans, Q8926 |  |
+| ON WATCH · 7:00 TO 8:30 · 9:00 TO 12:30 · 1:00 TO 3:00 · 3:00 TO 5:30 · 6:00 TO 11:20 | "He was on duty from seven" | US, Evans, Q11341 | Times as given in the testimony. 11:20 is his "5 and 20 minutes past 11". |
+| NEARLY 15 HOURS ON WATCH · ADDED UP FROM EVANS'S OWN TIMES | "Added up" | My arithmetic from Q11341 | 14 hours 50 minutes. The label must stay. |
+| AT NIGHT · TITANIC'S PAIR · 6 HOURS EACH | "At night, the Titanic's two operators" | BR, Bride, Q16333, Q16334 |  |
+| “SHUT UP, SHUT UP, I AM BUSY.” · US INQUIRY | "At the American inquiry" | US, Evans, Q11361 | The first of three cards, shown one at a time. |
+| “KEEP OUT.” · BRITISH INQUIRY | "At the British inquiry" | BR, Evans, Q8993 | Second of three. |
+| “DDD” · READ AS “KEEP OUT; I AM WORKING CAPE RACE” · WIKIPEDIA'S ACCOUNT | "Wikipedia says Phillips" | Wikipedia, Evans and Phillips pages | Third of three. Wikipedia says the reading is uncertain. |
+| “AS A RULE. IT ALL DEPENDS WHERE WE ARE.” — CYRIL EVANS | "Turning in at that hour" | BR, Evans, Q9028 | Exact. |
+| ABOUT 11:30 PM · SHIP'S TIME · PHONES DOWN | "At about half past eleven" | BR, Evans, Q8927, Q9026 | The US transcript has him at 11:35 (Q11378). Keep "ABOUT". |
+| HE NEVER RECEIVED THE CALL FOR HELP · EVANS, US INQUIRY | "He told the American inquiry" | US, Evans, Q11342 |  |
+| CARPATHIA · HAROLD COTTAM · MARCONI OPERATOR | "Another ship, the Carpathia" | US, Cottam |  |
+| “THE WHOLE OF THE DAY, DAYTIME, BUT NOT AT NIGHTS.” — COTTAM | "He said he was expected to be on duty" | US, Cottam | Recheck the exact words. |
+| “THERE IS NOTHING IN THE MARCONI SYSTEM THAT WOULD DETECT THE SIGNALS IF THE OPERATOR IS NOT PRESENT.” — COTTAM | "And he said that nothing in the Marconi system" | US, Cottam | Recheck the exact words. |
+| CQD · MARCONI OPERATORS, 1904 | "Phillips sent CQD" | National Geographic |  |
+| SOS · RATIFIED 1908 | "Bride suggested the new one" | National Geographic | The page says SOS stands for nothing. Do not expand it. |
+| ABOUT 2 AM · POWER ALMOST GONE | "The calls went on" | Wikipedia, Jack Phillips |  |
+| RADIO ACT OF 1912 · SHIPS TO MAN DISTRESS FREQUENCIES AROUND THE CLOCK | "Wikipedia says the American Radio Act" | Wikipedia, Cyril Evans | Single source. Checked against no primary text. |
+| WHAT DID A TITANIC WIRELESS OPERATOR ACTUALLY DO ALL DAY? | "So, what did a Titanic" | Script |  |
+
+The end card lists these pages and nothing else: the US Senate and British inquiry transcripts at titanicinquiry.org, Wikipedia (Jack Phillips and Cyril Furmstone Evans), National Geographic and Computerworld. It carries no tease.
+
+Sources and open questions
+
+Every page below was opened this session through a summarising fetch, not as raw text, so quotes and question numbers need a check against the page itself before the final render.
+
+Pages opened
+
+- US Senate inquiry, Cyril Evans: his watch times (Q11341), the exchange with the Titanic (Q11361), going to bed (Q11378).
+- British inquiry, Cyril Evans: no assistant (Q8926), "Keep out" (Q8993), "As a Rule" (Q9028).
+- British inquiry, Harold Bride, part 2 and part 3: the watch hours, the accounts, the Californian's warning, the backlog.
+- US Senate inquiry, Harold Cottam: an excerpt without question numbers.
+- Wikipedia, Jack Phillips and Wikipedia, Cyril Furmstone Evans.
+- National Geographic, CQD and SOS and Computerworld, the wireless room.
+
+Open questions
+
+1. Cottam's words. The two quotes on his cards come from an unnumbered excerpt. Read the raw page and confirm the exact words and that his station was open.
+2. Clocks. The American inquiry has Evans going to bed at 11:35 and the British inquiry at half past eleven, ship's time. The American transcript may use New York time elsewhere, and his watch times do not say which clock they use. The "nearly 15 hours" assumes one clock.
+3. The breakdown. The six-hour repair comes only from Wikipedia, citing a letter from Bride. When the British inquiry asked about the apparatus (Q16332), Bride answered "Perfect", but the page does not show what moment that referred to. Read the letter or his American testimony before keeping Chapter 3.
+4. Cape Race as a "station ashore". The testimony names Cape Race but I did not open a page that describes it. I wrote "station ashore" from general knowledge. Confirm it or cut the gloss.
+5. The Radio Act of 1912. The rule that ships must man distress frequencies around the clock comes from one Wikipedia summary. Read a primary or history source before it goes on a card.
+6. Employer. Cottam testified that he worked for the Marconi company. For Phillips and Bride I only have a forum post saying Marconi employed them and White Star paid them, so the narration does not say who employed them.
+7. Left out on purpose. Marconigram prices and a count of about 250 messages come from a forum post, so they are not used. No death toll, no sinking times beyond the call for help, and no fate for any named person.
+8. Ship drawings. I have not verified the Titanic's proportions, masts or funnels. Draw from a photograph or line drawing.
+9. Bride's early start. He told the British inquiry he relieved Phillips at midnight, two hours before his normal time, because Phillips had had a busy night before (Q16462 to Q16467). It is not in the narration. It could go into Chapter 1.
+10. The next-video tease. For the placeholder, a candidate is the RAF plotter, with this sourced fact: Wikipedia likens the plotters' work moving counters with magnetised rods to a croupier at a roulette table. Confirm it against the raw page before using it.

@@ -1,0 +1,143 @@
+== sec 0 (10 cues)
+  [0] On the evening of the fourteenth of April, nineteen twelve,
+  [1] a wireless operator on a ship called the Californian sent a friendly warning to the Titanic.
+  [2] "Say, old man, we are stopped and surrounded by ice."
+  [3] The answer came straight back.
+  [4] "Shut up, shut up, I am busy; I am working Cape Race."
+  [5] The Californian's operator was the only one on his ship.
+  [6] He had been on duty since seven that morning.
+  [7] He put down his headphones, and turned in for the night.
+  [8] Stay for one day at the Titanic's wireless desk,
+  [9] and I'll show you what the busy man was busy with.
+== sec 1 (10 cues)
+  [0] One summary of the installation puts the Titanic's wireless suite on the boat deck.
+  [1] It describes three rooms: a silent room for the noisy transmitting gear,
+  [2] a Marconi room where the operators worked, and a bed room where they slept.
+  [3] Two young men worked there.
+  [4] Jack Phillips was the chief, and Harold Bride was his assistant.
+  [5] So here are three questions.
+  [6] What was the wireless room for?
+  [7] Why did a friendly warning sound like noise?
+  [8] And what did the same job look like on the other ship?
+  [9] Let's start with the rota.
+== sec 2 (9 cues)
+  [0] Your day is a rota.
+  [1] Bride told the inquiries that he kept a watch of six hours.
+  [2] At night, Phillips took the watch from eight until two,
+  [3] and Bride from two until eight.
+  [4] In the daytime, they relieved each other to suit each other's convenience.
+  [5] That night, Bride took over at midnight, two hours early.
+  [6] Phillips, he said, had had a very busy night the night before.
+  [7] And the desk was not only for listening.
+  [8] Asked what else he did, Bride said: "I was writing up the accounts."
+== sec 3 (10 cues)
+  [0] Most of what went through the room had nothing to do with the ship.
+  [1] Passengers sent personal messages, called Marconigrams.
+  [2] Asked how busy they were kept,
+  [3] Bride said they had got through about two hundred and fifty telegrams,
+  [4] between Southampton and the time they finished with Cape Race.
+  [5] Messages for Captain Smith came through as well.
+  [6] Bride took them along himself: "I was delivering them for Mr.
+  [7] Phillips."
+  [8] They came, he said,
+  [9] "all the time," though they did not affect the navigation of the ship.
+== sec 4 (14 cues)
+  [0] All of it ran on one machine.
+  [1] Bride described it like this: "It was a 5 kilowatt,
+  [2] the disk discharger fitted with magnetic detector and valve and receiver and emergency gears."
+  [3] The transmitter, with its motor, transformer and spark gap, was the noisy part.
+  [4] The aerial was a set of wires strung between the two masts.
+  [5] How far could a set like that reach?
+  [6] The Californian's operator was a man named Cyril Evans.
+  [7] He put his own set's furthest reach at two hundred and fifty miles.
+  [8] His ship's dynamo was only sixty volts,
+  [9] he said, where most ships had a hundred.
+  [10] He could not hear Cape Race at all.
+  [11] The Titanic, he understood, had a higher aerial and a more sensitive detector.
+  [12] According to a letter Bride wrote, the Titanic's set broke down,
+  [13] and the two men spent nearly six hours repairing it the night before.
+== sec 5 (17 cues)
+  [0] Warnings about ice came in all day,
+  [1] from ships named La Touraine, Caronia, Noordam, Amerika, Baltic and Californian.
+  [2] Evans described how his was sent.
+  [3] Captain Lord wrote it out: three large bergs, five miles to the south.
+  [4] Evans sent it to another ship.
+  [5] The Titanic's operator heard it.
+  [6] According to Evans, the reply was: "It is all right.
+  [7] I heard you sending it to the 'Antillian,' and I have got it."
+  [8] Bride described a message from the same ship.
+  [9] He told the American inquiry:
+  [10] "I received that message myself and delivered it to the captain."
+  [11] At the British inquiry,
+  [12] he said he delivered it to the officer on the bridge,
+  [13] about two minutes after it arrived.
+  [14] The accounts differ on who he handed it to.
+  [15] Whether every warning reached the bridge,
+  [16] including one from a ship called the Mesaba, is not clear from the record.
+== sec 6 (12 cues)
+  [0] The Californian had one wireless operator, and no assistant.
+  [1] Evans described his day to the American inquiry.
+  [2] On duty from seven in the morning until half past eight.
+  [3] Breakfast.
+  [4] On watch from nine until half past twelve.
+  [5] From one until three.
+  [6] From three until half past five.
+  [7] Dinner.
+  [8] And from six o'clock, until twenty past eleven.
+  [9] Added up, that is nearly fifteen hours on watch.
+  [10] At night, the Titanic's two operators split the clock between them, six hours each.
+  [11] Evans had nobody to hand it to.
+== sec 7 (19 cues)
+  [0] Then Evans called the Titanic again, because his ship had stopped, surrounded by ice.
+  [1] The record does not agree on the reply.
+  [2] At the American inquiry, Evans gave it as:
+  [3] "Shut up, shut up, I am busy."
+  [4] At the British inquiry, he said it was: "Keep out."
+  [5] Wikipedia says Phillips sent only three letters, D, D, D,
+  [6] which Evans took to mean "Keep out; I am working Cape Race."
+  [7] The page adds that this reading is uncertain.
+  [8] Either way, Evans stopped.
+  [9] At about half past eleven, ship's time,
+  [10] he put the phones down and turned in.
+  [11] Turning in at that hour was, he said, "As a Rule."
+  [12] Could he have left the set listening?
+  [13] The Solicitor-General asked.
+  [14] Evans said the detector had to be wound up,
+  [15] and that nothing had been invented to tell an operator a signal was coming,
+  [16] "unless I had the 'phones on."
+  [17] Asked whether you could do that asleep in bed, he said: "No."
+  [18] He told the American inquiry that he never received the call for help.
+== sec 8 (20 cues)
+  [0] Another ship, the Carpathia, had a Marconi operator named Harold Cottam.
+  [1] That night,
+  [2] he had taken off his coat and was about to go to bed.
+  [3] But he still had his headphones on.
+  [4] Asked why, he said: "I was waiting for the Parisian."
+  [5] Then the Titanic called.
+  [6] Cottam said the message was: "Come at once.
+  [7] It is a distress message; C.
+  [8] Q.
+  [9] D."
+  [10] He asked whether to report it to the captain.
+  [11] The answer was: "Yes."
+  [12] He reported it, he said, in "a matter of a couple of minutes."
+  [13] The captain wrote the ship's position on a little slip of paper,
+  [14] and Cottam sent it.
+  [15] The Carpathia's captain turned his ship toward the Titanic's position.
+  [16] On the Titanic, Phillips sent CQD, the old Marconi call.
+  [17] Bride suggested the new one, SOS.
+  [18] The calls went on until the power was almost gone,
+  [19] shortly after two in the morning.
+== sec 9 (3 cues)
+  [0] The missed calls became part of the evidence for a new law.
+  [1] Wikipedia says the American Radio Act of 1912 required ships to keep their distress frequency manned around the clock.
+  [2] After that, somebody had to be listening.
+== sec 10 (8 cues)
+  [0] So, what did a Titanic wireless operator actually do all day?
+  [1] He worked a rota.
+  [2] He sent other people's messages, wrote up the accounts,
+  [3] carried slips to the captain, and passed ice warnings to the bridge.
+  [4] Most of the time, nobody was in danger.
+  [5] The Titanic's wireless desk was a telegram office with a lifeline attached.
+  [6] On one night, the two jobs met.
+  [7] If you want more forgotten jobs rebuilt from real records, subscribe.

@@ -1,0 +1,15 @@
+const fs = require('fs');
+const { createCanvas } = require('@napi-rs/canvas');
+const src = fs.readFileSync('/workspace/github__Decentrta__trexxx/filmkit/shorts/titanic/titanic.js', 'utf8').split('// —— CLI')[0];
+const mod = { exports: {} };
+new Function('module', 'require', 'const __dirname = ' + JSON.stringify(process.cwd()) + ';' + src + '\nmodule.exports = { renderFrame, W, H, camAt, layer, fig, keeperPal, keeperPose, keeperFace, OPX, KEYB, POSE };')(mod, require);
+const { createCanvas: cc } = require('@napi-rs/canvas');
+const m = mod.exports;
+const t = Number(process.argv[2] || 55);
+const cam = m.camAt(t), L = m.layer(cam, 1);
+const cv = cc(m.W, m.H), ctx = cv.getContext('2d');
+const d = m.fig(ctx, L, m.OPX, 0, m.keeperPal(t), m.keeperPose(t), m.keeperFace(t), t, null);
+console.log('t=' + t + '  rendered hip screen y = ' + d.hipS[1].toFixed(1) + '  (seat slab top = ' + L.sy(-134).toFixed(1) + ', slab bottom = ' + L.sy(-122).toFixed(1) + ')');
+console.log('head screen y = ' + d.headS[1].toFixed(1) + ', head x = ' + d.headS[0].toFixed(1) + ', OPX screen x = ' + L.sx(m.OPX).toFixed(1));
+console.log('hip world y = ' + ((d.hipS[1] - m.H / 2) + cam.y).toFixed(1));
+console.log('hand target (knob) screen = ' + L.sx(m.KEYB.knob[0]).toFixed(1) + ',' + L.sy(m.KEYB.knob[1]).toFixed(1) + '  rendered hand screen = ' + (d.rend ? '(' + d.rend(d.handR).map(v => v.toFixed(1)).join(',') + ')' : 'n/a'));

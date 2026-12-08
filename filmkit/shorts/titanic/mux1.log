@@ -1,0 +1,622 @@
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+  built with gcc 8 (Debian 8.3.0-6)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-debug --disable-ffplay --disable-indev=sndio --disable-outdev=sndio --cc=gcc --enable-fontconfig --enable-frei0r --enable-gnutls --enable-gmp --enable-libgme --enable-gray --enable-libaom --enable-libfribidi --enable-libass --enable-libvmaf --enable-libfreetype --enable-libmp3lame --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenjpeg --enable-librubberband --enable-libsoxr --enable-libspeex --enable-libsrt --enable-libvorbis --enable-libopus --enable-libtheora --enable-libvidstab --enable-libvo-amrwbenc --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxml2 --enable-libdav1d --enable-libxvid --enable-libzvbi --enable-libzimg
+  libavutil      59.  8.100 / 59.  8.100
+  libavcodec     61.  3.100 / 61.  3.100
+  libavformat    61.  1.100 / 61.  1.100
+  libavdevice    61.  1.100 / 61.  1.100
+  libavfilter    10.  1.100 / 10.  1.100
+  libswscale      8.  1.100 /  8.  1.100
+  libswresample   5.  1.100 /  5.  1.100
+  libpostproc    58.  1.100 / 58.  1.100
+Input #0, mp3, from 'vcp/vc_1_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.73, start: 0.025057, bitrate: 96 kb/s
+  Stream #0:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #1, mp3, from 'vcp/vc_1_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:07.76, start: 0.025057, bitrate: 96 kb/s
+  Stream #1:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #2, mp3, from 'vcp/vc_1_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.34, start: 0.025057, bitrate: 96 kb/s
+  Stream #2:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #3, mp3, from 'vcp/vc_1_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.30, start: 0.025057, bitrate: 97 kb/s
+  Stream #3:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #4, mp3, from 'vcp/vc_1_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.41, start: 0.025057, bitrate: 96 kb/s
+  Stream #4:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #5, mp3, from 'vcp/vc_1_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.88, start: 0.025057, bitrate: 96 kb/s
+  Stream #5:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #6, mp3, from 'vcp/vc_1_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.58, start: 0.025057, bitrate: 96 kb/s
+  Stream #6:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #7, mp3, from 'vcp/vc_1_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.05, start: 0.025057, bitrate: 96 kb/s
+  Stream #7:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #8, mp3, from 'vcp/vc_1_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.18, start: 0.025057, bitrate: 96 kb/s
+  Stream #8:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #9, mp3, from 'vcp/vc_1_10.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.08, start: 0.025057, bitrate: 96 kb/s
+  Stream #9:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #10, mp3, from 'vcp/vc_2_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.07, start: 0.025057, bitrate: 96 kb/s
+  Stream #10:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #11, mp3, from 'vcp/vc_2_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.17, start: 0.025057, bitrate: 96 kb/s
+  Stream #11:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #12, mp3, from 'vcp/vc_2_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.30, start: 0.025057, bitrate: 96 kb/s
+  Stream #12:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #13, mp3, from 'vcp/vc_2_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.64, start: 0.025057, bitrate: 97 kb/s
+  Stream #13:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #14, mp3, from 'vcp/vc_2_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.40, start: 0.025057, bitrate: 97 kb/s
+  Stream #14:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #15, mp3, from 'vcp/vc_2_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.58, start: 0.025057, bitrate: 96 kb/s
+  Stream #15:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #16, mp3, from 'vcp/vc_2_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.46, start: 0.025057, bitrate: 97 kb/s
+  Stream #16:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #17, mp3, from 'vcp/vc_2_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.27, start: 0.025057, bitrate: 97 kb/s
+  Stream #17:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #18, mp3, from 'vcp/vc_3_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.30, start: 0.025057, bitrate: 97 kb/s
+  Stream #18:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #19, mp3, from 'vcp/vc_3_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.19, start: 0.025057, bitrate: 97 kb/s
+  Stream #19:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #20, mp3, from 'vcp/vc_3_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:07.63, start: 0.025057, bitrate: 96 kb/s
+  Stream #20:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #21, mp3, from 'vcp/vc_3_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.32, start: 0.025057, bitrate: 96 kb/s
+  Stream #21:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #22, mp3, from 'vcp/vc_3_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.46, start: 0.025057, bitrate: 96 kb/s
+  Stream #22:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #23, mp3, from 'vcp/vc_3_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.61, start: 0.025057, bitrate: 97 kb/s
+  Stream #23:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #24, mp3, from 'vcp/vc_3_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.08, start: 0.025057, bitrate: 96 kb/s
+  Stream #24:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #25, mp3, from 'vcp/vc_3_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.94, start: 0.025057, bitrate: 96 kb/s
+  Stream #25:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #26, mp3, from 'vcp/vc_4_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.88, start: 0.025057, bitrate: 96 kb/s
+  Stream #26:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #27, mp3, from 'vcp/vc_4_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:09.12, start: 0.025057, bitrate: 96 kb/s
+  Stream #27:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #28, mp3, from 'vcp/vc_4_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.76, start: 0.025057, bitrate: 96 kb/s
+  Stream #28:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #29, mp3, from 'vcp/vc_4_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.39, start: 0.025057, bitrate: 96 kb/s
+  Stream #29:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #30, mp3, from 'vcp/vc_4_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.81, start: 0.025057, bitrate: 96 kb/s
+  Stream #30:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #31, mp3, from 'vcp/vc_4_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.73, start: 0.025057, bitrate: 96 kb/s
+  Stream #31:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #32, mp3, from 'vcp/vc_4_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:07.16, start: 0.025057, bitrate: 96 kb/s
+  Stream #32:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #33, mp3, from 'vcp/vc_4_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.27, start: 0.025057, bitrate: 97 kb/s
+  Stream #33:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #34, mp3, from 'vcp/vc_4_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.40, start: 0.025057, bitrate: 96 kb/s
+  Stream #34:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #35, mp3, from 'vcp/vc_5_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.32, start: 0.025057, bitrate: 97 kb/s
+  Stream #35:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #36, mp3, from 'vcp/vc_5_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.54, start: 0.025057, bitrate: 96 kb/s
+  Stream #36:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #37, mp3, from 'vcp/vc_5_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.13, start: 0.025057, bitrate: 96 kb/s
+  Stream #37:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #38, mp3, from 'vcp/vc_5_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.74, start: 0.025057, bitrate: 96 kb/s
+  Stream #38:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #39, mp3, from 'vcp/vc_5_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:06.16, start: 0.025057, bitrate: 96 kb/s
+  Stream #39:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #40, mp3, from 'vcp/vc_6_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.29, start: 0.025057, bitrate: 96 kb/s
+  Stream #40:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #41, mp3, from 'vcp/vc_6_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:07.00, start: 0.025057, bitrate: 96 kb/s
+  Stream #41:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #42, mp3, from 'vcp/vc_6_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.02, start: 0.025057, bitrate: 96 kb/s
+  Stream #42:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #43, mp3, from 'vcp/vc_6_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.17, start: 0.025057, bitrate: 96 kb/s
+  Stream #43:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #44, mp3, from 'vcp/vc_6_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.78, start: 0.025057, bitrate: 96 kb/s
+  Stream #44:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #45, mp3, from 'vcp/vc_6_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.98, start: 0.025057, bitrate: 96 kb/s
+  Stream #45:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #46, mp3, from 'vcp/vc_6_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.11, start: 0.025057, bitrate: 96 kb/s
+  Stream #46:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #47, mp3, from 'vcp/vc_6_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.69, start: 0.025057, bitrate: 96 kb/s
+  Stream #47:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #48, mp3, from 'vcp/vc_6_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.19, start: 0.025057, bitrate: 96 kb/s
+  Stream #48:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #49, mp3, from 'vcp/vc_6_10.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:01.99, start: 0.025057, bitrate: 97 kb/s
+  Stream #49:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #50, mp3, from 'vcp/vc_7_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.43, start: 0.025057, bitrate: 96 kb/s
+  Stream #50:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #51, mp3, from 'vcp/vc_7_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.80, start: 0.025057, bitrate: 97 kb/s
+  Stream #51:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #52, mp3, from 'vcp/vc_7_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.55, start: 0.025057, bitrate: 96 kb/s
+  Stream #52:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #53, mp3, from 'vcp/vc_7_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.15, start: 0.025057, bitrate: 96 kb/s
+  Stream #53:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #54, mp3, from 'vcp/vc_7_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.81, start: 0.025057, bitrate: 96 kb/s
+  Stream #54:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #55, mp3, from 'vcp/vc_7_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.43, start: 0.025057, bitrate: 97 kb/s
+  Stream #55:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #56, mp3, from 'vcp/vc_7_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.16, start: 0.025057, bitrate: 96 kb/s
+  Stream #56:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #57, mp3, from 'vcp/vc_7_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.36, start: 0.025057, bitrate: 96 kb/s
+  Stream #57:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #58, mp3, from 'vcp/vc_7_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.81, start: 0.025057, bitrate: 96 kb/s
+  Stream #58:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #59, mp3, from 'vcp/vc_7_10.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:06.43, start: 0.025057, bitrate: 96 kb/s
+  Stream #59:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #60, mp3, from 'vcp/vc_7_11.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.06, start: 0.025057, bitrate: 96 kb/s
+  Stream #60:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #61, mp3, from 'vcp/vc_8_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:07.00, start: 0.025057, bitrate: 96 kb/s
+  Stream #61:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #62, mp3, from 'vcp/vc_8_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.58, start: 0.025057, bitrate: 96 kb/s
+  Stream #62:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #63, mp3, from 'vcp/vc_8_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.81, start: 0.025057, bitrate: 96 kb/s
+  Stream #63:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #64, mp3, from 'vcp/vc_8_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.72, start: 0.025057, bitrate: 97 kb/s
+  Stream #64:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #65, mp3, from 'vcp/vc_8_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.26, start: 0.025057, bitrate: 96 kb/s
+  Stream #65:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #66, mp3, from 'vcp/vc_8_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.43, start: 0.025057, bitrate: 96 kb/s
+  Stream #66:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #67, mp3, from 'vcp/vc_8_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.73, start: 0.025057, bitrate: 96 kb/s
+  Stream #67:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #68, mp3, from 'vcp/vc_8_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.15, start: 0.025057, bitrate: 96 kb/s
+  Stream #68:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #69, mp3, from 'vcp/vc_8_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.38, start: 0.025057, bitrate: 97 kb/s
+  Stream #69:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #70, mp3, from 'vcp/vc_8_10.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.90, start: 0.025057, bitrate: 96 kb/s
+  Stream #70:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #71, mp3, from 'vcp/vc_8_11.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.40, start: 0.025057, bitrate: 96 kb/s
+  Stream #71:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #72, mp3, from 'vcp/vc_8_12.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.13, start: 0.025057, bitrate: 96 kb/s
+  Stream #72:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #73, mp3, from 'vcp/vc_8_13.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.52, start: 0.025057, bitrate: 96 kb/s
+  Stream #73:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #74, mp3, from 'vcp/vc_8_14.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.41, start: 0.025057, bitrate: 96 kb/s
+  Stream #74:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #75, mp3, from 'vcp/vc_9_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:06.40, start: 0.025057, bitrate: 96 kb/s
+  Stream #75:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #76, mp3, from 'vcp/vc_9_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:06.19, start: 0.025057, bitrate: 96 kb/s
+  Stream #76:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #77, mp3, from 'vcp/vc_9_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.12, start: 0.025057, bitrate: 96 kb/s
+  Stream #77:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #78, mp3, from 'vcp/vc_9_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:01.49, start: 0.025057, bitrate: 97 kb/s
+  Stream #78:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #79, mp3, from 'vcp/vc_9_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.86, start: 0.025057, bitrate: 96 kb/s
+  Stream #79:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #80, mp3, from 'vcp/vc_9_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.32, start: 0.025057, bitrate: 96 kb/s
+  Stream #80:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #81, mp3, from 'vcp/vc_9_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:08.05, start: 0.025057, bitrate: 96 kb/s
+  Stream #81:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #82, mp3, from 'vcp/vc_9_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.11, start: 0.025057, bitrate: 96 kb/s
+  Stream #82:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #83, mp3, from 'vcp/vc_9_9.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.78, start: 0.025057, bitrate: 96 kb/s
+  Stream #83:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #84, mp3, from 'vcp/vc_9_10.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.10, start: 0.025057, bitrate: 96 kb/s
+  Stream #84:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #85, mp3, from 'vcp/vc_9_11.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.00, start: 0.025057, bitrate: 96 kb/s
+  Stream #85:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #86, mp3, from 'vcp/vc_9_12.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.44, start: 0.025057, bitrate: 96 kb/s
+  Stream #86:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #87, mp3, from 'vcp/vc_9_13.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.21, start: 0.025057, bitrate: 96 kb/s
+  Stream #87:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #88, mp3, from 'vcp/vc_9_14.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.00, start: 0.025057, bitrate: 96 kb/s
+  Stream #88:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #89, mp3, from 'vcp/vc_10_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.57, start: 0.025057, bitrate: 96 kb/s
+  Stream #89:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #90, mp3, from 'vcp/vc_10_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:10.66, start: 0.025057, bitrate: 96 kb/s
+  Stream #90:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #91, mp3, from 'vcp/vc_10_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.08, start: 0.025057, bitrate: 96 kb/s
+  Stream #91:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #92, mp3, from 'vcp/vc_11_1.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.30, start: 0.025057, bitrate: 96 kb/s
+  Stream #92:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #93, mp3, from 'vcp/vc_11_2.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:01.75, start: 0.025057, bitrate: 97 kb/s
+  Stream #93:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #94, mp3, from 'vcp/vc_11_3.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:04.52, start: 0.025057, bitrate: 96 kb/s
+  Stream #94:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #95, mp3, from 'vcp/vc_11_4.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.07, start: 0.025057, bitrate: 96 kb/s
+  Stream #95:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #96, mp3, from 'vcp/vc_11_5.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:03.71, start: 0.025057, bitrate: 96 kb/s
+  Stream #96:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #97, mp3, from 'vcp/vc_11_6.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:06.84, start: 0.025057, bitrate: 96 kb/s
+  Stream #97:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #98, mp3, from 'vcp/vc_11_7.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:02.90, start: 0.025057, bitrate: 96 kb/s
+  Stream #98:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Input #99, mp3, from 'vcp/vc_11_8.mp3':
+  Metadata:
+    encoder         : Lavf61.1.100
+  Duration: 00:00:05.85, start: 0.025057, bitrate: 96 kb/s
+  Stream #99:0: Audio: mp3 (mp3float), 44100 Hz, mono, fltp, 96 kb/s
+Stream mapping:
+  Stream #0:0 (mp3float) -> adelay:default
+  Stream #1:0 (mp3float) -> adelay:default
+  Stream #2:0 (mp3float) -> adelay:default
+  Stream #3:0 (mp3float) -> adelay:default
+  Stream #4:0 (mp3float) -> adelay:default
+  Stream #5:0 (mp3float) -> adelay:default
+  Stream #6:0 (mp3float) -> adelay:default
+  Stream #7:0 (mp3float) -> adelay:default
+  Stream #8:0 (mp3float) -> adelay:default
+  Stream #9:0 (mp3float) -> adelay:default
+  Stream #10:0 (mp3float) -> adelay:default
+  Stream #11:0 (mp3float) -> adelay:default
+  Stream #12:0 (mp3float) -> adelay:default
+  Stream #13:0 (mp3float) -> adelay:default
+  Stream #14:0 (mp3float) -> adelay:default
+  Stream #15:0 (mp3float) -> adelay:default
+  Stream #16:0 (mp3float) -> adelay:default
+  Stream #17:0 (mp3float) -> adelay:default
+  Stream #18:0 (mp3float) -> adelay:default
+  Stream #19:0 (mp3float) -> adelay:default
+  Stream #20:0 (mp3float) -> adelay:default
+  Stream #21:0 (mp3float) -> adelay:default
+  Stream #22:0 (mp3float) -> adelay:default
+  Stream #23:0 (mp3float) -> adelay:default
+  Stream #24:0 (mp3float) -> adelay:default
+  Stream #25:0 (mp3float) -> adelay:default
+  Stream #26:0 (mp3float) -> adelay:default
+  Stream #27:0 (mp3float) -> adelay:default
+  Stream #28:0 (mp3float) -> adelay:default
+  Stream #29:0 (mp3float) -> adelay:default
+  Stream #30:0 (mp3float) -> adelay:default
+  Stream #31:0 (mp3float) -> adelay:default
+  Stream #32:0 (mp3float) -> adelay:default
+  Stream #33:0 (mp3float) -> adelay:default
+  Stream #34:0 (mp3float) -> adelay:default
+  Stream #35:0 (mp3float) -> adelay:default
+  Stream #36:0 (mp3float) -> adelay:default
+  Stream #37:0 (mp3float) -> adelay:default
+  Stream #38:0 (mp3float) -> adelay:default
+  Stream #39:0 (mp3float) -> adelay:default
+  Stream #40:0 (mp3float) -> adelay:default
+  Stream #41:0 (mp3float) -> adelay:default
+  Stream #42:0 (mp3float) -> adelay:default
+  Stream #43:0 (mp3float) -> adelay:default
+  Stream #44:0 (mp3float) -> adelay:default
+  Stream #45:0 (mp3float) -> adelay:default
+  Stream #46:0 (mp3float) -> adelay:default
+  Stream #47:0 (mp3float) -> adelay:default
+  Stream #48:0 (mp3float) -> adelay:default
+  Stream #49:0 (mp3float) -> adelay:default
+  Stream #50:0 (mp3float) -> adelay:default
+  Stream #51:0 (mp3float) -> adelay:default
+  Stream #52:0 (mp3float) -> adelay:default
+  Stream #53:0 (mp3float) -> adelay:default
+  Stream #54:0 (mp3float) -> adelay:default
+  Stream #55:0 (mp3float) -> adelay:default
+  Stream #56:0 (mp3float) -> adelay:default
+  Stream #57:0 (mp3float) -> adelay:default
+  Stream #58:0 (mp3float) -> adelay:default
+  Stream #59:0 (mp3float) -> adelay:default
+  Stream #60:0 (mp3float) -> adelay:default
+  Stream #61:0 (mp3float) -> adelay:default
+  Stream #62:0 (mp3float) -> adelay:default
+  Stream #63:0 (mp3float) -> adelay:default
+  Stream #64:0 (mp3float) -> adelay:default
+  Stream #65:0 (mp3float) -> adelay:default
+  Stream #66:0 (mp3float) -> adelay:default
+  Stream #67:0 (mp3float) -> adelay:default
+  Stream #68:0 (mp3float) -> adelay:default
+  Stream #69:0 (mp3float) -> adelay:default
+  Stream #70:0 (mp3float) -> adelay:default
+  Stream #71:0 (mp3float) -> adelay:default
+  Stream #72:0 (mp3float) -> adelay:default
+  Stream #73:0 (mp3float) -> adelay:default
+  Stream #74:0 (mp3float) -> adelay:default
+  Stream #75:0 (mp3float) -> adelay:default
+  Stream #76:0 (mp3float) -> adelay:default
+  Stream #77:0 (mp3float) -> adelay:default
+  Stream #78:0 (mp3float) -> adelay:default
+  Stream #79:0 (mp3float) -> adelay:default
+  Stream #80:0 (mp3float) -> adelay:default
+  Stream #81:0 (mp3float) -> adelay:default
+  Stream #82:0 (mp3float) -> adelay:default
+  Stream #83:0 (mp3float) -> adelay:default
+  Stream #84:0 (mp3float) -> adelay:default
+  Stream #85:0 (mp3float) -> adelay:default
+  Stream #86:0 (mp3float) -> adelay:default
+  Stream #87:0 (mp3float) -> adelay:default
+  Stream #88:0 (mp3float) -> adelay:default
+  Stream #89:0 (mp3float) -> adelay:default
+  Stream #90:0 (mp3float) -> adelay:default
+  Stream #91:0 (mp3float) -> adelay:default
+  Stream #92:0 (mp3float) -> adelay:default
+  Stream #93:0 (mp3float) -> adelay:default
+  Stream #94:0 (mp3float) -> adelay:default
+  Stream #95:0 (mp3float) -> adelay:default
+  Stream #96:0 (mp3float) -> adelay:default
+  Stream #97:0 (mp3float) -> adelay:default
+  Stream #98:0 (mp3float) -> adelay:default
+  Stream #99:0 (mp3float) -> adelay:default
+  apad:default -> Stream #0:0 (pcm_s16le)
+Press [q] to stop, [?] for help
+Output #0, wav, to 'out/titanic_voiceover.wav':
+  Metadata:
+    ISFT            : Lavf61.1.100
+  Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, mono, s16, 705 kb/s
+      Metadata:
+        encoder         : Lavc61.3.100 pcm_s16le
+size=    5120KiB time=00:01:02.09 bitrate= 675.5kbits/s speed= 124x    size=   11520KiB time=00:02:15.83 bitrate= 694.7kbits/s speed= 136x    size=   19712KiB time=00:03:49.06 bitrate= 705.0kbits/s speed= 153x    size=   30464KiB time=00:05:56.10 bitrate= 700.8kbits/s speed= 178x    [out#0/wav @ 0x1859a900] video:0KiB audio:43687KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.000174%
+size=   43687KiB time=00:08:27.20 bitrate= 705.6kbits/s speed= 220x    
