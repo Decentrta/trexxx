@@ -1026,10 +1026,14 @@ function drawMachineInserts(ctx, t) {                                           
     ctx.beginPath(); ctx.moveTo(470, 340); ctx.lineTo(16, 52); ctx.stroke();
     ctx.fillStyle = '#d9a877'; ctx.beginPath(); ctx.arc(10, 44, 22, 0, 6.283); ctx.fill();
     label(ctx, 'mi-l', 'MOTOR', 0, -290, 34, PALE, u, t, 'center');
-  } else if (step === 1) {                                                               // the transformer with its coil windings
+  } else if (step === 1) {                                                               // the transformer: laminated core block with copper windings on its outer legs
     ctx.fillStyle = '#20242e'; ctx.fillRect(-240, -160, 480, 320);
-    ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 8;
-    for (let s = 0; s < 5; s++) { ctx.beginPath(); ctx.arc(0, -100 + s * 52, 150 + s * 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    ctx.fillStyle = '#3a4150'; ctx.fillRect(-150, -120, 300, 240);                       // the laminated core
+    ctx.strokeStyle = '#1c2029'; ctx.lineWidth = 3;
+    for (let s = 0; s < 8; s++) { ctx.beginPath(); ctx.moveTo(-150, -114 + s * 34); ctx.lineTo(150, -114 + s * 34); ctx.stroke(); }
+    ctx.fillStyle = '#8a6a3c'; ctx.fillRect(-214, -110, 92, 220); ctx.fillRect(122, -110, 92, 220);   // primary and secondary windings
+    ctx.strokeStyle = '#5c4526'; ctx.lineWidth = 4;
+    for (let s = 0; s < 11; s++) { ctx.beginPath(); ctx.moveTo(-214, -102 + s * 20); ctx.lineTo(-122, -102 + s * 20); ctx.moveTo(122, -102 + s * 20); ctx.lineTo(214, -102 + s * 20); ctx.stroke(); }
     label(ctx, 'mi-l', 'TRANSFORMER', 0, -290, 34, PALE, u, t, 'center');
   } else {                                                                               // the spark gap: light only, no sparks drawn as bolts
     ctx.fillStyle = '#20242e'; ctx.fillRect(-240, -120, 480, 260);

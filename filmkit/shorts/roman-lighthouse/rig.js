@@ -180,7 +180,7 @@ function drawStick(ctx, st, pose, pal, t) {
       swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
     } else cyc = Math.min(cycRaw, 11);
   }
-  const ph = (st.gaitPh || 0) + (pose.phase || 0);
+  const ph = (st.gaitPh || (gaitOn ? cyc * (t || 0) : 0)) + (pose.phase || 0);   // figures without an explicit phase track still step (ph advances with time)
   const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
   const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) * gaitW : 0;
 
