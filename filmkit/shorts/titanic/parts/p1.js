@@ -43,10 +43,10 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                    // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = cueT(0, cueFind(0, /^They handled ordinary messages/), 0), TT1 = AS(1) - 0.35; // title card, holds over the hook tail
+const TT0 = cueT(0, cueFind(0, /^Stay for one day/), 0), TT1 = AS(1) - 0.35; // title card, holds over the hook tail
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 3, 4], [0, 2, 5], [0, 3, 5, 7], [0, 3, 4], [0, 4], [0, 3, 5], [0, 3, 5], [0, 4, 7], [0, 2, 4], [0, 3, 4], [0, 5, 10, 12]];
+const SHOT_CUES = [[0, 2, 3, 5, 8], [0, 3, 5], [0, 4, 5, 7], [0, 1, 2, 5], [0, 3, 4, 5, 12], [0, 2, 4, 5, 8, 9, 15], [0, 1, 9], [0, 1, 8, 12, 18], [0, 1, 4, 5, 10, 13, 15, 16, 18], [0, 2], [0, 1, 5]]; // 50 shots, each starting on the first word of its brief row
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec], tot = VDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -68,24 +68,22 @@ function camAt(t) {
   const wide = C(1.0, 960, -540);                                                       // diagrams, exteriors, the quiet desk
   const cab = C(1.0, 452, -300);                                                        // one operator at a cabin desk (feet clear of the captions)
   const room = C(1.0, 430, -300);                                                       // the wireless room, both operators in frame
-  if (sec === 0) {                                                                      // hook: close on Bride writing, then the room as the message tries to get through
-    if (shot === 0) return C(1.0, 660, -300);
-    return room;
+  if (sec === 0) {                                                                      // hook: calif exterior, evans cabin, titanic night, evans close, glide to the room
+    if (shot === 1 || shot === 3) return cab;
+    if (shot === 4) return room;
+    return wide;
   }
-  if (sec === 1) return wide;                                                           // operating room + silent room (screen-space)
-  if (sec === 2) return shot === 0 ? wide : room;                                       // rota bars, then the desk, the room, the handover
-  if (sec === 3) return shot === 2 ? C(1.0, 880, -300) : wide;                          // rack + counter (screen-space), then the ledger
-  if (sec === 4) return wide;                                                           // bridge handoff + cape race (screen-space)
-  if (sec === 5) return shot === 0 ? C(1.0, 880, -300) : wide;                          // the ledger, then the route diagram
-  if (sec === 6) return shot === 1 ? room : wide;                                       // evans day bar, the Titanic pair, the calif deck
-  if (sec === 7) return shot === 1 ? cab : wide;                                        // split desks, evans cabin, two ships
-  if (sec === 8) return shot === 1 ? wide : cab;                                        // cottam cabin + carpathia
-  if (sec === 9) {                                                                      // the pair at work, carpathia, the room held close
-    if (shot === 2) return C(1.0, 300, -300);
-    return shot === 0 ? room : wide;
-  }
-  if (sec === 10) {                                                                     // ending: the quiet desk, the act, quiet water
-    if (shot === 0 || shot === 1) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
+  if (sec === 1) return shot === 1 ? room : wide;                                       // three-room cutaway, the pair, pan along the dark ship
+  if (sec === 2) return shot === 0 ? wide : room;                                       // rota bars, handover, bunk-to-desk, ledger insert
+  if (sec === 3) return wide;                                                           // forms, hand insert, strip map, boat deck (all screen-space)
+  if (sec === 4) return shot === 4 ? room : wide;                                       // silent room, inserts, mast tilt, reach circle, the repair
+  if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
+  if (sec === 6) return shot === 0 ? cab : wide;                                        // one desk one chair, sun crossing + bar, compare bars
+  if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
+  if (sec === 8) return shot >= 1 && shot <= 4 ? cab : wide;                            // carpathia, cottam cabin, inserts, captain, turn, CQD room
+  if (sec === 9) return wide;                                                           // the Act page, three clocks
+  if (sec === 10) {                                                                     // ending: the quiet desk, five inserts, the ship at night
+    if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
     return wide;
   }
   return wide;
