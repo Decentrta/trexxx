@@ -194,7 +194,7 @@ function drawRoomShell(ctx, L, t, o) {                                          
     ctx.fillStyle = '#8a94a6'; ctx.beginPath(); ctx.arc(S(dx1 - 28), Y(-420), 7 * z, 0, 6.283); ctx.fill();
     const sgx = S(dx0 + (dx1 - dx0) / 2);
     const pl = S(dx0 + 22), pr = S(dx1 - 22);
-    if (pl > 40 && pr < W - 40) {                                                        // plaque + sign hide together instead of clipping
+    if (pl > 60 && pr < W - 60) {                                                        // plaque + sign hide together instead of clipping
       ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
       ctx.strokeStyle = 'rgba(60,50,30,0.8)'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
       if (o && o.noSignClaim) outlined(ctx, 'SILENT ROOM', sgx, Y(-560), 30, '#20242c', 'center', 1);
@@ -280,7 +280,7 @@ function drawCabin(ctx, L, t, o) {                                              
 }
 function drawWirelessRoom(ctx, L, t, o) {                                                // the Titanic's room: long desk, two sets, two operators
   const o2 = o || {};
-  drawRoomShell(ctx, L, t, { wood: 1, door: 1, noSignClaim: o2.noSignClaim, ship: 'RMS TITANIC' });
+  drawRoomShell(ctx, L, t, { wood: 1, door: 1, noSignClaim: o2.noSignClaim });           // ship label drawn last, after the furniture
   const S = L.sx, Y = L.sy, z = L.zl;
   ctx.strokeStyle = '#4a5162'; ctx.lineWidth = 14 * z;                                   // overhead shelf/wire run
   ctx.beginPath(); ctx.moveTo(S(-700), Y(-905)); ctx.lineTo(S(2200), Y(-905)); ctx.stroke();
@@ -292,8 +292,9 @@ function drawWirelessRoom(ctx, L, t, o) {                                       
   drawKey(ctx, L, t);
   drawLamp(ctx, L, 960, t, 1);
   const stack = o2.stack == null ? 3 : o2.stack;                                         // Marconigram forms propped on the assistant desk
-  for (let i = 0; i < stack; i++) marconigramW(ctx, L, 820 + (i % 2) * 12, DESK.top - 74 - Math.floor(i / 2) * 22, 200, 140, (hash(i * 3 + 1) - 0.5) * 0.08, i);
+  for (let i = 0; i < stack; i++) marconigramW(ctx, L, 830 + (i % 2) * 10, DESK.top - 52 - Math.floor(i / 2) * 16, 120, 84, (hash(i * 3 + 1) - 0.5) * 0.08, i);
   glow(ctx, S(300), Y(-360), 260 * z, '255,190,110', 0.1);
+  label(ctx, 'ship-wr', 'RMS TITANIC', 1860, 802, 30, PALE, 0.9, t, 'right');            // bottom-right: the desk end covers the bottom-left corner
 }
 // ── schematic helpers (screen-space) ──
 function drawSchedBg(ctx) {
@@ -467,8 +468,8 @@ function drawRotaBars(ctx, t, f) {                                              
   label(ctx, 'rota-h1', '8 PM', at(20), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
   label(ctx, 'rota-h3', '2 AM', at(2), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
   label(ctx, 'rota-h4', '8 AM', at(8), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
-  label(ctx, 'rota-p', 'PHILLIPS', at(22), y0 - 14, 30, '#ffd9a8', b1, t, 'center');
-  label(ctx, 'rota-b', 'BRIDE', at(5), y0 - 14, 30, '#c9d4e8', b2, t, 'center');
+  label(ctx, 'rota-p', 'PHILLIPS', at(22), y0 + bh / 2 + 11, 30, '#232a3a', b1, t, 'center');
+  label(ctx, 'rota-b', 'BRIDE', at(5), y0 + bh / 2 + 11, 30, '#232a3a', b2, t, 'center');
   ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y0 - 78, x1 - x0, 56);
   ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0 - 78, x1 - x0, 56);
   label(ctx, 'rota-scale', 'ONE DAY \u00b7 24 HOURS', (x0 + x1) / 2, y0 - 50, 30, PALE, 0.9, t, 'center');
@@ -497,12 +498,12 @@ function drawRack(ctx, t, f) {                                                  
     ctx.fillStyle = '#2c2118'; ctx.fillRect(cx + 8, cy + 8, cw - 16, ch - 16);
     const cell = clamp(fill * 6 - (r * 3 + c), 0, 1);
     const n = Math.floor(cell * 2.2);
-    for (let k = 0; k < n; k++) { ctx.save(); ctx.translate(cx + cw / 2 - k * 16, cy + ch / 2 + 4 - k * 5); ctx.rotate((hash(r * 7 + c * 3 + k) - 0.5) * 0.12); marconigram(ctx, 232, 150, r * 3 + c * 2 + k); ctx.restore(); }
+    for (let k = 0; k < n; k++) { ctx.save(); ctx.translate(cx + cw / 2 - k * 16, cy + ch / 2 + 4 - k * 5); ctx.rotate((hash(r * 7 + c * 3 + k) - 0.5) * 0.12); marconigram(ctx, 150, 96, r * 3 + c * 2 + k); ctx.restore(); }
   }
   ctx.fillStyle = '#4a3826'; ctx.fillRect(300, 700, 1320, 26);                           // the desk under the rack, forms piling up
   ctx.fillStyle = '#3a2c1e'; ctx.fillRect(330, 726, 46, 90); ctx.fillRect(1614, 726, 46, 90);
   const pile = Math.floor(clamp(fill, 0, 1) * 9);
-  for (let k = 0; k < pile; k++) { ctx.save(); ctx.translate(620 + (hash(k) - 0.5) * 180, 664 - k * 5); ctx.rotate((hash(k + 30) - 0.5) * 0.2); marconigram(ctx, 210, 132, k); ctx.restore(); }
+  for (let k = 0; k < pile; k++) { ctx.save(); ctx.translate(620 + (hash(k) - 0.5) * 180, 664 - k * 5); ctx.rotate((hash(k + 30) - 0.5) * 0.2); marconigram(ctx, 140, 88, k); ctx.restore(); }
   ctx.restore();
   label(ctx, 'rack-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
@@ -650,7 +651,7 @@ function drawSplitDesks(ctx, t, f) {                                            
     ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 950, H); ctx.clip();
     ctx.fillStyle = litL > 0.5 ? '#1a2030' : '#10141f'; ctx.fillRect(x0, 0, 950, H);
     const FL = { zl: 1, sx: v => v, sy: v => v };                                        // a figure works each desk, the left one gives up
-    figAt(ctx, FL, x0 + 470, 586, pal, POSE('stand'), { psi: 0, gx: litL > 0.5 && tapLive > 0.02 ? 0.85 : 0.05, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.9);
+    figAt(ctx, FL, x0 + 470, 586, pal, POSE('stand'), { psi: 0, gx: litL > 0.5 && tapLive > 0.02 ? 0.85 : 0.05, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
     ctx.fillStyle = '#141a28'; ctx.fillRect(x0, 620, 950, 26);
     ctx.fillStyle = '#4a3826'; ctx.fillRect(x0 + 150, 560, 640, 22);
     ctx.fillStyle = '#33261a'; ctx.fillRect(x0 + 180, 582, 34, 120); ctx.fillRect(x0 + 726, 582, 34, 120);
@@ -761,7 +762,7 @@ function drawCounterScene(ctx, t) {                                             
   ctx.fillStyle = '#101626'; ctx.fillRect(0, 760, W, H - 760);
   ctx.fillStyle = '#4a3826'; ctx.fillRect(120, 560, 1080, 30);                           // the counter
   ctx.fillStyle = '#33261a'; ctx.fillRect(150, 590, 26, 214); ctx.fillRect(1140, 590, 26, 214);
-  ctx.save(); ctx.translate(650, 552); ctx.rotate(-0.04); marconigram(ctx, 220, 140, 4); ctx.restore();   // the form on the counter
+  ctx.save(); ctx.translate(650, 566); ctx.rotate(-0.04); marconigram(ctx, 130, 82, 4); ctx.restore();   // the form on the counter (real-world scale: about 30 cm against a 1.7 m man)
   const L = { zl: 1, sx: wx => wx, sy: wy => wy };
   figAt(ctx, L, 612, 546, PAL_PAX, POSE('stand'), { psi: 0, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);   // hand resting on the form
   const cyc = Math.sin(t * 0.32), dir = Math.cos(t * 0.32) >= 0 ? 1 : -1;                // the crewman paces his run with the forms
@@ -1081,8 +1082,8 @@ function drawCaptainsTable(ctx, t) {                                            
   const u = ramp(shotAt(t).f, 0.15, 0.75);
   const slipX = lerp(700, 1060, u), slipY = 596;
   ctx.save(); ctx.translate(slipX, slipY); ctx.rotate(-0.05);
-  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-90, -30, 180, 60);
-  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-50, -18, 100, 36);
+  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-38, -10 + k * 8, 80, 3);
   ctx.restore();
   const L = { zl: 1, sx: v => v, sy: v => v };
   figAt(ctx, L, 560, 700, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);
@@ -1136,9 +1137,16 @@ function drawDetector(ctx, t) {                                                 
   ctx.save(); ctx.translate(470, 520); ctx.rotate(t * 1.6);
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(90, 0); ctx.lineTo(90, -34); ctx.stroke();
   ctx.restore();
-  const ca = t * 1.6, hx = 470 + 90 * Math.cos(ca), hy = 520 + 90 * Math.sin(ca);        // a hand keeps the crank wound
+  const ca = t * 1.6, hx = 470 + 90 * Math.cos(ca), hy = 520 + 90 * Math.sin(ca);        // a hand keeps the crank wound: upper arm + forearm from the shoulder
+  const shx = 430, shy = 780, L1 = 190, L2 = 190;
+  let adx = hx - shx, ady = (hy + 12) - shy, ad = Math.hypot(adx, ady);
+  const dm = Math.min(ad, L1 + L2 - 6);
+  if (ad > dm) { adx *= dm / ad; ady *= dm / ad; ad = dm; }
+  const ea = Math.acos(clamp((L1 * L1 + ad * ad - L2 * L2) / (2 * L1 * ad), -1, 1)), ba = Math.atan2(ady, adx);
+  const ex = shx + Math.cos(ba + ea) * L1, ey = shy + Math.sin(ba + ea) * L1;            // elbow bows away from the machine
   ctx.strokeStyle = '#33405c'; ctx.lineWidth = 26; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(80, 1080); ctx.lineTo(hx, hy + 12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(ex, ey); ctx.lineTo(shx + adx, shy + ady + 12); ctx.stroke();
+  ctx.fillStyle = '#2a3247'; ctx.beginPath(); ctx.arc(shx, shy, 30, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#d9a877'; ctx.beginPath(); ctx.arc(hx, hy + 8, 20, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#1a1e28'; ctx.beginPath(); ctx.arc(470, 520, 26, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#151922'; ctx.fillRect(600, 430, 620, 60);                            // the glass tube with its wire loop
@@ -1158,8 +1166,8 @@ function drawCaptainCabin(ctx, t) {                                             
   const u = ramp(shotAt(t).f, 0.2, 0.8);
   const slipX = lerp(760, 1180, u);
   ctx.save(); ctx.translate(slipX, 586); ctx.rotate(-0.05);
-  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-90, -30, 180, 60);
-  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
+  ctx.fillStyle = '#f4efe2'; ctx.fillRect(-50, -18, 100, 36);
+  ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-38, -10 + k * 8, 80, 3);
   ctx.restore();
   const L = { zl: 1, sx: v => v, sy: v => v };
   figAt(ctx, L, 620, 700, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);

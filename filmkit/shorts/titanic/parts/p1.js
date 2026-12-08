@@ -80,7 +80,7 @@ function camAt(t) {
   if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
   if (sec === 6) return shot === 0 || shot === 1 ? cab : wide;                          // one desk one chair, sun crossing + bar, compare bars
   if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
-  if (sec === 8) return shot >= 1 && shot <= 4 || shot === 7 ? cab : wide;              // carpathia, cottam cabin, inserts, captain, turn, CQD room
+  if (sec === 8) return shot === 7 ? C(1.0, 452, -270) : shot >= 1 && shot <= 4 ? cab : wide;   // carpathia, cottam cabin, inserts, captain, turn, CQD room (feet clear of the captions)
   if (sec === 9) return wide;                                                           // the Act page, three clocks
   if (sec === 10) {                                                                     // ending: the quiet desk, five inserts, the ship at night
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }

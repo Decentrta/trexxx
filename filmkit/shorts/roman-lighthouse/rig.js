@@ -175,8 +175,8 @@ function drawStick(ctx, st, pose, pal, t) {
   const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
   let cyc = 0, swA = gaitSwing;
   if (gaitOn) {
-    if (cycRaw < 1.2) {
-      cyc = 1.2;
+    if (cycRaw < 4.4) {
+      cyc = 4.4;
       swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
     } else cyc = Math.min(cycRaw, 11);
   }
