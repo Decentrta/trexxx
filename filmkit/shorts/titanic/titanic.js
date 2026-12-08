@@ -218,7 +218,7 @@ function camAt(t) {
   if (sec === 3) return wide;                                                           // forms, hand insert, strip map, boat deck (all screen-space)
   if (sec === 4) return shot === 4 ? room : wide;                                       // silent room, inserts, mast tilt, reach circle, the repair
   if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
-  if (sec === 6) return shot === 0 ? cab : wide;                                        // one desk one chair, sun crossing + bar, compare bars
+  if (sec === 6) return shot === 0 || shot === 1 ? cab : wide;                          // one desk one chair, sun crossing + bar, compare bars
   if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
   if (sec === 8) return shot >= 1 && shot <= 4 ? cab : wide;                            // carpathia, cottam cabin, inserts, captain, turn, CQD room
   if (sec === 9) return wide;                                                           // the Act page, three clocks
@@ -494,16 +494,16 @@ const CARDS = [
   { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
   { sec: 5, cue: 3, kind: 'quote', txt: '"THREE LARGE BERGS FIVE MILES TO SOUTHWARD OF US."', src: 'THE CALIFORNIAN\u2019S MESSAGE' },
   { sec: 5, cue: 6, span: 2, kind: 'quote', txt: '\u201cIT IS ALL RIGHT. I HEARD YOU SENDING IT TO THE \u2018ANTILLIAN,\u2019 AND I HAVE GOT IT.\u201d', src: 'EVANS' },
-  { sec: 5, cue: 9, span: 2, kind: 'quote', txt: 'AMERICAN INQUIRY \u00b7 \u201cI RECEIVED THAT MESSAGE MYSELF AND DELIVERED IT TO THE CAPTAIN.\u201d', src: 'BRIDE' },
+  { sec: 5, cue: 9, span: 2, kind: 'quote', top: true, txt: 'AMERICAN INQUIRY \u00b7 \u201cI RECEIVED THAT MESSAGE MYSELF AND DELIVERED IT TO THE CAPTAIN.\u201d', src: 'BRIDE' },
   { sec: 5, cue: 11, span: 3, kind: 'small', txt: 'BRITISH INQUIRY \u00b7 DELIVERED TO THE OFFICER ON THE BRIDGE \u00b7 ABOUT TWO MINUTES \u00b7 BRIDE' },
   { sec: 5, cue: 15, span: 2, kind: 'small', txt: 'MESABA WARNING \u00b7 REACHED THE BRIDGE? NOT CLEAR' },
   { sec: 6, cue: 0, kind: 'small', txt: 'ONE OPERATOR \u00b7 NO ASSISTANT' },
   { sec: 6, cue: 1, span: 8, kind: 'small', txt: 'ON WATCH \u00b7 7:00 TO 8:30 \u00b7 9:00 TO 12:30 \u00b7 1:00 TO 3:00 \u00b7 3:00 TO 5:30 \u00b7 6:00 TO 11:20 \u00b7 BREAKFAST AND DINNER' },
   { sec: 6, cue: 9, kind: 'small', txt: 'NEARLY 15 HOURS ON WATCH \u00b7 ADDED UP FROM EVANS\u2019S OWN TIMES' },
   { sec: 6, cue: 10, span: 2, kind: 'small', txt: 'AT NIGHT \u00b7 TITANIC\u2019S PAIR \u00b7 6 HOURS EACH' },
-  { sec: 7, cue: 3, kind: 'quote', txt: '\u201cSHUT UP, SHUT UP, I AM BUSY.\u201d', src: 'US INQUIRY' },
-  { sec: 7, cue: 4, kind: 'quote', txt: '\u201cKEEP OUT.\u201d', src: 'BRITISH INQUIRY' },
-  { sec: 7, cue: 5, span: 3, kind: 'quote', txt: '\u201cDDD\u201d \u00b7 READ AS \u201cKEEP OUT; I AM WORKING CAPE RACE\u201d', src: 'WIKIPEDIA\u2019S ACCOUNT' },
+  { sec: 7, cue: 3, kind: 'quote', narrow: true, txt: '\u201cSHUT UP, SHUT UP, I AM BUSY.\u201d', src: 'US INQUIRY' },
+  { sec: 7, cue: 4, kind: 'quote', narrow: true, txt: '\u201cKEEP OUT.\u201d', src: 'BRITISH INQUIRY' },
+  { sec: 7, cue: 5, span: 3, kind: 'quote', narrow: true, txt: '\u201cDDD\u201d \u00b7 READ AS \u201cKEEP OUT; I AM WORKING CAPE RACE\u201d', src: 'WIKIPEDIA\u2019S ACCOUNT' },
   { sec: 7, cue: 9, span: 2, kind: 'small', txt: 'ABOUT 11:30 PM \u00b7 SHIP\u2019S TIME \u00b7 PHONES DOWN' },
   { sec: 7, cue: 11, kind: 'quote', txt: '\u201cAS A RULE. IT ALL DEPENDS WHERE WE ARE.\u201d', src: 'EVANS' },
   { sec: 7, cue: 17, kind: 'quote', txt: '\u201cAND, OF COURSE, YOU CANNOT DO THAT WHEN YOU ARE ASLEEP IN BED?\u201d \u201cNO.\u201d', src: 'EVANS' },
@@ -551,13 +551,25 @@ function drawCmp(ctx, c, a, t) {
   claim('cmp' + c.sec, 72, 100, w + 44, 92, t); outlined(ctx, c.txt, 94, 146, 40, '#ffd9a8', 'left', a);
 }
 function drawQuoteCard(ctx, c, a, t) {
-  ctx.font = 'bold 46px CapFont'; const ls = wrap(ctx, c.txt, 1150);
+  const top = !!c.top, fs = top ? 40 : 46, lh = top ? 50 : 58;
+  const cx = c.side === 'L' ? 510 : c.side === 'R' ? 1410 : W / 2;
+  let pw = c.side ? 880 : c.narrow ? 760 : 1280;
+  if (top) {                                                                           // keep the top band clear of the date chip
+    const clbl = CLOCK_LBL[sceneAt(t)];
+    if (clbl) {
+      ctx.font = 'bold 30px CapFont';
+      const cbx = Math.max(40, W - 40 - (ctx.measureText(clbl).width + 76)) - 6;
+      if (cx + pw / 2 > cbx - 12) pw = Math.max(480, 2 * (cbx - 12 - cx));
+    }
+  }
+  ctx.font = 'bold ' + fs + 'px CapFont';
+  const ls = wrap(ctx, c.txt, pw - 80);
   const hasSrc = c.src && c.src.length;
-  const bh = 62 + ls.length * 58 + (hasSrc ? 70 : 48), by = 268;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(W / 2 - 640, by, 1280, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 640, by, 1280, bh); ctx.restore();
-  claim('qc' + c.sec + c.cue, W / 2 - 640, by - 8, 1280, bh + 16, t);
-  ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 58 + k * 58, 46, '#ffe9c4', 'center', a));
-  if (hasSrc) outlined(ctx, '— ' + c.src, W / 2, by + bh - 32, 30, PALE, 'center', a * 0.9);
+  const bh = (top ? 54 : 62) + ls.length * lh + (hasSrc ? (top ? 62 : 70) : (top ? 44 : 48)), by = top ? 116 : 268;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(cx - pw / 2, by, pw, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(cx - pw / 2, by, pw, bh); ctx.restore();
+  claim('qc' + c.sec + c.cue, cx - pw / 2, by - 8, pw, bh + 16, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, cx, by + (top ? 52 : 58) + k * lh, fs, '#ffe9c4', 'center', a));
+  if (hasSrc) outlined(ctx, '— ' + c.src, cx, by + bh - (top ? 28 : 32), 30, PALE, 'center', a * 0.9);
 }
 function drawQCard(ctx, c, a, t) {
   ctx.font = 'bold 96px CapFont'; const w0 = ctx.measureText(c.txt).width;
@@ -577,11 +589,11 @@ function drawStamp(ctx, c, a, t) {
 }
 function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0))));
+  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1100 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont';
   let ls = [c.txt], w = ctx.measureText(c.txt).width;
-  if (w > 1280) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1280); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
-  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 : 100, t);
+  if (w > 1100) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1100); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
+  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 + (ls.length - 2) * 44 : 100, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 84, 160 + k * 44, fs, PALE, 'left', a));
 }
 function drawLowerThird(ctx, a, t) {
@@ -657,7 +669,8 @@ function drawQCardMap(ctx, c, a, t) {                                           
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 10 || st.shot !== 2) return;                      // the end card rides the last shot only
-  const a = ramp(st.f, 0.10, 0.40);
+  const t0 = cueT(10, cueFind(10, /^On one night/), 0);                                  // the card waits for the final voice-over line
+  const a = ramp(t, t0 - 0.15, t0 + 0.85);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 470); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 470, t);
@@ -711,6 +724,7 @@ let SNAPC = null;
 const TOUCH = [];                                                                        // hand-contact proofs (cleared each frame)
 const PAL_ASST = { ...PALS.marconi, shirt: '#8d7f68', shirtD: '#6e6250', pants: '#3c3831', pantsD: '#2d2a25', vest: '#4a3b2a' };   // the assistant: tweed jacket
 const PAL_OFF = { ...PALS.marconi, shirt: '#33405c', shirtD: '#27314a', pants: '#27314a', pantsD: '#1d2537', vest: '#33405c' };     // the officer: dark uniform jacket
+const PAL_COTTAM = { ...PALS.marconi, shirt: '#44523a', shirtD: '#333e2b', vest: '#5a4632', pants: '#2b2f3a', pantsD: '#20232c' };  // Cottam: his own clothes, not the Titanic pair's
 const PAL_PAX = { ...PALS.marconi, shirt: '#6e5f4b', shirtD: '#54483a', pants: '#2e2a24', pantsD: '#221f1a', vest: '#3d3428' };    // a passenger: brown lounge suit, no cap
 const PAL_CREW = { ...PALS.marconi, shirt: '#4a4438', shirtD: '#37332a', pants: '#27241d', pantsD: '#1c1a15', vest: '#332f26' };   // a crewman: dark working jacket
 function drawWaistcoat(ctx, d, pal) {                                                    // 1912 civilian operator: dark waistcoat over a white shirt, no cap
@@ -878,10 +892,10 @@ function drawRoomShell(ctx, L, t, o) {                                          
     ctx.fillStyle = 'rgba(18,12,6,0.5)'; ctx.fillRect(S(dx0 + 26), Y(-780), (dx1 - dx0 - 52) * z, 180 * z);
     ctx.fillRect(S(dx0 + 26), Y(-460), (dx1 - dx0 - 52) * z, 380 * z);
     ctx.fillStyle = '#8a94a6'; ctx.beginPath(); ctx.arc(S(dx1 - 28), Y(-420), 7 * z, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
-    ctx.strokeStyle = 'rgba(60,50,30,0.8)'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
     const sgx = S(dx0 + (dx1 - dx0) / 2);
-    if (sgx > 150 && sgx < W - 150) {                                                    // the sign hides instead of clipping at the frame edge
+    if (sgx > 330 && sgx < W - 330) {                                                    // plaque + sign hide together instead of clipping
+      ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
+      ctx.strokeStyle = 'rgba(60,50,30,0.8)'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
       if (o && o.noSignClaim) outlined(ctx, 'SILENT ROOM', sgx, Y(-560), 30, '#20242c', 'center', 1);
       else label(ctx, 'silentroom', 'SILENT ROOM', sgx, Y(-560), 30, '#20242c', 1, t, 'center');
     }
@@ -1353,15 +1367,19 @@ function drawSplitDesks(ctx, t, f) {                                            
   label(ctx, 'spl-right', 'TITANIC \u00b7 WORKING CAPE RACE', 1435, 850, 30, PALE, 0.9, t, 'center');
   label(ctx, 'split-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
-function drawCottamCabin(ctx, cam, t, dim) {                                             // ch7: his own room - bunk, coat, porthole, headphones ON
+function drawCottamCabin(ctx, cam, t, dim) {                                             // ch7: his own room - bunk, coat, two portholes, headphones ON
   const L = layer(cam, 1);
   drawCabin(ctx, L, t, { lit: dim ? ramp(t, cueT(8, 1, 0), cueT(8, 1, 0) + 1.4) : 1, live: true });
+  const S = L.sx, Y = L.sy, z = L.zl;                                                    // second porthole, same style as the shell's
+  ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(1450), Y(-640), 95 * z, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 10 * z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,140,180,0.25)'; ctx.lineWidth = 3 * z;
+  ctx.beginPath(); ctx.arc(S(1450), Y(-640), 62 * z, 0, 6.283); ctx.stroke();
   drawBunk(ctx, L);
-  const S = L.sx, Y = L.sy, z = L.zl;                                                    // the coat off the hook, ready for bed
   ctx.strokeStyle = '#5c4632'; ctx.lineWidth = 6 * z; ctx.beginPath(); ctx.moveTo(S(1700), Y(-560)); ctx.lineTo(S(1700), Y(-500)); ctx.stroke();
   ctx.fillStyle = '#4a4438'; ctx.beginPath(); ctx.moveTo(S(1650), Y(-500)); ctx.lineTo(S(1750), Y(-500)); ctx.lineTo(S(1730), Y(-280)); ctx.lineTo(S(1670), Y(-280)); ctx.closePath(); ctx.fill();
   drawStool(ctx, L, OPX);
-  const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
+  const d = figDesk(ctx, L, OPX, PAL_COTTAM, keeperPose(t), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
 }
 function drawCarpathiaUnderway(ctx, t) {                                                 // ch7: underway at night - ONE red funnel, four masts with cranes, the bow turns on its own sentence
@@ -1372,13 +1390,19 @@ function drawActPage(ctx, t, f) {                                               
   const drift = 7 * Math.sin(t * 0.3);
   ctx.save(); ctx.translate(960 + drift, 520 + 5 * Math.sin(t * 0.4 + 1)); ctx.rotate(-0.015);
   ctx.fillStyle = '#e8e2d2'; ctx.fillRect(-440, -300, 880, 600);
+  const p = ramp(f, 0.05, 0.9);                                                         // the Act's lines ink themselves in as the shot runs
   ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 2;
   for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.moveTo(-380, -220 + i * 52); ctx.lineTo(380, -220 + i * 52); ctx.stroke(); }
-  ctx.fillStyle = '#2a2a30'; ctx.fillRect(-380, -262, 560, 20);
+  ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  for (let i = 0; i < 10; i++) { const lw = 760 * clamp(p * 10 - i, 0, 1); if (lw < 6) break; ctx.beginPath(); ctx.moveTo(-380, -220 + i * 52); ctx.lineTo(-380 + lw, -220 + i * 52); ctx.stroke(); }
+  ctx.fillStyle = '#2a2a30'; ctx.fillRect(-380, -262, 560 * clamp(p * 4, 0.15, 1), 20);
   ctx.strokeStyle = '#8a6a3c'; ctx.lineWidth = 3;                                       // a plain seal circle, no text
   ctx.beginPath(); ctx.arc(290, -180, 52, 0, 6.283); ctx.stroke();
   ctx.beginPath(); ctx.arc(290, -180, 38, 0, 6.283); ctx.stroke();
   ctx.restore();
+  ctx.strokeStyle = '#33405c'; ctx.lineWidth = 26; ctx.lineCap = 'round';                // a hand holds the bottom-right corner of the page
+  ctx.beginPath(); ctx.moveTo(1830, 1020); ctx.lineTo(1420, 800); ctx.stroke();
+  ctx.fillStyle = '#d9a877'; ctx.beginPath(); ctx.arc(1408, 792, 22, 0, 6.283); ctx.fill();
   label(ctx, 'act-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawClockDesk(ctx, cam, t) {                                                    // ch8: a desk with a figure, the clock shows a full circle
@@ -1641,13 +1665,13 @@ function drawFormHand(ctx, t) {                                                 
 }
 function drawStripMap(ctx, t) {                                                          // traffic: Southampton to Cape Race, a slip stack between the labels
   drawSchedBg(ctx);
-  const y = 520;
+  const y = 580;                                                                         // the whole route sits low, clear of the top cards
   ctx.strokeStyle = '#7c94c4'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(260, y); ctx.lineTo(1660, y); ctx.stroke();
   for (let x = 300; x < 1660; x += 120) { ctx.beginPath(); ctx.moveTo(x, y + 22); ctx.quadraticCurveTo(x + 30, y + 10, x + 60, y + 22); ctx.stroke(); }
   schShip(ctx, 960, y - 6, 300, t, 1, {});
   label(ctx, 'sm-a', 'SOUTHAMPTON', 260, y + 96, 34, PALE, 1, t, 'center');
   label(ctx, 'sm-b', 'CAPE RACE', 1660, y + 96, 34, PALE, 1, t, 'center');
-  for (let k = 0; k < 7; k++) { ctx.save(); ctx.translate(930 + (hash(k) - 0.5) * 60, y - 210 - k * 14); ctx.rotate((hash(k + 9) - 0.5) * 0.16); marconigram(ctx, 190, 120, k); ctx.restore(); }
+  for (let k = 0; k < 7; k++) { ctx.save(); ctx.translate(930 + (hash(k) - 0.5) * 60, y - 175 - k * 14); ctx.rotate((hash(k + 9) - 0.5) * 0.16); marconigram(ctx, 190, 120, k); ctx.restore(); }
   label(ctx, 'sm-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 960, 840, 30, PALE, 0.9, t, 'center');
   label(ctx, 'sm-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
@@ -1722,13 +1746,14 @@ function drawMastTilt(ctx, t, f) {                                              
 }
 function drawReachCircle(ctx, t) {                                                       // machine: the 250-mile circle, no positions, no scale
   drawSchedBg(ctx);
-  const c1 = ramp(t, cueT(4, 7, 0), cueT(4, 7, 0) + 1.0), c2 = ramp(t, cueT(4, 11, 0), cueT(4, 11, 0) + 1.0);
+  const c1 = ramp(t, cueT(4, cueFind(4, /^He put his own set/), 0), cueT(4, cueFind(4, /^He put his own set/), 0) + 1.2), c2 = ramp(t, cueT(4, cueFind(4, /^The Titanic, he understood/), 0), cueT(4, cueFind(4, /^The Titanic, he understood/), 0) + 1.2);
   ctx.strokeStyle = '#ff8a4c'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.arc(680, 500, 300, 0, 6.283 * clamp(c1, 0.01, 1)); ctx.stroke();
-  schShip(ctx, 680, 500, 220, t, c1, { col: '#1a2336' });
-  label(ctx, 'rc-evans', 'EVANS', 680, 660, 34, '#ffd9a8', c1, t, 'center');
-  label(ctx, 'rc-nocape', 'COULD NOT HEAR CAPE RACE', 680, 710, 30, PALE, c1, t, 'center');
-  schShip(ctx, 1480, 500, 320, t, c2, {});
+  schShip(ctx, 680, 500, 220, t, 1, { col: '#1a2336' });                                 // both ships sit on the chart from the first frame
+  label(ctx, 'rc-evans', 'EVANS', 680, 640, 34, '#ffd9a8', c1, t, 'center');
+  label(ctx, 'rc-nocape1', 'COULD NOT HEAR', 680, 380, 30, PALE, c1, t, 'center');
+  label(ctx, 'rc-nocape2', 'CAPE RACE', 680, 424, 30, PALE, c1, t, 'center');
+  schShip(ctx, 1480, 500, 320, t, 1, {});
   label(ctx, 'rc-ttn', 'TITANIC', 1480, 700, 34, '#ffd9a8', c2, t, 'center');
   label(ctx, 'rc-nts', 'NOT TO SCALE \u00b7 NO POSITIONS SHOWN', 170, 856, 30, PALE, 0.9, t, 'left');
   label(ctx, 'rc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
@@ -1775,13 +1800,13 @@ function drawInquirySplit(ctx, t) {                                             
     ctx.fillStyle = '#161d2e'; ctx.fillRect(x0, 0, 950, H);
     ctx.fillStyle = '#1f2739'; ctx.fillRect(x0 + 140, 300, 660, 330);
     ctx.strokeStyle = '#3c465e'; ctx.lineWidth = 8; ctx.strokeRect(x0 + 140, 300, 660, 330);
-    const sx = x0 + 470, sy = lerp(420, 560, ramp(t, cueT(5, live ? 9 : 11, 0), cueT(5, live ? 10 : 12, 0)));
+    const sx = x0 + 470, sy = lerp(500, 610, ramp(t, cueT(5, live ? 9 : 11, 0), cueT(5, live ? 10 : 12, 0)));
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.05);
     ctx.fillStyle = '#f4efe2'; ctx.fillRect(-80, -26, 160, 52);
     ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-62, -14 + k * 12, 124, 4);
     ctx.restore();
     const L = { zl: 1, sx: v => v, sy: v => v };
-    figAt(ctx, L, sx + 120, sy + 4, live ? PAL_OFF : PAL_CREW, POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+    figAt(ctx, L, sx + 120, sy + 4, live ? PAL_OFF : PAL_CREW, POSE('stand'), { psi: 0, gx: 0.2, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.72);
     label(ctx, 'iq-w' + x0, who, x0 + 470, 780, 30, PALE, 0.95, t, 'center');
     ctx.restore();
     label(ctx, 'iq-t' + x0, title, x0 + 470, 86, 36, '#ffd9a8', 1, t, 'center');
@@ -1828,20 +1853,20 @@ function drawCaptainCabin(ctx, t) {                                             
   if (u > 0.5) label(ctx, 'cc-cot', 'COTTAM', 250, 748, 30, PALE, 0.9, t, 'left');
   label(ctx, 'cc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
-function drawClockShips(ctx, t) {                                                        // the rule: three ships, each ringed by a full 24-hour clock
+function drawClockShips(ctx, t) {                                                        // the rule: three ships staggered, each with its own clock dial
   drawSchedBg(ctx);
   const names = ['CALIFORNIAN', 'TITANIC', 'CARPATHIA'];
   const lit = ramp(t, cueT(9, 2, 0), cueT(9, 2, 0) + 1.2);
+  label(ctx, 'cs-24', 'MANNED AROUND THE CLOCK', 960, 130, 34, '#ffd9a8', lit, t, 'center');
   for (let i = 0; i < 3; i++) {
-    const x = 400 + i * 560, y = 470;
+    const x = 400 + i * 560, y = 430 + (i % 2) * 150;
     schShip(ctx, x, y + 60, 240, t, 1, { col: '#1a2336' });
     label(ctx, 'cs-n' + i, names[i], x, y + 240, 30, PALE, 0.95, t, 'center');
     const on = lit > 0.01;
     ctx.strokeStyle = on ? '#ffb066' : '#4a5062'; ctx.lineWidth = 12;
-    ctx.beginPath(); ctx.arc(x, y, 170, 0, 6.283 * (on ? clamp(lit, 0.02, 1) : 0.02)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 180, 80, 0, 6.283 * (on ? clamp(lit, 0.02, 1) : 0.02)); ctx.stroke();
     ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(x, y, 190, 0, 6.283); ctx.stroke();
-    if (on) label(ctx, 'cs-24' + i, 'MANNED AROUND THE CLOCK', x, y - 210, 30, '#ffd9a8', lit, t, 'center');
+    ctx.beginPath(); ctx.arc(x, y - 180, 98, 0, 6.283); ctx.stroke();
   }
   label(ctx, 'cs-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
@@ -1885,7 +1910,7 @@ function drawFiveInserts(ctx, t, f) {                                           
   const i = clamp(Math.floor(f * 5), 0, 4);
   if (i === 0) drawLedgerScene(ctx, camAt(t), t, 0);
   else if (i === 1) drawBridgeExterior(ctx, t);                                        // the wheelhouse from the wing - not the deck walk again
-  else if (i === 2) drawWarningIcons(ctx, t, 1, 0);
+  else if (i === 2) drawMastTilt(ctx, t, 0.5);                                          // the tilted-yard insert, not the warning icons again
   else if (i === 3) drawOpenSet(ctx, camAt(t), t);
   else drawBridgeHandoff(ctx, t, 0.9);
 }
@@ -1997,7 +2022,7 @@ function drawSc8(ctx, cam, t) {                                                 
     const L = layer(cam, 1);
     drawCabin(ctx, L, t, { lit: 1, live: true });
     const u = ramp(st.f, 0.08, 0.9), wx = lerp(OPX, 1300, u);
-    figure(ctx, L, wx, 0, keeperPal(t), POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 90, vx: 90 });
+    figure(ctx, L, wx, 0, PAL_COTTAM, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 90, vx: 90 });
   }
   else if (shot === 5) drawCaptainCabin(ctx, t);
   else if (shot === 6) drawCarpathiaUnderway(ctx, t);
@@ -2008,7 +2033,14 @@ function drawSc8(ctx, cam, t) {                                                 
     drawStool(ctx, L, OPX);
     const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
     drawHeadphones(ctx, L, d, t);
-    ctx.fillStyle = `rgba(5,8,16,${(0.45 * ramp(st.f, 0.1, 0.95)).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    const S = L.sx, Y = L.sy, z = L.zl, cx = 1560, cy = -700, r = 70;                    // a wall clock: about 2 o'clock, the minute hand still moving
+    ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(cx), Y(cy), r * z, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4 * z; ctx.stroke();
+    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 5 * z;
+    ctx.beginPath(); ctx.moveTo(S(cx), Y(cy)); ctx.lineTo(S(cx + r * 0.45), Y(cy - r * 0.42)); ctx.stroke();
+    const ma = 6.283 * (0.62 + (st.f % 1) * 0.08);
+    ctx.beginPath(); ctx.moveTo(S(cx), Y(cy)); ctx.lineTo(S(cx + r * 0.8 * Math.cos(ma)), Y(cy + r * 0.8 * Math.sin(ma) * -1)); ctx.stroke();
+    ctx.fillStyle = `rgba(5,8,16,${(0.3 * ramp(st.f, 0.1, 0.95)).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
   }
 }
 function drawSc9(ctx, cam, t) {                                                          // rule: the Act on paper, then three ships ringed by full clocks
