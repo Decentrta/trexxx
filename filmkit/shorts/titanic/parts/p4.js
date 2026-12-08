@@ -288,7 +288,7 @@ function drawWirelessRoom(ctx, L, t, o) {                                       
 }
 // ── schematic helpers (screen-space) ──
 function drawSchedBg(ctx) {
-  ctx.fillStyle = DEEP ? '#0c1322' : '#152036'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#152036'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(120,140,180,0.05)';
   for (let i = 0; i < 12; i++) ctx.fillRect(0, i * 96, W, 2);
 }
