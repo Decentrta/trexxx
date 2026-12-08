@@ -78,7 +78,7 @@ function camAt(t) {
   if (sec === 3) return wide;                                                           // forms, hand insert, strip map, boat deck (all screen-space)
   if (sec === 4) return shot === 4 ? room : wide;                                       // silent room, inserts, mast tilt, reach circle, the repair
   if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
-  if (sec === 6) return shot === 0 ? cab : wide;                                        // one desk one chair, sun crossing + bar, compare bars
+  if (sec === 6) return shot === 0 || shot === 1 ? cab : wide;                          // one desk one chair, sun crossing + bar, compare bars
   if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
   if (sec === 8) return shot >= 1 && shot <= 4 ? cab : wide;                            // carpathia, cottam cabin, inserts, captain, turn, CQD room
   if (sec === 9) return wide;                                                           // the Act page, three clocks

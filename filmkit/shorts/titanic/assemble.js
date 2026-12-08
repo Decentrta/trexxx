@@ -122,22 +122,34 @@ s = s.replace(/function drawNum\(ctx, n, a, t, t0, t1\) \{[\s\S]*?\n\}/,
 s = s.replace("function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.cue, c.txt, 84, 160, 44, PALE, a, t); }",
 `function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1240 / Math.max(1, w0))));
+  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1100 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont';
   let ls = [c.txt], w = ctx.measureText(c.txt).width;
-  if (w > 1280) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1280); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
-  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 : 100, t);
+  if (w > 1100) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1100); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
+  claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 + (ls.length - 2) * 44 : 100, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 84, 160 + k * 44, fs, PALE, 'left', a));
 }`);
 s = s.replace(/function drawQuoteCard\(ctx, c, a, t\) \{[\s\S]*?\n\}/,
 `function drawQuoteCard(ctx, c, a, t) {
-  ctx.font = 'bold 46px CapFont'; const ls = wrap(ctx, c.txt, 1150);
+  const top = !!c.top, fs = top ? 40 : 46, lh = top ? 50 : 58;
+  const cx = c.side === 'L' ? 510 : c.side === 'R' ? 1410 : W / 2;
+  let pw = c.side ? 880 : c.narrow ? 760 : 1280;
+  if (top) {                                                                           // keep the top band clear of the date chip
+    const clbl = CLOCK_LBL[sceneAt(t)];
+    if (clbl) {
+      ctx.font = 'bold 30px CapFont';
+      const cbx = Math.max(40, W - 40 - (ctx.measureText(clbl).width + 76)) - 6;
+      if (cx + pw / 2 > cbx - 12) pw = Math.max(480, 2 * (cbx - 12 - cx));
+    }
+  }
+  ctx.font = 'bold ' + fs + 'px CapFont';
+  const ls = wrap(ctx, c.txt, pw - 80);
   const hasSrc = c.src && c.src.length;
-  const bh = 62 + ls.length * 58 + (hasSrc ? 70 : 48), by = 268;
-  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(W / 2 - 640, by, 1280, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(W / 2 - 640, by, 1280, bh); ctx.restore();
-  claim('qc' + c.sec + c.cue, W / 2 - 640, by - 8, 1280, bh + 16, t);
-  ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 58 + k * 58, 46, '#ffe9c4', 'center', a));
-  if (hasSrc) outlined(ctx, '\u2014 ' + c.src, W / 2, by + bh - 32, 30, PALE, 'center', a * 0.9);
+  const bh = (top ? 54 : 62) + ls.length * lh + (hasSrc ? (top ? 62 : 70) : (top ? 44 : 48)), by = top ? 116 : 268;
+  ctx.save(); ctx.globalAlpha = a * 0.82; ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(cx - pw / 2, by, pw, bh); ctx.strokeStyle = 'rgba(255,214,150,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(cx - pw / 2, by, pw, bh); ctx.restore();
+  claim('qc' + c.sec + c.cue, cx - pw / 2, by - 8, pw, bh + 16, t);
+  ls.forEach((ln, k) => outlined(ctx, ln, cx, by + (top ? 52 : 58) + k * lh, fs, '#ffe9c4', 'center', a));
+  if (hasSrc) outlined(ctx, '\u2014 ' + c.src, cx, by + bh - (top ? 28 : 32), 30, PALE, 'center', a * 0.9);
 }`);
 s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
 `function captions(ctx, t) {
