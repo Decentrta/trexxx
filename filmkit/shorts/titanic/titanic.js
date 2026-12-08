@@ -220,7 +220,7 @@ function camAt(t) {
   if (sec === 5) return (shot === 3 || shot === 4) ? room : wide;                       // icons, lord's table, antillian, phillips, slip walk, inquiries, mesaba
   if (sec === 6) return shot === 0 || shot === 1 ? cab : wide;                          // one desk one chair, sun crossing + bar, compare bars
   if (sec === 7) return shot === 2 ? cab : wide;                                        // split, reply cards, evans stops, detector insert, dark calif
-  if (sec === 8) return shot >= 1 && shot <= 4 ? cab : wide;                            // carpathia, cottam cabin, inserts, captain, turn, CQD room
+  if (sec === 8) return shot >= 1 && shot <= 4 || shot === 7 ? cab : wide;              // carpathia, cottam cabin, inserts, captain, turn, CQD room
   if (sec === 9) return wide;                                                           // the Act page, three clocks
   if (sec === 10) {                                                                     // ending: the quiet desk, five inserts, the ship at night
     if (shot === 0) { const u = ramp(f, 0.1, 0.9); return C(lerp(1.1, 1.16, u), lerp(260, 220, u), lerp(-380, -350, u)); }
@@ -492,7 +492,7 @@ const CARDS = [
   { sec: 4, cue: 11, kind: 'small', txt: 'TITANIC \u00b7 HIGHER AERIAL \u00b7 MORE SENSITIVE DETECTOR \u00b7 EVANS\u2019S UNDERSTANDING' },
   { sec: 4, cue: 12, span: 2, kind: 'small', txt: 'NEARLY SIX HOURS TO REPAIR THE SET \u00b7 BRIDE\u2019S LETTER' },
   { sec: 5, cue: 0, span: 2, kind: 'small', txt: 'ICE WARNINGS \u00b7 LA TOURAINE \u00b7 CARONIA \u00b7 NOORDAM \u00b7 AMERIKA \u00b7 BALTIC \u00b7 CALIFORNIAN' },
-  { sec: 5, cue: 3, kind: 'quote', txt: '"THREE LARGE BERGS FIVE MILES TO SOUTHWARD OF US."', src: 'THE CALIFORNIAN\u2019S MESSAGE' },
+  { sec: 5, cue: 3, kind: 'quote', top: true, txt: '"THREE LARGE BERGS FIVE MILES TO SOUTHWARD OF US."', src: 'THE CALIFORNIAN\u2019S MESSAGE' },
   { sec: 5, cue: 6, span: 2, kind: 'quote', txt: '\u201cIT IS ALL RIGHT. I HEARD YOU SENDING IT TO THE \u2018ANTILLIAN,\u2019 AND I HAVE GOT IT.\u201d', src: 'EVANS' },
   { sec: 5, cue: 9, span: 2, kind: 'quote', top: true, txt: 'AMERICAN INQUIRY \u00b7 \u201cI RECEIVED THAT MESSAGE MYSELF AND DELIVERED IT TO THE CAPTAIN.\u201d', src: 'BRIDE' },
   { sec: 5, cue: 11, span: 3, kind: 'small', txt: 'BRITISH INQUIRY \u00b7 DELIVERED TO THE OFFICER ON THE BRIDGE \u00b7 ABOUT TWO MINUTES \u00b7 BRIDE' },
@@ -510,7 +510,7 @@ const CARDS = [
   { sec: 7, cue: 18, kind: 'small', txt: 'HE NEVER RECEIVED THE CALL FOR HELP \u00b7 EVANS, US INQUIRY' },
   { sec: 8, cue: 0, kind: 'small', txt: 'CARPATHIA \u00b7 HAROLD COTTAM \u00b7 MARCONI OPERATOR' },
   { sec: 8, cue: 4, kind: 'quote', txt: '\u201cI WAS WAITING FOR THE PARISIAN.\u201d', src: 'COTTAM' },
-  { sec: 8, cue: 6, span: 4, kind: 'quote', txt: '\u201cCOME AT ONCE. IT IS A DISTRESS MESSAGE; C. Q. D.\u201d', src: 'COTTAM' },
+  { sec: 8, cue: 6, span: 4, kind: 'quote', top: true, txt: '\u201cCOME AT ONCE. IT IS A DISTRESS MESSAGE; C. Q. D.\u201d', src: 'COTTAM' },
   { sec: 8, cue: 12, kind: 'quote', txt: '\u201cA MATTER OF A COUPLE OF MINUTES.\u201d', src: 'COTTAM' },
   { sec: 8, cue: 13, span: 2, kind: 'small', txt: 'THE CAPTAIN WROTE THE POSITION ON \u201cA LITTLE SLIP OF PAPER\u201d' },
   { sec: 8, cue: 16, kind: 'small', txt: 'CQD \u00b7 MARCONI OPERATORS, 1904' },
@@ -589,10 +589,10 @@ function drawStamp(ctx, c, a, t) {
 }
 function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1100 / Math.max(1, w0))));
+  let fs = Math.max(30, Math.min(44, Math.floor(44 * 980 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont';
   let ls = [c.txt], w = ctx.measureText(c.txt).width;
-  if (w > 1100) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1100); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
+  if (w > 980) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 980); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
   claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 + (ls.length - 2) * 44 : 100, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 84, 160 + k * 44, fs, PALE, 'left', a));
 }
@@ -725,6 +725,8 @@ const TOUCH = [];                                                               
 const PAL_ASST = { ...PALS.marconi, shirt: '#8d7f68', shirtD: '#6e6250', pants: '#3c3831', pantsD: '#2d2a25', vest: '#4a3b2a' };   // the assistant: tweed jacket
 const PAL_OFF = { ...PALS.marconi, shirt: '#33405c', shirtD: '#27314a', pants: '#27314a', pantsD: '#1d2537', vest: '#33405c' };     // the officer: dark uniform jacket
 const PAL_COTTAM = { ...PALS.marconi, shirt: '#44523a', shirtD: '#333e2b', vest: '#5a4632', pants: '#2b2f3a', pantsD: '#20232c' };  // Cottam: his own clothes, not the Titanic pair's
+const PAL_EVANS = { ...PALS.marconi, shirt: '#5a5348', shirtD: '#443e35', vest: '#3a3630', pants: '#2e3138', pantsD: '#22252b' };   // Evans: brown jersey, clearly not the Titanic pair
+const WALL_CARP = ['#3d4a41', '#2f3a33', '#202823'];
 const PAL_PAX = { ...PALS.marconi, shirt: '#6e5f4b', shirtD: '#54483a', pants: '#2e2a24', pantsD: '#221f1a', vest: '#3d3428' };    // a passenger: brown lounge suit, no cap
 const PAL_CREW = { ...PALS.marconi, shirt: '#4a4438', shirtD: '#37332a', pants: '#27241d', pantsD: '#1c1a15', vest: '#332f26' };   // a crewman: dark working jacket
 function drawWaistcoat(ctx, d, pal) {                                                    // 1912 civilian operator: dark waistcoat over a white shirt, no cap
@@ -868,7 +870,8 @@ function drawHeadphones(ctx, L, d, t) {
 }
 function drawRoomShell(ctx, L, t, o) {                                                   // shared cabin/room walls, floor, porthole inside the wall
   const S = L.sx, Y = L.sy, z = L.zl;
-  let g = vgrad(ctx, Y(-1000), Y(0), ['#39404f', '#2b3140', '#1e2330'], '#2b3140');
+  const wc = (o && o.wall) || ['#39404f', '#2b3140', '#1e2330'];                         // each ship gets its own wall tone
+  let g = vgrad(ctx, Y(-1000), Y(0), wc, wc[1]);
   ctx.fillStyle = g; ctx.fillRect(0, Math.max(-2, Y(-1000)), W, Math.max(0, Math.min(H, Y(0)) - Math.max(-2, Y(-1000))));
   ctx.fillStyle = vgrad(ctx, Y(0), Y(300), ['#3c3a36', '#282623', '#14120f'], '#2e2c29');
   ctx.fillRect(0, Y(0), W, Math.max(0, H - Y(0)));
@@ -893,13 +896,15 @@ function drawRoomShell(ctx, L, t, o) {                                          
     ctx.fillRect(S(dx0 + 26), Y(-460), (dx1 - dx0 - 52) * z, 380 * z);
     ctx.fillStyle = '#8a94a6'; ctx.beginPath(); ctx.arc(S(dx1 - 28), Y(-420), 7 * z, 0, 6.283); ctx.fill();
     const sgx = S(dx0 + (dx1 - dx0) / 2);
-    if (sgx > 330 && sgx < W - 330) {                                                    // plaque + sign hide together instead of clipping
+    const pl = S(dx0 + 22), pr = S(dx1 - 22);
+    if (pl > 40 && pr < W - 40) {                                                        // plaque + sign hide together instead of clipping
       ctx.fillStyle = '#e8e2d2'; ctx.fillRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
       ctx.strokeStyle = 'rgba(60,50,30,0.8)'; ctx.lineWidth = 2 * z; ctx.strokeRect(S(dx0 + 22), Y(-606), (dx1 - dx0 - 44) * z, 92 * z);
       if (o && o.noSignClaim) outlined(ctx, 'SILENT ROOM', sgx, Y(-560), 30, '#20242c', 'center', 1);
       else label(ctx, 'silentroom', 'SILENT ROOM', sgx, Y(-560), 30, '#20242c', 1, t, 'center');
     }
   }
+  if (o && o.ship) label(ctx, 'ship-' + o.ship.slice(4, 8), o.ship, 60, 802, 30, PALE, 0.9, t, 'left');
   ctx.fillStyle = '#10141f';                                                             // porthole, fully inside the wall
   ctx.beginPath(); ctx.arc(S(1900), Y(-640), 95 * z, 0, 6.283); ctx.fill();
   ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 10 * z; ctx.stroke();
@@ -965,7 +970,7 @@ function marconigramW(ctx, L, x, y, w, h, rot, seed) {                          
 // ── cabins ──
 function drawCabin(ctx, L, t, o) {                                                       // the Californian / Carpathia cabin: small desk, bunk, lamp
   const o2 = o || {};
-  drawRoomShell(ctx, L, t);
+  drawRoomShell(ctx, L, t, { wall: o2.wall, ship: o2.ship });
   drawBunk(ctx, L);
   ctx.strokeStyle = '#454b58'; ctx.lineWidth = 5 * L.zl;
   ctx.beginPath(); ctx.moveTo(L.sx(240), L.sy(-150)); ctx.quadraticCurveTo(L.sx(180), L.sy(-40), L.sx(60), L.sy(-60)); ctx.stroke();
@@ -978,7 +983,7 @@ function drawCabin(ctx, L, t, o) {                                              
 }
 function drawWirelessRoom(ctx, L, t, o) {                                                // the Titanic's room: long desk, two sets, two operators
   const o2 = o || {};
-  drawRoomShell(ctx, L, t, { wood: 1, door: 1, noSignClaim: o2.noSignClaim });
+  drawRoomShell(ctx, L, t, { wood: 1, door: 1, noSignClaim: o2.noSignClaim, ship: 'RMS TITANIC' });
   const S = L.sx, Y = L.sy, z = L.zl;
   ctx.strokeStyle = '#4a5162'; ctx.lineWidth = 14 * z;                                   // overhead shelf/wire run
   ctx.beginPath(); ctx.moveTo(S(-700), Y(-905)); ctx.lineTo(S(2200), Y(-905)); ctx.stroke();
@@ -1156,8 +1161,17 @@ function drawRotaBars(ctx, t, f) {                                              
   const at = h => x0 + (x1 - x0) * h / 24;
   const b1 = ramp(t, cueT(2, 1, 0), cueT(2, 1, 0) + 1.2), b2 = ramp(t, cueT(2, 2, 0), cueT(2, 2, 0) + 1.2);
   const pulse = 0.75 + 0.25 * Math.sin(t * 2.2);
-  ctx.fillStyle = `rgba(255,138,76,${(0.85 * pulse).toFixed(3)})`; ctx.fillRect(at(20), y0 + 10, (at(26) - at(20)) * b1, bh - 20);
+  ctx.strokeStyle = 'rgba(138,148,166,0.5)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);   // both night watches outlined from the start, so the chart never looks bare
+  ctx.strokeRect(at(20), y0 + 10, at(24) - at(20), bh - 20); ctx.strokeRect(at(0), y0 + 10, at(2) - at(0), bh - 20); ctx.strokeRect(at(2), y0 + 10, at(8) - at(2), bh - 20);
+  ctx.setLineDash([]);
+  ctx.fillStyle = `rgba(255,138,76,${(0.85 * pulse).toFixed(3)})`;                          // Phillips 8 pm-2 am, wrapped over midnight
+  ctx.fillRect(at(20), y0 + 10, (at(24) - at(20)) * b1, bh - 20); ctx.fillRect(at(0), y0 + 10, (at(2) - at(0)) * b1, bh - 20);
   ctx.fillStyle = `rgba(201,212,232,${(0.8 * pulse).toFixed(3)})`; ctx.fillRect(at(2), y0 + 10, (at(8) - at(2)) * b2, bh - 20);
+  label(ctx, 'rota-h1', '8 PM', at(20), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rota-h3', '2 AM', at(2), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rota-h4', '8 AM', at(8), y0 + bh + 42, 30, PALE, 0.9, t, 'center');
+  label(ctx, 'rota-p', 'PHILLIPS', at(22), y0 - 14, 30, '#ffd9a8', b1, t, 'center');
+  label(ctx, 'rota-b', 'BRIDE', at(5), y0 - 14, 30, '#c9d4e8', b2, t, 'center');
   ctx.fillStyle = 'rgba(28,36,54,0.9)'; ctx.fillRect(x0, y0 - 78, x1 - x0, 56);
   ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 2; ctx.strokeRect(x0, y0 - 78, x1 - x0, 56);
   label(ctx, 'rota-scale', 'ONE DAY \u00b7 24 HOURS', (x0 + x1) / 2, y0 - 50, 30, PALE, 0.9, t, 'center');
@@ -1166,7 +1180,7 @@ function drawRotaBars(ctx, t, f) {                                              
 }
 function drawLedgerScene(ctx, cam, t, live) {                                            // ch1: two men shared one desk - one at the key, one writing up the accounts
   const L = layer(cam, 1);
-  drawCabin(ctx, L, t, { lit: 1, live: live ? 1 : 0 });
+  drawCabin(ctx, L, t, { lit: 1, live: live ? 1 : 0, ship: 'RMS TITANIC' });
   drawStool(ctx, L, 640); drawStool(ctx, L, OPX);
   const d = figKey(ctx, L, 640, 0, keeperPal(t), keeperPose(t), keeperFace(t), t, null, [560, -170]);
   drawHeadphones(ctx, L, d, t);
@@ -1294,9 +1308,9 @@ function drawBridgeHandoff(ctx, t, f) {                                         
 }
 function drawEvansDay(ctx, t, f) {                                                       // ch5: one cabin, one man, the day-bar fills
   const L = layer(camAt(t), 1);
-  drawCabin(ctx, L, t, { lit: 1 });
+  drawCabin(ctx, L, t, { lit: 1, ship: 'RMS CALIFORNIAN' });
   drawStool(ctx, L, OPX);
-  const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
+  const d = figDesk(ctx, L, OPX, PAL_EVANS, keeperPose(t), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d, t);
   const x0 = 300, x1 = 1620, y0 = 812, bh = 56;                                          // the 24-hour day-bar, clear of the caption zone
   ctx.fillStyle = 'rgba(8,12,24,0.85)'; ctx.fillRect(x0 - 14, y0 - 12, x1 - x0 + 28, bh + 24);
@@ -1335,11 +1349,11 @@ function drawWatchCompare(ctx, t, f) {                                          
 function drawSplitDesks(ctx, t, f) {                                                     // ch6: two desks side by side, the left one goes dark
   drawSchedBg(ctx);
   const darkL = ramp(t, cueT(7, 8, 0), cueT(7, 8, 0) + 0.9);                            // Evans gives up on 'Either way, Evans stopped'
-  const half = (x0, litL, tapLive) => {
+  const half = (x0, litL, tapLive, pal) => {
     ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 950, H); ctx.clip();
     ctx.fillStyle = litL > 0.5 ? '#1a2030' : '#10141f'; ctx.fillRect(x0, 0, 950, H);
     const FL = { zl: 1, sx: v => v, sy: v => v };                                        // a figure works each desk, the left one gives up
-    figAt(ctx, FL, x0 + 470, 586, keeperPal(t), POSE('stand'), { psi: 0, gx: litL > 0.5 && tapLive > 0.02 ? 0.85 : 0.05, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.9);
+    figAt(ctx, FL, x0 + 470, 586, pal, POSE('stand'), { psi: 0, gx: litL > 0.5 && tapLive > 0.02 ? 0.85 : 0.05, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.9);
     ctx.fillStyle = '#141a28'; ctx.fillRect(x0, 620, 950, 26);
     ctx.fillStyle = '#4a3826'; ctx.fillRect(x0 + 150, 560, 640, 22);
     ctx.fillStyle = '#33261a'; ctx.fillRect(x0 + 180, 582, 34, 120); ctx.fillRect(x0 + 726, 582, 34, 120);
@@ -1360,8 +1374,8 @@ function drawSplitDesks(ctx, t, f) {                                            
     ctx.restore();
   };
   const tapT = keyTap(t);
-  half(10, 1 - darkL, tapT);                                                             // the Californian's desk
-  half(960, 1, tapT);                                                                    // the Titanic's desk
+  half(10, 1 - darkL, tapT, PAL_EVANS);                                                  // the Californian's desk
+  half(960, 1, tapT, keeperPal(t));                                                      // the Titanic's desk
   ctx.strokeStyle = '#8a94a6'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(960, 60); ctx.lineTo(960, H - 60); ctx.stroke();
   label(ctx, 'spl-left', darkL > 0.5 ? 'CALIFORNIAN \u00b7 TURNED IN' : 'CALIFORNIAN', 485, 850, 30, PALE, 0.9, t, 'center');
   label(ctx, 'spl-right', 'TITANIC \u00b7 WORKING CAPE RACE', 1435, 850, 30, PALE, 0.9, t, 'center');
@@ -1369,7 +1383,7 @@ function drawSplitDesks(ctx, t, f) {                                            
 }
 function drawCottamCabin(ctx, cam, t, dim) {                                             // ch7: his own room - bunk, coat, two portholes, headphones ON
   const L = layer(cam, 1);
-  drawCabin(ctx, L, t, { lit: dim ? ramp(t, cueT(8, 1, 0), cueT(8, 1, 0) + 1.4) : 1, live: true });
+  drawCabin(ctx, L, t, { lit: dim ? ramp(t, cueT(8, 1, 0), cueT(8, 1, 0) + 1.4) : 1, live: true, wall: WALL_CARP, ship: 'RMS CARPATHIA' });
   const S = L.sx, Y = L.sy, z = L.zl;                                                    // second porthole, same style as the shell's
   ctx.fillStyle = '#10141f'; ctx.beginPath(); ctx.arc(S(1450), Y(-640), 95 * z, 0, 6.283); ctx.fill();
   ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 10 * z; ctx.stroke();
@@ -1774,10 +1788,10 @@ function drawCaptainsTable(ctx, t) {                                            
   ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
   ctx.restore();
   const L = { zl: 1, sx: v => v, sy: v => v };
-  figAt(ctx, L, 560, 640, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  if (u > 0.5) figAt(ctx, L, 1260, 640, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  label(ctx, 'ct-lord', 'CAPTAIN LORD', 250, 130, 30, PALE, 0.9, t, 'left');
-  if (u > 0.5) label(ctx, 'ct-evans', 'EVANS', 250, 178, 30, PALE, 0.9, t, 'left');
+  figAt(ctx, L, 560, 700, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);
+  if (u > 0.5) figAt(ctx, L, 1260, 700, PAL_EVANS, POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);
+  label(ctx, 'ct-lord', 'CAPTAIN LORD', 250, 396, 30, PALE, 0.9, t, 'left');
+  if (u > 0.5) label(ctx, 'ct-evans', 'EVANS', 250, 444, 30, PALE, 0.9, t, 'left');
   label(ctx, 'ct-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
 function drawAntillian(ctx, t) {                                                         // warnings: the key, then the line out to the Antillian
@@ -1825,6 +1839,10 @@ function drawDetector(ctx, t) {                                                 
   ctx.save(); ctx.translate(470, 520); ctx.rotate(t * 1.6);
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(90, 0); ctx.lineTo(90, -34); ctx.stroke();
   ctx.restore();
+  const ca = t * 1.6, hx = 470 + 90 * Math.cos(ca), hy = 520 + 90 * Math.sin(ca);        // a hand keeps the crank wound
+  ctx.strokeStyle = '#33405c'; ctx.lineWidth = 26; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(80, 1080); ctx.lineTo(hx, hy + 12); ctx.stroke();
+  ctx.fillStyle = '#d9a877'; ctx.beginPath(); ctx.arc(hx, hy + 8, 20, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#1a1e28'; ctx.beginPath(); ctx.arc(470, 520, 26, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#151922'; ctx.fillRect(600, 430, 620, 60);                            // the glass tube with its wire loop
   ctx.fillStyle = '#454b58'; for (let k = 0; k < 24; k++) ctx.fillRect(620 + k * 25, 438, 8, 44);
@@ -1847,8 +1865,8 @@ function drawCaptainCabin(ctx, t) {                                             
   ctx.fillStyle = 'rgba(60,60,80,0.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(-70, -16 + k * 14, 140, 5);
   ctx.restore();
   const L = { zl: 1, sx: v => v, sy: v => v };
-  figAt(ctx, L, 620, 630, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
-  if (u > 0.5) figAt(ctx, L, 1320, 630, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);
+  figAt(ctx, L, 620, 700, PAL_OFF, POSE('stand'), { psi: 0, gx: 0.95, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);
+  if (u > 0.5) figAt(ctx, L, 1320, 700, PAL_COTTAM, POSE('stand'), { psi: 0, gx: 0.25, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 0.85);
   label(ctx, 'cc-cap', 'THE CAPTAIN', 250, 700, 30, PALE, 0.9, t, 'left');
   if (u > 0.5) label(ctx, 'cc-cot', 'COTTAM', 250, 748, 30, PALE, 0.9, t, 'left');
   label(ctx, 'cc-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
@@ -1893,17 +1911,17 @@ function drawBunkWake(ctx, cam, t, f) {                                         
 function drawEvansStops(ctx, cam, t, f) {                                                // answer: Evans sets the phones down, stands, the lamp goes out
   const L = layer(cam, 1);
   const lit = Math.max(0.3, 1 - ramp(f, 0.55, 0.95));
-  drawCabin(ctx, L, t, { lit });
+  drawCabin(ctx, L, t, { lit, ship: 'RMS CALIFORNIAN' });
   drawStool(ctx, L, OPX);
   if (f > 0.3) drawPhonesOnDesk(ctx, L, 30, t);
   const k = ramp(f, 0.12, 0.3);
   const target = [lerp(KEYB.knob[0], 10, k), lerp(KEYB.knob[1], -160, k)];
   if (f < 0.55) {
-    const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, target);
+    const d = figDesk(ctx, L, OPX, PAL_EVANS, keeperPose(t), keeperFace(t), t, null, target);
     if (f <= 0.3) drawHeadphones(ctx, L, d, t);
   } else {
     const u = ramp(f, 0.55, 0.9);
-    figure(ctx, L, lerp(OPX, OPX + 120, u), 0, keeperPal(t), POSE('stand'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 40, vx: 40 });
+    figure(ctx, L, lerp(OPX, OPX + 120, u), 0, PAL_EVANS, POSE('stand'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 40, vx: 40 });
   }
 }
 function drawFiveInserts(ctx, t, f) {                                                    // ending: five quick inserts, cut on each item
@@ -1924,9 +1942,9 @@ function drawSc0(ctx, cam, t) {                                                 
   }
   if (shot === 1) {                                                                      // 2: Evans alone at the desk, his hand taps the key
     const L = layer(cam, 1);
-    drawCabin(ctx, L, t, { lit: 1, live: true });
+    drawCabin(ctx, L, t, { lit: 1, live: true, ship: 'RMS CALIFORNIAN' });
     drawStool(ctx, L, OPX);
-    const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
+    const d = figDesk(ctx, L, OPX, PAL_EVANS, keeperPose(t), keeperFace(t), t, null, KEYB.knob);
     drawHeadphones(ctx, L, d, t);
     return;
   }
@@ -1999,9 +2017,9 @@ function drawSc6(ctx, cam, t) {                                                 
   const st = shotAt(t), shot = st.shot;
   if (shot === 0) {
     const L = layer(cam, 1);
-    drawCabin(ctx, L, t, { lit: 1 });
+    drawCabin(ctx, L, t, { lit: 1, ship: 'RMS CALIFORNIAN' });
     drawStool(ctx, L, OPX);
-    const d = figDesk(ctx, L, OPX, keeperPal(t), keeperPose(t), keeperFace(t), t, null, KEYB.knob);
+    const d = figDesk(ctx, L, OPX, PAL_EVANS, keeperPose(t), keeperFace(t), t, null, KEYB.knob);
     drawHeadphones(ctx, L, d, t);
   }
   else if (shot === 1) drawEvansDay(ctx, t, st.f);
@@ -2020,7 +2038,7 @@ function drawSc8(ctx, cam, t) {                                                 
   else if (shot >= 1 && shot <= 3) drawCottamCabin(ctx, cam, t, 0);
   else if (shot === 4) {                                                                 // cottam stands and walks out of the cabin
     const L = layer(cam, 1);
-    drawCabin(ctx, L, t, { lit: 1, live: true });
+    drawCabin(ctx, L, t, { lit: 1, live: true, wall: WALL_CARP, ship: 'RMS CARPATHIA' });
     const u = ramp(st.f, 0.08, 0.9), wx = lerp(OPX, 1300, u);
     figure(ctx, L, wx, 0, PAL_COTTAM, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 90, vx: 90 });
   }
