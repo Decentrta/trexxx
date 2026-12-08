@@ -122,10 +122,10 @@ s = s.replace(/function drawNum\(ctx, n, a, t, t0, t1\) \{[\s\S]*?\n\}/,
 s = s.replace("function drawSmall(ctx, c, a, t) { label(ctx, 'small' + c.sec + c.cue, c.txt, 84, 160, 44, PALE, a, t); }",
 `function drawSmall(ctx, c, a, t) {
   ctx.font = 'bold 44px CapFont'; const w0 = ctx.measureText(c.txt).width;
-  let fs = Math.max(30, Math.min(44, Math.floor(44 * 1100 / Math.max(1, w0))));
+  let fs = Math.max(30, Math.min(44, Math.floor(44 * 980 / Math.max(1, w0))));
   ctx.font = 'bold ' + fs + 'px CapFont';
   let ls = [c.txt], w = ctx.measureText(c.txt).width;
-  if (w > 1100) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 1100); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
+  if (w > 980) { fs = 30; ctx.font = 'bold 30px CapFont'; ls = wrap(ctx, c.txt, 980); w = Math.max(...ls.map(l => ctx.measureText(l).width)); }
   claim('spanel' + c.sec + c.cue, 50, 110, w + 68, ls.length > 1 ? 154 + (ls.length - 2) * 44 : 100, t);
   ls.forEach((ln, k) => outlined(ctx, ln, 84, 160 + k * 44, fs, PALE, 'left', a));
 }`);
