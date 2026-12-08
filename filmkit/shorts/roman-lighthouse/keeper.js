@@ -867,7 +867,7 @@ function keeperFace(t) {
 function figure(ctx, L, x, y, pal, pose, face, t, opt) {
   const o = opt || {}, L2 = o.f ? scaleL(L, x, y, o.f) : L, f2 = o.f || 1;
   const sp = o.speed || 0, vx = o.vx || 0;
-  return drawPerson(ctx, L2, { x, y, pose, face, o: pal, t, speed: sp * f2, vx: vx * f2, gaitPh: o.gaitPh || 0, tremble: 0, sweat: 0, seed: o.seed || 5, alpha: o.alpha });
+  return drawPerson(ctx, L2, { x, y, pose, face, o: pal, t, speed: sp * f2, vx: vx * f2, gaitPh: o.gaitPh || 0, armSwing: o.armSwing, tremble: 0, sweat: 0, seed: o.seed || 5, alpha: o.alpha });
 }
 // ── overlay HUD + scene worlds + renderFrame ──
 const ORG = '#ff8a4c', PALE = '#c9d4e8';

@@ -169,20 +169,20 @@ function drawStick(ctx, st, pose, pal, t) {
     * clamp(1 - Math.max(0, Math.abs(pose.lean) - 0.5) / 0.4, 0, 1);
   const gaitW = st.noStep ? 0 : clamp((spd - 8) / 10, 0, 1) * stance;
   const gaitOn = gaitW > 0.01;
-  const gaitSwing = gaitOn ? 23 + clamp((spd - 150) * 0.04, 0, 7) : 0;
+  const gaitSwing = gaitOn ? 32 + clamp((spd - 150) * 0.04, 0, 10) : 0;
   // cadence: no-slip at the full swing angle, but at low speed keep a natural
   // step rate (~1.2 rad/s) and shrink the stride instead of giant slow steps
   const cycRaw = gaitOn ? (Math.PI * spd) / Math.max(1, 2 * (TH + SH) * Math.sin(d2r(gaitSwing))) : 0;
   let cyc = 0, swA = gaitSwing;
   if (gaitOn) {
-    if (cycRaw < 4.4) {
-      cyc = 4.4;
+    if (cycRaw < 3.4) {
+      cyc = 3.4;
       swA = Math.asin(clamp((spd * Math.PI) / (cyc * 2 * (TH + SH)), 0.05, 1)) * 180 / Math.PI;
     } else cyc = Math.min(cycRaw, 11);
   }
   const ph = (st.gaitPh || (gaitOn ? cyc * (t || 0) : 0)) + (pose.phase || 0);   // figures without an explicit phase track still step (ph advances with time)
-  const liftH = gaitOn ? clamp(5 + spd * 0.025, 6, 13) : 0;
-  const bob = gaitOn ? -2.2 * Math.abs(Math.sin(ph)) * gaitW : 0;
+  const liftH = gaitOn ? clamp(6 + spd * 0.025, 8, 15) : 0;
+  const bob = gaitOn ? -5.0 * Math.abs(Math.sin(ph)) * gaitW : 0;
 
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -344,7 +344,7 @@ function drawStick(ctx, st, pose, pal, t) {
     return { sh, el, ha };
   };
   // arms counter-swing the same-side leg (opposite phase), amplitude scales with speed
-  const armAmp = gaitOn ? clamp(8 + spd * 0.07, 10, 20) * gaitW : 0;
+  const armAmp = gaitOn ? clamp(12 + spd * 0.08, 14, 28) * gaitW * (st.armSwing != null ? st.armSwing : 1) : 0;
   let Ls = pose.Ls + (gaitOn ? armAmp * Math.sin(ph) * gdir : 0) + jA;
   let Le = pose.Le + jB;
   let Rs = pose.Rs + (gaitOn ? -armAmp * Math.sin(ph) * gdir : 0) + jC;

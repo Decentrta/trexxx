@@ -750,7 +750,7 @@ function drawHandover(ctx, cam, t) {                                            
   const d1 = figKey(ctx, L, OPX, 0, keeperPal(t), POSE('sit'), keeperFace(t), t, null, KEYB.knob);
   drawHeadphones(ctx, L, d1, t);
   const u = ramp(shotAt(t).f, 0.05, 0.85), wx = lerp(1330, 1120, u);                     // the assistant walks in from the door
-  figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.08, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 42, vx: -42 });
+  figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.08, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 40, vx: -40 });
 }
 function drawCounterScene(ctx, t) {                                                      // ch2: a passenger writes a Marconigram at the counter
   drawSchedBg(ctx);
@@ -767,7 +767,7 @@ function drawCounterScene(ctx, t) {                                             
   figAt(ctx, L, 612, 546, PAL_PAX, POSE('stand'), { psi: 0, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, 1.0);   // hand resting on the form
   const cyc = Math.sin(t * 0.32), dir = Math.cos(t * 0.32) >= 0 ? 1 : -1;                // the crewman paces his run with the forms
   const wx = 1250 + 430 * cyc, spd = Math.abs(150 * Math.cos(t * 0.32));
-  const d2 = figure(ctx, L, wx, 812, PAL_CREW, dir > 0 ? POSE('walk') : POSE('walkL'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: spd, vx: 150 * dir });
+  const d2 = figure(ctx, L, wx, 812, PAL_CREW, dir > 0 ? POSE('walk') : POSE('walkL'), { psi: 0, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: spd, vx: 150 * dir, armSwing: 0.35 });
   if (d2 && d2.handR) {                                                                  // the forms in his hands, drawn at the hand so they stay held
     const hx = wx + d2.handR[0], hy = 812 + d2.handR[1];
     ctx.save(); ctx.translate(hx + 14, hy); ctx.rotate(0.1); marconigram(ctx, 96, 60, 9); ctx.rotate(-0.2); marconigram(ctx, 96, 60, 10); ctx.restore();
@@ -1004,7 +1004,7 @@ function drawDeckWalkAsst(ctx, t) {                                             
   ctx.fillStyle = 'rgba(255,196,120,0.8)'; ctx.fillRect(620, 520, 70, 90);
   glow(ctx, 655, 565, 200, '255,196,120', 0.12);
   const u = ramp(shotAt(t).f, 0.06, 0.92), wx = lerp(640, 1780, u);
-  const d = figure(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, hy - 2, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 96, vx: 96 });
+  const d = figure(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, hy - 2, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 95, vx: 95, armSwing: 0.35 });
   drawSlipAtHand(ctx, { zl: 1, sx: v => v, sy: v => v }, wx, d, t);
   label(ctx, 'bdeck-ill', 'ILLUSTRATION', 1830, 300, 30, PALE, 0.8, t, 'right');
 }
@@ -1211,7 +1211,7 @@ function drawBunkWake(ctx, cam, t, f) {                                         
   label(ctx, 'bw-12', 'MIDNIGHT', S(cx), Y(cy + r + 52), 30, PALE, 0.9, t, 'center');
   if (f < 0.55) {                                                                        // up from the bunk, jacket on, walking to the desk
     const wx = lerp(880, 460, ramp(f, 0.1, 0.55));
-    figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.06, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 60, vx: -60 });
+    figure(ctx, L, wx, 0, PAL_ASST, POSE('walkL'), { psi: 0, pitch: 0.06, gx: 0.5, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 212, vx: -212 });
   } else {
     const d = figKey(ctx, L, OPX, 0, PAL_ASST, POSE('sit'), { psi: 0, pitch: 0.1, gx: 0.55, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, null, KEYB.knob);
     drawHeadphones(ctx, L, d, t);
@@ -1315,7 +1315,7 @@ function drawSc5(ctx, cam, t) {                                                 
     const { L } = drawRoomPair(ctx, cam, t, { live: 0, asstWalks: st.f > 0.12 });
     if (st.f > 0.12) {
       const wx = lerp(ASX, 1250, ramp(st.f, 0.12, 0.85));
-      const d3 = figure(ctx, L, wx, 0, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 98, vx: 98 });
+      const d3 = figure(ctx, L, wx, 0, PAL_ASST, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 265, vx: 265, armSwing: 0.35 });
       drawSlipAtHand(ctx, L, wx, d3, t);
     }
   }
@@ -1349,7 +1349,7 @@ function drawSc8(ctx, cam, t) {                                                 
     const L = layer(cam, 1);
     drawCabin(ctx, L, t, { lit: 1, live: true, wall: WALL_CARP, ship: 'RMS CARPATHIA' });
     const u = ramp(st.f, 0.08, 0.9), wx = lerp(OPX, 1300, u);
-    figure(ctx, L, wx, 0, PAL_COTTAM, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 90, vx: 90 });
+    figure(ctx, L, wx, 0, PAL_COTTAM, POSE('walk'), { psi: 0, pitch: 0.06, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { f: 1.0, speed: 194, vx: 194 });
   }
   else if (shot === 5) drawCaptainCabin(ctx, t);
   else if (shot === 6) drawCarpathiaUnderway(ctx, t);
