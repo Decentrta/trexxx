@@ -2,94 +2,138 @@ EPISODE 4 — WHAT DID THE TITANIC’S WIRELESS OPERATORS ACTUALLY DO ALL DAY? (
 Delivery: warm documentary voice, measured; the 11:30 pm phones-down line lands quietly; the last section is calm, not dramatic.
 Each line must START at the time shown and fit inside its window.
 
- 1   1.0s –  4.8s  (3.8s window)  Late on April 14, 1912,
- 2   4.7s – 11.3s  (6.6s window)  Harold Bride was writing up the accounts at the Titanic’s wireless table.
- 3  11.2s – 13.9s  (2.7s window)  His headphones were still on.
- 4  13.7s – 22.2s  (8.5s window)  A message from the Californian was trying to get through—but Bride was busy with another part of the job.
- 5  22.1s – 30.5s  (8.4s window)  This is the detail that makes the wireless room feel less like a movie set and more like a workplace.
- 6  30.3s – 35.6s  (5.3s window)  The operators did not spend every hour sending warnings.
- 7  35.4s – 42.1s  (6.7s window)  They handled ordinary messages, kept records, and listened for the next call.
- 8  46.7s – 52.4s  (5.7s window)  The wireless operation was more than one man beside one key.
- 9  52.2s – 59.0s  (6.8s window)  Bride described an operating room where messages were received and recorded,
-10  58.9s – 63.4s  (4.6s window)  and a separate room containing the transmitting gear.
-11  63.2s – 67.4s  (4.1s window)  The equipment could send signals across the sea,
-12  67.2s – 73.1s  (5.9s window)  but people still had to listen, write, sort, and pass information along.
-13  72.9s – 75.9s  (3.0s window)  The room was close to the bridge.
-14  75.7s – 77.2s  (1.5s window)  That mattered:
-15  77.1s – 88.9s  (11.8s window)  a message for the captain or navigating staff could leave the wireless desk as a paper slip and become someone else’s responsibility.
-16  93.5s – 98.9s  (5.4s window)  Jack Phillips was the chief operator; Bride was his assistant.
-17  98.8s – 101.5s  (2.8s window)  At night, they divided the watch:
-18  101.4s – 106.5s  (5.2s window)  Phillips from eight until two, Bride from two until eight.
-19  106.4s – 108.0s  (1.6s window)  During the day,
-20  107.8s – 115.2s  (7.4s window)  they relieved each other as it suited them—but Bride said one of them was always on watch.
-21  115.0s – 120.4s  (5.3s window)  That meant the job had a rhythm: one man listening and sending,
-22  120.2s – 126.9s  (6.7s window)  the other resting or taking care of the work that accumulated around the wireless.
-23  126.7s – 128.9s  (2.2s window)  On this particular night,
-24  128.8s – 135.4s  (6.7s window)  Bride came on earlier than usual to give Phillips a rest after a busy night.
-25  140.0s – 143.9s  (3.8s window)  A lot of the traffic was for passengers.
-26  143.7s – 151.8s  (8.1s window)  These personal telegrams—known as Marconigrams—shared the wireless with the ship’s own business.
-27  151.6s – 155.2s  (3.6s window)  The operators had to handle both.
-28  155.1s – 166.8s  (11.8s window)  Bride also told the inquiry that messages for Captain Smith came through “all the time,” though they did not necessarily concern navigation.
-29  166.7s – 172.2s  (5.5s window)  He described the practical work plainly: writing up the accounts.
-30  172.0s – 176.6s  (4.6s window)  The desk was an office, not just a listening post.
-31  181.2s – 184.3s  (3.1s window)  When a message was for the captain,
-32  184.1s – 188.8s  (4.7s window)  the operators’ work did not end when they decoded it.
-33  188.6s – 196.5s  (7.9s window)  Bride said the message would be put on paper and delivered—sometimes by the operator himself.
-34  196.4s – 204.2s  (7.8s window)  He described being close enough to take it directly to the captain or a responsible officer.
-35  204.1s – 209.0s  (4.9s window)  That handoff is easy to miss in a story about radio.
-36  208.8s – 212.5s  (3.7s window)  The signal crossed the distance between ships;
-37  212.4s – 217.9s  (5.5s window)  the written message still had to cross the distance between rooms.
-38  222.5s – 230.4s  (7.9s window)  Bride later recalled an ice report from the Californian on the afternoon of April 14.
-39  230.2s – 235.1s  (4.9s window)  His account was not that he immediately stopped everything:
-40  235.0s – 240.4s  (5.4s window)  he was writing accounts when the Californian first tried to reach him.
-41  240.2s – 245.2s  (4.9s window)  He later copied the report while it was being sent to another ship,
-42  245.0s – 249.6s  (4.6s window)  acknowledged it, and took it to an officer on the bridge.
-43  249.4s – 253.1s  (3.7s window)  That is one warning, with a specific route.
-44  253.0s – 260.8s  (7.8s window)  The record does not let us assume that every ice report reached the bridge in the same way.
-45  265.4s – 271.4s  (6.0s window)  The Californian’s wireless room had one operator: Cyril Evans.
-46  271.3s – 275.6s  (4.3s window)  In testimony, he described a long day of work,
-47  275.5s – 279.5s  (4.0s window)  with breaks, followed by another evening watch.
-48  279.3s – 283.7s  (4.4s window)  The Titanic had two men sharing its night watch;
-49  283.6s – 288.0s  (4.4s window)  Evans had no second operator to take over.
-50  287.8s – 294.3s  (6.5s window)  The point is not that one arrangement was automatically right or wrong.
-51  294.1s – 300.7s  (6.6s window)  It is that a wireless station depended on a person being there to hear a signal.
-52  306.3s – 308.2s  (1.8s window)  Later that night,
-53  308.0s – 313.8s  (5.8s window)  Evans tried to reach the Titanic while Phillips was working Cape Race.
-54  313.7s – 320.3s  (6.6s window)  The two inquiries preserve differing accounts of the exact words exchanged,
-55  320.1s – 327.1s  (7.0s window)  so this is not a moment to stage as a perfectly certain, dramatic quotation.
-56  327.0s – 332.0s  (5.0s window)  What Evans did say was that he heard the Titanic working,
-57  331.8s – 334.1s  (2.3s window)  put down his headphones,
-58  333.9s – 339.0s  (5.0s window)  and turned in at about half past eleven by ship’s time.
-59  338.8s – 345.8s  (6.9s window)  He also testified that he did not receive the Titanic’s later distress call.
-60  351.4s – 357.3s  (5.9s window)  On the Carpathia, Harold Cottam was also preparing to turn in.
-61  357.1s – 366.0s  (8.9s window)  He told the British inquiry that he had been about to leave the instrument when he received the Titanic’s call for help.
-62  365.9s – 369.0s  (3.1s window)  He took the message to the captain,
-63  368.8s – 373.1s  (4.3s window)  and the Carpathia turned toward the position given.
-64  372.9s – 377.0s  (4.0s window)  Now the wireless was doing a different job.
-65  376.8s – 383.4s  (6.6s window)  The words were no longer passenger telegrams or routine ship-to-ship traffic.
-66  383.2s – 388.4s  (5.2s window)  They were a request for assistance, and another ship had heard them.
-67  394.0s – 399.0s  (5.0s window)  The Titanic’s operators kept sending calls for help.
-68  398.9s – 405.7s  (6.8s window)  Bride’s later accounts describe the two men working together: Phillips at the key,
-69  405.5s – 413.2s  (7.7s window)  Bride helping with messages and carrying information between the wireless room and the captain.
-70  413.1s – 416.9s  (3.8s window)  The Carpathia answered and headed for them.
-71  416.8s – 421.0s  (4.3s window)  The wireless room had not become a different place.
-72  420.9s – 424.0s  (3.2s window)  The same equipment, the same key,
-73  423.9s – 429.7s  (5.8s window)  and the same operators’ skills were now being used for a different purpose.
-74  434.3s – 439.8s  (5.5s window)  So what did a Titanic wireless operator actually do all day?
-75  439.6s – 441.3s  (1.7s window)  He kept watch.
-76  441.2s – 444.3s  (3.2s window)  He sent and received messages.
-77  444.2s – 446.1s  (1.9s window)  He wrote accounts.
-78  445.9s – 449.3s  (3.4s window)  He passed information to the bridge.
-79  449.1s – 453.4s  (4.3s window)  He worked alongside another operator—and,
-80  453.3s – 459.1s  (5.9s window)  when the ordinary traffic became a call for help, he kept transmitting.
-81  459.0s – 465.4s  (6.4s window)  The wireless desk was a telegram office connected to the wider world.
-82  465.2s – 471.1s  (5.9s window)  Its most urgent work depended on everything around it: the equipment,
-83  470.9s – 477.2s  (6.3s window)  the messages, the people carrying them, and someone listening at the other end.
-84  477.0s – 482.6s  (5.6s window)  In the months that followed, new rules addressed radio licensing,
-85  482.5s – 487.1s  (4.6s window)  interference, and the priority of distress calls.
-86  486.9s – 488.8s  (1.9s window)  But on this night,
-87  488.6s – 493.6s  (4.9s window)  the system still came down to a person at a receiver,
-88  493.4s – 497.8s  (4.4s window)  hearing a signal and deciding what to do next.
+ 1   1.0s –  4.9s  (3.9s window)  On the evening of the fourteenth of April, nineteen twelve,
+ 2   4.7s – 11.1s  (6.4s window)  a wireless operator on a ship called the Californian sent a friendly warning to the Titanic.
+ 3  11.0s – 14.7s  (3.7s window)  "Say, old man, we are stopped and surrounded by ice."
+ 4  14.5s – 16.6s  (2.0s window)  The answer came straight back.
+ 5  16.4s – 20.2s  (3.8s window)  "Shut up, shut up, I am busy; I am working Cape Race."
+ 6  20.1s – 24.0s  (4.0s window)  The Californian's operator was the only one on his ship.
+ 7  23.9s – 26.8s  (2.9s window)  He had been on duty since seven that morning.
+ 8  26.6s – 30.0s  (3.4s window)  He put down his headphones, and turned in for the night.
+ 9  29.9s – 33.2s  (3.4s window)  Stay for one day at the Titanic's wireless desk,
+10  33.1s – 36.7s  (3.7s window)  and I'll show you what the busy man was busy with.
+11  41.3s – 47.0s  (5.7s window)  One summary of the installation puts the Titanic's wireless suite on the boat deck.
+12  46.9s – 52.0s  (5.2s window)  It describes three rooms: a silent room for the noisy transmitting gear,
+13  51.9s – 56.8s  (4.9s window)  a Marconi room where the operators worked, and a bed room where they slept.
+14  56.6s – 58.8s  (2.1s window)  Two young men worked there.
+15  58.6s – 62.8s  (4.2s window)  Jack Phillips was the chief, and Harold Bride was his assistant.
+16  62.7s – 64.9s  (2.2s window)  So here are three questions.
+17  64.7s – 66.7s  (2.0s window)  What was the wireless room for?
+18  66.6s – 69.7s  (3.1s window)  Why did a friendly warning sound like noise?
+19  69.5s – 72.6s  (3.1s window)  And what did the same job look like on the other ship?
+20  72.4s – 74.5s  (2.1s window)  Let's start with the rota.
+21  79.1s – 81.1s  (2.0s window)  Your day is a rota.
+22  80.9s – 84.9s  (4.0s window)  Bride told the inquiries that he kept a watch of six hours.
+23  84.8s – 88.2s  (3.5s window)  At night, Phillips took the watch from eight until two,
+24  88.1s – 90.6s  (2.5s window)  and Bride from two until eight.
+25  90.4s – 94.9s  (4.5s window)  In the daytime, they relieved each other to suit each other's convenience.
+26  94.8s – 98.3s  (3.6s window)  That night, Bride took over at midnight, two hours early.
+27  98.2s – 102.0s  (3.8s window)  Phillips, he said, had had a very busy night the night before.
+28  101.8s – 104.4s  (2.6s window)  And the desk was not only for listening.
+29  104.3s – 108.6s  (4.4s window)  Asked what else he did, Bride said: "I was writing up the accounts."
+30  113.2s – 117.3s  (4.0s window)  Most of what went through the room had nothing to do with the ship.
+31  117.1s – 121.2s  (4.1s window)  Passengers sent personal messages, called Marconigrams.
+32  121.0s – 123.2s  (2.1s window)  Asked how busy they were kept,
+33  123.0s – 127.5s  (4.5s window)  Bride said they had got through about two hundred and fifty telegrams,
+34  127.4s – 131.5s  (4.1s window)  between Southampton and the time they finished with Cape Race.
+35  131.3s – 134.7s  (3.4s window)  Messages for Captain Smith came through as well.
+36  134.5s – 138.6s  (4.1s window)  Bride took them along himself: "I was delivering them for Mr.
+37  138.5s – 139.7s  (1.2s window)  Phillips."
+38  139.3s – 141.0s  (1.7s window)  They came, he said,
+39  140.8s – 144.9s  (4.1s window)  "all the time," though they did not affect the navigation of the ship.
+40  149.5s – 151.9s  (2.4s window)  All of it ran on one machine.
+41  151.8s – 155.5s  (3.8s window)  Bride described it like this: "It was a 5 kilowatt,
+42  155.4s – 162.1s  (6.7s window)  the disk discharger fitted with magnetic detector and valve and receiver and emergency gears."
+43  161.9s – 167.3s  (5.4s window)  The transmitter, with its motor, transformer and spark gap, was the noisy part.
+44  167.2s – 171.3s  (4.1s window)  The aerial was a set of wires strung between the two masts.
+45  171.1s – 173.6s  (2.5s window)  How far could a set like that reach?
+46  173.5s – 177.7s  (4.2s window)  The Californian's operator was a man named Cyril Evans.
+47  177.5s – 181.9s  (4.4s window)  He put his own set's furthest reach at two hundred and fifty miles.
+48  181.7s – 184.9s  (3.1s window)  His ship's dynamo was only sixty volts,
+49  184.7s – 187.2s  (2.5s window)  he said, where most ships had a hundred.
+50  187.1s – 189.4s  (2.4s window)  He could not hear Cape Race at all.
+51  189.3s – 194.7s  (5.4s window)  The Titanic, he understood, had a higher aerial and a more sensitive detector.
+52  194.5s – 198.9s  (4.4s window)  According to a letter Bride wrote, the Titanic's set broke down,
+53  198.8s – 203.4s  (4.7s window)  and the two men spent nearly six hours repairing it the night before.
+54  208.0s – 210.8s  (2.8s window)  Warnings about ice came in all day,
+55  210.7s – 216.5s  (5.9s window)  from ships named La Touraine, Caronia, Noordam, Amerika, Baltic and Californian.
+56  216.4s – 219.0s  (2.6s window)  Evans described how his was sent.
+57  218.9s – 223.7s  (4.9s window)  Captain Lord wrote it out: three large bergs, five miles to the south.
+58  223.6s – 226.0s  (2.4s window)  Evans sent it to another ship.
+59  225.8s – 228.4s  (2.6s window)  The Titanic's operator heard it.
+60  228.2s – 232.1s  (3.8s window)  According to Evans, the reply was: "It is all right.
+61  231.9s – 235.8s  (3.9s window)  I heard you sending it to the 'Antillian,' and I have got it."
+62  235.6s – 238.9s  (3.2s window)  Bride described a message from the same ship.
+63  238.7s – 241.2s  (2.4s window)  He told the American inquiry:
+64  241.0s – 245.3s  (4.3s window)  "I received that message myself and delivered it to the captain."
+65  245.2s – 247.0s  (1.8s window)  At the British inquiry,
+66  246.8s – 250.3s  (3.5s window)  he said he delivered it to the officer on the bridge,
+67  250.2s – 252.7s  (2.6s window)  about two minutes after it arrived.
+68  252.6s – 255.5s  (2.9s window)  The accounts differ on who he handed it to.
+69  255.3s – 258.0s  (2.7s window)  Whether every warning reached the bridge,
+70  257.9s – 262.8s  (4.9s window)  including one from a ship called the Mesaba, is not clear from the record.
+71  267.4s – 271.7s  (4.3s window)  The Californian had one wireless operator, and no assistant.
+72  271.6s – 275.2s  (3.6s window)  Evans described his day to the American inquiry.
+73  275.0s – 279.1s  (4.1s window)  On duty from seven in the morning until half past eight.
+74  278.9s – 280.1s  (1.2s window)  Breakfast.
+75  279.9s – 283.1s  (3.2s window)  On watch from nine until half past twelve.
+76  282.9s – 285.0s  (2.1s window)  From one until three.
+77  284.8s – 287.5s  (2.6s window)  From three until half past five.
+78  287.3s – 288.5s  (1.2s window)  Dinner.
+79  288.0s – 291.6s  (3.6s window)  And from six o'clock, until twenty past eleven.
+80  291.4s – 294.6s  (3.2s window)  Added up, that is nearly fifteen hours on watch.
+81  294.5s – 299.7s  (5.2s window)  At night, the Titanic's two operators split the clock between them, six hours each.
+82  299.6s – 302.3s  (2.8s window)  Evans had nobody to hand it to.
+83  307.9s – 313.7s  (5.8s window)  Then Evans called the Titanic again, because his ship had stopped, surrounded by ice.
+84  313.5s – 316.6s  (3.1s window)  The record does not agree on the reply.
+85  316.4s – 319.7s  (3.3s window)  At the American inquiry, Evans gave it as:
+86  319.5s – 321.8s  (2.3s window)  "Shut up, shut up, I am busy."
+87  321.7s – 325.3s  (3.6s window)  At the British inquiry, he said it was: "Keep out."
+88  325.1s – 329.6s  (4.5s window)  Wikipedia says Phillips sent only three letters, D, D, D,
+89  329.4s – 333.4s  (4.0s window)  which Evans took to mean "Keep out; I am working Cape Race."
+90  333.3s – 336.7s  (3.4s window)  The page adds that this reading is uncertain.
+91  336.5s – 338.6s  (2.1s window)  Either way, Evans stopped.
+92  338.5s – 341.4s  (2.9s window)  At about half past eleven, ship's time,
+93  341.2s – 343.9s  (2.6s window)  he put the phones down and turned in.
+94  343.7s – 347.1s  (3.4s window)  Turning in at that hour was, he said, "As a Rule."
+95  347.0s – 349.2s  (2.3s window)  Could he have left the set listening?
+96  349.0s – 351.2s  (2.1s window)  The Solicitor-General asked.
+97  351.0s – 354.2s  (3.1s window)  Evans said the detector had to be wound up,
+98  354.0s – 358.9s  (4.9s window)  and that nothing had been invented to tell an operator a signal was coming,
+99  358.8s – 361.0s  (2.3s window)  "unless I had the 'phones on."
+100  360.9s – 364.8s  (3.9s window)  Asked whether you could do that asleep in bed, he said: "No."
+101  364.7s – 369.1s  (4.4s window)  He told the American inquiry that he never received the call for help.
+102  374.7s – 379.9s  (5.2s window)  Another ship, the Carpathia, had a Marconi operator named Harold Cottam.
+103  379.8s – 381.0s  (1.2s window)  That night,
+104  380.7s – 384.2s  (3.4s window)  he had taken off his coat and was about to go to bed.
+105  384.0s – 386.5s  (2.5s window)  But he still had his headphones on.
+106  386.3s – 389.9s  (3.5s window)  Asked why, he said: "I was waiting for the Parisian."
+107  389.7s – 391.7s  (2.0s window)  Then the Titanic called.
+108  391.6s – 394.7s  (3.1s window)  Cottam said the message was: "Come at once.
+109  394.5s – 397.0s  (2.5s window)  It is a distress message; C.
+110  396.9s – 398.1s  (1.2s window)  Q.
+111  397.6s – 398.8s  (1.2s window)  D."
+112  398.3s – 401.4s  (3.1s window)  He asked whether to report it to the captain.
+113  401.2s – 403.3s  (2.1s window)  The answer was: "Yes."
+114  403.1s – 407.2s  (4.1s window)  He reported it, he said, in "a matter of a couple of minutes."
+115  407.1s – 411.0s  (3.9s window)  The captain wrote the ship's position on a little slip of paper,
+116  410.9s – 412.6s  (1.8s window)  and Cottam sent it.
+117  412.5s – 416.9s  (4.4s window)  The Carpathia's captain turned his ship toward the Titanic's position.
+118  416.7s – 421.3s  (4.5s window)  On the Titanic, Phillips sent CQD, the old Marconi call.
+119  421.1s – 423.7s  (2.6s window)  Bride suggested the new one, SOS.
+120  423.6s – 427.1s  (3.5s window)  The calls went on until the power was almost gone,
+121  426.9s – 429.6s  (2.7s window)  shortly after two in the morning.
+122  435.2s – 439.1s  (3.9s window)  The missed calls became part of the evidence for a new law.
+123  438.9s – 447.8s  (8.9s window)  Wikipedia says the American Radio Act of 1912 required ships to keep their distress frequency manned around the clock.
+124  447.6s – 450.5s  (2.9s window)  After that, somebody had to be listening.
+125  455.1s – 459.4s  (4.3s window)  So, what did a Titanic wireless operator actually do all day?
+126  459.2s – 460.7s  (1.5s window)  He worked a rota.
+127  460.6s – 464.2s  (3.6s window)  He sent other people's messages, wrote up the accounts,
+128  464.1s – 468.3s  (4.2s window)  carried slips to the captain, and passed ice warnings to the bridge.
+129  468.1s – 471.2s  (3.1s window)  Most of the time, nobody was in danger.
+130  471.0s – 476.5s  (5.5s window)  The Titanic's wireless desk was a telegram office with a lifeline attached.
+131  476.4s – 478.9s  (2.5s window)  On one night, the two jobs met.
+132  478.7s – 483.6s  (4.8s window)  If you want more forgotten jobs rebuilt from real records, subscribe.
 
 Fact status:
 CONFIRMED — two operators aboard: Jack Phillips, chief, and Harold Bride, assistant; Marconigrams were passengers’ personal messages; messages for the captain came “all the time”; Cape Race was a wireless station ashore in Newfoundland; the Californian’s ice warning reached the Titanic’s bridge in about two minutes; Evans’s own watch times (7:00–8:30, 9:00–12:30, 1:00–3:00, 3:00–5:30, 6:00–11:20) add up to nearly 15 hours on duty; at night the Titanic’s pair worked 6 hours each; CQD was the Marconi distress call from 1904 and SOS was ratified in 1908; Harold Cottam of the Carpathia was awake and heard the distress call; the Carpathia headed for the scene; by about 2 am ship’s time the Titanic’s power was almost gone; the Radio Act of 1912 required ships to man distress frequencies around the clock.
