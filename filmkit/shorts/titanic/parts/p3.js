@@ -118,7 +118,8 @@ function drawQCardMap(ctx, c, a, t) {                                           
 }
 function drawEndCardText(ctx, t) {
   const st = shotAt(t); if (st.sec !== 10 || st.shot !== 2) return;                      // the end card rides the last shot only
-  const a = ramp(st.f, 0.10, 0.40);
+  const t0 = cueT(10, cueFind(10, /^On one night/), 0);                                  // the card waits for the final voice-over line
+  const a = ramp(t, t0 - 0.15, t0 + 0.85);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 470); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 470, t);
