@@ -1562,7 +1562,7 @@ const [cmd, , arg] = process.argv.slice(2);
     const wav = path.join(OUT, 'keeper_sfx.wav'); if (!fs.existsSync(wav)) { writeWav(wav, synth()); writeAssets(); }
     const vox = path.join(OUT, 'voiceover.wav');                                        // when a narration wav is present, mix it in: SFX ducked and turned down under the voice
     const hasVox = fs.existsSync(vox);
-    const FC = "[0:a]volume=0.35[sfx];[1:a]asplit[vl][vsc];[sfx][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][vl]amix=inputs=2:normalize=0:weights='1 1.2',alimiter=limit=0.92[a]";
+    const FC = "[1:a]volume=0.10[sfx];[2:a]volume=2.0,asplit[vl][vsc];[sfx][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][vl]amix=inputs=2:normalize=0[a]";   // input 0 is the frame pipe, 1 = SFX wav (quiet bed), 2 = narration wav (voice forward)
     const outp = path.join(OUT, `keeper_${DEEP ? '2_5d' : '2d'}.mp4`);
     const ff = spawn(FFBIN, ['-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-', '-i', wav, ...(hasVox ? ['-i', vox, '-filter_complex', FC, '-map', '0:v', '-map', '[a]'] : ['-map', '0:v', '-map', '1:a']), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-shortest', '-movflags', '+faststart', outp], { stdio: ['pipe', 'ignore', 'pipe'] });
     let err = ''; ff.stderr.on('data', d => { err += d; });
