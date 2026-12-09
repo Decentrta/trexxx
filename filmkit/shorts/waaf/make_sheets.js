@@ -5,6 +5,10 @@ const path = require('path');
 const fs = require('fs');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 for (const fp of [path.join(__dirname, '../../../node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf'), '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/arialbd.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf']) { try { if (fs.existsSync(fp)) { GlobalFonts.registerFromPath(fp, 'CapFont'); break; } } catch (e) {} }
+{ // same NODE_PATH fallback as p1 — keeper's paths can all miss on a fresh machine
+  const fams = (GlobalFonts.families || []).map(f => typeof f === 'string' ? f : f.family);
+  if (!fams.some(f => /capfont/i.test(String(f)))) for (const base of (process.env.NODE_PATH || '').split(path.delimiter)) { const fp = path.join(base, 'dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf'); if (fp && fs.existsSync(fp)) { GlobalFonts.registerFromPath(fp, 'CapFont'); break; } }
+}
 require('../../guards.js').fontGuard();
 
 const mp4 = process.argv[2];
