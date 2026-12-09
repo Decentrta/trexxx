@@ -1,3 +1,13 @@
+{ // G1 support: if keeper's font paths all missed (fresh machine), fall back to a NODE_PATH-installed dejavu-fonts-ttf before asserting
+  const _gfams = (require('@napi-rs/canvas').GlobalFonts.families || []).map(f => typeof f === 'string' ? f : f.family);
+  if (!_gfams.some(f => /capfont/i.test(String(f)))) {
+    for (const _base of (process.env.NODE_PATH || '').split(require('path').delimiter)) {
+      const _fp = require('path').join(_base, 'dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf');
+      if (_fp && require('fs').existsSync(_fp)) { require('@napi-rs/canvas').GlobalFonts.registerFromPath(_fp, 'CapFont'); break; }
+    }
+  }
+}
+const GUARDS = require('../../guards.js'); GUARDS.fontGuard();                     // G1: caption font must be registered before any label draws
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
 const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section

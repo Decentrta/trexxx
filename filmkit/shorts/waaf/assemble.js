@@ -184,5 +184,19 @@ s = s.split('keeper_').join('waaf_');
 s = s.replace('const CDUR = __CDUR__;', 'const CDUR = ' + JSON.stringify(vcdur) + ';');
 if (s.includes('__CDUR__')) throw new Error('CDUR placeholder not substituted');
 
+// @@CHECK@@ — extend the generated CLI check with G4 coverage + G5 places (waaf.js is generated; this is the only legal way to touch its CLI)
+const checkOld = "if (cmd === 'check') { for (let i = 0; i < FPS * DUR; i += 3) renderFrame(ctx, i / FPS); console.log('layout guard: no overlaps'); return; }";
+if (!s.includes(checkOld)) throw new Error('@@CHECK@@: keeper check CLI not found — string drifted');
+const checkNew = "if (cmd === 'check') {\n" +
+"  for (let i = 0; i < FPS * DUR; i += 3) renderFrame(ctx, i / FPS);\n" +
+"  const cov = GUARDS.coverageReport(DEPTH_SHOTS, SHOTF, AS, AE, DUR);\n" +
+"  console.log('depth coverage:', JSON.stringify(cov));\n" +
+"  if (cov.fraction < 0.40) throw new Error('G4: depth covers ' + (cov.fraction * 100).toFixed(1) + '% of runtime, need >= 40%');\n" +
+"  const pe = GUARDS.placeGuard(JSON.parse(fs.readFileSync(path.join(__dirname, 'places.json'), 'utf8')));\n" +
+"  if (pe.length) throw new Error(pe.join('\\n'));\n" +
+"  console.log('layout guard: no overlaps');\n" +
+"  return; }";
+s = s.replace(checkOld, checkNew);
+
 fs.writeFileSync(path.join(DIR, 'waaf.js'), s);
 console.log('waaf.js written,', s.split('\n').length, 'lines');

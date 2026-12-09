@@ -119,6 +119,8 @@ function rakeFromHand(ctx, hx, hy, ang, len) {                                  
 }
 function plotterAt(ctx, L, x, footY, t, pose, face, opt) {                               // a WAAF plotter; feet on footY, ~28% of frame height
   const o = opt || {};
+  const fe = (o.extra && o.extra.f != null) ? o.extra.f : Math.max(0.95, o.f || 1.0);
+  if (!(o.extra && o.extra.persp)) GUARDS.figureGuard(fe, 'sec' + sceneAt(t));          // G2; persp shots (stair) are exempted by D5 — see DEPTH.md exceptions
   return figure(ctx, L, x, footY, PAL_WAAF, POSE(pose || 'stand'), face || { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, Object.assign({ f: Math.max(0.95, o.f || 1.0), speed: o.speed || 0, vx: o.vx || 0, armSwing: o.armSwing }, o.extra || {}));
 }
 // @@RENDERFRAME-HELPERS@@
@@ -972,10 +974,11 @@ function tableRakeShot(db, t, st, o) {                                          
   (opt.figs || [[780, 880]]).forEach(([fx, fy], i) => {
     const d = plotterAt(nc, depth.IDENTITY_L, fx, fy, t + fx, 'stand', null, { f: 1.0 });
     depth.contactShadow(nc, fx, fy + 4, 46, 12); shadows++;
-    if (opt.rake !== false && i === 0 && d && d.handR) {
+    if (opt.rake !== false && pts.length && i === 0 && d && d.handR) {
       const [tx, ty] = pts[0];
       const ang = Math.atan2(ty - d.handR[1], tx - d.handR[0]);
       const len = Math.hypot(tx - d.handR[0], ty - d.handR[1]);
+      GUARDS.rakeGuard(len, 'sc' + st.sec + '.' + st.shot);
       rakeFromHand(nc, d.handR[0], d.handR[1], ang, len);
       TOUCH.push({ x: d.handR[0] + Math.cos(ang) * len, y: d.handR[1] + Math.sin(ang) * len, tx, ty, z: 1 });
     }
@@ -1003,6 +1006,7 @@ function mapTableShot(db, t, st, o) {                                           
     const hx = 340 + i * 400 + 26 * Math.sin(t * 0.4 + i), dwn = 0.5 + 0.2 * Math.sin(t * 0.3 + i);
     nc.fillStyle = '#3c4258'; nc.beginPath(); nc.ellipse(hx, 940 + 26 * dwn, 74, 60, 0, 0, 6.283); nc.fill();
     nc.fillStyle = '#2e3346'; nc.beginPath(); nc.ellipse(hx, 1004 + 26 * dwn, 92, 46, 0, Math.PI, 0); nc.fill();
+    GUARDS.lowGeom('gallery heads', hx - 92, (940 + 26 * dwn) - 60, 184, 190);           // G3: heads must stay out of the caption band
   }
   nc.fillStyle = '#2a2018'; nc.fillRect(0, 1010, W, 70);                                    // near rail band (gallery side)
   return { planes: [PLANE_MAPT, PLANE_MAPIN], camTravel: 30, zoomTravel: 0.07, shadows: 5 };
@@ -1051,8 +1055,8 @@ function stairShot(db, t, st) {                                                 
   let shadows = 0;
   [[0.08, 0.3], [0.5, 0.52], [0.92, 0.74]].forEach(([u, v], i) => {
     const [fx, fy] = depth.planeProj(PLANE_STAIR, u, v), k = depth.planeScale(PLANE_STAIR, v);
-    if (i === 2) figure(nc, depth.IDENTITY_L, fx, fy, PAL_RAF, POSE('walk'), { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { extra: { f: 1.1 * k, speed: 120, vx: 90 } });
-    else plotterAt(nc, depth.IDENTITY_L, fx, fy, t + i * 1.3, 'walk', null, { extra: { f: 1.1 * k, speed: 120, vx: 90, armSwing: 0.6 } });
+    if (i === 2) figure(nc, depth.IDENTITY_L, fx, fy, PAL_RAF, POSE('walk'), { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { extra: { f: 1.1 * k, speed: 120, vx: 90, persp: 1 } });
+    else plotterAt(nc, depth.IDENTITY_L, fx, fy, t + i * 1.3, 'walk', null, { extra: { f: 1.1 * k, speed: 120, vx: 90, armSwing: 0.6, persp: 1 } });
     depth.contactShadow(nc, fx, fy + 4, 40 * k + 10, 10); shadows++;
   });
   return { planes: [PLANE_STAIR], camTravel: 30, zoomTravel: 0.07, shadows };
@@ -1077,8 +1081,8 @@ function filterShot(db, t, st) {                                                
   return { planes: [PLANE_FILTER], camTravel: 30, zoomTravel: 0.07, shadows };
 }
 depthShot(0, 2, (db, t, st) => tableRakeShot(db, t, st, { figs: [[760, 880]] }));
-depthShot(1, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]] }));
-depthShot(4, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[520, 880]], cu: (tt, s) => 0.45 + 0.25 * ramp(s.f, 0.5, 0.95) }));
+depthShot(1, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]], cu: 0.42 + 0.04 * Math.sin(t * 0.7) }));   // counter pulled left so the rake stays inside arm reach (G7)
+depthShot(4, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[600, 880]], cu: (tt, s) => 0.28 + 0.16 * ramp(s.f, 0.5, 0.95) }));   // G7-safe counter travel
 depthShot(5, 0, (db, t, st) => mapTableShot(db, t, st, {}));
 depthShot(5, 1, (db, t, st) => mapTableShot(db, t, st, {}));
 depthShot(5, 2, (db, t, st) => mapTableShot(db, t, st, { tracks: [[1200, 260, [700, 420], [300, 460]], [1360, 390, [660, 480], [240, 540]], [1300, 520, [620, 540], [180, 620]], [1420, 650, [580, 600], [120, 700]], [1240, 780, [540, 660], [60, 780]]] }));
@@ -1095,6 +1099,7 @@ process.on('exit', () => { try { fs.writeFileSync(path.join(OUT, 'depth_report.j
 function renderFrame(ctx, t) {
   RECTS.length = 0;
   TOUCH.length = 0;
+  GUARDS.LOW.length = 0;
   const st = shotAt(t), sec = st.sec, cam = camAt(t);
   const dfn = DEPTH_SHOTS[sec] && DEPTH_SHOTS[sec][st.shot];
   if (dfn) {
@@ -1124,6 +1129,7 @@ function renderFrame(ctx, t) {
     else if (sec === 9) drawSc9(ctx, cam, t);
     else drawSc10(ctx, cam, t);
   }
+  GUARDS.captionGuard(t);
   for (const tc of TOUCH) { if (!isFinite(tc.x + tc.y)) throw new Error('hand contact NaN at t=' + t.toFixed(2)); const d = Math.hypot(tc.x - tc.tx, tc.y - tc.ty) * tc.z; if (d > 5) throw new Error(`hand off contact by ${d.toFixed(1)}px at t=${t.toFixed(2)}`); }
   if (DEEP) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const sx = (((hash(i) * 2300 + t * (22 + 160 * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.05 + 0.05 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
