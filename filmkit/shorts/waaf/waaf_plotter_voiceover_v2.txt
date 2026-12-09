@@ -1,19 +1,19 @@
 ## HOOK
-She has four seconds.
-In four seconds, she must read the grid reference from her headset, pick up the counter in the right colour, and place it on the map with the long wooden rake.
+She has one movement, repeated all day.
+Every five minutes, she must take the grid reference from her headset, pick up the counter in the right colour, and place it on the map with the long wooden rake.
 If she is slow, the track falls behind the raid. If she is wrong, the controllers send fighters to an empty patch of sky.
 This was the job of a Waaf plotter in nineteen forty. And the map she stood over was not a map. It was the whole fight.
 
 ## PROMISE
 The Waafs were the Women's Auxiliary Air Force. By the summer of nineteen forty, they ran the plotting tables in every group and sector operations room in Fighter Command.
 Today we follow one raid down the chain. It starts at a radar mast on the coast. It ends as a counter on a table underground at Uxbridge.
-But a chain is only as strong as its last link. And the last link was a young woman with a headset, a rake, and four seconds.
+But a chain is only as strong as its last link. And the last link was a young woman with a headset, a rake, and five minutes.
 
 ## RADAR
 The first link is a Chain Home radar station on the coast.
 Its operators see a blip on a cathode ray tube. They measure the range and the bearing. They pick up a telephone and speak a string of numbers.
 Another link is the Observer Corps. Watchers at a post count aircraft by eye and ear. They note the height, the number, the direction. They too pick up a telephone.
-But raw reports are many, and rough. One raid can generate twenty calls in two minutes.
+But raw reports are many, and rough.
 Therefore they go first to a filter room.
 
 ## FILTER
@@ -37,11 +37,11 @@ She stands at the table, headset on. The voice reaches her ears: a grid referenc
 She finds the square on the map grid. She picks the counter in the right colour.
 Then she reaches out with the rake. Her hand touches the counter before it moves.
 Each plotter looks after one part of the map. She changes the plots again and again. The track keeps pace with the raid.
-Four seconds. Four seconds. Four seconds. All day.
+Every five minutes. Again and again. All day.
 
 ## TABLE
 Look at the whole table now.
-It is a huge map of southern England, the Channel, and the coast opposite. It is scaled at one inch to a mile.
+It is a huge map of southern England, the Channel, and the coast opposite. Every room drew its own map, at its own scale.
 Counters crawl across it in lines of colour. Each counter is a raid, or a squadron of fighters.
 Dozens of small plots become one picture.
 Each group had its own operations room and its own table. The sectors below it kept tables too, fed from the group.
@@ -52,11 +52,11 @@ Above the plotters, behind glass, the controllers watch.
 The plotters build the picture. The controllers read it.
 On the wall, a board shows the state of each squadron, lamp by lamp. When a squadron is airborne, its lamp lights up. When it is low on fuel, another lamp glows.
 Therefore a decision to send fighters starts with a counter on a table.
-And the controllers have ninety seconds to read the table, make the call, and get the order to the scramble bell.
+And the order to scramble travels from the table by telephone, and out at the airfield by the scramble bell.
 
 ## QUIET
 But the table is not always full.
-Joan Fanshawe joined in July nineteen forty, aged nineteen. She was one of ten special duty Waafs on the Uxbridge team.
+Joan Fanshawe was nineteen when she joined. She was one of ten special duty Waafs on the Uxbridge team.
 She later said good days meant a table crammed with blocks and arrows.
 On other days there was nothing on it at all. They would read, or knit, or drink tea.
 So the work swings from nothing to everything. And a plotter has to be ready for both.
@@ -83,6 +83,6 @@ That is the table doing its job. It showed the whole fight at once.
 Then the raid ends, and the table has room again.
 The plotter waits.
 A voice. A grid reference. A counter in the right colour.
-Four seconds.
+Every five minutes.
 That was the job. And the women who did it were part of the chain.
 The Uxbridge bunker still stands. The original map is fixed to its table again, and visitors can walk in.

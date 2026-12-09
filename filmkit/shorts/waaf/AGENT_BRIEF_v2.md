@@ -267,3 +267,15 @@ Chapter palettes: HOOK cold grey-blue with lamp amber; PROMISE concrete grey; RA
 ### 11.3 Still to open before final card lock
 
 Historic England listing; Hillingdon Council page (direct); IWM "support from the ground"; IWM Duxford ops-block guide (Jill Pepper, Jean Mills); RAFFCA Barbara Saks account (watch pattern C43-C45); Watnall Hall blog (watch breaks, filterers).
+
+## 12. Blocker Resolution — APPLIED (script locked as v2, builder agent)
+
+All four §11.1 blockers are fixed in `waaf_plotter_voiceover_v2.txt`:
+
+1. "Four seconds" → the verified five-minute rhythm: HOOK now opens "She has one movement, repeated all day. / Every five minutes, she must take the grid reference…"; PROMISE link "…a rake, and five minutes"; HEADSET "Every five minutes. Again and again. All day."; CLOSE "Every five minutes." (Source: Petch obituary "place each arrow for five minutes, then… place it again"; sector-clock system.)
+2. "Twenty calls in two minutes" → cut.
+3. "One inch to a mile" → cut; replaced with the verified "Every room drew its own map, at its own scale." (Dowding system wiki.)
+4. "Ninety seconds" → replaced with the verified scramble path: "the order to scramble travels from the table by telephone, and out at the airfield by the scramble bell." (Scrambling wiki.)
+5. Also applied from §10: Fanshawe join date dropped ("was nineteen when she joined" — age verified, date contradicted within source).
+
+Narration body: 997 words (headings/directions excluded). Cards C1/C11/C28/C29-scale/C37/C57 are now dead and must not be built.
