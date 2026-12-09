@@ -1,5 +1,5 @@
 {
-  "mode": "flat",
+  "mode": "deep",
   "shots": [
     {
       "shot": "sc0.0",
@@ -38,7 +38,7 @@
           "convergence": 0.244
         }
       ],
-      "contactShadows": 1
+      "contactShadows": 0
     },
     {
       "shot": "sc0.3",
@@ -52,6 +52,23 @@
         }
       ],
       "contactShadows": 1
+    },
+    {
+      "shot": "sc0.4",
+      "layers": 4,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "hallfloor",
+          "convergence": 0.4
+        },
+        {
+          "id": "halltable",
+          "convergence": 0.364
+        }
+      ],
+      "contactShadows": 4
     },
     {
       "shot": "sc1.3",
@@ -80,6 +97,19 @@
       "contactShadows": 1
     },
     {
+      "shot": "sc2.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "filter",
+          "convergence": 0.277
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
       "shot": "sc3.4",
       "layers": 3,
       "camTravel": 30,
@@ -94,19 +124,6 @@
     },
     {
       "shot": "sc3.5",
-      "layers": 3,
-      "camTravel": 30,
-      "zoomTravel": 0.07,
-      "planes": [
-        {
-          "id": "table",
-          "convergence": 0.244
-        }
-      ],
-      "contactShadows": 0
-    },
-    {
-      "shot": "sc3.6",
       "layers": 3,
       "camTravel": 30,
       "zoomTravel": 0.07,
@@ -338,19 +355,6 @@
       "contactShadows": 3
     },
     {
-      "shot": "sc8.5",
-      "layers": 3,
-      "camTravel": 30,
-      "zoomTravel": 0.07,
-      "planes": [
-        {
-          "id": "filter",
-          "convergence": 0.277
-        }
-      ],
-      "contactShadows": 1
-    },
-    {
       "shot": "sc9.1",
       "layers": 4,
       "camTravel": 30,
@@ -366,6 +370,23 @@
         }
       ],
       "contactShadows": 3
+    },
+    {
+      "shot": "sc9.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "maptable",
+          "convergence": 0.185
+        },
+        {
+          "id": "map",
+          "convergence": 0.218
+        }
+      ],
+      "contactShadows": 5
     },
     {
       "shot": "sc10.0",
@@ -407,23 +428,27 @@
       "contactShadows": 1
     },
     {
-      "shot": "sc10.5",
+      "shot": "sc10.6",
       "layers": 3,
       "camTravel": 30,
       "zoomTravel": 0.07,
       "planes": [
         {
-          "id": "table",
-          "convergence": 0.244
+          "id": "maptable",
+          "convergence": 0.229
+        },
+        {
+          "id": "map",
+          "convergence": 0.226
         }
       ],
-      "contactShadows": 3
+      "contactShadows": 5
     }
   ],
   "coverage": {
-    "coveredSeconds": 152.77,
+    "coveredSeconds": 155.19,
     "runtime": 365.79,
-    "fraction": 0.418,
+    "fraction": 0.424,
     "rows": [
       {
         "shot": "sc0.0",
@@ -435,11 +460,15 @@
       },
       {
         "shot": "sc0.2",
-        "seconds": 1.57
+        "seconds": 4.55
       },
       {
         "shot": "sc0.3",
-        "seconds": 16.47
+        "seconds": 3.42
+      },
+      {
+        "shot": "sc0.4",
+        "seconds": 10.07
       },
       {
         "shot": "sc1.3",
@@ -450,16 +479,16 @@
         "seconds": 8.42
       },
       {
+        "shot": "sc2.5",
+        "seconds": 3.03
+      },
+      {
         "shot": "sc3.4",
-        "seconds": 3.95
+        "seconds": 2.9
       },
       {
         "shot": "sc3.5",
-        "seconds": 4.05
-      },
-      {
-        "shot": "sc3.6",
-        "seconds": 9.54
+        "seconds": 3.95
       },
       {
         "shot": "sc4.2",
@@ -467,11 +496,11 @@
       },
       {
         "shot": "sc4.3",
-        "seconds": 2.51
+        "seconds": 5.96
       },
       {
         "shot": "sc4.5",
-        "seconds": 6.06
+        "seconds": 3.01
       },
       {
         "shot": "sc4.6",
@@ -495,7 +524,7 @@
       },
       {
         "shot": "sc6.0",
-        "seconds": 6.35
+        "seconds": 4
       },
       {
         "shot": "sc7.0",
@@ -522,12 +551,12 @@
         "seconds": 1.78
       },
       {
-        "shot": "sc8.5",
-        "seconds": 5.25
-      },
-      {
         "shot": "sc9.1",
         "seconds": 10.5
+      },
+      {
+        "shot": "sc9.5",
+        "seconds": 2.69
       },
       {
         "shot": "sc10.0",
@@ -542,8 +571,8 @@
         "seconds": 1.6
       },
       {
-        "shot": "sc10.5",
-        "seconds": 2.48
+        "shot": "sc10.6",
+        "seconds": 17.09
       }
     ]
   }

@@ -70,5 +70,19 @@ function rakeGuard(len, who, max = 430) {
   if (len > max) throw new Error(`G7 ${who}: rake ${len.toFixed(0)}px > ${max}px — counter out of reach`);
 }
 
+// G8 — every shot's opening cue must contain its intent keyword. Catches the
+// "picture lands one cue off" class of defect at build time.
+function intentTable(SHOT_CUES, CUES, INTENT) {
+  const errs = [];
+  for (const key in INTENT) {
+    const [s, sh] = key.slice(2).split('.').map(Number);
+    const cue = SHOT_CUES[s] && SHOT_CUES[s][sh];
+    if (cue == null) { errs.push(`G8 ${key}: no such shot`); continue; }
+    const txt = (CUES[s][cue] || '').toLowerCase();
+    if (!txt.includes(INTENT[key])) errs.push(`G8 ${key}: wants "${INTENT[key]}", cue ${cue} reads "${CUES[s][cue]}"`);
+  }
+  return errs;
+}
+
 module.exports = { CAP_TOP, CAP_BOT, LOW, fontGuard, figureGuard, lowGeom,
-  captionGuard, coverageReport, placeGuard, sheetGuard, rakeGuard };
+  captionGuard, coverageReport, placeGuard, sheetGuard, rakeGuard, intentTable };

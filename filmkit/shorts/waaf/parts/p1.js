@@ -7,6 +7,7 @@
     }
   }
 }
+// @@SHOT-INTENT@@                                                                  // G8 keyword table, injected by assemble.js (check-only data)
 const GUARDS = require('../../guards.js'); GUARDS.fontGuard();                     // G1: caption font must be registered before any label draws
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
@@ -56,7 +57,7 @@ const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.lengt
 const TT0 = 0.8, TT1 = Math.min(AS(1) - 0.35, TT0 + 4);                       // title holds at most 4 s, then the hook plays clean                                                   // title card, holds over the hook
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 3, 4, 5, 6, 8], [0, 1, 3, 5, 6, 7, 9], [0, 1, 3, 4, 5, 6], [0, 2, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 59 brief beats, each shot starting on the first word of its brief row
+const SHOT_CUES = [[0, 1, 2, 5, 6], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6], [0, 1, 3, 5, 7, 8, 9], [0, 1, 3, 4, 5, 6], [0, 1, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 75 shots remapped to the authored branch enumeration (round 3): pictures now start on their own cue
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
