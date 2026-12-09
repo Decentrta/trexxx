@@ -56,13 +56,30 @@ Camera: NEAR 30 px travel + 0.07 zoom (= 67 px at 1080p) per shot, ratio 6.7.
 
 ## Trial exception log (deliberate, pending approval)
 
-- Trial coverage is ~55–65 s of 365.79 s (~16%), below the 40% engine target —
-  trial scope only; approval needed before converting remaining shots.
+- Round 2 coverage is **152.77 s of 365.79 s (41.8%)**, 30 depth shots — meets
+  the 40% engine target. Round-1 trial was ~16% (14 shots).
 - Diagram/board shots (chain, tote board, watch cards, nested maps, boundaries)
   stay flat per D12.
-- Stair figures are perspective-scaled down the `PLANE_STAIR` plane (far figure
-  ~209 px) — depth-accurate, below the 270 px hero rule by design.
-- Gallery MID plotters at f 0.95 (>= 272 px) pass; their plane-projected
-  positions differ from the flat v1 blocking by design.
+- **Stair persp exemption (G2):** three figures share `PLANE_STAIR`
+  (wFar/wNear ratio 1.437); the 270–378 px band cannot hold for all three
+  (needs ratio <= 1.4). Stair figures pass `extra.persp` and `plotterAt` skips
+  `figureGuard` for them — depth-accurate scaling wins on this one plane.
+- **G2 wiring point:** the spec's `parts/p2.js figure()` hook does not exist —
+  `figure()` is keeper code. G2 is wired inside `plotterAt` (p4) instead;
+  direct `figure()` calls (RAF/CIV extras in galleryShot) are unguarded.
+- **Accepted exceptions (too short to convert):** sc4.0 (1.8 s) and sc10.1
+  (1.4 s) remain flat tabletop shots.
+- **places.json is RECONSTRUCTED, not transcribed:** the brief with the Place
+  column (`WAAF plotter — master builder brief (filled draft v1).txt`) is not
+  in the repo. Mapping was derived from scene semantics (A gallery, B map
+  table, C filter room, D close-up insert, E ops table, F clock, G tote board,
+  H stair/corridor, I bunker exterior, J training, K passage/radar, L quiet
+  corner, graphic diagram). sc3.5/sc3.6 are classed D (close-up inserts) to
+  satisfy G5; supply the brief to finalize.
+- **CapFont fallback (G1):** on machines where keeper's five font paths all
+  miss, p1 registers `dejavu-fonts-ttf` from `NODE_PATH` before `fontGuard`
+  asserts. Sandbox renders previously used the canvas fallback font silently.
 - Old flat branches for converted shots remain in the scene functions but are
   unreachable (intercepted in `renderFrame`).
+- G7 rake reach: sc1.6 counter pulled to cu 0.42, sc4.3 to cu 0.28+0.16*ramp,
+  sc0.3 to cu 0.60 — all within the 430 px arm-plus-rake bound.

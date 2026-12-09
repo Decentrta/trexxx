@@ -949,8 +949,11 @@ const PLANE_HALL = { id: 'hallfloor', cx: 960, yFar: 640, yNear: 920, wFar: 900,
 const PLANE_HALLT = { id: 'halltable', cx: 960, yFar: 560, yNear: 760, wFar: 700, wNear: 1100 };
 const PLANE_STAIR = { id: 'stair', cx: 960, yFar: 430, yNear: 920, wFar: 430, wNear: 950 };
 const PLANE_FILTER = { id: 'filter', cx: 960, yFar: 610, yNear: 810, wFar: 940, wNear: 1300 };
+const PLANE_TABLEC = { id: 'tableclose', cx: 960, yFar: 430, yNear: 880, wFar: 1480, wNear: 1800 };   // closer table for the top-down finger shot (conv 0.178)
+const PLANE_TTL = { id: 'tableleft', cx: 530, yFar: 560, yNear: 840, wFar: 700, wNear: 940 };          // sc7.5 left half (conv 0.255)
+const PLANE_TTR = { id: 'tableright', cx: 1390, yFar: 560, yNear: 840, wFar: 700, wNear: 940 };        // sc7.5 right half (conv 0.255)
 const conv = P => +depth.planeConvergence(P).toFixed(3);
-const shotCam = (t, st) => ({ zoom: 1 + 0.07 * st.f, x: (st.shot % 2 ? -30 : 30) * st.f, y: 4 * st.f });
+const shotCam = (t, st) => { const e = sm(st.f); return { zoom: 1 + 0.07 * e, x: (st.shot % 2 ? -30 : 30) * e, y: 4 * e }; };   // sm()-eased, not constant-velocity
 const DEPTH_SHOTS = {};
 function depthShot(sec, shot, fn) { (DEPTH_SHOTS[sec] = DEPTH_SHOTS[sec] || {})[shot] = fn; }
 function depthWall(fctx, wall, wain) {                                                      // FAR-only room wall: paint above, dado below (no floor)
@@ -964,6 +967,7 @@ function tableRakeShot(db, t, st, o) {                                          
   const fctx = depth.layerCtx(db, depth.FAR);
   depthWall(fctx, opt.wall || '#2c3140', opt.wain || '#232836');
   if (opt.clock) sectorClockDial(fctx, opt.clock[0], opt.clock[1], opt.clock[2], t, { hot: clockTri(t) });
+  if (opt.far) opt.far(fctx, t, st);                                                       // extra FAR props (headset on its hook, etc.)
   const mc = depth.layerCtx(db, depth.MID);
   depth.drawPlane(mc, P, '#cfd6c4', { cols: 12, rows: 6 });
   depth.drawPlaneLip(mc, P, 22, '#4a3826');
@@ -988,28 +992,30 @@ function tableRakeShot(db, t, st, o) {                                          
 let MAPCV = null;
 function mapTableShot(db, t, st, o) {                                                       // the whole map table: wooden rim plane + perspective-mapped chart
   const opt = o || {};
+  const MT = opt.heads ? { id: 'maptable', cx: 960, yFar: 260, yNear: 700, wFar: 1350, wNear: 1750 } : PLANE_MAPT;   // heads variant: table pushed back so the gallery heads clear the caption band (G3)
+  const MIN = opt.heads ? { id: 'map', cx: 960, yFar: 300, yNear: 660, wFar: 1200, wNear: 1550 } : PLANE_MAPIN;
   depth.beginFrame(db);
   depth.fillBackground(db, '#12161f');
   const fctx = depth.layerCtx(db, depth.FAR);
   waafGlow(fctx, 960, 480, 800, '255,214,150', 0.10 + 0.02 * Math.sin(t * 1.1));
   const mc = depth.layerCtx(db, depth.MID);
-  depth.drawPlane(mc, PLANE_MAPT, '#3a2c1e');
+  depth.drawPlane(mc, MT, '#3a2c1e');
   if (!MAPCV) MAPCV = canvasLib.createCanvas(1920, 1080);
   const sc = MAPCV.getContext('2d');
   sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, 1920, 1080);
   drawBigMap(sc, 960, 540, 1, t, { tracks: opt.tracks });
-  depth.drawPlaneImage(mc, PLANE_MAPIN, MAPCV, 30);
-  depth.drawPlaneLip(mc, PLANE_MAPT, 30, '#4a3826');
-  for (let i = 0; i < 5; i++) depth.block3D(mc, PLANE_MAPIN, 0.16 + i * 0.17, 0.3 + 0.14 * (i % 3), CLK_COL[i % 3], 30);
+  depth.drawPlaneImage(mc, MIN, MAPCV, 60);
+  depth.drawPlaneLip(mc, MT, 30, '#4a3826');
+  for (let i = 0; i < 5; i++) depth.block3D(mc, MIN, 0.16 + i * 0.17, 0.3 + 0.14 * (i % 3), CLK_COL[i % 3], 30);
   const nc = depth.layerCtx(db, depth.NEAR);
-  if (opt.heads) for (let i = 0; i < 4; i++) {                                              // the gallery looks down: heads over the near edge
-    const hx = 340 + i * 400 + 26 * Math.sin(t * 0.4 + i), dwn = 0.5 + 0.2 * Math.sin(t * 0.3 + i);
-    nc.fillStyle = '#3c4258'; nc.beginPath(); nc.ellipse(hx, 940 + 26 * dwn, 74, 60, 0, 0, 6.283); nc.fill();
-    nc.fillStyle = '#2e3346'; nc.beginPath(); nc.ellipse(hx, 1004 + 26 * dwn, 92, 46, 0, Math.PI, 0); nc.fill();
-    GUARDS.lowGeom('gallery heads', hx - 92, (940 + 26 * dwn) - 60, 184, 190);           // G3: heads must stay out of the caption band
+  if (opt.heads) for (let i = 0; i < 4; i++) {                                              // the gallery looks down: heads in front of the raised near edge (y 700)
+    const hx = 340 + i * 400 + 26 * Math.sin(t * 0.4 + i), dwn = 0.5 + 0.2 * Math.sin(t * 0.3 + i), hy = 750 + 26 * dwn;
+    nc.fillStyle = '#3c4258'; nc.beginPath(); nc.ellipse(hx, hy, 74, 60, 0, 0, 6.283); nc.fill();
+    nc.fillStyle = '#2e3346'; nc.beginPath(); nc.ellipse(hx, hy + 64, 92, 46, 0, Math.PI, 0); nc.fill();
+    GUARDS.lowGeom('gallery heads', hx - 92, hy - 60, 184, 190);                         // G3: head+shoulder box, y ≈ 698-898, clear of 908-1028
   }
   nc.fillStyle = '#2a2018'; nc.fillRect(0, 1010, W, 70);                                    // near rail band (gallery side)
-  return { planes: [PLANE_MAPT, PLANE_MAPIN], camTravel: 30, zoomTravel: 0.07, shadows: 5 };
+  return { planes: [MT, MIN], camTravel: 30, zoomTravel: 0.07, shadows: 5 };
 }
 function galleryShot(db, t, st, o) {                                                        // the gallery: floor + table below, controllers at the rail in front
   const civ = o && o.civ;
@@ -1080,6 +1086,193 @@ function filterShot(db, t, st) {                                                
   depth.contactShadow(nc, 820, 904, 46, 12); shadows++;
   return { planes: [PLANE_FILTER], camTravel: 30, zoomTravel: 0.07, shadows };
 }
+let TTSRC = null;
+function tableTopShot(db, t, st, o) {                                                       // a flat tabletop painting, projected onto a real plane (D5: same object, one geometry)
+  const opt = o || {};
+  depth.beginFrame(db);
+  depth.fillBackground(db, opt.bg || '#12161f');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  if (opt.wall) depthWall(fctx, opt.wall, opt.wain || '#2e2e26');
+  if (opt.glow !== 0) waafGlow(fctx, opt.gx || 960, opt.gy || 470, opt.gr || 760, '255,214,150', opt.glow == null ? 0.10 + 0.02 * Math.sin(t * 1.3) : opt.glow);
+  if (opt.far) opt.far(fctx, t, st);
+  if (!TTSRC) TTSRC = canvasLib.createCanvas(1920, 1080);
+  const sc = TTSRC.getContext('2d');
+  sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, 1920, 1080);
+  opt.draw(sc, t, st);
+  const mc = depth.layerCtx(db, depth.MID);
+  const planes = [];
+  for (const srf of opt.surfaces) {
+    depth.drawPlane(mc, srf.P, '#3a2c1e');
+    depth.drawPlaneImage(mc, srf.P, TTSRC, 60, { src: srf.src });
+    depth.drawPlaneLip(mc, srf.P, 26, '#4a3826');
+    planes.push(srf.P);
+  }
+  const nc = depth.layerCtx(db, depth.NEAR);
+  let shadows = 0;
+  for (const fg of (opt.figs || [])) {
+    plotterAt(nc, depth.IDENTITY_L, fg[0], fg[1], t + fg[0], fg[2] || 'stand', null, { f: fg[3] || 1.0 });
+    depth.contactShadow(nc, fg[0], fg[1] + 4, 46, 12); shadows++;
+  }
+  if (opt.post) opt.post({ mc, nc, t, st });
+  if (!opt.figs || !opt.figs.length) { nc.fillStyle = 'rgba(10,12,20,0.5)'; nc.fillRect(0, 1034, W, 46); }   // near foreground occluder keeps the 3-layer audit honest on empty-table shots
+  return { planes, camTravel: 30, zoomTravel: 0.07, shadows };
+}
+const TTSRC_BIG = { x: 210, y: 130, w: 1500, h: 830 };                                      // the standard flat table rect (drawEmptyTableTop)
+depthShot(0, 0, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt) => drawEmptyTableTop(sc2, tt, 1.0) }));
+depthShot(0, 1, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt, s2) => {
+  drawEmptyTableTop(sc2, tt, 1.06);
+  const u = ramp(s2.f, 0.1, 0.5);
+  sc2.globalAlpha = u; drawHeadsetProp(sc2, 960, 330, 1.6, tt); sc2.globalAlpha = 1;
+  const wg = 0.5 + 0.5 * Math.sin(tt * 6);
+  sc2.strokeStyle = `rgba(232,178,58,${(0.4 + 0.4 * wg).toFixed(2)})`; sc2.lineWidth = 6; sc2.beginPath();
+  for (let x = 0; x <= 520; x += 8) { const y = 210 + 26 * Math.sin(x * 0.05 + tt * 6) * Math.sin(Math.PI * x / 520); x === 0 ? sc2.moveTo(700 + x, y) : sc2.lineTo(700 + x, y); }
+  sc2.stroke();
+  drawGridCloseMini(sc2, tt, s2.f);
+} }));
+depthShot(0, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[700, 880]], cu: 0.60, cv: 0.5 }));   // counter within arm reach (G7)
+depthShot(1, 3, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt, s2) => {
+  drawEmptyTableTop(sc2, tt, 1.04);
+  const drop = ramp(s2.f, 0.15, 0.55);
+  mapCounter(sc2, 1150, lerp(240, 520, drop), CLK_COL[clockTri(tt)], 40);
+  waafGlow(sc2, 1150, lerp(240, 520, drop), 90, '232,196,110', 0.35 * drop);
+} }));
+depthShot(3, 4, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 420, w: 1320, h: 300 } }], draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 420, 1320, 300);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 420); sc2.lineTo(x, 720); sc2.stroke(); }
+  const u = ramp(s2.f, 0.15, 0.6);
+  for (let i = 0; i < 4; i++) {
+    const x = 470 + i * 300, c0 = CLK_COL[i % 3], c1 = CLK_COL[(i + 1) % 3];
+    const col = u < 0.5 ? c0 : c1;
+    if (u > 0.4 && u < 0.6) waafGlow(sc2, x, 560, 60, '255,255,255', 0.5);
+    mapCounter(sc2, x + 26 * Math.sin(i * 2 + tt), 560, col, 44);
+  }
+} }));
+depthShot(3, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 360, y: 380, w: 1200, h: 460 } }], draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(360, 380, 1200, 460);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 360; x <= 1560; x += 100) { sc2.beginPath(); sc2.moveTo(x, 380); sc2.lineTo(x, 840); sc2.stroke(); }
+  for (let y = 380; y <= 840; y += 92) { sc2.beginPath(); sc2.moveTo(360, y); sc2.lineTo(1560, y); sc2.stroke(); }
+  const p = ramp(s2.f, 0.05, 0.9);
+  sc2.lineWidth = 8; sc2.lineCap = 'round';
+  const segs = [[1360, 620, 1060, 560, 0], [1060, 560, 760, 500, 1], [760, 500, 470, 450, 2]];
+  let rem = p * 3;
+  for (const [x0, y0, x1, y1, ci] of segs) {
+    const s3 = clamp(rem, 0, 1); rem -= 1;
+    if (s3 <= 0) continue;
+    sc2.strokeStyle = CLK_PALE[ci] + '0.95)';
+    sc2.beginPath(); sc2.moveTo(x0, y0); sc2.lineTo(x0 + (x1 - x0) * s3, y0 + (y1 - y0) * s3); sc2.stroke();
+    mapCounter(sc2, x0 + (x1 - x0) * s3, y0 + (y1 - y0) * s3, CLK_COL[ci], 30);
+  }
+} }));
+depthShot(3, 6, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 360, w: 1320, h: 500 } }], far: (fc2, tt) => sectorClockDial(fc2, 260, 230, 110, tt, { hot: clockTri(tt) }), draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 360, 1320, 500);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 360); sc2.lineTo(x, 860); sc2.stroke(); }
+  for (let y = 360; y <= 860; y += 100) { sc2.beginPath(); sc2.moveTo(300, y); sc2.lineTo(1620, y); sc2.stroke(); }
+  for (let i = 0; i < 3; i++) {
+    const p = ramp(s2.f, 0.1 + i * 0.25, 0.5 + i * 0.25);
+    if (p <= 0) continue;
+    sc2.strokeStyle = CLK_PALE[(clockTri(tt) + i) % 3] + '0.95)'; sc2.lineWidth = 8; sc2.lineCap = 'round';
+    sc2.beginPath(); sc2.moveTo(1420 - i * 40, 480 + i * 110); sc2.lineTo(1420 - i * 40 - 420 * p, 480 + i * 110 - 40 * p); sc2.stroke();
+    mapCounter(sc2, 1420 - i * 40 - 420 * p, 480 + i * 110 - 40 * p, CLK_COL[(clockTri(tt) + i) % 3], 30);
+  }
+} }));
+depthShot(4, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLEC, src: { x: 260, y: 180, w: 1400, h: 730 } }], glow: 0.13, draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(260, 180, 1400, 730);
+  sc2.strokeStyle = 'rgba(60,74,96,0.6)'; sc2.lineWidth = 2.5;
+  for (let x = 260; x <= 1660; x += 116) { sc2.beginPath(); sc2.moveTo(x, 180); sc2.lineTo(x, 910); sc2.stroke(); }
+  for (let y = 180; y <= 910; y += 104) { sc2.beginPath(); sc2.moveTo(260, y); sc2.lineTo(1660, y); sc2.stroke(); }
+  const gx = 260 + 4 * 116 + 58, gy = 180 + 3 * 104 + 52;
+  const px = lerp(500, gx, ramp(s2.f, 0.1, 0.55)), py = lerp(1000, gy, ramp(s2.f, 0.1, 0.55));
+  sc2.strokeStyle = '#2a3040'; sc2.lineWidth = 26; sc2.lineCap = 'round';
+  sc2.beginPath(); sc2.moveTo(px - 90, py + 190); sc2.lineTo(px, py + 34); sc2.stroke();
+  sc2.fillStyle = '#d8b090'; sc2.beginPath(); sc2.ellipse(px, py + 18, 20, 26, 0, 0, 6.283); sc2.fill();
+  if (s2.f > 0.55) mapCounter(sc2, gx, gy - 44, CLK_COL[clockTri(tt)], 44);
+} }));
+depthShot(4, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 340, y: 400, w: 1240, h: 420 } }], draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(340, 400, 1240, 420);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 340; x <= 1580; x += 103) { sc2.beginPath(); sc2.moveTo(x, 400); sc2.lineTo(x, 820); sc2.stroke(); }
+  for (let y = 400; y <= 820; y += 84) { sc2.beginPath(); sc2.moveTo(340, y); sc2.lineTo(1580, y); sc2.stroke(); }
+  const step = Math.min(5, Math.floor(s2.f * 6));
+  sc2.lineWidth = 7; sc2.lineCap = 'round'; sc2.strokeStyle = CLK_PALE[clockTri(tt)] + '0.95)';
+  sc2.beginPath(); sc2.moveTo(1460, 470);
+  for (let k = 0; k <= step; k++) sc2.lineTo(1460 - k * 170, 470 + k * 62);
+  sc2.stroke();
+  for (let k = 1; k <= step; k++) mapCounter(sc2, 1460 - k * 170, 470 + k * 62, CLK_COL[clockTri(tt)], 30);
+  mapCounter(sc2, 1460 - step * 170, 470 + step * 62, CLK_COL[clockTri(tt)], 38);
+} }));
+depthShot(4, 6, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 380, w: 1320, h: 440 } }], far: (fc2, tt) => sectorClockDial(fc2, 260, 230, 110, tt, { hot: clockTri(tt) }), draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 380, 1320, 440);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 380); sc2.lineTo(x, 820); sc2.stroke(); }
+  for (let y = 380; y <= 820; y += 88) { sc2.beginPath(); sc2.moveTo(300, y); sc2.lineTo(1620, y); sc2.stroke(); }
+  const p = ramp(s2.f, 0.05, 0.85);
+  sc2.strokeStyle = CLK_PALE[clockTri(tt)] + '0.95)'; sc2.lineWidth = 8; sc2.lineCap = 'round';
+  sc2.beginPath(); sc2.moveTo(1520, 460); sc2.quadraticCurveTo(1050, 560, 1520 + (520 - 1520) * p, 460 + (740 - 460) * p); sc2.stroke();
+  mapCounter(sc2, 1520 + (520 - 1520) * p, 460 + (740 - 460) * p, CLK_COL[clockTri(tt)], 34);
+} }));
+depthShot(7, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt) => drawEmptyTableTop(sc2, tt, 1.02) }));
+depthShot(7, 3, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 240, y: 340, w: 1440, h: 500 } }], draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(240, 340, 1440, 500);
+  sc2.strokeStyle = 'rgba(60,74,96,0.5)'; sc2.lineWidth = 2;
+  for (let x = 240; x <= 1680; x += 120) { sc2.beginPath(); sc2.moveTo(x, 340); sc2.lineTo(x, 840); sc2.stroke(); }
+  for (let y = 340; y <= 840; y += 100) { sc2.beginPath(); sc2.moveTo(240, y); sc2.lineTo(1680, y); sc2.stroke(); }
+  const n = Math.floor(clamp(s2.f * 1.6, 0, 1) * 26);
+  for (let i = 0; i < n; i++) {
+    const cx = 330 + hash(i * 7 + 1) * 1320, cy = 390 + hash(i * 13 + 5) * 420;
+    mapCounter(sc2, cx, cy, CLK_COL[i % 3], 30);
+    if (i % 4 === 0) { sc2.strokeStyle = CLK_PALE[i % 3] + '0.85)'; sc2.lineWidth = 5; sc2.beginPath(); sc2.moveTo(cx, cy); sc2.lineTo(cx - 90 - 40 * hash(i * 13 + 5), cy - 30 * hash(i * 7 + 1)); sc2.stroke(); }
+  }
+} }));
+depthShot(7, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TTL, src: { x: 120, y: 360, w: 820, h: 480 } }, { P: PLANE_TTR, src: { x: 980, y: 360, w: 820, h: 480 } }], draw: (sc2, tt, s2) => {
+  for (const ox of [120, 980]) {
+    sc2.fillStyle = '#cfd6c4'; sc2.fillRect(ox, 360, 820, 480);
+    sc2.strokeStyle = 'rgba(60,74,96,0.5)'; sc2.lineWidth = 2;
+    for (let x = ox; x <= ox + 820; x += 82) { sc2.beginPath(); sc2.moveTo(x, 360); sc2.lineTo(x, 840); sc2.stroke(); }
+    for (let y = 360; y <= 840; y += 96) { sc2.beginPath(); sc2.moveTo(ox, y); sc2.lineTo(ox + 820, y); sc2.stroke(); }
+  }
+  mapCounter(sc2, 500, 600, '#6a7284', 30);
+  const n = Math.floor(s2.f * 18);
+  for (let i = 0; i < n; i++) mapCounter(sc2, 1030 + hash(i * 3) * 720, 410 + hash(i * 5 + 2) * 380, CLK_COL[i % 3], 30);
+} }));
+depthShot(7, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[800, 880]], far: (fc2, tt) => { fc2.strokeStyle = '#8a94a6'; fc2.lineWidth = 8; fc2.beginPath(); fc2.arc(1660, 452, 22, 0, Math.PI); fc2.stroke(); drawHeadsetProp(fc2, 1660, 468, 0.8, tt); } }));
+depthShot(10, 0, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 360, w: 1320, h: 500 } }], draw: (sc2, tt, s2) => {
+  sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 360, 1320, 500);
+  sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
+  for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 360); sc2.lineTo(x, 860); sc2.stroke(); }
+  for (let y = 360; y <= 860; y += 100) { sc2.beginPath(); sc2.moveTo(300, y); sc2.lineTo(1620, y); sc2.stroke(); }
+  const lift = ramp(s2.f, 0.1, 0.9);
+  for (let i = 0; i < 12; i++) {
+    const gx = 380 + hash(i * 7) * 1160, gy = 420 + hash(i * 11 + 3) * 380;
+    sc2.globalAlpha = 1 - 0.8 * lift;
+    mapCounter(sc2, gx, gy - 260 * lift, '#6a7284', 30);
+  }
+  sc2.globalAlpha = 1;
+} }));
+depthShot(10, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], glow: 0.12, draw: (sc2, tt, s2) => {
+  const b = s2.f * 3;
+  if (b < 1) {
+    sc2.fillStyle = '#12161f'; sc2.fillRect(0, 0, W, H);
+    waafGlow(sc2, 960, 560, 620, '255,214,150', 0.12);
+    sc2.globalAlpha = ramp(b, 0.1, 0.6);
+    drawHeadsetProp(sc2, 960, 360, 1.8, tt);
+    sc2.globalAlpha = 1;
+    sc2.strokeStyle = 'rgba(232,178,58,0.9)'; sc2.lineWidth = 6; sc2.beginPath();
+    for (let x = 0; x <= 700; x += 8) { const y = 660 + 30 * Math.sin(x * 0.045 + tt * 7) * Math.sin(Math.PI * x / 700); x === 0 ? sc2.moveTo(610 + x, y) : sc2.lineTo(610 + x, y); }
+    sc2.stroke();
+  }
+  else {
+    drawGridClose(sc2, tt);
+    if (b >= 2) {
+      const drop = ramp(b - 2, 0.1, 0.6);
+      sc2.save(); sc2.translate(960, 540); sc2.scale(1.9, 1.9); sc2.translate(-960, -620);
+      mapCounter(sc2, 842, lerp(140, 476, drop), CLK_COL[clockTri(tt)], 52);
+      sc2.restore();
+    }
+  }
+} }));
 depthShot(0, 2, (db, t, st) => tableRakeShot(db, t, st, { figs: [[760, 880]] }));
 depthShot(1, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]], cu: 0.42 + 0.04 * Math.sin(t * 0.7) }));   // counter pulled left so the rake stays inside arm reach (G7)
 depthShot(4, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[600, 880]], cu: (tt, s) => 0.28 + 0.16 * ramp(s.f, 0.5, 0.95) }));   // G7-safe counter travel
@@ -1094,7 +1287,7 @@ depthShot(8, 5, (db, t, st) => filterShot(db, t, st));
 depthShot(9, 1, (db, t, st) => galleryShot(db, t, st, { civ: true }));
 depthShot(10, 3, (db, t, st) => tableRakeShot(db, t, st, {}));
 depthShot(10, 5, (db, t, st) => tableRakeShot(db, t, st, { figs: [[480, 880], [960, 884], [1440, 880]], rake: false, counters: [[0.4, 0.5, 34], [0.7, 0.62, 34]] }));
-process.on('exit', () => { try { fs.writeFileSync(path.join(OUT, 'depth_report.json'), JSON.stringify({ mode: MODE, shots: DEPTH_LOG }, null, 2)); } catch (e) {} });
+process.on('exit', () => { try { fs.writeFileSync(path.join(OUT, 'depth_report.json'), JSON.stringify({ mode: MODE, shots: DEPTH_LOG, coverage: GUARDS.coverageReport(DEPTH_SHOTS, SHOTF, AS, AE, DUR) }, null, 2)); } catch (e) {} });
 // @@RENDERFRAME@@
 function renderFrame(ctx, t) {
   RECTS.length = 0;

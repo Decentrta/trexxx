@@ -73,16 +73,18 @@ function drawPlane(ctx, P, fill, grid) {
 }
 
 // perspective-map a full-frame source image onto a plane, one horizontal strip at a time
-function drawPlaneImage(ctx, P, img, slices = 28) {
+function drawPlaneImage(ctx, P, img, slices = 60, o) {                                     // each strip clipped to its own trapezoid — no v0-only sampling (D5)
   const w = img.width, h = img.height;
+  const src = (o && o.src) || { x: 0, y: 0, w, h };
   for (let i = 0; i < slices; i++) {
     const v0 = i / slices, v1 = (i + 1) / slices;
-    const [ax, ay] = planeProj(P, 0, v0), [bx] = planeProj(P, 1, v0);
-    const [, by] = planeProj(P, 0, v1);
-    const w0 = bx - ax, w1w = planeProj(P, 1, v1)[0] - planeProj(P, 0, v1)[0];
-    const hh = by - ay;
-    ctx.drawImage(img, 0, (v0 * h) | 0, w, Math.max(1, (h / slices) | 0), ax, ay, w0, hh + 1.2);
-    void w1w;
+    const [ax, ay] = planeProj(P, 0, v0), [bx, by] = planeProj(P, 1, v0);
+    const [cx, cy] = planeProj(P, 0, v1), [dx, dy] = planeProj(P, 1, v1);
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(dx, dy); ctx.lineTo(cx, cy); ctx.closePath(); ctx.clip();
+    const xL = Math.min(ax, cx), xR = Math.max(bx, dx);
+    ctx.drawImage(img, src.x, src.y + v0 * src.h, src.w, Math.max(1, src.h / slices), xL, ay, xR - xL, (dy - ay) + 1.2);
+    ctx.restore();
   }
 }
 
