@@ -93,7 +93,7 @@ s = cut(s, 'function drawQTimer(ctx, f, t) {', 'function drawTitleCard(ctx, t) {
 `);
 s = cut(s, 'function drawTitleCard(ctx, t) {', '// ── sky (exterior sections) ──', section(p3, 'OVERLAYS'));
 s = cut(s, '// ── sky (exterior sections) ──', 'function gulls(', section(p2, 'SKYFN'));
-s = cut(s, '// ── S1: the clockwork room, 2 a.m. ──', '// ── renderFrame ──', section(p4, 'SCENERY') + section(p4, 'RENDERFRAME-HELPERS') + section(p4, 'SCENES-DISPATCH'));
+s = cut(s, '// ── S1: the clockwork room, 2 a.m. ──', '// ── renderFrame ──', section(p4, 'SCENERY') + section(p4, 'RENDERFRAME-HELPERS') + section(p4, 'SCENES-DISPATCH') + section(p4, 'DEPTH-SHOTS'));
 s = cut(s, '// ── renderFrame ──', '// ── sound (procedural, mono) ──', section(p4, 'RENDERFRAME'));
 s = cut(s, 'function stepTimes(t0, t1) {', 'function writeWav(file, f32) {', section(p5, 'SYNTH'));
 s = cut(s, 'function writeAssets() {', '// ── CLI ──', section(p5, 'ASSETS'));

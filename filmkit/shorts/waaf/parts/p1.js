@@ -43,7 +43,7 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                    // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = 0.8, TT1 = AS(1) - 0.35;                                                   // title card, holds over the hook
+const TT0 = 0.8, TT1 = Math.min(AS(1) - 0.35, TT0 + 4);                       // title holds at most 4 s, then the hook plays clean                                                   // title card, holds over the hook
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
 const SHOT_CUES = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 3, 4, 5, 6, 8], [0, 1, 3, 5, 6, 7, 9], [0, 1, 3, 4, 5, 6], [0, 2, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 59 brief beats, each shot starting on the first word of its brief row

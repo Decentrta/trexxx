@@ -119,7 +119,7 @@ function rakeFromHand(ctx, hx, hy, ang, len) {                                  
 }
 function plotterAt(ctx, L, x, footY, t, pose, face, opt) {                               // a WAAF plotter; feet on footY, ~28% of frame height
   const o = opt || {};
-  return figure(ctx, L, x, footY, PAL_WAAF, POSE(pose || 'stand'), face || { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, Object.assign({ f: o.f || 1.0, speed: o.speed || 0, vx: o.vx || 0, armSwing: o.armSwing }, o.extra || {}));
+  return figure(ctx, L, x, footY, PAL_WAAF, POSE(pose || 'stand'), face || { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, Object.assign({ f: Math.max(0.95, o.f || 1.0), speed: o.speed || 0, vx: o.vx || 0, armSwing: o.armSwing }, o.extra || {}));
 }
 // @@RENDERFRAME-HELPERS@@
 function drawEmptyTableTop(ctx, t, push) {                                               // HOOK: the bare table, top-down, slow push-in
@@ -260,10 +260,10 @@ function drawSc1(ctx, cam, t) {                                                 
     }
   }
   else if (st.shot === 2) {                                                              // the radar mast at dusk, the dotted line starts
-    let g = ctx.createLinearGradient(0, 0, 0, 620); g.addColorStop(0, '#2a2438'); g.addColorStop(1, '#4a3448');
+    let g = ctx.createLinearGradient(0, 0, 0, 620); g.addColorStop(0, '#3a6a72'); g.addColorStop(1, '#c98a4a');   // pale dusk: teal over orange
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 620);
-    ctx.fillStyle = '#241f30'; ctx.fillRect(0, 620, W, H - 620);
-    ctx.fillStyle = '#1c1826';
+    ctx.fillStyle = '#2c3a40'; ctx.fillRect(0, 620, W, H - 620);
+    ctx.fillStyle = '#22303a';
     for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(120 + i * 220, 640 + 20 * Math.sin(i * 2), 26 + 8 * (i % 3), 0, 6.283); ctx.fill(); }
     drawRadarMast(ctx, 480, 640, 380, t);
     ctx.strokeStyle = 'rgba(228,196,110,0.9)'; ctx.lineWidth = 5; ctx.setLineDash([16, 14]);
@@ -303,10 +303,10 @@ function drawSc1(ctx, cam, t) {                                                 
 function drawSc2(ctx, cam, t) {                                                          // radar: mast, screen, observers, notebook, filter room, converge, tidy, onward
   const st = shotAt(t);
   if (st.shot === 0) {
-    let g = ctx.createLinearGradient(0, 0, 0, 620); g.addColorStop(0, '#2a2438'); g.addColorStop(1, '#4a3448');
+    let g = ctx.createLinearGradient(0, 0, 0, 620); g.addColorStop(0, '#3a6a72'); g.addColorStop(1, '#c98a4a');   // pale dusk: teal over orange
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 620);
-    ctx.fillStyle = '#241f30'; ctx.fillRect(0, 620, W, H - 620);
-    ctx.fillStyle = '#1c1826';
+    ctx.fillStyle = '#2c3a40'; ctx.fillRect(0, 620, W, H - 620);
+    ctx.fillStyle = '#22303a';
     for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(140 + i * 210, 645 + 18 * Math.sin(i * 2), 24 + 8 * (i % 3), 0, 6.283); ctx.fill(); }
     drawRadarMast(ctx, 960, 660, 430, t);
   }
@@ -481,8 +481,8 @@ function drawSc4(ctx, cam, t) {                                                 
     }
   }
   else if (st.shot === 1) {                                                              // the ear-cup, and the voice as a waveform
-    ctx.fillStyle = '#12161f'; ctx.fillRect(0, 0, W, H);
-    waafGlow(ctx, 960, 560, 620, '255,214,150', 0.12);
+    ctx.fillStyle = '#241c12'; ctx.fillRect(0, 0, W, H);
+    waafGlow(ctx, 960, 560, 620, '255,214,150', 0.16);
     ctx.strokeStyle = 'rgba(232,178,58,0.9)'; ctx.lineWidth = 6; ctx.beginPath();
     for (let x = 0; x <= 800; x += 8) { const y = 200 + 30 * Math.sin(x * 0.045 + t * 7) * Math.sin(Math.PI * x / 800); x === 0 ? ctx.moveTo(560 + x, y) : ctx.lineTo(560 + x, y); }
     ctx.stroke();
@@ -936,24 +936,194 @@ function drawSc10(ctx, cam, t) {                                                
     ctx.fillStyle = 'rgba(255,244,220,0.10)'; ctx.fillRect(880, 470, 160, 90);
   }
 }
+// @@DEPTH-SHOTS@@
+const depth = require('../../depth.js');
+const DBUF = depth.makeDepthBuffer();
+const DEPTH_LOG = [], DEPTH_SEEN = {};
+const PLANE_TABLE = { id: 'table', cx: 960, yFar: 530, yNear: 810, wFar: 1180, wNear: 1560 };
+const PLANE_MAPT = { id: 'maptable', cx: 960, yFar: 300, yNear: 910, wFar: 1500, wNear: 1840 };
+const PLANE_MAPIN = { id: 'map', cx: 960, yFar: 340, yNear: 870, wFar: 1330, wNear: 1700 };
+const PLANE_HALL = { id: 'hallfloor', cx: 960, yFar: 640, yNear: 920, wFar: 900, wNear: 1500 };
+const PLANE_HALLT = { id: 'halltable', cx: 960, yFar: 560, yNear: 760, wFar: 700, wNear: 1100 };
+const PLANE_STAIR = { id: 'stair', cx: 960, yFar: 430, yNear: 920, wFar: 430, wNear: 950 };
+const PLANE_FILTER = { id: 'filter', cx: 960, yFar: 610, yNear: 810, wFar: 940, wNear: 1300 };
+const conv = P => +depth.planeConvergence(P).toFixed(3);
+const shotCam = (t, st) => ({ zoom: 1 + 0.07 * st.f, x: (st.shot % 2 ? -30 : 30) * st.f, y: 4 * st.f });
+const DEPTH_SHOTS = {};
+function depthShot(sec, shot, fn) { (DEPTH_SHOTS[sec] = DEPTH_SHOTS[sec] || {})[shot] = fn; }
+function depthWall(fctx, wall, wain) {                                                      // FAR-only room wall: paint above, dado below (no floor)
+  fctx.fillStyle = wall; fctx.fillRect(0, 0, W, 560);
+  fctx.fillStyle = wain; fctx.fillRect(0, 560, W, 130);
+}
+function tableRakeShot(db, t, st, o) {                                                      // ops-room table: projected surface, rake aimed at the projected counter
+  const opt = o || {}, P = PLANE_TABLE;
+  depth.beginFrame(db);
+  depth.fillBackground(db, '#1c2438');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  depthWall(fctx, opt.wall || '#2c3140', opt.wain || '#232836');
+  if (opt.clock) sectorClockDial(fctx, opt.clock[0], opt.clock[1], opt.clock[2], t, { hot: clockTri(t) });
+  const mc = depth.layerCtx(db, depth.MID);
+  depth.drawPlane(mc, P, '#cfd6c4', { cols: 12, rows: 6 });
+  depth.drawPlaneLip(mc, P, 22, '#4a3826');
+  const counters = opt.counters || [[opt.cu == null ? 0.62 + 0.04 * Math.sin(t * 0.7) : (typeof opt.cu === 'function' ? opt.cu(t, st) : opt.cu), opt.cv == null ? 0.6 : opt.cv, 40]];
+  const pts = counters.map(c => depth.block3D(mc, P, c[0], c[1], CLK_COL[clockTri(t)], c[2] || 40));
+  const nc = depth.layerCtx(db, depth.NEAR);
+  let shadows = 0;
+  (opt.figs || [[780, 880]]).forEach(([fx, fy], i) => {
+    const d = plotterAt(nc, depth.IDENTITY_L, fx, fy, t + fx, 'stand', null, { f: 1.0 });
+    depth.contactShadow(nc, fx, fy + 4, 46, 12); shadows++;
+    if (opt.rake !== false && i === 0 && d && d.handR) {
+      const [tx, ty] = pts[0];
+      const ang = Math.atan2(ty - d.handR[1], tx - d.handR[0]);
+      const len = Math.hypot(tx - d.handR[0], ty - d.handR[1]);
+      rakeFromHand(nc, d.handR[0], d.handR[1], ang, len);
+      TOUCH.push({ x: d.handR[0] + Math.cos(ang) * len, y: d.handR[1] + Math.sin(ang) * len, tx, ty, z: 1 });
+    }
+  });
+  return { planes: [P], camTravel: 30, zoomTravel: 0.07, shadows };
+}
+let MAPCV = null;
+function mapTableShot(db, t, st, o) {                                                       // the whole map table: wooden rim plane + perspective-mapped chart
+  const opt = o || {};
+  depth.beginFrame(db);
+  depth.fillBackground(db, '#12161f');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  waafGlow(fctx, 960, 480, 800, '255,214,150', 0.10 + 0.02 * Math.sin(t * 1.1));
+  const mc = depth.layerCtx(db, depth.MID);
+  depth.drawPlane(mc, PLANE_MAPT, '#3a2c1e');
+  if (!MAPCV) MAPCV = canvasLib.createCanvas(1920, 1080);
+  const sc = MAPCV.getContext('2d');
+  sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, 1920, 1080);
+  drawBigMap(sc, 960, 540, 1, t, { tracks: opt.tracks });
+  depth.drawPlaneImage(mc, PLANE_MAPIN, MAPCV, 30);
+  depth.drawPlaneLip(mc, PLANE_MAPT, 30, '#4a3826');
+  for (let i = 0; i < 5; i++) depth.block3D(mc, PLANE_MAPIN, 0.16 + i * 0.17, 0.3 + 0.14 * (i % 3), CLK_COL[i % 3], 30);
+  const nc = depth.layerCtx(db, depth.NEAR);
+  if (opt.heads) for (let i = 0; i < 4; i++) {                                              // the gallery looks down: heads over the near edge
+    const hx = 340 + i * 400 + 26 * Math.sin(t * 0.4 + i), dwn = 0.5 + 0.2 * Math.sin(t * 0.3 + i);
+    nc.fillStyle = '#3c4258'; nc.beginPath(); nc.ellipse(hx, 940 + 26 * dwn, 74, 60, 0, 0, 6.283); nc.fill();
+    nc.fillStyle = '#2e3346'; nc.beginPath(); nc.ellipse(hx, 1004 + 26 * dwn, 92, 46, 0, Math.PI, 0); nc.fill();
+  }
+  nc.fillStyle = '#2a2018'; nc.fillRect(0, 1010, W, 70);                                    // near rail band (gallery side)
+  return { planes: [PLANE_MAPT, PLANE_MAPIN], camTravel: 30, zoomTravel: 0.07, shadows: 5 };
+}
+function galleryShot(db, t, st, o) {                                                        // the gallery: floor + table below, controllers at the rail in front
+  const civ = o && o.civ;
+  depth.beginFrame(db);
+  depth.fillBackground(db, '#241f1a');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  depthWall(fctx, '#2a2436', '#221e2c');
+  fctx.fillStyle = 'rgba(232,178,58,0.10)'; fctx.fillRect(120, 200, 1680, 380);
+  fctx.strokeStyle = 'rgba(180,190,210,0.35)'; fctx.lineWidth = 8; fctx.strokeRect(120, 200, 1680, 380);
+  const mc = depth.layerCtx(db, depth.MID);
+  depth.drawPlane(mc, PLANE_HALL, '#38303e', { cols: 10, rows: 4, col: 'rgba(12,10,18,0.35)', lw: 3 });
+  depth.drawPlane(mc, PLANE_HALLT, '#cfd6c4', { cols: 10, rows: 5 });
+  depth.drawPlaneLip(mc, PLANE_HALLT, 20, '#4a3826');
+  let shadows = 0;
+  for (let i = 0; i < 6; i++) depth.block3D(mc, PLANE_HALLT, 0.15 + i * 0.14, 0.25 + 0.25 * (i % 3), CLK_COL[i % 3], 26);
+  for (const x of [700, 1240]) {
+    plotterAt(mc, depth.IDENTITY_L, x, 870, t + x, 'stand', null, { f: 0.95 });
+    depth.contactShadow(mc, x, 874, 42, 11); shadows++;
+  }
+  const nc = depth.layerCtx(db, depth.NEAR);
+  if (civ) {
+    figure(nc, depth.IDENTITY_L, 860, 1010, PAL_CIV, POSE('stand'), { psi: 0, pitch: 0.4, gx: 0, gy: 0.5, blink: 0, fear: 0, smile: 0 }, t, { f: 0.95 });
+    depth.contactShadow(nc, 860, 1014, 52, 13); shadows++;
+  }
+  else for (const x of [430, 1490]) {
+    figure(nc, depth.IDENTITY_L, x, 1030, PAL_RAF, POSE('stand'), { psi: 0, pitch: 0.5, gx: 0, gy: 0.6, blink: blinkAmt(t), fear: 0, smile: 0 }, t + x, { f: 0.95 });
+    depth.contactShadow(nc, x, 1034, 48, 12); shadows++;
+  }
+  const fc = depth.layerCtx(db, depth.FRONT);
+  fc.fillStyle = '#4a3a26'; fc.fillRect(0, 990, W, 26);                                     // the rail, a real bar with thickness
+  fc.fillStyle = '#3c2f1e'; fc.fillRect(0, 1016, W, 10);
+  return { planes: [PLANE_HALL, PLANE_HALLT], camTravel: 30, zoomTravel: 0.07, shadows };
+}
+function stairShot(db, t, st) {                                                             // the stair down: projected steps, shift change walking the plane
+  depth.beginFrame(db);
+  depth.fillBackground(db, '#242a38');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  let g = fctx.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, '#3a4254'); g.addColorStop(1, '#242a38');
+  fctx.fillStyle = g; fctx.fillRect(0, 0, W, 700);
+  const mc = depth.layerCtx(db, depth.MID);
+  depth.drawPlane(mc, PLANE_STAIR, '#3a3244', { cols: 12, rows: 8, col: 'rgba(12,14,22,0.6)', lw: 4 });
+  const nc = depth.layerCtx(db, depth.NEAR);
+  let shadows = 0;
+  [[0.08, 0.3], [0.5, 0.52], [0.92, 0.74]].forEach(([u, v], i) => {
+    const [fx, fy] = depth.planeProj(PLANE_STAIR, u, v), k = depth.planeScale(PLANE_STAIR, v);
+    if (i === 2) figure(nc, depth.IDENTITY_L, fx, fy, PAL_RAF, POSE('walk'), { psi: 0, pitch: 0, gx: 0.6, gy: 0, blink: blinkAmt(t), fear: 0, smile: 0 }, t, { extra: { f: 1.1 * k, speed: 120, vx: 90 } });
+    else plotterAt(nc, depth.IDENTITY_L, fx, fy, t + i * 1.3, 'walk', null, { extra: { f: 1.1 * k, speed: 120, vx: 90, armSwing: 0.6 } });
+    depth.contactShadow(nc, fx, fy + 4, 40 * k + 10, 10); shadows++;
+  });
+  return { planes: [PLANE_STAIR], camTravel: 30, zoomTravel: 0.07, shadows };
+}
+function filterShot(db, t, st) {                                                            // the filter room: projected floor, three desks with slips and lamps
+  depth.beginFrame(db);
+  depth.fillBackground(db, '#3a4038');
+  const fctx = depth.layerCtx(db, depth.FAR);
+  depthWall(fctx, '#3a4038', '#2c3129');
+  const mc = depth.layerCtx(db, depth.MID);
+  depth.drawPlane(mc, PLANE_FILTER, '#463c30', { cols: 8, rows: 4, col: 'rgba(10,14,24,0.3)', lw: 3 });
+  let shadows = 0;
+  for (const u of [0.2, 0.5, 0.8]) {
+    const [dx, dy] = depth.block3D(mc, PLANE_FILTER, u, 0.55, '#4a3826', 190);
+    for (let i = 0; i < 3; i++) { mc.save(); mc.translate(dx - 120 + i * 72, dy - 68); mc.rotate(-0.06 + 0.03 * i); mc.fillStyle = '#e6ddc8'; mc.fillRect(-34, -22, 68, 44); mc.strokeStyle = 'rgba(60,50,30,0.5)'; mc.lineWidth = 2; mc.strokeRect(-34, -22, 68, 44); mc.restore(); }
+    waafGlow(mc, dx, dy - 140, 150, '255,214,150', 0.3);
+    mc.fillStyle = '#2a2e38'; mc.beginPath(); mc.arc(dx, dy - 100, 14, 0, 6.283); mc.fill();
+  }
+  const nc = depth.layerCtx(db, depth.NEAR);
+  plotterAt(nc, depth.IDENTITY_L, 820, 900, t, 'stand', null, { f: 1.0 });
+  depth.contactShadow(nc, 820, 904, 46, 12); shadows++;
+  return { planes: [PLANE_FILTER], camTravel: 30, zoomTravel: 0.07, shadows };
+}
+depthShot(0, 2, (db, t, st) => tableRakeShot(db, t, st, { figs: [[760, 880]] }));
+depthShot(1, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]] }));
+depthShot(4, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[520, 880]], cu: (tt, s) => 0.45 + 0.25 * ramp(s.f, 0.5, 0.95) }));
+depthShot(5, 0, (db, t, st) => mapTableShot(db, t, st, {}));
+depthShot(5, 1, (db, t, st) => mapTableShot(db, t, st, {}));
+depthShot(5, 2, (db, t, st) => mapTableShot(db, t, st, { tracks: [[1200, 260, [700, 420], [300, 460]], [1360, 390, [660, 480], [240, 540]], [1300, 520, [620, 540], [180, 620]], [1420, 650, [580, 600], [120, 700]], [1240, 780, [540, 660], [60, 780]]] }));
+depthShot(5, 5, (db, t, st) => mapTableShot(db, t, st, { heads: true }));
+depthShot(6, 0, (db, t, st) => galleryShot(db, t, st, {}));
+depthShot(7, 0, (db, t, st) => tableRakeShot(db, t, st, { wall: '#3a3a30', wain: '#2e2e26', figs: [[560, 872], [1360, 872]], rake: false, counters: [[0.68, 0.55, 34]] }));
+depthShot(8, 0, (db, t, st) => stairShot(db, t, st));
+depthShot(8, 5, (db, t, st) => filterShot(db, t, st));
+depthShot(9, 1, (db, t, st) => galleryShot(db, t, st, { civ: true }));
+depthShot(10, 3, (db, t, st) => tableRakeShot(db, t, st, {}));
+depthShot(10, 5, (db, t, st) => tableRakeShot(db, t, st, { figs: [[480, 880], [960, 884], [1440, 880]], rake: false, counters: [[0.4, 0.5, 34], [0.7, 0.62, 34]] }));
+process.on('exit', () => { try { fs.writeFileSync(path.join(OUT, 'depth_report.json'), JSON.stringify({ mode: MODE, shots: DEPTH_LOG }, null, 2)); } catch (e) {} });
 // @@RENDERFRAME@@
 function renderFrame(ctx, t) {
   RECTS.length = 0;
   TOUCH.length = 0;
   const st = shotAt(t), sec = st.sec, cam = camAt(t);
-  if (DEEP) { cam.x += 3 * Math.sin(t * 0.7); cam.y += 2.5 * Math.sin(t * 1.1 + 1); }
-  ctx.fillStyle = '#1c2438'; ctx.fillRect(0, 0, W, H);
-  if (sec === 0) drawSc0(ctx, cam, t);
-  else if (sec === 1) drawSc1(ctx, cam, t);
-  else if (sec === 2) drawSc2(ctx, cam, t);
-  else if (sec === 3) drawSc3(ctx, cam, t);
-  else if (sec === 4) drawSc4(ctx, cam, t);
-  else if (sec === 5) drawSc5(ctx, cam, t);
-  else if (sec === 6) drawSc6(ctx, cam, t);
-  else if (sec === 7) drawSc7(ctx, cam, t);
-  else if (sec === 8) drawSc8(ctx, cam, t);
-  else if (sec === 9) drawSc9(ctx, cam, t);
-  else drawSc10(ctx, cam, t);
+  const dfn = DEPTH_SHOTS[sec] && DEPTH_SHOTS[sec][st.shot];
+  if (dfn) {
+    depth.beginFrame(DBUF);
+    const meta = dfn(DBUF, t, st);
+    depth.composite(DBUF, ctx, shotCam(t, st), DEEP);
+    const layersUsed = DBUF.layers.filter(l => l.used).length;
+    const errs = depth.auditDepth(Object.assign({}, meta, { layersUsed, shot: 'sc' + sec + '.' + st.shot }));
+    if (errs.length) throw new Error(errs.join('\n'));
+    const dkey = 'sc' + sec + '.' + st.shot;
+    if (!DEPTH_SEEN[dkey]) {
+      DEPTH_SEEN[dkey] = 1;
+      DEPTH_LOG.push({ shot: dkey, layers: layersUsed, camTravel: meta.camTravel || 0, zoomTravel: meta.zoomTravel || 0, planes: (meta.planes || []).map(p => ({ id: p.id, convergence: conv(p) })), contactShadows: meta.shadows || 0 });
+    }
+  }
+  else {
+    ctx.fillStyle = '#1c2438'; ctx.fillRect(0, 0, W, H);
+    if (sec === 0) drawSc0(ctx, cam, t);
+    else if (sec === 1) drawSc1(ctx, cam, t);
+    else if (sec === 2) drawSc2(ctx, cam, t);
+    else if (sec === 3) drawSc3(ctx, cam, t);
+    else if (sec === 4) drawSc4(ctx, cam, t);
+    else if (sec === 5) drawSc5(ctx, cam, t);
+    else if (sec === 6) drawSc6(ctx, cam, t);
+    else if (sec === 7) drawSc7(ctx, cam, t);
+    else if (sec === 8) drawSc8(ctx, cam, t);
+    else if (sec === 9) drawSc9(ctx, cam, t);
+    else drawSc10(ctx, cam, t);
+  }
   for (const tc of TOUCH) { if (!isFinite(tc.x + tc.y)) throw new Error('hand contact NaN at t=' + t.toFixed(2)); const d = Math.hypot(tc.x - tc.tx, tc.y - tc.ty) * tc.z; if (d > 5) throw new Error(`hand off contact by ${d.toFixed(1)}px at t=${t.toFixed(2)}`); }
   if (DEEP) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const sx = (((hash(i) * 2300 + t * (22 + 160 * hash(i + 3))) % 2300) + 2300) % 2300 - 200, sy = hash(i + 8) * H; ctx.fillStyle = `rgba(230,238,255,${0.05 + 0.05 * Math.sin(t * 2 + i)})`; ctx.beginPath(); ctx.arc(sx, sy, 2 + hash(i + 2) * 3, 0, 6.283); ctx.fill(); } ctx.restore(); }
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }

@@ -70,7 +70,7 @@ function drawEndCardText(ctx, t) {
   const t0 = cueT(10, cueFind(10, /^The Uxbridge bunker/), 0);                           // the card waits for the final voice-over lines
   const a = ramp(t, t0 - 0.15, t0 + 0.85);
   const y0 = 330;
-  ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 470); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,9,18,0.97)'; ctx.fillRect(0, 0, W, H); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 470, t);
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 - 40, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 36, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));
