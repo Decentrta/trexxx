@@ -56,8 +56,11 @@ Camera: NEAR 30 px travel + 0.07 zoom (= 67 px at 1080p) per shot, ratio 6.7.
 
 ## Trial exception log (deliberate, pending approval)
 
-- Round 2 coverage is **152.77 s of 365.79 s (41.8%)**, 30 depth shots — meets
-  the 40% engine target. Round-1 trial was ~16% (14 shots).
+- Round 3 (cue-remap) coverage is **155.19 s of 365.79 s (42.4%)**, 31 depth
+  shots, after re-keying the registry to the 75-cue enumeration: added
+  sc0.4 (gallery), sc2.5 (filter room), sc9.5 (map-table pull-back),
+  sc10.6 (map + visitors' heads); removed sc3.6 (now the clock slow zoom),
+  sc8.5 (now the kettle), sc10.5 (now the bunker exterior).
 - Diagram/board shots (chain, tote board, watch cards, nested maps, boundaries)
   stay flat per D12.
 - **Stair persp exemption (G2):** three figures share `PLANE_STAIR`
@@ -74,12 +77,21 @@ Camera: NEAR 30 px travel + 0.07 zoom (= 67 px at 1080p) per shot, ratio 6.7.
   in the repo. Mapping was derived from scene semantics (A gallery, B map
   table, C filter room, D close-up insert, E ops table, F clock, G tote board,
   H stair/corridor, I bunker exterior, J training, K passage/radar, L quiet
-  corner, graphic diagram). sc3.5/sc3.6 are classed D (close-up inserts) to
-  satisfy G5; supply the brief to finalize.
+  corner, graphic diagram). Rewritten to the 75-cue enumeration in round 3
+  (sc3.6 reclassed F — it is now the clock slow zoom; sc6.1 is classed A — a
+  cut between gallery and table, credited to the gallery). sc3.5 stays D.
+  Supply the brief to finalize.
+- **Round-3 SHOT_CUES remap:** cue indices now match the authored caption
+  cues exactly (75 shots, was 74), fixing the one-cue-off picture defects at
+  3:52, 3:58, 4:28, 5:16 and 5:22. Scene bodies were moved to match cue text
+  (sc7.2/7.3 swap, sc8.4–8.6 shift, sc9.3–9.5 shift, sc10.5/10.6). G8
+  (`intentTable`) asserts every one of the 75 shot keys against its opening
+  cue text in `check`.
 - **CapFont fallback (G1):** on machines where keeper's five font paths all
   miss, p1 registers `dejavu-fonts-ttf` from `NODE_PATH` before `fontGuard`
   asserts. Sandbox renders previously used the canvas fallback font silently.
 - Old flat branches for converted shots remain in the scene functions but are
   unreachable (intercepted in `renderFrame`).
-- G7 rake reach: sc1.6 counter pulled to cu 0.42, sc4.3 to cu 0.28+0.16*ramp,
-  sc0.3 to cu 0.60 — all within the 430 px arm-plus-rake bound.
+- G7 rake reach: sc1.6 counter pulled to cu 0.42, sc4.3 to cu 0.28+0.16*ramp —
+  both within the 430 px arm-plus-rake bound (sc0.3 now uses the default
+  counter position after the cue remap and passes).

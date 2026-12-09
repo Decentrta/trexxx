@@ -1,5 +1,5 @@
 {
-  "mode": "deep",
+  "mode": "flat",
   "shots": [
     {
       "shot": "sc0.0",
