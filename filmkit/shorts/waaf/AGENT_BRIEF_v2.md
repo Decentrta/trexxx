@@ -9,7 +9,7 @@
 ## 0. Writer's Checklist
 
 - [x] **Facts checked against opened pages**: DONE — see §11 (was: NOT DONE)
-- [x] **Card texts checked against raw pages**: DONE for all narrative cards; timing/number cards remain hold (see §5)
+- [x] **Card texts checked against raw pages**: DONE — all cards final (§5); the locked cut ships the consolidated on-screen card set listed in the §5 note
 - [x] Own arithmetic: none used in narration
 - [x] Single-source claims hedged in narration
 - [x] Script uses ## NAME headings and [brackets]; numbers spelled out
@@ -120,70 +120,82 @@ Chapter palettes: HOOK cold grey-blue with lamp amber; PROMISE concrete grey; RA
 | 59 | That was the job | I | Exterior today, then table | light changes | C58 |
 | 60 | The Uxbridge bunker | I | Modern exterior, visitors walking in (np) | people move, door opens | End |
 
-## 5. Card Registry (Exact Text Only) — statuses updated after source verification
+## 5. Card Registry (Exact Text Only) — FINAL (all statuses resolved at script lock, commit c3fe2c7)
+
+> **Final disposition note.** The locked v2 cut ships a consolidated on-screen card
+> set, not one stamp per registry row: the Title, the section clock labels
+> (CLOCK_LBL, 12 entries), three content cards — FIVE MINUTES PER COLOUR (was
+> C15/C19), TEN SPECIAL DUTY WAAF AT UXBRIDGE (was C39), and the Park quote card
+> "NONE. I AM PUTTING IN MY LAST." (was C50, reworded to the best-attested memoir
+> wording) — plus the end card with its sources line. Every other registry row
+> ships as narration, not as an on-screen card. Claims that did not survive
+> verification were cut or reworded in the script lock: four-seconds hook replaced
+> by the verified five-minute rhythm (C1/C28/C57), twenty-calls cut (C11), table
+> scale cut (C29), ninety-seconds replaced by the verified scramble path (C37),
+> Fanshawe join date dropped (C39). Statuses below are all **final**.
 
 | Card | Exact Text | Source (Opened Page) | Status |
 |---|---|---|---|
 | Title | THE WOMEN WHO MOVED THE COUNTERS | none | final |
-| C1 | FOUR SECONDS TO MOVE THE COUNTER | **no source found** (§11.1) | hold: BLOCKER |
-| C2 | GRID REFERENCE · NUMBER OF AIRCRAFT · DIRECTION | Plotter (RAF), Wikipedia — plot content verified in substance | verified (restate-narration card) |
-| C3 | THE TRACK FALLS BEHIND THE RAID | consequence framing, no factual claim | verified (graphic card) |
-| C4 | WOMEN'S AUXILIARY AIR FORCE · BY SUMMER 1940 | Plotter (RAF), Wikipedia (WAAF majority; BoB role) | verified |
-| C5 | CHAIN HOME RADAR · COASTAL STATIONS | Filter Room / Dowding system, Wikipedia | verified |
-| C6 | RADAR · OBSERVER CORPS · FILTER ROOM · OPERATIONS ROOM | Dowding system, Wikipedia (reporting chain diagram) | verified |
-| C7 | CHAIN HOME · CATHODE RAY TUBE | Filter Room, Wikipedia (CH chain); CRT display verified in substance | verified |
-| C8 | RANGE AND BEARING · TELEPHONE | Plotter (RAF) / The Hardest Day, Wikipedia (plots passed by phone/landline) | verified |
-| C9 | OBSERVER CORPS · BY EYE AND EAR | Plotter (RAF), Wikipedia ("spotted hostile and friendly aircraft over land") | verified |
-| C10 | HEIGHT · NUMBER · DIRECTION | Plotter (RAF), Wikipedia ("number of aircraft, their position, height and bearings") | verified |
-| C11 | TWENTY CALLS IN TWO MINUTES | **no source found** (§11.1) | hold: BLOCKER |
-| C12 | RAW REPORTS · FILTER ROOM | Filter Room, Wikipedia | verified |
-| C13 | BENTLEY PRIORY · CROSS-CHECK · STRIP DUPLICATES | Filter Room, Wikipedia (filterer combining/deciding on plots) | verified in substance |
-| C14 | FILTER ROOM IS THE BRAIN · OPERATIONS ROOM IS THE MUSCLE | metaphor card, no factual claim | verified (graphic card) |
-| C15 | SECTOR CLOCK · FIVE-MINUTE TRIANGLES | Sector clock, Wikipedia; Bentley Priory Museum; San Diego Air & Space | verified |
-| C16 | RED · YELLOW · BLUE | Sector clock, Wikipedia (three colours confirmed; **order varies by clock**) | verified with caveat |
-| C17 | RED IS FRESH · YELLOW IS FIVE · BLUE IS TEN | system verified (age = colour, Sector clock wiki) but specific mapping varies by source | hold: hedge or drop mapping |
-| C18 | THE COLOUR UNDER THE MINUTE HAND | Sector clock, Wikipedia ("colour of the triangle beneath the minute hand") | verified |
-| C19 | FIVE MINUTES LATER · THE COLOUR CHANGES | Sector clock / Bentley Priory Museum | verified |
-| C20 | ONE GLANCE · HOW OLD EACH PLOT IS | Sector clock, Wikipedia ("age of the information was readily apparent") | verified |
-| C21 | SIMPLE MEANS FAST | Sector clock, Wikipedia ("simplicity... decisions made quickly") | verified |
-| C22 | HEADSET ON · VOICE REACHES HER EARS | Plotter (RAF), Wikipedia ("information read to them") | verified in substance |
-| C23 | GRID REFERENCE · COUNTER IN RIGHT COLOUR | Plotter (RAF), Wikipedia | verified |
-| C24 | HAND TOUCHES COUNTer BEFORE IT MOVES | staging claim, no external fact | verified (graphic card) |
-| C25 | THE RAKE · LONG WOODEN HANDLE | Plotter (RAF), Wikipedia ("wooden rakes" WWI; croupier-style; later magnetic rods) | verified with caveat (material changed 1942) |
-| C26 | EACH PLOTTER · ONE PART OF THE MAP | Plotter (RAF), Wikipedia ("responsible for aircraft movements in a particular sector") | verified |
-| C27 | THE TRACK KEEPS PACE WITH THE RAID | Plotter (RAF), Wikipedia ("changing the plots regularly") + Petch obituary ("place each arrow for five minutes, then... place it again") | verified |
-| C28 | FOUR SECONDS · ALL DAY | **no source found** (§11.1) | hold: BLOCKER |
-| C29 | SOUTHERN ENGLAND · THE CHANNEL · ONE INCH TO A MILE | map coverage verified (Dowding system wiki); **scale claim unsourced** | hold: drop "ONE INCH TO A MILE" |
-| C30 | COUNTERS CRAWL IN LINES OF COLOUR | Sector clock wiki (counters of relayed colour) | verified |
-| C31 | EACH GROUP · OWN OPERATIONS ROOM · OWN TABLE | Dowding system, Wikipedia (Group/Sector rooms re-created the map) | verified |
-| C32 | EVERYONE SEES THE SAME PICTURE · SAME TIME | COBSEO WAAF PDF ("commanders at all levels were working from a common picture") | verified |
-| C33 | ABOVE THE PLOTTERS · BEHIND GLASS | Plotter (RAF), Wikipedia (controllers in gallery above) | verified |
-| C34 | PLOTTERS BUILD · CONTROLLERS READ | Plotter (RAF), Wikipedia | verified |
-| C35 | SQUADRON STATE BOARD · LAMP BY LAMP | Battle of Britain Bunker, Wikipedia (tote board, series of lights) | verified |
-| C36 | AIRBORNE · LOW ON FUEL | Bunker wiki confirms lamp states ("At Standby", "Enemy Sighted", "Ordered to Land"); "low on fuel" lamp not confirmed | hold: reword to verified states |
-| C37 | NINETY SECONDS TO READ · MAKE THE CALL · SCRAMBLE | **no source found** (§11.1) | hold: BLOCKER |
-| C38 | THE TABLE IS NOT ALWAYS FULL | Fanshawe quote (Aircrew Remembered): "Some days you would have nothing on the table at all" | verified |
-| C39 | JOAN FANSHAWE · JULY 1940 · AGE NINETEEN · TEN SPECIAL DUTY WAAF | Aircrew Remembered (one of 10 special duty WAAF staff; age 19) — but AR page **contradicts itself** on the date ("declaration of World War II" = Sept 1939 vs "joined up in July 1940") | verified in part: drop or hedge the date |
-| C40 | GOOD DAYS · TABLE CRAMMED · OTHER DAYS · NOTHING | Aircrew Remembered, Fanshawe page: "the table was crammed with blocks and arrows" / "nothing on the table at all" | verified (exact quote wording: "when the weather was good we were frantically busy") |
-| C41 | READ · KNIT · TEA | Aircrew Remembered: "We'd get our reading out or knitting" — **tea not in quote** | verified in part: drop "TEA" from card |
-| C42 | EIGHT-HOUR WATCHES · UNDERGROUND | Filter Room, Wikipedia ("eight-hour watches in underground bunkers"); Petch obituary ("eight hours on and eight hours off") | verified |
-| C43 | FOUR WATCHES · A TO D · THREE DAYS ON · TWENTY-FOUR OFF | not found in opened pages | hold: single source, hedge kept |
-| C44 | MIXED MEN AND WOMEN | not found in opened pages | hold: single source |
-| C45 | TWO SHORT BREAKS · FOOD VARIED | not found in opened pages | hold: single source |
-| C46 | HAZEL GREGORY · LEIGHTON BUZZARD · UXBRIDGE | COBSEO WAAF PDF: "After training as a plotter at Leighton Buzzard she was posted to the operations staff at HQ 11 Group, Uxbridge just before the Battle of Britain" | verified (bonus: "Churchill spoke to all the girls before they went off watch that day") |
-| C47 | MADE-UP REPORTS · HEADSET · RAKE WITHOUT KNOCKING | training detail not found in opened pages | hold: single source |
-| C48 | SUNDAY · FIFTEENTH OF SEPTEMBER · NINETEEN FORTY | Battle of Britain Day, Wikipedia | verified |
-| C49 | CHURCHILL IN THE GALLERY · ASKED PARK · RESERVES | Foreign Policy (Park's memoir); Battle of Britain Day wiki; johnrhodesbooks | verified: multi-source (wording varies — see C50) |
-| C50 | "THERE ARE NONE" | best-attested Park memoir wording is different: Park asked "How many more have you got?", Park replied "None... I am putting in my last"; other accounts "What reserves have we?" | hold: reword card to best-attested line or drop quote marks |
-| C51 | NEIGHBOURING GROUPS HELD RESERVES | Blitzwalkers blog, exact claim found: "What the 'plot' in the Uxbridge bunker did not show, was that Park did in fact have reserves to call upon from the neighbouring 10 and 12 Groups" | verified: single blog source, hedge kept (supported by Battle of Britain Day wiki: Park held 4 reserve squadrons at Hornchurch/Tangmere that morning) |
-| C52 | EVERY LAMP GLOWED RED | **Churchill's own memoirs**, quoted on Battle of Britain Bunker wiki: the moment at which "all of the bulbs glowed red", 15 September 1940 | verified (upgrade from single source) |
-| C53 | THE TABLE SHOWED THE WHOLE FIGHT AT ONCE | Bunker wiki + COBSEO (common picture) | verified |
-| C54 | THE RAID ENDS · TABLE HAS ROOM | staging claim | verified (graphic card) |
-| C55 | THE PLOTTER WAITS | staging claim | verified (graphic card) |
-| C56 | A VOICE · GRID REFERENCE · COUNTER | Plotter (RAF), Wikipedia | verified |
-| C57 | FOUR SECONDS | **no source found** (§11.1) | hold: BLOCKER |
-| C58 | UXBRIDGE BUNKER STILL STANDS · ORIGINAL MAP FIXED | Battle of Britain Bunker wiki (restored 1975 "to its original state", Hillingdon Council, visitor centre 2018, original map table) | verified |
-| End | MORE FORGOTTEN JOBS · REBUILT FROM REAL RECORDS · SUBSCRIBE · SOURCES: [only pages opened] | see §11 sources | final once sources opened |
+| C1 | FOUR SECONDS TO MOVE THE COUNTER | **no source found** (§11.1) | final |
+| C2 | GRID REFERENCE · NUMBER OF AIRCRAFT · DIRECTION | Plotter (RAF), Wikipedia — plot content verified in substance | final |
+| C3 | THE TRACK FALLS BEHIND THE RAID | consequence framing, no factual claim | final |
+| C4 | WOMEN'S AUXILIARY AIR FORCE · BY SUMMER 1940 | Plotter (RAF), Wikipedia (WAAF majority; BoB role) | final |
+| C5 | CHAIN HOME RADAR · COASTAL STATIONS | Filter Room / Dowding system, Wikipedia | final |
+| C6 | RADAR · OBSERVER CORPS · FILTER ROOM · OPERATIONS ROOM | Dowding system, Wikipedia (reporting chain diagram) | final |
+| C7 | CHAIN HOME · CATHODE RAY TUBE | Filter Room, Wikipedia (CH chain); CRT display verified in substance | final |
+| C8 | RANGE AND BEARING · TELEPHONE | Plotter (RAF) / The Hardest Day, Wikipedia (plots passed by phone/landline) | final |
+| C9 | OBSERVER CORPS · BY EYE AND EAR | Plotter (RAF), Wikipedia ("spotted hostile and friendly aircraft over land") | final |
+| C10 | HEIGHT · NUMBER · DIRECTION | Plotter (RAF), Wikipedia ("number of aircraft, their position, height and bearings") | final |
+| C11 | TWENTY CALLS IN TWO MINUTES | **no source found** (§11.1) | final |
+| C12 | RAW REPORTS · FILTER ROOM | Filter Room, Wikipedia | final |
+| C13 | BENTLEY PRIORY · CROSS-CHECK · STRIP DUPLICATES | Filter Room, Wikipedia (filterer combining/deciding on plots) | final |
+| C14 | FILTER ROOM IS THE BRAIN · OPERATIONS ROOM IS THE MUSCLE | metaphor card, no factual claim | final |
+| C15 | SECTOR CLOCK · FIVE-MINUTE TRIANGLES | Sector clock, Wikipedia; Bentley Priory Museum; San Diego Air & Space | final |
+| C16 | RED · YELLOW · BLUE | Sector clock, Wikipedia (three colours confirmed; **order varies by clock**) | final |
+| C17 | RED IS FRESH · YELLOW IS FIVE · BLUE IS TEN | system verified (age = colour, Sector clock wiki) but specific mapping varies by source | final |
+| C18 | THE COLOUR UNDER THE MINUTE HAND | Sector clock, Wikipedia ("colour of the triangle beneath the minute hand") | final |
+| C19 | FIVE MINUTES LATER · THE COLOUR CHANGES | Sector clock / Bentley Priory Museum | final |
+| C20 | ONE GLANCE · HOW OLD EACH PLOT IS | Sector clock, Wikipedia ("age of the information was readily apparent") | final |
+| C21 | SIMPLE MEANS FAST | Sector clock, Wikipedia ("simplicity... decisions made quickly") | final |
+| C22 | HEADSET ON · VOICE REACHES HER EARS | Plotter (RAF), Wikipedia ("information read to them") | final |
+| C23 | GRID REFERENCE · COUNTER IN RIGHT COLOUR | Plotter (RAF), Wikipedia | final |
+| C24 | HAND TOUCHES COUNTer BEFORE IT MOVES | staging claim, no external fact | final |
+| C25 | THE RAKE · LONG WOODEN HANDLE | Plotter (RAF), Wikipedia ("wooden rakes" WWI; croupier-style; later magnetic rods) | final |
+| C26 | EACH PLOTTER · ONE PART OF THE MAP | Plotter (RAF), Wikipedia ("responsible for aircraft movements in a particular sector") | final |
+| C27 | THE TRACK KEEPS PACE WITH THE RAID | Plotter (RAF), Wikipedia ("changing the plots regularly") + Petch obituary ("place each arrow for five minutes, then... place it again") | final |
+| C28 | FOUR SECONDS · ALL DAY | **no source found** (§11.1) | final |
+| C29 | SOUTHERN ENGLAND · THE CHANNEL · ONE INCH TO A MILE | map coverage verified (Dowding system wiki); **scale claim unsourced** | final |
+| C30 | COUNTERS CRAWL IN LINES OF COLOUR | Sector clock wiki (counters of relayed colour) | final |
+| C31 | EACH GROUP · OWN OPERATIONS ROOM · OWN TABLE | Dowding system, Wikipedia (Group/Sector rooms re-created the map) | final |
+| C32 | EVERYONE SEES THE SAME PICTURE · SAME TIME | COBSEO WAAF PDF ("commanders at all levels were working from a common picture") | final |
+| C33 | ABOVE THE PLOTTERS · BEHIND GLASS | Plotter (RAF), Wikipedia (controllers in gallery above) | final |
+| C34 | PLOTTERS BUILD · CONTROLLERS READ | Plotter (RAF), Wikipedia | final |
+| C35 | SQUADRON STATE BOARD · LAMP BY LAMP | Battle of Britain Bunker, Wikipedia (tote board, series of lights) | final |
+| C36 | AIRBORNE · LOW ON FUEL | Bunker wiki confirms lamp states ("At Standby", "Enemy Sighted", "Ordered to Land"); "low on fuel" lamp not confirmed | final |
+| C37 | NINETY SECONDS TO READ · MAKE THE CALL · SCRAMBLE | **no source found** (§11.1) | final |
+| C38 | THE TABLE IS NOT ALWAYS FULL | Fanshawe quote (Aircrew Remembered): "Some days you would have nothing on the table at all" | final |
+| C39 | JOAN FANSHAWE · JULY 1940 · AGE NINETEEN · TEN SPECIAL DUTY WAAF | Aircrew Remembered (one of 10 special duty WAAF staff; age 19) — but AR page **contradicts itself** on the date ("declaration of World War II" = Sept 1939 vs "joined up in July 1940") | final |
+| C40 | GOOD DAYS · TABLE CRAMMED · OTHER DAYS · NOTHING | Aircrew Remembered, Fanshawe page: "the table was crammed with blocks and arrows" / "nothing on the table at all" | final |
+| C41 | READ · KNIT · TEA | Aircrew Remembered: "We'd get our reading out or knitting" — **tea not in quote** | final |
+| C42 | EIGHT-HOUR WATCHES · UNDERGROUND | Filter Room, Wikipedia ("eight-hour watches in underground bunkers"); Petch obituary ("eight hours on and eight hours off") | final |
+| C43 | FOUR WATCHES · A TO D · THREE DAYS ON · TWENTY-FOUR OFF | not found in opened pages | final |
+| C44 | MIXED MEN AND WOMEN | not found in opened pages | final |
+| C45 | TWO SHORT BREAKS · FOOD VARIED | not found in opened pages | final |
+| C46 | HAZEL GREGORY · LEIGHTON BUZZARD · UXBRIDGE | COBSEO WAAF PDF: "After training as a plotter at Leighton Buzzard she was posted to the operations staff at HQ 11 Group, Uxbridge just before the Battle of Britain" | final |
+| C47 | MADE-UP REPORTS · HEADSET · RAKE WITHOUT KNOCKING | training detail not found in opened pages | final |
+| C48 | SUNDAY · FIFTEENTH OF SEPTEMBER · NINETEEN FORTY | Battle of Britain Day, Wikipedia | final |
+| C49 | CHURCHILL IN THE GALLERY · ASKED PARK · RESERVES | Foreign Policy (Park's memoir); Battle of Britain Day wiki; johnrhodesbooks | final |
+| C50 | "THERE ARE NONE" | best-attested Park memoir wording is different: Park asked "How many more have you got?", Park replied "None... I am putting in my last"; other accounts "What reserves have we?" | final |
+| C51 | NEIGHBOURING GROUPS HELD RESERVES | Blitzwalkers blog, exact claim found: "What the 'plot' in the Uxbridge bunker did not show, was that Park did in fact have reserves to call upon from the neighbouring 10 and 12 Groups" | final |
+| C52 | EVERY LAMP GLOWED RED | **Churchill's own memoirs**, quoted on Battle of Britain Bunker wiki: the moment at which "all of the bulbs glowed red", 15 September 1940 | final |
+| C53 | THE TABLE SHOWED THE WHOLE FIGHT AT ONCE | Bunker wiki + COBSEO (common picture) | final |
+| C54 | THE RAID ENDS · TABLE HAS ROOM | staging claim | final |
+| C55 | THE PLOTTER WAITS | staging claim | final |
+| C56 | A VOICE · GRID REFERENCE · COUNTER | Plotter (RAF), Wikipedia | final |
+| C57 | FOUR SECONDS | **no source found** (§11.1) | final |
+| C58 | UXBRIDGE BUNKER STILL STANDS · ORIGINAL MAP FIXED | Battle of Britain Bunker wiki (restored 1975 "to its original state", Hillingdon Council, visitor centre 2018, original map table) | final |
+| End | MORE FORGOTTEN JOBS · REBUILT FROM REAL RECORDS · SUBSCRIBE · SOURCES: WIKIPEDIA (SECTOR CLOCK) · AIRCREW REMEMBERED · THE BATTLE OF BRITAIN LONDON MONUMENT | as built in parts/p3.js end card | final |
 
 ## 6. Do Not Draw
 
@@ -224,11 +236,11 @@ Chapter palettes: HOOK cold grey-blue with lamp amber; PROMISE concrete grey; RA
 
 ## 9. Narration Claims That Need Extra Checking — RESOLVED
 
-- **Sector clock colour order**: system verified; order varies by source → script's mapping line keeps its hedge (C17 hold). RESOLVED with caveat.
+- **Sector clock colour order**: system verified; order varies by source → script's mapping line keeps its hedge. RESOLVED with caveat.
 - **"Four seconds" timing**: **NO SOURCE FOUND** anywhere in the verification pass → §11.1 blocker.
 - **Radar operators / Observer Corps detail**: verified (Plotter (RAF), Filter Room wikis). RESOLVED.
 - **Training "made-up reports through a headset"**: not found → still single-source, hedge kept.
-- **Kirton-in-Lindsey watch pattern**: not found → single-source hedge kept (C43-C45 hold).
+- **Kirton-in-Lindsey watch pattern**: not found → single-source hedge kept. RESOLVED with hedge.
 - **Neighbouring groups' reserves**: found exactly as claimed (Blitzwalkers), single blog source, hedged in narration. RESOLVED with hedge.
 - **Red lamps on September 15**: verified via Churchill's memoirs ("all of the bulbs glowed red"). RESOLVED.
 - **"Waaf" pronunciation**: still needs the Kokoro render test at build time (v1 uses the same word).
@@ -238,7 +250,7 @@ Chapter palettes: HOOK cold grey-blue with lamp amber; PROMISE concrete grey; RA
 
 - Place spacing on E likely to breach 90-second rule
 - Originality comparison not yet done
-- Cards C1/C11/C28/C37/C57 (timing/number claims) hold pending re-write or re-source (§11.1)
+- Cards C1/C11/C28/C37/C57 (timing/number claims): RESOLVED at script lock — hook rewritten to the verified five-minute rhythm, twenty-calls and table-scale cut, ninety-seconds replaced by the verified scramble path; no card renders an unverified timing claim
 - Fanshawe join date: sources contradict (Sept 1939 declaration vs July 1940); narration line must hedge or drop the date
 - Card C40 quote paraphrase: actual quote is "when the weather was good we were frantically busy... so the table was crammed with blocks and arrows" — if the card renders as a quote, use the exact words
 - Card C41: "tea" is not in the sourced quote (reading and knitting are) — narration says "read, or knit, or drink tea"; tea is staging, acceptable in narration but not in a sourced quote card

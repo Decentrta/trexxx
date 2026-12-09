@@ -14,7 +14,11 @@ require('../../guards.js').fontGuard();
 const mp4 = process.argv[2];
 const prefix = process.argv[3];
 const times = process.argv[4].split(',').map(Number);
-require('../../guards.js').sheetGuard(times, 365.79, 6);                               // G6: a sheet run must cover the film at 6 s spacing
+const { execSync: ffExec } = require('child_process');
+const ffbin = process.env.FFMPEG_BIN || 'ffmpeg';
+const probebin = process.env.FFPROBE_BIN || 'ffprobe';
+const filmDur = Number(ffExec(`${probebin} -v error -show_entries format=duration -of csv=p=0 ${JSON.stringify(mp4)}`).toString().trim());
+require('../../guards.js').sheetGuard(times, filmDur, 6);                               // G6: a sheet run must cover the film at 6 s spacing
 const TMP = path.join('out', 'sheetraw_' + prefix);
 fs.rmSync(TMP, { recursive: true, force: true });
 fs.mkdirSync(TMP, { recursive: true });
