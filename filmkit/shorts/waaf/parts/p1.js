@@ -11,7 +11,7 @@
 const GUARDS = require('../../guards.js'); GUARDS.fontGuard();                     // G1: caption font must be registered before any label draws
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
-const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
+const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
 const CDUR = __CDUR__;
 const ICGAP = 0.08;                                                                    // short pause between caption cues
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
@@ -57,7 +57,7 @@ const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.lengt
 const TT0 = 0.8, TT1 = Math.min(AS(1) - 0.35, TT0 + 4);                       // title holds at most 4 s, then the hook plays clean                                                   // title card, holds over the hook
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 1, 2, 5, 6], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6], [0, 1, 3, 5, 7, 8, 9], [0, 1, 3, 4, 5, 6], [0, 1, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 75 shots remapped to the authored branch enumeration (round 3): pictures now start on their own cue
+const SHOT_CUES = [[0, 1, 2, 3, 4], [0, 2, 4, 3, 5, 6, 8], [0, 1, 4, 5], [0, 1, 3, 4], [0, 1, 2, 3, 4, 5, 9], [0, 2, 3, 5, 7, 8, 9], [0, 3, 5, 6, 7, 8], [0, 1, 3, 4, 6], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 4, 5, 7, 8, 10], [0, 1, 2, 4, 5, 6, 7], [0, 1, 2, 5, 7, 8, 9]]; // 74 shots re-keyed to the v2 12-section narration (FILTER split out of RADAR; everything after shifts +1)
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts

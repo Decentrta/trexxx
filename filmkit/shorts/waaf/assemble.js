@@ -187,19 +187,20 @@ if (s.includes('__CDUR__')) throw new Error('CDUR placeholder not substituted');
 // @@CHECK@@ — extend the generated CLI check with G4 coverage + G5 places (waaf.js is generated; this is the only legal way to touch its CLI)
 const SHOT_INTENT_SRC = [
 "const SHOT_INTENT = {",
-" 'sc0.0':'the table is empty','sc0.1':'then a voice','sc0.2':'a grid reference','sc0.3':'she picks up','sc0.4':'in nineteen forty',",
-" 'sc1.0':'this was the job','sc1.1':'the waafs were','sc1.2':'today we follow','sc1.3':'it ends as a counter','sc1.4':'but a chain','sc1.5':\"most of the raf's side\",'sc1.6':'and at the centre',",
-" 'sc2.0':'the first link','sc2.1':'its operators','sc2.2':'another link','sc2.3':'watchers on a post','sc2.4':'but raw reports','sc2.5':'therefore they go','sc2.6':'at bentley priory','sc2.7':'only then',",
-" 'sc3.0':'before a plot','sc3.1':'on the wall hangs','sc3.2':'its dial is split','sc3.3':'the colour under','sc3.4':'five minutes later','sc3.5':'so one glance','sc3.6':'the system is simple',",
-" 'sc4.0':'now back','sc4.1':'she stands','sc4.2':'she finds','sc4.3':'then she reaches','sc4.4':'each plotter','sc4.5':'she changes','sc4.6':'the track keeps pace',",
-" 'sc5.0':'look at the whole','sc5.1':'it is a huge map','sc5.2':'dozens of small plots','sc5.3':'each group','sc5.4':'the sectors below','sc5.5':'and everyone',",
-" 'sc6.0':'above the plotters','sc6.1':'the plotters build','sc6.2':'on the wall','sc6.3':'when a squadron','sc6.4':'therefore a decision',",
-" 'sc7.0':'but the table','sc7.1':'joan fanshawe','sc7.2':'she later said','sc7.3':'on other days','sc7.4':'they would read','sc7.5':'so the work swings','sc7.6':'and a plotter has to be ready',",
-" 'sc8.0':'how long is a watch','sc8.1':'plotters mainly','sc8.2':'one plotter','sc8.3':'three days around','sc8.4':'her watches mixed','sc8.5':'another account','sc8.6':\"that is one person's memory\",'sc8.7':'training came first','sc8.8':'trainees practised',",
-" 'sc9.0':'then came sunday','sc9.1':'winston churchill','sc9.2':'park answered','sc9.3':'one account notes','sc9.4':'and one account says','sc9.5':'that is the table','sc9.6':'it showed the whole fight',",
-" 'sc10.0':'then the raid ends','sc10.1':'the plotter waits','sc10.2':'a voice','sc10.3':'that was the job','sc10.4':'and the women','sc10.5':'the uxbridge bunker still stands','sc10.6':'the original map'",
+" 'sc0.0':'she has one movement','sc0.1':'every five minutes, she','sc0.2':'pick up the counter','sc0.3':'and place it on','sc0.4':'if she is slow',",
+" 'sc1.0':'the waafs were the','sc1.1':'they ran the plotting','sc1.2':'it starts at a','sc1.3':'today we follow one','sc1.4':'it ends as a','sc1.5':'but a chain is','sc1.6':'a rake, and five',",
+" 'sc2.0':'the first link is','sc2.1':'its operators see a','sc2.2':'another link is the','sc2.3':'watchers at a post',",
+" 'sc3.0':'at bentley priory, the','sc3.1':'they cross-check the radar','sc3.2':'they estimate the strength','sc3.3':'only then does a',",
+" 'sc4.0':'before a plot reaches','sc4.1':'on the wall hangs','sc4.2':'its dial is split','sc4.3':'the colour under the','sc4.4':'five minutes later, the','sc4.5':'so one glance at','sc4.6':'the system is simple',",
+" 'sc5.0':'now back to the','sc5.1':'the voice reaches her','sc5.2':'she finds the square','sc5.3':'then she reaches out','sc5.4':'each plotter looks after','sc5.5':'she changes the plots','sc5.6':'the track keeps pace',",
+" 'sc6.0':'look at the whole','sc6.1':'counters crawl across it','sc6.2':'dozens of small plots','sc6.3':'each group had its','sc6.4':'the sectors below it','sc6.5':'and everyone in the',",
+" 'sc7.0':'above the plotters, behind','sc7.1':'the plotters build the','sc7.2':'on the wall, a','sc7.3':'when a squadron is','sc7.4':'therefore a decision to',",
+" 'sc8.0':'but the table is','sc8.1':'joan fanshawe was nineteen','sc8.2':'she later said good','sc8.3':'on other days there','sc8.4':'they would read, or','sc8.5':'so the work swings','sc8.6':'and a plotter has',",
+" 'sc9.0':'how long is a','sc9.1':'plotters mainly worked eight-hour','sc9.2':'one plotter at a','sc9.3':'her watches mixed men','sc9.4':'another account mentions two','sc9.5':'that is one person','sc9.6':'training came first','sc9.7':'trainees practised on made-up',",
+" 'sc10.0':'then came sunday, the','sc10.1':'winston churchill sat in','sc10.2':'by his own account','sc10.3':'one account notes that','sc10.4':'and one account says','sc10.5':'that is the table','sc10.6':'it showed the whole',",
+" 'sc11.0':'then the raid ends','sc11.1':'the plotter waits','sc11.2':'a voice','sc11.3':'every five minutes','sc11.4':'and the women who','sc11.5':'the uxbridge bunker still','sc11.6':'the original map is',",
 "};"
-].join('\n');
+,].join('\n');
 
 const checkOld = "if (cmd === 'check') { for (let i = 0; i < FPS * DUR; i += 3) renderFrame(ctx, i / FPS); console.log('layout guard: no overlaps'); return; }";
 if (!s.includes(checkOld)) throw new Error('@@CHECK@@: keeper check CLI not found — string drifted');

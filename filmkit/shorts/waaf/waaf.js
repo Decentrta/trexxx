@@ -148,23 +148,24 @@ function scaleL(L, x, y, f) { return { zl: L.zl * f, sx: wx => L.sx(x + (wx - x)
   }
 }
 const SHOT_INTENT = {
- 'sc0.0':'the table is empty','sc0.1':'then a voice','sc0.2':'a grid reference','sc0.3':'she picks up','sc0.4':'in nineteen forty',
- 'sc1.0':'this was the job','sc1.1':'the waafs were','sc1.2':'today we follow','sc1.3':'it ends as a counter','sc1.4':'but a chain','sc1.5':"most of the raf's side",'sc1.6':'and at the centre',
- 'sc2.0':'the first link','sc2.1':'its operators','sc2.2':'another link','sc2.3':'watchers on a post','sc2.4':'but raw reports','sc2.5':'therefore they go','sc2.6':'at bentley priory','sc2.7':'only then',
- 'sc3.0':'before a plot','sc3.1':'on the wall hangs','sc3.2':'its dial is split','sc3.3':'the colour under','sc3.4':'five minutes later','sc3.5':'so one glance','sc3.6':'the system is simple',
- 'sc4.0':'now back','sc4.1':'she stands','sc4.2':'she finds','sc4.3':'then she reaches','sc4.4':'each plotter','sc4.5':'she changes','sc4.6':'the track keeps pace',
- 'sc5.0':'look at the whole','sc5.1':'it is a huge map','sc5.2':'dozens of small plots','sc5.3':'each group','sc5.4':'the sectors below','sc5.5':'and everyone',
- 'sc6.0':'above the plotters','sc6.1':'the plotters build','sc6.2':'on the wall','sc6.3':'when a squadron','sc6.4':'therefore a decision',
- 'sc7.0':'but the table','sc7.1':'joan fanshawe','sc7.2':'she later said','sc7.3':'on other days','sc7.4':'they would read','sc7.5':'so the work swings','sc7.6':'and a plotter has to be ready',
- 'sc8.0':'how long is a watch','sc8.1':'plotters mainly','sc8.2':'one plotter','sc8.3':'three days around','sc8.4':'her watches mixed','sc8.5':'another account','sc8.6':"that is one person's memory",'sc8.7':'training came first','sc8.8':'trainees practised',
- 'sc9.0':'then came sunday','sc9.1':'winston churchill','sc9.2':'park answered','sc9.3':'one account notes','sc9.4':'and one account says','sc9.5':'that is the table','sc9.6':'it showed the whole fight',
- 'sc10.0':'then the raid ends','sc10.1':'the plotter waits','sc10.2':'a voice','sc10.3':'that was the job','sc10.4':'and the women','sc10.5':'the uxbridge bunker still stands','sc10.6':'the original map'
+ 'sc0.0':'she has one movement','sc0.1':'every five minutes, she','sc0.2':'pick up the counter','sc0.3':'and place it on','sc0.4':'if she is slow',
+ 'sc1.0':'the waafs were the','sc1.1':'they ran the plotting','sc1.2':'it starts at a','sc1.3':'today we follow one','sc1.4':'it ends as a','sc1.5':'but a chain is','sc1.6':'a rake, and five',
+ 'sc2.0':'the first link is','sc2.1':'its operators see a','sc2.2':'another link is the','sc2.3':'watchers at a post',
+ 'sc3.0':'at bentley priory, the','sc3.1':'they cross-check the radar','sc3.2':'they estimate the strength','sc3.3':'only then does a',
+ 'sc4.0':'before a plot reaches','sc4.1':'on the wall hangs','sc4.2':'its dial is split','sc4.3':'the colour under the','sc4.4':'five minutes later, the','sc4.5':'so one glance at','sc4.6':'the system is simple',
+ 'sc5.0':'now back to the','sc5.1':'the voice reaches her','sc5.2':'she finds the square','sc5.3':'then she reaches out','sc5.4':'each plotter looks after','sc5.5':'she changes the plots','sc5.6':'the track keeps pace',
+ 'sc6.0':'look at the whole','sc6.1':'counters crawl across it','sc6.2':'dozens of small plots','sc6.3':'each group had its','sc6.4':'the sectors below it','sc6.5':'and everyone in the',
+ 'sc7.0':'above the plotters, behind','sc7.1':'the plotters build the','sc7.2':'on the wall, a','sc7.3':'when a squadron is','sc7.4':'therefore a decision to',
+ 'sc8.0':'but the table is','sc8.1':'joan fanshawe was nineteen','sc8.2':'she later said good','sc8.3':'on other days there','sc8.4':'they would read, or','sc8.5':'so the work swings','sc8.6':'and a plotter has',
+ 'sc9.0':'how long is a','sc9.1':'plotters mainly worked eight-hour','sc9.2':'one plotter at a','sc9.3':'her watches mixed men','sc9.4':'another account mentions two','sc9.5':'that is one person','sc9.6':'training came first','sc9.7':'trainees practised on made-up',
+ 'sc10.0':'then came sunday, the','sc10.1':'winston churchill sat in','sc10.2':'by his own account','sc10.3':'one account notes that','sc10.4':'and one account says','sc10.5':'that is the table','sc10.6':'it showed the whole',
+ 'sc11.0':'then the raid ends','sc11.1':'the plotter waits','sc11.2':'a voice','sc11.3':'every five minutes','sc11.4':'and the women who','sc11.5':'the uxbridge bunker still','sc11.6':'the original map is',
 };                                                                  // G8 keyword table, injected by assemble.js (check-only data)
 const GUARDS = require('../../guards.js'); GUARDS.fontGuard();                     // G1: caption font must be registered before any label draws
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
-const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
-const CDUR = [[2.037551,2.377143,1.48898,1.671837,1.149388,3.343673,5.067755],[2.76898,3.422041,3.291429,1.959184,2.899592,3.422041,4.780408,2.142041,3.918367],[3.604898,4.728163,2.429388,3.63102,2.847347,2.951837,4.179592,4.623673],[3.422041,2.612245,4.362449,5.12,2.821224,3.866122,1.880816,2.011429,2.977959,1.985306],[1.697959,2.586122,2.246531,2.66449,2.66449,2.429388,3.369796,2.977959,2.925714,2.481633],[1.906939,5.198367,3.160816,3.239184,3.918367,3.866122,4.571429],[3.918367,2.272653,1.880816,4.806531,3.369796,5.067755],[2.507755,4.963265,4.101224,4.675918,3.004082,1.959184,3.082449,2.977959],[1.697959,3.63102,5.093878,3.709388,2.586122,3.604898,1.48898,4.257959,1.619592,5.093878,4.257959],[4.388571,4.884898,5.459592,2.272653,5.537959,4.231837,2.612245,2.35102],[3.422041,1.306122,0.888163,1.48898,2.115918,1.515102,2.925714,2.403265,5.093878]];
+const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
+const CDUR = [[2.951837,4.101224,2.612245,3.291429,3.369796,5.172245,4.127347,2.977959,1.593469],[3.422041,2.533878,6.478367,3.291429,3.056327,4.571429,3.422041,3.474286,1.906939],[4.336327,3.604898,2.638367,3.709388,2.429388,3.604898,3.030204,2.220408,2.847347,2.951837],[4.179592,4.519184,1.985306,2.690612,4.623673,2.324898,2.66449,3.004082],[3.422041,2.612245,6.19102,5.12,2.821224,3.866122,1.436735,1.959184,1.828571,1.880816,2.011429,2.977959,1.985306],[1.697959,2.586122,5.694694,2.66449,2.66449,2.429388,3.369796,2.977959,2.925714,2.481633,1.332245,1.619592,0.888163],[1.906939,5.198367,3.160816,3.160816,3.709388,3.239184,3.918367,3.866122,4.571429],[3.918367,2.272653,1.880816,4.806531,3.134694,3.291429,5.067755,3.996735,2.951837],[2.507755,3.422041,4.101224,4.675918,3.004082,2.847347,3.082449,2.977959],[1.697959,3.63102,5.093878,3.63102,2.586122,3.604898,1.48898,4.257959,1.619592,5.093878,4.205714,4.493061],[4.388571,4.884898,5.459592,2.272653,5.537959,4.231837,2.612245,2.35102],[3.422041,1.306122,0.888163,1.48898,2.115918,1.332245,1.515102,2.925714,2.403265,5.093878]];
 const ICGAP = 0.08;                                                                    // short pause between caption cues
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
 const SEC = []; { let acc = LEAD; for (let i = 0; i < VDUR.length; i++) { const t0 = acc, t1 = t0 + VDUR[i] + TAILS[i]; SEC.push({ t0, t1, dur: VDUR[i] }); acc = t1 + GAP; } }
@@ -209,7 +210,7 @@ const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.lengt
 const TT0 = 0.8, TT1 = Math.min(AS(1) - 0.35, TT0 + 4);                       // title holds at most 4 s, then the hook plays clean                                                   // title card, holds over the hook
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 1, 2, 5, 6], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6], [0, 1, 3, 5, 7, 8, 9], [0, 1, 3, 4, 5, 6], [0, 1, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 75 shots remapped to the authored branch enumeration (round 3): pictures now start on their own cue
+const SHOT_CUES = [[0, 1, 2, 3, 4], [0, 2, 4, 3, 5, 6, 8], [0, 1, 4, 5], [0, 1, 3, 4], [0, 1, 2, 3, 4, 5, 9], [0, 2, 3, 5, 7, 8, 9], [0, 3, 5, 6, 7, 8], [0, 1, 3, 4, 6], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 4, 5, 7, 8, 10], [0, 1, 2, 4, 5, 6, 7], [0, 1, 2, 5, 7, 8, 9]]; // 74 shots re-keyed to the v2 12-section narration (FILTER split out of RADAR; everything after shifts +1)
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
@@ -417,7 +418,7 @@ function captions(ctx, t) {
 }
 
 // ── 24-hour clock (top-right, 160 px) ──
-const CLOCK_LBL = ['', 'THE CHAIN', 'THE FIRST LINKS', 'THE CLOCK', 'THE PLOTTER', 'THE TABLE', 'THE GALLERY', 'THE QUIET WATCH', 'THE WATCHES', '15 SEPTEMBER 1940', '']; // the writer doc's section titles
+const CLOCK_LBL = ['', 'THE CHAIN', 'THE FIRST LINKS', 'THE FILTER ROOM', 'THE CLOCK', 'THE PLOTTER', 'THE TABLE', 'THE GALLERY', 'THE QUIET WATCH', 'THE WATCHES', '15 SEPTEMBER 1940', '']; // the writer doc's section titles
 const atMin = m => m / (24 * 60);
 function clockMin(t) { return atMin(0); }
 function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
@@ -435,9 +436,9 @@ function drawClock24(ctx, cx, cy, r, prog, lbl, a, t) {
 // C2 (EIGHT-HOUR WATCH) and C4 (FOUR WATCHES, A TO D) remain HOLD and are deliberately not drawn.
 // Each card starts on the first word of its own sentence.
 const CARDS = [
-  { sec: 3, cue: 6, span: 2, kind: 'small', txt: 'FIVE MINUTES PER COLOUR' },
-  { sec: 7, cue: 2, kind: 'small', txt: 'TEN SPECIAL DUTY WAAF AT UXBRIDGE' },
-  { sec: 9, cue: 3, kind: 'quote', narrow: true, txt: '"THERE ARE NONE."', src: 'PARK, 15 SEPTEMBER 1940' }
+  { sec: 4, cue: 4, span: 2, kind: 'small', txt: 'FIVE MINUTES PER COLOUR' },
+  { sec: 8, cue: 2, kind: 'small', txt: 'TEN SPECIAL DUTY WAAF AT UXBRIDGE' },
+  { sec: 10, cue: 3, kind: 'quote', narrow: true, txt: '"NONE. I AM PUTTING IN MY LAST."', src: 'PARK, 15 SEPTEMBER 1940' }
 ];
 function drawNum(ctx, n, a, t, t0, t1) {
   const p = clamp((t - t0) / Math.max(0.1, t1 - t0), 0, 1);
@@ -537,7 +538,7 @@ function drawTitleCard(ctx, t) {
 function drawColdOpen(ctx, t) { return; }
 function drawDateChip(ctx, t) {
   const sec = sceneAt(t), ca = t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
-  if (ca < 0.02 || (sec === 10 && shotAt(t).ft > 0.76)) return;
+  if (ca < 0.02 || (sec === 11 && shotAt(t).ft > 0.76)) return;
   const lbl = CLOCK_LBL[sec];
   if (!lbl) return;
   ctx.font = 'bold 30px CapFont'; const w = ctx.measureText(lbl).width;
@@ -578,8 +579,8 @@ function drawQCardMap(ctx, c, a, t) {                                           
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 44 + k * 58, 44, '#ffd9a8', 'center', a));
 }
 function drawEndCardText(ctx, t) {
-  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 6) return;                      // the end card rides the last shot only
-  const t0 = cueT(10, cueFind(10, /^The Uxbridge bunker/), 0);                           // the card waits for the final voice-over lines
+  const st = shotAt(t); if (st.sec !== 11 || st.shot !== 6) return;                      // the end card rides the last shot only
+  const t0 = cueT(10, cueFind(11, /^The Uxbridge bunker/), 0);                           // the card waits for the final voice-over lines
   const a = ramp(t, t0 - 0.15, t0 + 0.85);
   const y0 = 330;
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,9,18,0.97)'; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -972,8 +973,11 @@ function drawSc2(ctx, cam, t) {                                                 
     const d = plotterAt(ctx, { zl: 1, sx: v => v, sy: v => v }, 300, 940, t, 'stand', null, { f: 0.9 });
     if (d && d.handR) { ctx.fillStyle = '#d9a821'; ctx.fillRect(d.handR[0] - 4, d.handR[1] - 4, 26, 8); }
   }
-  else if (st.shot === 4) { drawFilterRoom(ctx, t); }
-  else if (st.shot === 5) {                                                              // lines converge on the filter room
+}
+function drawSc3(ctx, cam, t) {                                                       // filter room: wide, converge, hands, onward
+  const st = shotAt(t);
+  if (st.shot === 0) { drawFilterRoom(ctx, t); }
+  else if (st.shot === 1) {                                                              // lines converge on the filter room
     ctx.fillStyle = '#1a2030'; ctx.fillRect(0, 0, W, H);
     const nodes = [[300, 400, 'RADAR'], [300, 700, 'OBSERVERS'], [1300, 550, 'FILTER ROOM']];
     for (const [nx, ny, nm] of nodes) {
@@ -986,7 +990,7 @@ function drawSc2(ctx, cam, t) {                                                 
       ctx.beginPath(); ctx.moveTo(nx + 70, ny); ctx.quadraticCurveTo((nx + 1300) / 2, (ny + 550) / 2 - 60, nx + 70 + (1230 - 70) * p, ny + (550 - ny) * p); ctx.stroke(); ctx.setLineDash([]);
     }
   }
-  else if (st.shot === 6) { drawFilterHands(ctx, t); }
+  else if (st.shot === 2) { drawFilterHands(ctx, t); }
   else {                                                                                 // the clear plot goes out to the group and sector rooms
     ctx.fillStyle = '#1a2030'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#e8b23a'; ctx.beginPath(); ctx.ellipse(420, 540, 70, 48, 0.4, 0, 6.283); ctx.fill();
@@ -1002,7 +1006,7 @@ function drawSc2(ctx, cam, t) {                                                 
     }
   }
 }
-function drawSc3(ctx, cam, t) {                                                          // clock: face, wall, triangles, match cut, swap, track, card, legend
+function drawSc4(ctx, cam, t) {                                                          // clock: face, wall, triangles, match cut, swap, track, card, legend
   const st = shotAt(t);
   if (st.shot === 0) {
     ctx.fillStyle = '#1a1e2a'; ctx.fillRect(0, 0, W, H);
@@ -1075,7 +1079,7 @@ function drawSc3(ctx, cam, t) {                                                 
     ctx.restore();
   }
 }
-function drawSc4(ctx, cam, t) {                                                          // headset: the plotter, the ear-cup, the grid, the rake, the zones, the steps, the track
+function drawSc5(ctx, cam, t) {                                                          // headset: the plotter, the ear-cup, the grid, the rake, the zones, the steps, the track
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // she stands at the table, headset on
     waafRoom(ctx, '#333a4a', '#283040', '#3a3244');
@@ -1178,7 +1182,7 @@ function drawSc4(ctx, cam, t) {                                                 
     sectorClockDial(ctx, 260, 230, 110, t, { hot: clockTri(t) });
   }
 }
-function drawSc5(ctx, cam, t) {                                                          // table: the whole map, zoom, tracks, nested rooms, sectors fed, the gallery looks down
+function drawSc6(ctx, cam, t) {                                                          // table: the whole map, zoom, tracks, nested rooms, sectors fed, the gallery looks down
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // high angle over the full table, wooden rim
     ctx.fillStyle = '#12161f'; ctx.fillRect(0, 0, W, H);
@@ -1242,7 +1246,7 @@ function drawSc5(ctx, cam, t) {                                                 
     }
   }
 }
-function drawSc6(ctx, cam, t) {                                                          // gallery: glass, the tote board, one lamp, lamps step up, counter to board
+function drawSc7(ctx, cam, t) {                                                          // gallery: glass, the tote board, one lamp, lamps step up, counter to board
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // controllers behind the glass, plotters below
     waafRoom(ctx, '#2a2436', '#221e2c', '#38303e');
@@ -1290,7 +1294,7 @@ function drawSc6(ctx, cam, t) {                                                 
     drawToteBoard(ctx, 1140, 420, 640, 320, t, 2 + Math.floor(p * 3), false);
   }
 }
-function drawSc7(ctx, cam, t) {                                                          // quiet: waiting, the lamp corner, the empty table, the crammed table, knitting, the swing, ready
+function drawSc8(ctx, cam, t) {                                                          // quiet: waiting, the lamp corner, the empty table, the crammed table, knitting, the swing, ready
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // the table is not always full: two plotters wait
     waafRoom(ctx, '#3a3a30', '#2e2e26', '#40382c');
@@ -1359,7 +1363,7 @@ function drawSc7(ctx, cam, t) {                                                 
     if (d && d.handR) rakeFromHand(ctx, d.handR[0], d.handR[1], -0.3, 300);
   }
 }
-function drawSc8(ctx, cam, t) {                                                          // watches: the stair, the clock, A to D, the rota, the kettle, the filter room, the line, training
+function drawSc9(ctx, cam, t) {                                                          // watches: the stair, the clock, A to D, the rota, the kettle, the filter room, the line, training
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // the stair down, shift change: two WAAF and one RAF
     let g = ctx.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, '#3a4254'); g.addColorStop(1, '#242a38');
@@ -1451,7 +1455,7 @@ function drawSc8(ctx, cam, t) {                                                 
     ctx.restore();
   }
 }
-function drawSc9(ctx, cam, t) {                                                          // 15 September: exterior day, the gallery silhouette, the board, boundaries, all red, pull back
+function drawSc10(ctx, cam, t) {                                                          // 15 September: exterior day, the gallery silhouette, the board, boundaries, all red, pull back
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) { drawBunkerExterior(ctx, t, true); }
   else if (st.shot === 1) {                                                              // a silhouette seen from behind, leaning on the gallery rail
@@ -1496,7 +1500,7 @@ function drawSc9(ctx, cam, t) {                                                 
     ctx.restore();
   }
 }
-function drawSc10(ctx, cam, t) {                                                         // close: the counters lift, the wait, three beats, the rake, the chain, the table, the bunker today
+function drawSc11(ctx, cam, t) {                                                         // close: the counters lift, the wait, three beats, the rake, the chain, the table, the bunker today
   const st = shotAt(t), L = { zl: 1, sx: v => v, sy: v => v };
   if (st.shot === 0) {                                                                   // the raid ends: the counters lift away
     ctx.fillStyle = '#12161f'; ctx.fillRect(0, 0, W, H);
@@ -1763,7 +1767,7 @@ depthShot(1, 3, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
   mapCounter(sc2, 1150, lerp(240, 520, drop), CLK_COL[clockTri(tt)], 40);
   waafGlow(sc2, 1150, lerp(240, 520, drop), 90, '232,196,110', 0.35 * drop);
 } }));
-depthShot(3, 4, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 420, w: 1320, h: 300 } }], draw: (sc2, tt, s2) => {
+depthShot(4, 4, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 420, w: 1320, h: 300 } }], draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 420, 1320, 300);
   sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
   for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 420); sc2.lineTo(x, 720); sc2.stroke(); }
@@ -1775,7 +1779,7 @@ depthShot(3, 4, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
     mapCounter(sc2, x + 26 * Math.sin(i * 2 + tt), 560, col, 44);
   }
 } }));
-depthShot(3, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 360, y: 380, w: 1200, h: 460 } }], draw: (sc2, tt, s2) => {
+depthShot(4, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 360, y: 380, w: 1200, h: 460 } }], draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(360, 380, 1200, 460);
   sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
   for (let x = 360; x <= 1560; x += 100) { sc2.beginPath(); sc2.moveTo(x, 380); sc2.lineTo(x, 840); sc2.stroke(); }
@@ -1792,7 +1796,7 @@ depthShot(3, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
     mapCounter(sc2, x0 + (x1 - x0) * s3, y0 + (y1 - y0) * s3, CLK_COL[ci], 30);
   }
 } }));
-depthShot(4, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLEC, src: { x: 260, y: 180, w: 1400, h: 730 } }], glow: 0.13, draw: (sc2, tt, s2) => {
+depthShot(5, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLEC, src: { x: 260, y: 180, w: 1400, h: 730 } }], glow: 0.13, draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(260, 180, 1400, 730);
   sc2.strokeStyle = 'rgba(60,74,96,0.6)'; sc2.lineWidth = 2.5;
   for (let x = 260; x <= 1660; x += 116) { sc2.beginPath(); sc2.moveTo(x, 180); sc2.lineTo(x, 910); sc2.stroke(); }
@@ -1804,7 +1808,7 @@ depthShot(4, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
   sc2.fillStyle = '#d8b090'; sc2.beginPath(); sc2.ellipse(px, py + 18, 20, 26, 0, 0, 6.283); sc2.fill();
   if (s2.f > 0.55) mapCounter(sc2, gx, gy - 44, CLK_COL[clockTri(tt)], 44);
 } }));
-depthShot(4, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 340, y: 400, w: 1240, h: 420 } }], draw: (sc2, tt, s2) => {
+depthShot(5, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 340, y: 400, w: 1240, h: 420 } }], draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(340, 400, 1240, 420);
   sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
   for (let x = 340; x <= 1580; x += 103) { sc2.beginPath(); sc2.moveTo(x, 400); sc2.lineTo(x, 820); sc2.stroke(); }
@@ -1817,7 +1821,7 @@ depthShot(4, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
   for (let k = 1; k <= step; k++) mapCounter(sc2, 1460 - k * 170, 470 + k * 62, CLK_COL[clockTri(tt)], 30);
   mapCounter(sc2, 1460 - step * 170, 470 + step * 62, CLK_COL[clockTri(tt)], 38);
 } }));
-depthShot(4, 6, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 380, w: 1320, h: 440 } }], far: (fc2, tt) => sectorClockDial(fc2, 260, 230, 110, tt, { hot: clockTri(tt) }), draw: (sc2, tt, s2) => {
+depthShot(5, 6, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 380, w: 1320, h: 440 } }], far: (fc2, tt) => sectorClockDial(fc2, 260, 230, 110, tt, { hot: clockTri(tt) }), draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 380, 1320, 440);
   sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
   for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 380); sc2.lineTo(x, 820); sc2.stroke(); }
@@ -1827,7 +1831,7 @@ depthShot(4, 6, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
   sc2.beginPath(); sc2.moveTo(1520, 460); sc2.quadraticCurveTo(1050, 560, 1520 + (520 - 1520) * p, 460 + (740 - 460) * p); sc2.stroke();
   mapCounter(sc2, 1520 + (520 - 1520) * p, 460 + (740 - 460) * p, CLK_COL[clockTri(tt)], 34);
 } }));
-depthShot(7, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 240, y: 340, w: 1440, h: 500 } }], draw: (sc2, tt, s2) => {
+depthShot(8, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 240, y: 340, w: 1440, h: 500 } }], draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(240, 340, 1440, 500);
   sc2.strokeStyle = 'rgba(60,74,96,0.5)'; sc2.lineWidth = 2;
   for (let x = 240; x <= 1680; x += 120) { sc2.beginPath(); sc2.moveTo(x, 340); sc2.lineTo(x, 840); sc2.stroke(); }
@@ -1839,8 +1843,8 @@ depthShot(7, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
     if (i % 4 === 0) { sc2.strokeStyle = CLK_PALE[i % 3] + '0.85)'; sc2.lineWidth = 5; sc2.beginPath(); sc2.moveTo(cx, cy); sc2.lineTo(cx - 90 - 40 * hash(i * 13 + 5), cy - 30 * hash(i * 7 + 1)); sc2.stroke(); }
   }
 } }));
-depthShot(7, 3, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt) => drawEmptyTableTop(sc2, tt, 1.02) }));
-depthShot(7, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TTL, src: { x: 120, y: 360, w: 820, h: 480 } }, { P: PLANE_TTR, src: { x: 980, y: 360, w: 820, h: 480 } }], draw: (sc2, tt, s2) => {
+depthShot(8, 3, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt) => drawEmptyTableTop(sc2, tt, 1.02) }));
+depthShot(8, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TTL, src: { x: 120, y: 360, w: 820, h: 480 } }, { P: PLANE_TTR, src: { x: 980, y: 360, w: 820, h: 480 } }], draw: (sc2, tt, s2) => {
   for (const ox of [120, 980]) {
     sc2.fillStyle = '#cfd6c4'; sc2.fillRect(ox, 360, 820, 480);
     sc2.strokeStyle = 'rgba(60,74,96,0.5)'; sc2.lineWidth = 2;
@@ -1851,8 +1855,8 @@ depthShot(7, 5, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_T
   const n = Math.floor(s2.f * 18);
   for (let i = 0; i < n; i++) mapCounter(sc2, 1030 + hash(i * 3) * 720, 410 + hash(i * 5 + 2) * 380, CLK_COL[i % 3], 30);
 } }));
-depthShot(7, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[800, 880]], far: (fc2, tt) => { fc2.strokeStyle = '#8a94a6'; fc2.lineWidth = 8; fc2.beginPath(); fc2.arc(1660, 452, 22, 0, Math.PI); fc2.stroke(); drawHeadsetProp(fc2, 1660, 468, 0.8, tt); } }));
-depthShot(10, 0, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 360, w: 1320, h: 500 } }], draw: (sc2, tt, s2) => {
+depthShot(8, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[800, 880]], far: (fc2, tt) => { fc2.strokeStyle = '#8a94a6'; fc2.lineWidth = 8; fc2.beginPath(); fc2.arc(1660, 452, 22, 0, Math.PI); fc2.stroke(); drawHeadsetProp(fc2, 1660, 468, 0.8, tt); } }));
+depthShot(11, 0, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: { x: 300, y: 360, w: 1320, h: 500 } }], draw: (sc2, tt, s2) => {
   sc2.fillStyle = '#cfd6c4'; sc2.fillRect(300, 360, 1320, 500);
   sc2.strokeStyle = 'rgba(60,74,96,0.55)'; sc2.lineWidth = 2;
   for (let x = 300; x <= 1620; x += 110) { sc2.beginPath(); sc2.moveTo(x, 360); sc2.lineTo(x, 860); sc2.stroke(); }
@@ -1865,7 +1869,7 @@ depthShot(10, 0, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_
   }
   sc2.globalAlpha = 1;
 } }));
-depthShot(10, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], glow: 0.12, draw: (sc2, tt, s2) => {
+depthShot(11, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], glow: 0.12, draw: (sc2, tt, s2) => {
   const b = s2.f * 3;
   if (b < 1) {
     sc2.fillStyle = '#12161f'; sc2.fillRect(0, 0, W, H);
@@ -1888,20 +1892,20 @@ depthShot(10, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_
   }
 } }));
 depthShot(0, 2, (db, t, st) => tableTopShot(db, t, st, { surfaces: [{ P: PLANE_TABLE, src: TTSRC_BIG }], draw: (sc2, tt) => drawGridClose(sc2, tt) }));
-depthShot(1, 6, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]], cu: 0.42 + 0.04 * Math.sin(t * 0.7) }));   // counter pulled left so the rake stays inside arm reach (G7)
-depthShot(2, 5, (db, t, st) => filterShot(db, t, st));                                   // reports go to the filter room
-depthShot(4, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[600, 880]], cu: (tt, s) => 0.28 + 0.16 * ramp(s.f, 0.5, 0.95) }));   // G7-safe counter travel
-depthShot(5, 0, (db, t, st) => mapTableShot(db, t, st, {}));
-depthShot(5, 1, (db, t, st) => mapTableShot(db, t, st, {}));
-depthShot(5, 2, (db, t, st) => mapTableShot(db, t, st, { tracks: [[1200, 260, [700, 420], [300, 460]], [1360, 390, [660, 480], [240, 540]], [1300, 520, [620, 540], [180, 620]], [1420, 650, [580, 600], [120, 700]], [1240, 780, [540, 660], [60, 780]]] }));
-depthShot(5, 5, (db, t, st) => mapTableShot(db, t, st, { heads: true }));
-depthShot(6, 0, (db, t, st) => galleryShot(db, t, st, {}));
-depthShot(7, 0, (db, t, st) => tableRakeShot(db, t, st, { wall: '#3a3a30', wain: '#2e2e26', figs: [[560, 872], [1360, 872]], rake: false, counters: [[0.68, 0.55, 34]] }));
-depthShot(8, 0, (db, t, st) => stairShot(db, t, st));
-depthShot(9, 1, (db, t, st) => galleryShot(db, t, st, { civ: true }));
-depthShot(9, 5, (db, t, st) => mapTableShot(db, t, st, {}));                             // that is the table doing its job: full top-down pull-back
-depthShot(10, 3, (db, t, st) => tableRakeShot(db, t, st, {}));
-depthShot(10, 6, (db, t, st) => mapTableShot(db, t, st, { heads: true }));               // the original map: visitors' heads look down; end card rides shot 6
+depthShot(1, 5, (db, t, st) => tableRakeShot(db, t, st, { figs: [[620, 880]], cu: 0.42 + 0.04 * Math.sin(t * 0.7) }));   // counter pulled left so the rake stays inside arm reach (G7)
+depthShot(3, 1, (db, t, st) => filterShot(db, t, st));                                   // reports go to the filter room
+depthShot(5, 3, (db, t, st) => tableRakeShot(db, t, st, { figs: [[600, 880]], cu: (tt, s) => 0.28 + 0.16 * ramp(s.f, 0.5, 0.95) }));   // G7-safe counter travel
+depthShot(6, 0, (db, t, st) => mapTableShot(db, t, st, {}));
+depthShot(6, 1, (db, t, st) => mapTableShot(db, t, st, {}));
+depthShot(6, 2, (db, t, st) => mapTableShot(db, t, st, { tracks: [[1200, 260, [700, 420], [300, 460]], [1360, 390, [660, 480], [240, 540]], [1300, 520, [620, 540], [180, 620]], [1420, 650, [580, 600], [120, 700]], [1240, 780, [540, 660], [60, 780]]] }));
+depthShot(6, 5, (db, t, st) => mapTableShot(db, t, st, { heads: true }));
+depthShot(7, 0, (db, t, st) => galleryShot(db, t, st, {}));
+depthShot(8, 0, (db, t, st) => tableRakeShot(db, t, st, { wall: '#3a3a30', wain: '#2e2e26', figs: [[560, 872], [1360, 872]], rake: false, counters: [[0.68, 0.55, 34]] }));
+depthShot(9, 0, (db, t, st) => stairShot(db, t, st));
+depthShot(10, 1, (db, t, st) => galleryShot(db, t, st, { civ: true }));
+depthShot(10, 5, (db, t, st) => mapTableShot(db, t, st, {}));                             // that is the table doing its job: full top-down pull-back
+depthShot(11, 3, (db, t, st) => tableRakeShot(db, t, st, {}));
+depthShot(11, 6, (db, t, st) => mapTableShot(db, t, st, { heads: true }));               // the original map: visitors' heads look down; end card rides shot 6
 process.on('exit', () => { try { fs.writeFileSync(path.join(OUT, 'depth_report.json'), JSON.stringify({ mode: MODE, shots: DEPTH_LOG, coverage: GUARDS.coverageReport(DEPTH_SHOTS, SHOTF, AS, AE, DUR) }, null, 2)); } catch (e) {} });
 function renderFrame(ctx, t) {
   RECTS.length = 0;
@@ -1934,7 +1938,8 @@ function renderFrame(ctx, t) {
     else if (sec === 7) drawSc7(ctx, cam, t);
     else if (sec === 8) drawSc8(ctx, cam, t);
     else if (sec === 9) drawSc9(ctx, cam, t);
-    else drawSc10(ctx, cam, t);
+    else if (sec === 10) drawSc10(ctx, cam, t);
+    else drawSc11(ctx, cam, t);
   }
   GUARDS.captionGuard(t);
   for (const tc of TOUCH) { if (!isFinite(tc.x + tc.y)) throw new Error('hand contact NaN at t=' + t.toFixed(2)); const d = Math.hypot(tc.x - tc.tx, tc.y - tc.ty) * tc.z; if (d > 5) throw new Error(`hand off contact by ${d.toFixed(1)}px at t=${t.toFixed(2)}`); }
@@ -1942,7 +1947,7 @@ function renderFrame(ctx, t) {
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.34 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, W, H); } }
   const vg = ctx.createRadialGradient(W / 2, H * 0.5, 480, W / 2, H * 0.5, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(4,6,14,${DEEP ? 0.5 : 0.28})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   overlays(ctx, t);
-  if (sec === 10) drawEndCardText(ctx, t);
+  if (sec === 11) drawEndCardText(ctx, t);
   captions(ctx, t);
   const fo = ramp(t, DUR - 1.0, DUR); if (fo > 0) { ctx.fillStyle = `rgba(3,5,12,${fo})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -1951,11 +1956,11 @@ function stepTimes(t0, t1) { return []; }                                       
 function synth() {
   const N = Math.floor(SR * DUR), a = new Float32Array(N), rnd = mulberry32(1940), TAU = 2 * Math.PI;
   const burst = (t0, dur, fn) => { const i0 = Math.floor(t0 * SR), n = Math.floor(dur * SR); for (let k = 0; k < n && i0 + k < N; k++) if (i0 + k >= 0) a[i0 + k] += fn(k / SR, k); };
-  const AMB = [0.18, 0.22, 0.35, 0.2, 0.3, 0.3, 0.25, 0.2, 0.28, 0.34, 0.16];            // room tone per section (bunker hum, wind, clock)
+  const AMB = [0.18, 0.22, 0.35, 0.3, 0.2, 0.3, 0.3, 0.25, 0.2, 0.28, 0.34, 0.16];            // room tone per section (bunker hum, wind, clock)
   let l1 = 0, w1 = 0, w2 = 0, s1 = 0, s2 = 0;
   for (let i = 0; i < N; i++) {
     const t = i / SR, n = rnd() * 2 - 1, sec = sceneAt(t);
-    const inside = 1 - (sec === 1 || sec === 2 || sec === 8 ? 0.55 : 0.1);
+    const inside = 1 - (sec === 1 || sec === 2 || sec === 9 ? 0.55 : 0.1);
     const eng = 0.9 + 0.1 * Math.sin(TAU * 0.29 * t);
     a[i] += Math.sin(TAU * 52 * t) * 0.012 * eng * AMB[sec] + Math.sin(TAU * 104 * t + 1) * 0.004 * eng * AMB[sec];   // bunker ventilation hum
     l1 += (n - l1) * 0.012;
@@ -1963,21 +1968,21 @@ function synth() {
     w1 += (n - w1) * 0.03; w2 += (w1 - w2) * 0.03;
     a[i] += (w1 - w2) * 2.2 * 0.016 * AMB[sec] * inside;
     s1 += (n - s1) * (0.04 + 0.10 * wind(t)); s2 += (s1 - s2) * 0.5;
-    a[i] += (s1 - s2) * 0.016 * (sec === 0 || sec === 1 || sec === 2 || sec === 8 ? 1 : 0.4);                        // air/wind
+    a[i] += (s1 - s2) * 0.016 * (sec === 0 || sec === 1 || sec === 2 || sec === 9 ? 1 : 0.4);                        // air/wind
   }
   const tick = (t0) => burst(t0, 0.05, (u) => 0.05 * Math.sin(TAU * 1100 * u) * Math.exp(-u * 90));                  // the sector clock's minute hand
-  { let mt = cueT(3, 0, 0); const te = AS(4); while (mt < te) { tick(mt); mt += 1.0; } }
+  { let mt = cueT(4, 0, 0); const te = AS(5); while (mt < te) { tick(mt); mt += 1.0; } }
   const swish = (t0, d, amp) => { let lp = 0; burst(t0, d, (u) => { const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.3; return amp * lp * Math.sin(Math.PI * Math.min(1, u / d)); }); };
   swish(cueT(0, 2, 0) + 0.2, 0.7, 0.10);                                                 // the rake slides a counter
-  swish(cueT(3, 3, 0) + 0.4, 0.6, 0.09);                                                 // counters swap colour
-  swish(cueT(4, 5, 0) + 0.3, 0.7, 0.10);                                                 // the rake again
+  swish(cueT(4, 3, 0) + 0.4, 0.6, 0.09);                                                 // counters swap colour
+  swish(cueT(5, 5, 0) + 0.3, 0.7, 0.10);                                                 // the rake again
   const click = (t0) => { burst(t0, 0.03, (u) => 0.05 * (rnd() * 2 - 1) * Math.exp(-u * 220)); };                    // knitting needles
-  { let kt = cueT(7, 4, 0) + 0.3; const ke = cueEnd(7, 5); while (kt < ke) { click(kt); kt += 0.34; } }
+  { let kt = cueT(8, 4, 0) + 0.3; const ke = cueEnd(8, 5); while (kt < ke) { click(kt); kt += 0.34; } }
   const pour = (t0) => burst(t0, 1.6, (u) => { const n2 = rnd() * 2 - 1; return 0.03 * n2 * Math.sin(Math.PI * Math.min(1, u / 1.6)) * (0.4 + 0.6 * Math.sin(TAU * 5 * u)); });  // the kettle
-  pour(cueT(8, 5, 0) + 0.4);
+  pour(cueT(9, 5, 0) + 0.4);
   const page = (t0, d) => { for (let u = 0; u < d; u += 0.11) { const tt = t0 + u; burst(tt, 0.06, (v) => { let lp = 0; const n2 = rnd() * 2 - 1; lp += (n2 - lp) * 0.5; return 0.04 * lp * Math.sin(Math.PI * Math.min(1, v / 0.06)); }); } };
   page(cueT(2, 3, 0) + 0.3, 1.6);                                                        // the tally notebook
-  page(cueT(8, 9, 0) + 0.3, 1.6);                                                        // the practice card
+  page(cueT(9, 9, 0) + 0.3, 1.6);                                                        // the practice card
   for (let i = 1; i < SEC.length; i++) { const bt = SEC[i].t0; burst(bt, 0.16, (u) => 0.05 * Math.sin(Math.PI * Math.min(1, u / 0.16)) * (rnd() * 2 - 1) * 0.4); }   // a soft breath between chapters
   for (const Ln of LINES) { const i0 = Math.floor(Ln.t * SR), i1 = Math.floor((Ln.t + Ln.max) * SR); for (let i = i0; i < i1 && i < N; i++) { const k = Math.min(1, (i - i0) / (0.15 * SR), (i1 - i) / (0.25 * SR)); a[i] *= 1 - 0.3 * clamp(k, 0, 1); } }
   for (let i = Math.floor((DUR - 1.5) * SR); i < N; i++) a[i] *= clamp((N - i) / (1.5 * SR), 0, 1);
@@ -1997,7 +2002,7 @@ function writeAssets() {
   fs.writeFileSync(path.join(OUT, 'waaf_captions.srt'), LINES.map((l, i) => `${i + 1}\n${ts(l.t)} --> ${ts(l.t + l.max)}\n${l.txt}\n`).join('\n'));
   let cue = 'EPISODE \u2014 THE WOMEN WHO MOVED THE COUNTERS (a WAAF plotter, 1940) \u2014 voice-over cue sheet\nDelivery: warm documentary voice, measured; the QUIET section relaxes; 15 SEPTEMBER stays steady, not dramatic.\nEach line must START at the time shown and fit inside its window.\n\n';
   LINES.forEach((l, i) => { cue += `${String(i + 1).padStart(2)}  ${l.t.toFixed(1).padStart(4)}s \u2013 ${(l.t + l.max).toFixed(1).padStart(4)}s  (${l.max.toFixed(1)}s window)  ${l.txt}\n`; });
-  cue += '\nFact status:\nCONFIRMED ON OPENED PAGES \u2014 the sector clock dial is five-minute red, yellow and blue triangles and the counter takes the colour under the minute hand (Wikipedia, Sector clock); counters were moved across the map by rakes (Wikipedia); Joan Fanshawe joined in July 1940 aged 19, was one of ten special duty WAAF at Uxbridge, remembered the table crammed with blocks and arrows and empty days of reading or knitting (Aircrew Remembered); Churchill asked about reserves and Park answered \u201cThere are none\u201d (Battle of Britain London Monument, Park; \u201cNone, Sir\u201d in the Aircrew Remembered account).\nHEDGED IN NARRATION \u2014 the four-watch A-to-D rota is one plotter\u2019s memory; watch breaks and food come from one account; neighbouring groups\u2019 reserves come from one account; red lamps come from one account.\nNOT SHOWN \u2014 no fighting, no bombing, no damage, no injuries, no distress; the attacks on radar stations are not shown.\n';
+  cue += '\nFact status:\nCONFIRMED ON OPENED PAGES \u2014 the sector clock dial is five-minute red, yellow and blue triangles and the counter takes the colour under the minute hand (Wikipedia, Sector clock); counters were moved across the map by rakes (Wikipedia); Joan Fanshawe was nineteen when she joined and was one of ten special duty WAAF at Uxbridge, and remembered the table crammed with blocks and arrows and empty days of reading or knitting (Aircrew Remembered; her joining date is reported inconsistently within that source and is left out of the narration); Churchill asked about reserves and Park answered, in his own memoir account, \u201cNone. I am putting in my last\u201d (Foreign Policy, quoting Park).\nHEDGED IN NARRATION \u2014 the four-watch A-to-D rota is one plotter\u2019s memory; watch breaks and food come from one account; neighbouring groups\u2019 reserves come from one account; red lamps come from one account.\nNOT SHOWN \u2014 no fighting, no bombing, no damage, no injuries, no distress; the attacks on radar stations are not shown.\n';
   fs.writeFileSync(path.join(OUT, 'waaf_voiceover_cues.txt'), cue);
   const vparts = []; const vdelays = []; let gi = 0;
   for (let i = 0; i < CDUR.length; i++) for (let k = 0; k < CDUR[i].length; k++) { vparts.push(`vcp/vc_${i + 1}_${k + 1}.mp3`); vdelays.push(LINES[gi++].t); }

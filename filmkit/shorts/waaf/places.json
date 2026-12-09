@@ -17,7 +17,7 @@
   },
   {
     "shot": "sc0.4",
-    "place": "A"
+    "place": "G"
   },
   {
     "shot": "sc1.0",
@@ -25,19 +25,19 @@
   },
   {
     "shot": "sc1.1",
-    "place": "H"
+    "place": "I"
   },
   {
     "shot": "sc1.2",
-    "place": "K"
+    "place": "H"
   },
   {
     "shot": "sc1.3",
-    "place": "E"
+    "place": "A"
   },
   {
     "shot": "sc1.4",
-    "place": "graphic"
+    "place": "E"
   },
   {
     "shot": "sc1.5",
@@ -49,75 +49,47 @@
   },
   {
     "shot": "sc2.0",
-    "place": "K"
+    "place": "A"
   },
   {
     "shot": "sc2.1",
-    "place": "D"
+    "place": "A"
   },
   {
     "shot": "sc2.2",
-    "place": "E"
+    "place": "B"
   },
   {
     "shot": "sc2.3",
-    "place": "D"
-  },
-  {
-    "shot": "sc2.4",
-    "place": "C"
-  },
-  {
-    "shot": "sc2.5",
-    "place": "C"
-  },
-  {
-    "shot": "sc2.6",
-    "place": "C"
-  },
-  {
-    "shot": "sc2.7",
     "place": "B"
   },
   {
     "shot": "sc3.0",
-    "place": "F"
+    "place": "C"
   },
   {
     "shot": "sc3.1",
-    "place": "E"
+    "place": "H"
   },
   {
     "shot": "sc3.2",
-    "place": "F"
+    "place": "C"
   },
   {
     "shot": "sc3.3",
-    "place": "D"
-  },
-  {
-    "shot": "sc3.4",
     "place": "E"
-  },
-  {
-    "shot": "sc3.5",
-    "place": "D"
-  },
-  {
-    "shot": "sc3.6",
-    "place": "F"
   },
   {
     "shot": "sc4.0",
-    "place": "E"
+    "place": "F"
   },
   {
     "shot": "sc4.1",
-    "place": "D"
+    "place": "F"
   },
   {
     "shot": "sc4.2",
-    "place": "D"
+    "place": "F"
   },
   {
     "shot": "sc4.3",
@@ -129,118 +101,110 @@
   },
   {
     "shot": "sc4.5",
-    "place": "D"
-  },
-  {
-    "shot": "sc4.6",
     "place": "E"
   },
   {
+    "shot": "sc4.6",
+    "place": "F"
+  },
+  {
     "shot": "sc5.0",
-    "place": "B"
+    "place": "D"
   },
   {
     "shot": "sc5.1",
-    "place": "B"
+    "place": "D"
   },
   {
     "shot": "sc5.2",
-    "place": "B"
+    "place": "E"
   },
   {
     "shot": "sc5.3",
-    "place": "graphic"
+    "place": "D"
   },
   {
     "shot": "sc5.4",
-    "place": "graphic"
+    "place": "E"
   },
   {
     "shot": "sc5.5",
-    "place": "A"
+    "place": "E"
+  },
+  {
+    "shot": "sc5.6",
+    "place": "F"
   },
   {
     "shot": "sc6.0",
-    "place": "A"
+    "place": "B"
   },
   {
     "shot": "sc6.1",
-    "place": "A"
+    "place": "B"
   },
   {
     "shot": "sc6.2",
-    "place": "G"
+    "place": "E"
   },
   {
     "shot": "sc6.3",
-    "place": "G"
+    "place": "H"
   },
   {
     "shot": "sc6.4",
+    "place": "H"
+  },
+  {
+    "shot": "sc6.5",
     "place": "E"
   },
   {
     "shot": "sc7.0",
-    "place": "E"
+    "place": "G"
   },
   {
     "shot": "sc7.1",
-    "place": "L"
+    "place": "G"
   },
   {
     "shot": "sc7.2",
-    "place": "E"
-  },
-  {
-    "shot": "sc7.3",
-    "place": "E"
-  },
-  {
-    "shot": "sc7.4",
-    "place": "L"
-  },
-  {
-    "shot": "sc7.5",
-    "place": "E"
-  },
-  {
-    "shot": "sc7.6",
-    "place": "E"
-  },
-  {
-    "shot": "sc8.0",
     "place": "H"
   },
   {
-    "shot": "sc8.1",
-    "place": "F"
+    "shot": "sc7.3",
+    "place": "H"
   },
   {
-    "shot": "sc8.2",
-    "place": "graphic"
+    "shot": "sc7.4",
+    "place": "G"
   },
   {
-    "shot": "sc8.3",
-    "place": "graphic"
-  },
-  {
-    "shot": "sc8.4",
+    "shot": "sc8.0",
     "place": "E"
   },
   {
+    "shot": "sc8.1",
+    "place": "J"
+  },
+  {
+    "shot": "sc8.2",
+    "place": "E"
+  },
+  {
+    "shot": "sc8.3",
+    "place": "E"
+  },
+  {
+    "shot": "sc8.4",
+    "place": "J"
+  },
+  {
     "shot": "sc8.5",
-    "place": "L"
+    "place": "J"
   },
   {
     "shot": "sc8.6",
-    "place": "F"
-  },
-  {
-    "shot": "sc8.7",
-    "place": "graphic"
-  },
-  {
-    "shot": "sc8.8",
     "place": "J"
   },
   {
@@ -249,39 +213,43 @@
   },
   {
     "shot": "sc9.1",
-    "place": "A"
+    "place": "I"
   },
   {
     "shot": "sc9.2",
-    "place": "G"
+    "place": "H"
   },
   {
     "shot": "sc9.3",
-    "place": "graphic"
+    "place": "J"
   },
   {
     "shot": "sc9.4",
-    "place": "G"
+    "place": "J"
   },
   {
     "shot": "sc9.5",
-    "place": "B"
+    "place": "J"
   },
   {
     "shot": "sc9.6",
-    "place": "B"
+    "place": "K"
+  },
+  {
+    "shot": "sc9.7",
+    "place": "K"
   },
   {
     "shot": "sc10.0",
-    "place": "E"
+    "place": "I"
   },
   {
     "shot": "sc10.1",
-    "place": "E"
+    "place": "G"
   },
   {
     "shot": "sc10.2",
-    "place": "D"
+    "place": "H"
   },
   {
     "shot": "sc10.3",
@@ -289,14 +257,42 @@
   },
   {
     "shot": "sc10.4",
-    "place": "graphic"
+    "place": "H"
   },
   {
     "shot": "sc10.5",
-    "place": "I"
+    "place": "E"
   },
   {
     "shot": "sc10.6",
-    "place": "B"
+    "place": "E"
+  },
+  {
+    "shot": "sc11.0",
+    "place": "E"
+  },
+  {
+    "shot": "sc11.1",
+    "place": "D"
+  },
+  {
+    "shot": "sc11.2",
+    "place": "E"
+  },
+  {
+    "shot": "sc11.3",
+    "place": "E"
+  },
+  {
+    "shot": "sc11.4",
+    "place": "H"
+  },
+  {
+    "shot": "sc11.5",
+    "place": "I"
+  },
+  {
+    "shot": "sc11.6",
+    "place": "I"
   }
 ]
