@@ -1,0 +1,211 @@
+{
+  "mode": "deep",
+  "shots": [
+    {
+      "shot": "sc0.2",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc1.6",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc4.3",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc5.0",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "maptable",
+          "convergence": 0.185
+        },
+        {
+          "id": "map",
+          "convergence": 0.218
+        }
+      ],
+      "contactShadows": 5
+    },
+    {
+      "shot": "sc5.1",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "maptable",
+          "convergence": 0.185
+        },
+        {
+          "id": "map",
+          "convergence": 0.218
+        }
+      ],
+      "contactShadows": 5
+    },
+    {
+      "shot": "sc5.2",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "maptable",
+          "convergence": 0.185
+        },
+        {
+          "id": "map",
+          "convergence": 0.218
+        }
+      ],
+      "contactShadows": 5
+    },
+    {
+      "shot": "sc5.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "maptable",
+          "convergence": 0.185
+        },
+        {
+          "id": "map",
+          "convergence": 0.218
+        }
+      ],
+      "contactShadows": 5
+    },
+    {
+      "shot": "sc6.0",
+      "layers": 4,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "hallfloor",
+          "convergence": 0.4
+        },
+        {
+          "id": "halltable",
+          "convergence": 0.364
+        }
+      ],
+      "contactShadows": 4
+    },
+    {
+      "shot": "sc7.0",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 2
+    },
+    {
+      "shot": "sc8.0",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "stair",
+          "convergence": 0.547
+        }
+      ],
+      "contactShadows": 3
+    },
+    {
+      "shot": "sc8.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "filter",
+          "convergence": 0.277
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc9.1",
+      "layers": 4,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "hallfloor",
+          "convergence": 0.4
+        },
+        {
+          "id": "halltable",
+          "convergence": 0.364
+        }
+      ],
+      "contactShadows": 3
+    },
+    {
+      "shot": "sc10.3",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc10.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 3
+    }
+  ]
+}
