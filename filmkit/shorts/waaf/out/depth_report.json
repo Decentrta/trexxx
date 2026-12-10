@@ -1,0 +1,222 @@
+{
+  "mode": "deep",
+  "shots": [
+    {
+      "shot": "sc0.0",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 0
+    },
+    {
+      "shot": "sc0.4",
+      "layers": 4,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "hallfloor",
+          "convergence": 0.4
+        },
+        {
+          "id": "halltable",
+          "convergence": 0.364
+        }
+      ],
+      "contactShadows": 4
+    },
+    {
+      "shot": "sc1.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc3.1",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "filter",
+          "convergence": 0.277
+        }
+      ],
+      "contactShadows": 1
+    },
+    {
+      "shot": "sc5.6",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "table",
+          "convergence": 0.244
+        }
+      ],
+      "contactShadows": 0
+    },
+    {
+      "shot": "sc8.5",
+      "layers": 3,
+      "camTravel": 30,
+      "zoomTravel": 0.07,
+      "planes": [
+        {
+          "id": "tableleft",
+          "convergence": 0.255
+        },
+        {
+          "id": "tableright",
+          "convergence": 0.255
+        }
+      ],
+      "contactShadows": 0
+    }
+  ],
+  "coverage": {
+    "coveredSeconds": 186.66,
+    "runtime": 453.95,
+    "fraction": 0.411,
+    "rows": [
+      {
+        "shot": "sc0.0",
+        "seconds": 3.03
+      },
+      {
+        "shot": "sc0.1",
+        "seconds": 4.18
+      },
+      {
+        "shot": "sc0.2",
+        "seconds": 2.69
+      },
+      {
+        "shot": "sc0.3",
+        "seconds": 3.37
+      },
+      {
+        "shot": "sc0.4",
+        "seconds": 22.56
+      },
+      {
+        "shot": "sc1.3",
+        "seconds": 6.51
+      },
+      {
+        "shot": "sc1.5",
+        "seconds": 7.06
+      },
+      {
+        "shot": "sc3.1",
+        "seconds": 6.66
+      },
+      {
+        "shot": "sc4.4",
+        "seconds": 2.9
+      },
+      {
+        "shot": "sc4.5",
+        "seconds": 9.41
+      },
+      {
+        "shot": "sc5.2",
+        "seconds": 5.49
+      },
+      {
+        "shot": "sc5.3",
+        "seconds": 5.96
+      },
+      {
+        "shot": "sc5.5",
+        "seconds": 3.01
+      },
+      {
+        "shot": "sc5.6",
+        "seconds": 11.06
+      },
+      {
+        "shot": "sc6.0",
+        "seconds": 10.51
+      },
+      {
+        "shot": "sc6.1",
+        "seconds": 7.03
+      },
+      {
+        "shot": "sc6.2",
+        "seconds": 3.32
+      },
+      {
+        "shot": "sc6.5",
+        "seconds": 9.07
+      },
+      {
+        "shot": "sc7.0",
+        "seconds": 4
+      },
+      {
+        "shot": "sc8.0",
+        "seconds": 2.59
+      },
+      {
+        "shot": "sc8.2",
+        "seconds": 4.76
+      },
+      {
+        "shot": "sc8.3",
+        "seconds": 3.08
+      },
+      {
+        "shot": "sc8.5",
+        "seconds": 3.16
+      },
+      {
+        "shot": "sc8.6",
+        "seconds": 7.48
+      },
+      {
+        "shot": "sc9.0",
+        "seconds": 1.78
+      },
+      {
+        "shot": "sc10.1",
+        "seconds": 4.96
+      },
+      {
+        "shot": "sc10.5",
+        "seconds": 2.69
+      },
+      {
+        "shot": "sc11.0",
+        "seconds": 3.5
+      },
+      {
+        "shot": "sc11.2",
+        "seconds": 4.73
+      },
+      {
+        "shot": "sc11.3",
+        "seconds": 3.01
+      },
+      {
+        "shot": "sc11.6",
+        "seconds": 17.09
+      }
+    ]
+  }
+}

@@ -4,11 +4,21 @@ const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
-for (const fp of [path.join(__dirname, '../../../node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf'), '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf']) { if (fs.existsSync(fp)) { GlobalFonts.registerFromPath(fp, 'CapFont'); break; } }
+for (const fp of [path.join(__dirname, '../../../node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf'), '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', 'C:/Windows/Fonts/arialbd.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf']) { try { if (fs.existsSync(fp)) { GlobalFonts.registerFromPath(fp, 'CapFont'); break; } } catch (e) {} }
+{ // same NODE_PATH fallback as p1 — keeper's paths can all miss on a fresh machine
+  const fams = (GlobalFonts.families || []).map(f => typeof f === 'string' ? f : f.family);
+  if (!fams.some(f => /capfont/i.test(String(f)))) for (const base of (process.env.NODE_PATH || '').split(path.delimiter)) { const fp = path.join(base, 'dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf'); if (fp && fs.existsSync(fp)) { GlobalFonts.registerFromPath(fp, 'CapFont'); break; } }
+}
+require('../../guards.js').fontGuard();
 
 const mp4 = process.argv[2];
 const prefix = process.argv[3];
 const times = process.argv[4].split(',').map(Number);
+const { execSync: ffExec } = require('child_process');
+const ffbin = process.env.FFMPEG_BIN || 'ffmpeg';
+const probebin = process.env.FFPROBE_BIN || 'ffprobe';
+const filmDur = Number(ffExec(`${probebin} -v error -show_entries format=duration -of csv=p=0 ${JSON.stringify(mp4)}`).toString().trim());
+require('../../guards.js').sheetGuard(times, filmDur, 6);                               // G6: a sheet run must cover the film at 6 s spacing
 const TMP = path.join('out', 'sheetraw_' + prefix);
 fs.rmSync(TMP, { recursive: true, force: true });
 fs.mkdirSync(TMP, { recursive: true });

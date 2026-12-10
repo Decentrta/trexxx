@@ -93,7 +93,7 @@ s = cut(s, 'function drawQTimer(ctx, f, t) {', 'function drawTitleCard(ctx, t) {
 `);
 s = cut(s, 'function drawTitleCard(ctx, t) {', '// ── sky (exterior sections) ──', section(p3, 'OVERLAYS'));
 s = cut(s, '// ── sky (exterior sections) ──', 'function gulls(', section(p2, 'SKYFN'));
-s = cut(s, '// ── S1: the clockwork room, 2 a.m. ──', '// ── renderFrame ──', section(p4, 'SCENERY') + section(p4, 'RENDERFRAME-HELPERS') + section(p4, 'SCENES-DISPATCH'));
+s = cut(s, '// ── S1: the clockwork room, 2 a.m. ──', '// ── renderFrame ──', section(p4, 'SCENERY') + section(p4, 'RENDERFRAME-HELPERS') + section(p4, 'SCENES-DISPATCH') + section(p4, 'DEPTH-SHOTS'));
 s = cut(s, '// ── renderFrame ──', '// ── sound (procedural, mono) ──', section(p4, 'RENDERFRAME'));
 s = cut(s, 'function stepTimes(t0, t1) {', 'function writeWav(file, f32) {', section(p5, 'SYNTH'));
 s = cut(s, 'function writeAssets() {', '// ── CLI ──', section(p5, 'ASSETS'));
@@ -183,6 +183,41 @@ s = s.replace(/function captions\(ctx, t\) \{[\s\S]*?\n\}/,
 s = s.split('keeper_').join('waaf_');
 s = s.replace('const CDUR = __CDUR__;', 'const CDUR = ' + JSON.stringify(vcdur) + ';');
 if (s.includes('__CDUR__')) throw new Error('CDUR placeholder not substituted');
+
+// @@CHECK@@ — extend the generated CLI check with G4 coverage + G5 places (waaf.js is generated; this is the only legal way to touch its CLI)
+const SHOT_INTENT_SRC = [
+"const SHOT_INTENT = {",
+" 'sc0.0':'she has one movement','sc0.1':'every five minutes, she','sc0.2':'pick up the counter','sc0.3':'and place it on','sc0.4':'if she is slow',",
+" 'sc1.0':'the waafs were the','sc1.1':'they ran the plotting','sc1.2':'it starts at a','sc1.3':'today we follow one','sc1.4':'it ends as a','sc1.5':'but a chain is','sc1.6':'a rake, and five',",
+" 'sc2.0':'the first link is','sc2.1':'its operators see a','sc2.2':'another link is the','sc2.3':'watchers at a post',",
+" 'sc3.0':'at bentley priory, the','sc3.1':'they cross-check the radar','sc3.2':'they estimate the strength','sc3.3':'only then does a',",
+" 'sc4.0':'before a plot reaches','sc4.1':'on the wall hangs','sc4.2':'its dial is split','sc4.3':'the colour under the','sc4.4':'five minutes later, the','sc4.5':'so one glance at','sc4.6':'the system is simple',",
+" 'sc5.0':'now back to the','sc5.1':'the voice reaches her','sc5.2':'she finds the square','sc5.3':'then she reaches out','sc5.4':'each plotter looks after','sc5.5':'she changes the plots','sc5.6':'the track keeps pace',",
+" 'sc6.0':'look at the whole','sc6.1':'counters crawl across it','sc6.2':'dozens of small plots','sc6.3':'each group had its','sc6.4':'the sectors below it','sc6.5':'and everyone in the',",
+" 'sc7.0':'above the plotters, behind','sc7.1':'the plotters build the','sc7.2':'on the wall, a','sc7.3':'when a squadron is','sc7.4':'therefore a decision to',",
+" 'sc8.0':'but the table is','sc8.1':'joan fanshawe was nineteen','sc8.2':'she later said good','sc8.3':'on other days there','sc8.4':'they would read, or','sc8.5':'so the work swings','sc8.6':'and a plotter has',",
+" 'sc9.0':'how long is a','sc9.1':'plotters mainly worked eight-hour','sc9.2':'one plotter at a','sc9.3':'her watches mixed men','sc9.4':'another account mentions two','sc9.5':'that is one person','sc9.6':'training came first','sc9.7':'trainees practised on made-up',",
+" 'sc10.0':'then came sunday, the','sc10.1':'winston churchill sat in','sc10.2':'by his own account','sc10.3':'one account notes that','sc10.4':'and one account says','sc10.5':'that is the table','sc10.6':'it showed the whole',",
+" 'sc11.0':'then the raid ends','sc11.1':'the plotter waits','sc11.2':'a voice','sc11.3':'every five minutes','sc11.4':'and the women who','sc11.5':'the uxbridge bunker still','sc11.6':'the original map is',",
+"};"
+,].join('\n');
+
+const checkOld = "if (cmd === 'check') { for (let i = 0; i < FPS * DUR; i += 3) renderFrame(ctx, i / FPS); console.log('layout guard: no overlaps'); return; }";
+if (!s.includes(checkOld)) throw new Error('@@CHECK@@: keeper check CLI not found — string drifted');
+const checkNew = "if (cmd === 'check') {\n" +
+"  for (let i = 0; i < FPS * DUR; i += 3) renderFrame(ctx, i / FPS);\n" +
+"  const cov = GUARDS.coverageReport(DEPTH_SHOTS, SHOTF, AS, AE, DUR);\n" +
+"  console.log('depth coverage:', JSON.stringify(cov));\n" +
+"  if (cov.fraction < 0.40) throw new Error('G4: depth covers ' + (cov.fraction * 100).toFixed(1) + '% of runtime, need >= 40%');\n" +
+"  const pe = GUARDS.placeGuard(JSON.parse(fs.readFileSync(path.join(__dirname, 'places.json'), 'utf8')));\n" +
+"  if (pe.length) throw new Error(pe.join('\\n'));\n" +
+"  const g8 = GUARDS.intentTable(SHOT_CUES, CUES, SHOT_INTENT);\n" +
+"  if (g8.length) throw new Error(g8.join('\\n'));\n" +
+"  console.log('layout guard: no overlaps');\n" +
+"  return; }";
+s = s.replace(checkOld, checkNew);
+s = s.replace('// @@SHOT-INTENT@@', SHOT_INTENT_SRC);   // injected at p1 scope so CUES/SHOT_CUES are initialised before the check CLI runs
+if (s.includes('@@SHOT-INTENT@@')) throw new Error('@@SHOT-INTENT@@ placeholder not spliced');
 
 fs.writeFileSync(path.join(DIR, 'waaf.js'), s);
 console.log('waaf.js written,', s.split('\n').length, 'lines');
