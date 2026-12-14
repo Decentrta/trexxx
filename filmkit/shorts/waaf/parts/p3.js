@@ -3,12 +3,12 @@
 // C2 (EIGHT-HOUR WATCH) and C4 (FOUR WATCHES, A TO D) remain HOLD and are deliberately not drawn.
 // Each card starts on the first word of its own sentence.
 const CARDS = [
-  { sec: 3, cue: 6, span: 2, kind: 'small', txt: 'FIVE MINUTES PER COLOUR' },
-  { sec: 7, cue: 2, kind: 'small', txt: 'TEN SPECIAL DUTY WAAF AT UXBRIDGE' },
-  { sec: 9, cue: 3, kind: 'quote', narrow: true, txt: '"THERE ARE NONE."', src: 'PARK, 15 SEPTEMBER 1940' }
+  { sec: 4, cue: 4, span: 2, kind: 'small', txt: 'FIVE MINUTES PER COLOUR' },
+  { sec: 8, cue: 2, kind: 'small', txt: 'TEN SPECIAL DUTY WAAF AT UXBRIDGE' },
+  { sec: 10, cue: 3, kind: 'quote', narrow: true, txt: '"NONE. I AM PUTTING IN MY LAST."', src: 'PARK, 15 SEPTEMBER 1940' }
 ];
 // @@CLOCK@@
-const CLOCK_LBL = ['', 'THE CHAIN', 'THE FIRST LINKS', 'THE CLOCK', 'THE PLOTTER', 'THE TABLE', 'THE GALLERY', 'THE QUIET WATCH', 'THE WATCHES', '15 SEPTEMBER 1940', '']; // the writer doc's section titles
+const CLOCK_LBL = ['', 'THE CHAIN', 'THE FIRST LINKS', 'THE FILTER ROOM', 'THE CLOCK', 'THE PLOTTER', 'THE TABLE', 'THE GALLERY', 'THE QUIET WATCH', 'THE WATCHES', '15 SEPTEMBER 1940', '']; // the writer doc's section titles
 const atMin = m => m / (24 * 60);
 function clockMin(t) { return atMin(0); }
 // @@OVERLAYS@@
@@ -25,7 +25,7 @@ function drawTitleCard(ctx, t) {
 function drawColdOpen(ctx, t) { return; }
 function drawDateChip(ctx, t) {
   const sec = sceneAt(t), ca = t < 2.2 ? ramp(t, 1.6, 2.2) : 1;
-  if (ca < 0.02 || (sec === 10 && shotAt(t).ft > 0.76)) return;
+  if (ca < 0.02 || (sec === 11 && shotAt(t).ft > 0.76)) return;
   const lbl = CLOCK_LBL[sec];
   if (!lbl) return;
   ctx.font = 'bold 30px CapFont'; const w = ctx.measureText(lbl).width;
@@ -66,11 +66,11 @@ function drawQCardMap(ctx, c, a, t) {                                           
   ls.forEach((ln, k) => outlined(ctx, ln, W / 2, by + 44 + k * 58, 44, '#ffd9a8', 'center', a));
 }
 function drawEndCardText(ctx, t) {
-  const st = shotAt(t); if (st.sec !== 10 || st.shot !== 6) return;                      // the end card rides the last shot only
-  const t0 = cueT(10, cueFind(10, /^The Uxbridge bunker/), 0);                           // the card waits for the final voice-over lines
+  const st = shotAt(t); if (st.sec !== 11 || st.shot !== 6) return;                      // the end card rides the last shot only
+  const t0 = cueT(10, cueFind(11, /^The Uxbridge bunker/), 0);                           // the card waits for the final voice-over lines
   const a = ramp(t, t0 - 0.15, t0 + 0.85);
   const y0 = 330;
-  ctx.save(); ctx.globalAlpha = a * 0.78; ctx.fillStyle = 'rgba(6,9,18,0.85)'; ctx.fillRect(0, y0 - 96, W, 470); ctx.restore();
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,9,18,0.97)'; ctx.fillRect(0, 0, W, H); ctx.restore();
   claim('endcard', 0, y0 - 96, W, 470, t);
   outlined(ctx, 'MORE FORGOTTEN JOBS, REBUILT FROM REAL RECORDS', W / 2, y0 - 40, 44, '#ffd9a8', 'center', a);
   outlined(ctx, 'SUBSCRIBE', W / 2, y0 + 36, 54, ORG, 'center', a * (0.75 + 0.25 * Math.sin(t * 3)));

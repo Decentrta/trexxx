@@ -1,0 +1,371 @@
+1
+00:00:01,000 --> 00:00:03,278
+The table is empty.
+
+2
+00:00:03,118 --> 00:00:05,735
+Then a voice speaks in her headset.
+
+3
+00:00:05,575 --> 00:00:07,304
+A grid reference.
+
+4
+00:00:07,144 --> 00:00:09,056
+A number of aircraft.
+
+5
+00:00:08,896 --> 00:00:10,285
+A direction.
+
+6
+00:00:10,125 --> 00:00:13,709
+She picks up a counter and a long wooden rake.
+
+7
+00:00:13,549 --> 00:00:19,016
+In nineteen forty, that small movement told commanders where the enemy was.
+
+8
+00:00:23,616 --> 00:00:26,625
+This was the job of a Waaf plotter.
+
+9
+00:00:26,465 --> 00:00:30,127
+The Waafs were the Women's Auxiliary Air Force.
+
+10
+00:00:29,967 --> 00:00:33,499
+Today we follow one raid down the chain.
+
+11
+00:00:33,339 --> 00:00:35,538
+It starts at a radar mast.
+
+12
+00:00:35,378 --> 00:00:38,518
+It ends as a counter on a table.
+
+13
+00:00:38,358 --> 00:00:42,020
+But a chain is only as strong as its last link.
+
+14
+00:00:41,860 --> 00:00:46,880
+Most of the RAF's side of the Battle of Britain was run from Uxbridge.
+
+15
+00:00:46,720 --> 00:00:49,102
+The room lay underground.
+
+16
+00:00:48,942 --> 00:00:53,260
+And at the centre of that room sat a table, moved by hand.
+
+17
+00:00:57,860 --> 00:01:01,705
+The first link is a radar station on the coast.
+
+18
+00:01:01,545 --> 00:01:06,513
+Its operators see a mark on a screen, and they report it by telephone.
+
+19
+00:01:06,353 --> 00:01:09,023
+Another link is the Observer Corps.
+
+20
+00:01:08,863 --> 00:01:12,734
+Watchers on a post count aircraft by eye and ear.
+
+21
+00:01:12,574 --> 00:01:15,661
+But raw reports are many, and rough.
+
+22
+00:01:15,501 --> 00:01:18,693
+Therefore they go first to a filter room.
+
+23
+00:01:18,533 --> 00:01:22,953
+At Bentley Priory, the filterers clean up the mass of reports.
+
+24
+00:01:22,793 --> 00:01:27,816
+Only then does a clear plot go out to the group and sector rooms.
+
+25
+00:01:32,416 --> 00:01:36,078
+Before a plot reaches the table, it gets a colour.
+
+26
+00:01:35,918 --> 00:01:38,771
+On the wall hangs a sector clock.
+
+27
+00:01:38,611 --> 00:01:43,213
+Its dial is split into five minute triangles, in three colours.
+
+28
+00:01:43,053 --> 00:01:48,413
+The colour under the minute hand, when the report arrives, is the counter's colour.
+
+29
+00:01:48,253 --> 00:01:51,314
+Five minutes later, the colour changes.
+
+30
+00:01:51,154 --> 00:01:55,260
+So one glance at a track shows how old each plot is.
+
+31
+00:01:55,100 --> 00:01:57,221
+The system is simple.
+
+32
+00:01:57,061 --> 00:01:59,313
+But simple means fast.
+
+33
+00:01:59,153 --> 00:02:02,371
+Nobody has to ask how fresh a plot is.
+
+34
+00:02:02,211 --> 00:02:04,596
+The colour already says it.
+
+35
+00:02:09,196 --> 00:02:11,134
+Now back to the plotter.
+
+36
+00:02:10,974 --> 00:02:13,800
+She stands at the table, headset on.
+
+37
+00:02:13,640 --> 00:02:16,127
+The voice reaches her ears.
+
+38
+00:02:15,967 --> 00:02:18,871
+She finds the square on the map grid.
+
+39
+00:02:18,711 --> 00:02:21,616
+She picks the counter in the right colour.
+
+40
+00:02:21,456 --> 00:02:24,125
+Then she reaches out with the rake.
+
+41
+00:02:23,965 --> 00:02:27,575
+Her hand touches the counter before it moves.
+
+42
+00:02:27,415 --> 00:02:30,633
+Each plotter looks after one part of the map.
+
+43
+00:02:30,473 --> 00:02:33,638
+She changes the plots again and again.
+
+44
+00:02:33,478 --> 00:02:36,360
+The track keeps pace with the raid.
+
+45
+00:02:40,960 --> 00:02:43,107
+Look at the whole table now.
+
+46
+00:02:42,947 --> 00:02:48,385
+It is a huge map of southern England, the Channel, and the coast opposite.
+
+47
+00:02:48,225 --> 00:02:51,626
+Counters crawl across it in lines of colour.
+
+48
+00:02:51,466 --> 00:02:54,945
+Dozens of small plots become one picture.
+
+49
+00:02:54,785 --> 00:02:58,944
+Each group had its own operations room and its own table.
+
+50
+00:02:58,784 --> 00:03:02,890
+The sectors below it kept tables too, fed from the group.
+
+51
+00:03:02,730 --> 00:03:07,701
+And everyone in the room sees the same picture at the same time.
+
+52
+00:03:12,301 --> 00:03:16,460
+Above the plotters, behind glass, the controllers watch.
+
+53
+00:03:16,300 --> 00:03:18,812
+The plotters build the picture.
+
+54
+00:03:18,652 --> 00:03:20,773
+The controllers read it.
+
+55
+00:03:20,613 --> 00:03:25,660
+On the wall, a board shows the state of each squadron, lamp by lamp.
+
+56
+00:03:25,500 --> 00:03:29,109
+When a squadron is in action, its lamp lights up.
+
+57
+00:03:28,949 --> 00:03:34,417
+Therefore a decision to send fighters starts with a counter on a table.
+
+58
+00:03:39,017 --> 00:03:41,765
+But the table is not always full.
+
+59
+00:03:41,605 --> 00:03:46,808
+Joan Fanshawe joined in July nineteen forty, aged nineteen.
+
+60
+00:03:46,648 --> 00:03:50,989
+She was one of ten special duty Waafs on the Uxbridge team.
+
+61
+00:03:50,829 --> 00:03:55,745
+She later said good days meant a table crammed with blocks and arrows.
+
+62
+00:03:55,585 --> 00:03:58,829
+On other days there was nothing on it at all.
+
+63
+00:03:58,669 --> 00:04:00,869
+They would read, or knit.
+
+64
+00:04:00,709 --> 00:04:04,031
+So the work swings from nothing to everything.
+
+65
+00:04:03,871 --> 00:04:07,249
+And a plotter has to be ready for both.
+
+66
+00:04:11,849 --> 00:04:13,787
+How long is a watch?
+
+67
+00:04:13,627 --> 00:04:17,498
+Plotters mainly worked eight hour watches, underground.
+
+68
+00:04:17,338 --> 00:04:22,672
+One plotter at a sector station remembered four watches, named A to D.
+
+69
+00:04:22,512 --> 00:04:26,461
+Three days around the clock, then twenty four hours off.
+
+70
+00:04:26,301 --> 00:04:29,127
+Her watches mixed men and women.
+
+71
+00:04:28,967 --> 00:04:32,812
+Another account mentions two short breaks in a watch.
+
+72
+00:04:32,652 --> 00:04:34,381
+The food varied.
+
+73
+00:04:34,221 --> 00:04:38,719
+That is one person's memory, and other stations may have differed.
+
+74
+00:04:38,559 --> 00:04:40,419
+Training came first.
+
+75
+00:04:40,259 --> 00:04:45,593
+Hazel Gregory trained as a plotter at Leighton Buzzard, then went to Uxbridge.
+
+76
+00:04:45,433 --> 00:04:50,091
+Trainees practised on made up reports, sent through a headset.
+
+77
+00:04:54,691 --> 00:04:59,319
+Then came Sunday, the fifteenth of September, nineteen forty.
+
+78
+00:04:59,159 --> 00:05:04,284
+Winston Churchill sat in the Uxbridge gallery and watched the table fill.
+
+79
+00:05:04,124 --> 00:05:09,824
+By his own account, he asked Air Vice Marshal Park what reserves were left.
+
+80
+00:05:09,664 --> 00:05:12,176
+Park answered that there were none.
+
+81
+00:05:12,016 --> 00:05:17,794
+One account notes that neighbouring groups held reserves the table did not show.
+
+82
+00:05:17,634 --> 00:05:22,106
+And one account says that every lamp on the wall glowed red.
+
+83
+00:05:21,946 --> 00:05:24,798
+That is the table doing its job.
+
+84
+00:05:24,638 --> 00:05:27,389
+It showed the whole fight at once.
+
+85
+00:05:31,989 --> 00:05:35,651
+Then the raid ends, and the table has room again.
+
+86
+00:05:35,491 --> 00:05:37,038
+The plotter waits.
+
+87
+00:05:36,878 --> 00:05:38,078
+A voice.
+
+88
+00:05:37,846 --> 00:05:39,575
+A grid reference.
+
+89
+00:05:39,415 --> 00:05:41,771
+A counter in the right colour.
+
+90
+00:05:41,611 --> 00:05:43,366
+That was the job.
+
+91
+00:05:43,206 --> 00:05:46,371
+And the women who did it were part of the chain.
+
+92
+00:05:46,211 --> 00:05:48,855
+The Uxbridge bunker still stands.
+
+93
+00:05:48,695 --> 00:05:54,189
+The original map is fixed to its table again, and visitors can walk in.

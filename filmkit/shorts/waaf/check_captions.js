@@ -2,7 +2,7 @@ const fs = require('fs');
 const srt = fs.readFileSync('out/waaf_captions.srt', 'utf8').trim();
 const capText = srt.split('\n\n').map(b => b.split('\n').slice(2).join(' ')).join(' ')
   .replace(/\s+/g, ' ').trim();
-const vo = fs.readFileSync(process.argv[2] || 'waaf_voiceover_v1.txt', 'utf8')
+const vo = fs.readFileSync(process.argv[2] || 'waaf_plotter_voiceover_v1.txt', 'utf8')
   .replace(/^##.*$/gm, ' ')             // script section headers are not spoken
   .replace(/\[[^\]]*\]/g, ' ')          // bracketed directions are not spoken
   .replace(/\s+/g, ' ').trim();

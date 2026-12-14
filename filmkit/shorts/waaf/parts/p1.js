@@ -1,6 +1,17 @@
+{ // G1 support: if keeper's font paths all missed (fresh machine), fall back to a NODE_PATH-installed dejavu-fonts-ttf before asserting
+  const _gfams = (require('@napi-rs/canvas').GlobalFonts.families || []).map(f => typeof f === 'string' ? f : f.family);
+  if (!_gfams.some(f => /capfont/i.test(String(f)))) {
+    for (const _base of (process.env.NODE_PATH || '').split(require('path').delimiter)) {
+      const _fp = require('path').join(_base, 'dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf');
+      if (_fp && require('fs').existsSync(_fp)) { require('@napi-rs/canvas').GlobalFonts.registerFromPath(_fp, 'CapFont'); break; }
+    }
+  }
+}
+// @@SHOT-INTENT@@                                                                  // G8 keyword table, injected by assemble.js (check-only data)
+const GUARDS = require('../../guards.js'); GUARDS.fontGuard();                     // G1: caption font must be registered before any label draws
 // ── timing: sections from measured Kokoro cue durations (narration-first) ──
 const LEAD = 1, GAP = 1.0, OUTRO = 6;
-const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
+const TAILS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6];                                       // visual beats after each section
 const CDUR = __CDUR__;
 const ICGAP = 0.08;                                                                    // short pause between caption cues
 const VDUR = CDUR.map(cs => cs.reduce((a, b) => a + b, 0) + (cs.length - 1) * ICGAP);
@@ -43,10 +54,10 @@ const CUE_SEC = []; for (let i = 0; i < NARR.length; i++) for (let k = 0; k < CD
 const G = (sec, cue) => CUE_SEC.indexOf(sec) + cue;                                    // global cue index
 const cueT = (sec, cue, off) => CUE_T[G(sec, cue)] + (off || 0);
 const cueEnd = (sec, cue) => { const g = G(sec, cue); return g + 1 < LINES.length && CUE_SEC[g + 1] === sec ? CUE_T[g + 1] - 0.24 : CUE_T[g] + LINES[g].max + 2.2; };
-const TT0 = 0.8, TT1 = AS(1) - 0.35;                                                   // title card, holds over the hook
+const TT0 = 0.8, TT1 = Math.min(AS(1) - 0.35, TT0 + 4);                       // title holds at most 4 s, then the hook plays clean                                                   // title card, holds over the hook
 const isBlack = t => false;                                                            // no dead section in this episode
 // ── shots: boundaries snap to the first word of a cue (picture = function of the cue list) ──
-const SHOT_CUES = [[0, 1, 2, 3], [0, 1, 2, 4, 5, 6, 8], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 3, 4, 5, 6, 8], [0, 1, 3, 5, 6, 7, 9], [0, 1, 3, 4, 5, 6], [0, 2, 3, 4, 5], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 7, 8, 10], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7, 8]]; // 59 brief beats, each shot starting on the first word of its brief row
+const SHOT_CUES = [[0, 1, 2, 3, 4], [0, 2, 4, 3, 5, 6, 8], [0, 1, 4, 5], [0, 1, 3, 4], [0, 1, 2, 3, 4, 5, 9], [0, 2, 3, 5, 7, 8, 9], [0, 3, 5, 6, 7, 8], [0, 1, 3, 4, 6], [0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 4, 5, 7, 8, 10], [0, 1, 2, 4, 5, 6, 7], [0, 1, 2, 5, 7, 8, 9]]; // 74 shots re-keyed to the v2 12-section narration (FILTER split out of RADAR; everything after shifts +1)
 const SHOTF = SHOT_CUES.map((cues, sec) => {
   const durs = CDUR[sec];
   const span = AE(sec) - AS(sec);                                                        // fractions are of the full span so boundaries land exactly on cue starts
