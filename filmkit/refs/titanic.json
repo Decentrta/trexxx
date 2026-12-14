@@ -1,466 +1,466 @@
 {
- "id": "titanic",
- "name": "RMS Titanic (1912)",
- "kind": "ship",
- "view": "side elevation, starboard, bow to the right",
- "status": "draft",
- "dims": {
-  "length": {
-   "m": 269.1,
-   "src": "S1",
-   "note": "overall"
+  "id": "titanic",
+  "name": "RMS Titanic (1912)",
+  "kind": "ship",
+  "view": "side elevation, starboard, bow to the right",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 269.1,
+      "src": "S1",
+      "note": "overall"
+    },
+    "lbp": {
+      "m": 259.1,
+      "src": "S2",
+      "note": "between perpendiculars (sets the waterline ends)"
+    },
+    "beam": {
+      "m": 28.2,
+      "src": "S1"
+    },
+    "draught": {
+      "m": 10.5,
+      "src": "S1"
+    },
+    "height": {
+      "m": 53.3,
+      "src": "S1",
+      "note": "keel to top of funnels"
+    },
+    "shelterDeck": {
+      "m": 19.6,
+      "src": "S2",
+      "note": "moulded depth to shelter (C) deck"
+    },
+    "bridgeDeck": {
+      "m": 22.3,
+      "src": "S2",
+      "note": "moulded depth to bridge (B) deck"
+    },
+    "boatDeck": {
+      "m": 28.8,
+      "src": "S2",
+      "note": "60 ft above the waterline + draught"
+    },
+    "navBridge": {
+      "m": 31.7,
+      "src": "S2",
+      "note": "keel to navigating bridge"
+    },
+    "superstructure": {
+      "m": 166,
+      "src": "S1",
+      "note": "A deck length"
+    }
   },
-  "lbp": {
-   "m": 259.1,
-   "src": "S2",
-   "note": "between perpendiculars (sets the waterline ends)"
+  "base": "draught",
+  "measure": {
+    "length": [
+      "hull"
+    ],
+    "height": [
+      "funnel"
+    ]
   },
-  "beam": {
-   "m": 28.2,
-   "src": "S1"
+  "require": {
+    "funnel": 4
   },
-  "draught": {
-   "m": 10.5,
-   "src": "S1"
-  },
-  "height": {
-   "m": 53.3,
-   "src": "S1",
-   "note": "keel to top of funnels"
-  },
-  "shelterDeck": {
-   "m": 19.6,
-   "src": "S2",
-   "note": "moulded depth to shelter (C) deck"
-  },
-  "bridgeDeck": {
-   "m": 22.3,
-   "src": "S2",
-   "note": "moulded depth to bridge (B) deck"
-  },
-  "boatDeck": {
-   "m": 28.8,
-   "src": "S2",
-   "note": "60 ft above the waterline + draught"
-  },
-  "navBridge": {
-   "m": 31.7,
-   "src": "S2",
-   "note": "keel to navigating bridge"
-  },
-  "superstructure": {
-   "m": 166,
-   "src": "S1",
-   "note": "A deck length"
-  }
- },
- "base": "draught",
- "measure": {
-  "length": [
-   "hull"
+  "ink": "#0d0e12",
+  "parts": [
+    {
+      "id": "aftMast",
+      "role": "mast",
+      "line": true,
+      "width": 0.8,
+      "color": "#3b2f22",
+      "pts": [
+        [
+          47,
+          20.4
+        ],
+        [
+          45,
+          62
+        ]
+      ],
+      "est": "mast position and height estimated"
+    },
+    {
+      "id": "foreMast",
+      "role": "mast",
+      "line": true,
+      "width": 0.8,
+      "color": "#3b2f22",
+      "pts": [
+        [
+          232,
+          21
+        ],
+        [
+          230,
+          63
+        ]
+      ],
+      "est": "mast position and height estimated"
+    },
+    {
+      "id": "hullBelow",
+      "role": "hull",
+      "color": "#7a2a22",
+      "pts": [
+        [
+          11,
+          0
+        ],
+        [
+          266,
+          0
+        ],
+        [
+          268.6,
+          10.5
+        ],
+        [
+          9.5,
+          10.5
+        ],
+        [
+          9.5,
+          3
+        ]
+      ],
+      "src": "S2",
+      "est": "keel/stem/stern curves estimated; waterline ends from the sourced 259.1 m between perpendiculars"
+    },
+    {
+      "id": "hullAbove",
+      "role": "hull",
+      "color": "#1b1c20",
+      "pts": [
+        [
+          9.5,
+          10.5
+        ],
+        [
+          268.6,
+          10.5
+        ],
+        [
+          269.1,
+          21
+        ],
+        [
+          134,
+          19.6
+        ],
+        [
+          0,
+          20.4
+        ],
+        [
+          0.6,
+          17.5
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          6.5,
+          11.8
+        ]
+      ],
+      "src": "S1",
+      "est": "sheer at bow/stern and counter-stern curve estimated; overall length and shelter-deck height sourced"
+    },
+    {
+      "id": "bDeck",
+      "role": "hull",
+      "color": "#1b1c20",
+      "pts": [
+        [
+          30,
+          19.6
+        ],
+        [
+          236,
+          19.6
+        ],
+        [
+          236,
+          22.3
+        ],
+        [
+          30,
+          22.3
+        ]
+      ],
+      "src": "S2",
+      "est": "fore/aft extent of B deck estimated; height sourced"
+    },
+    {
+      "id": "aDeck",
+      "role": "superstructure",
+      "color": "#ece9e1",
+      "pts": [
+        [
+          52,
+          22.3
+        ],
+        [
+          218,
+          22.3
+        ],
+        [
+          218,
+          28.8
+        ],
+        [
+          52,
+          28.8
+        ]
+      ],
+      "src": "S1",
+      "est": "position along the hull estimated; 166 m length and boat-deck height sourced"
+    },
+    {
+      "id": "bridge",
+      "role": "superstructure",
+      "color": "#ece9e1",
+      "pts": [
+        [
+          200,
+          28.8
+        ],
+        [
+          216,
+          28.8
+        ],
+        [
+          216,
+          31.7
+        ],
+        [
+          200,
+          31.7
+        ]
+      ],
+      "src": "S2",
+      "est": "bridge/officers quarters fore-aft extent estimated; height sourced"
+    },
+    {
+      "id": "funnel4",
+      "role": "funnel",
+      "color": "#c98a2e",
+      "pts": [
+        [
+          97.35,
+          28.8
+        ],
+        [
+          104.65,
+          28.8
+        ],
+        [
+          102.05000000000001,
+          53.3
+        ],
+        [
+          94.75,
+          53.3
+        ]
+      ],
+      "src": "S1",
+      "est": "x position (101 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
+    },
+    {
+      "id": "funnel4top",
+      "role": "trim",
+      "color": "#16161a",
+      "pts": [
+        [
+          95.23816326530611,
+          48.7
+        ],
+        [
+          102.53816326530612,
+          48.7
+        ],
+        [
+          102.05000000000001,
+          53.3
+        ],
+        [
+          94.75,
+          53.3
+        ]
+      ],
+      "est": "black top band depth (4.6 m) estimated"
+    },
+    {
+      "id": "funnel3",
+      "role": "funnel",
+      "color": "#c98a2e",
+      "pts": [
+        [
+          125.35,
+          28.8
+        ],
+        [
+          132.65,
+          28.8
+        ],
+        [
+          130.05,
+          53.3
+        ],
+        [
+          122.75,
+          53.3
+        ]
+      ],
+      "src": "S1",
+      "est": "x position (129 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
+    },
+    {
+      "id": "funnel3top",
+      "role": "trim",
+      "color": "#16161a",
+      "pts": [
+        [
+          123.23816326530611,
+          48.7
+        ],
+        [
+          130.53816326530614,
+          48.7
+        ],
+        [
+          130.05,
+          53.3
+        ],
+        [
+          122.75,
+          53.3
+        ]
+      ],
+      "est": "black top band depth (4.6 m) estimated"
+    },
+    {
+      "id": "funnel2",
+      "role": "funnel",
+      "color": "#c98a2e",
+      "pts": [
+        [
+          153.35,
+          28.8
+        ],
+        [
+          160.65,
+          28.8
+        ],
+        [
+          158.05,
+          53.3
+        ],
+        [
+          150.75,
+          53.3
+        ]
+      ],
+      "src": "S1",
+      "est": "x position (157 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
+    },
+    {
+      "id": "funnel2top",
+      "role": "trim",
+      "color": "#16161a",
+      "pts": [
+        [
+          151.23816326530613,
+          48.7
+        ],
+        [
+          158.53816326530614,
+          48.7
+        ],
+        [
+          158.05,
+          53.3
+        ],
+        [
+          150.75,
+          53.3
+        ]
+      ],
+      "est": "black top band depth (4.6 m) estimated"
+    },
+    {
+      "id": "funnel1",
+      "role": "funnel",
+      "color": "#c98a2e",
+      "pts": [
+        [
+          181.35,
+          28.8
+        ],
+        [
+          188.65,
+          28.8
+        ],
+        [
+          186.05,
+          53.3
+        ],
+        [
+          178.75,
+          53.3
+        ]
+      ],
+      "src": "S1",
+      "est": "x position (185 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
+    },
+    {
+      "id": "funnel1top",
+      "role": "trim",
+      "color": "#16161a",
+      "pts": [
+        [
+          179.23816326530613,
+          48.7
+        ],
+        [
+          186.53816326530614,
+          48.7
+        ],
+        [
+          186.05,
+          53.3
+        ],
+        [
+          178.75,
+          53.3
+        ]
+      ],
+      "est": "black top band depth (4.6 m) estimated"
+    }
   ],
-  "height": [
-   "funnel"
-  ]
- },
- "require": {
-  "funnel": 4
- },
- "ink": "#0d0e12",
- "parts": [
-  {
-   "id": "aftMast",
-   "role": "mast",
-   "line": true,
-   "width": 0.8,
-   "color": "#3b2f22",
-   "pts": [
-    [
-     47,
-     20.4
-    ],
-    [
-     45,
-     62
-    ]
-   ],
-   "est": "mast position and height estimated"
+  "sources": {
+    "S1": {
+      "title": "Wikipedia: Titanic (infobox and Dimensions and layout)",
+      "url": "https://en.wikipedia.org/wiki/Titanic",
+      "says": "Length 882 ft 9 in (269.1 m) overall; beam 92 ft 6 in (28.2 m); height 175 ft (53.3 m) keel to top of funnels; draught 34 ft 7 in (10.5 m); A deck extended along the entire 546 ft (166 m) length of the superstructure"
+    },
+    "S2": {
+      "title": "Encyclopedia Titanica: How big was the Titanic? (General Dimensions)",
+      "url": "https://www.encyclopedia-titanica.org/titanic-archive/",
+      "says": "LBP 850 ft (259.1 m); depth moulded to shelter deck 64 ft 3 in (19.6 m), to bridge deck 73 ft 3 in (22.3 m); keel to navigating bridge 104 ft (31.7 m); boat deck 60 ft above the waterline; 4 funnels"
+    }
   },
-  {
-   "id": "foreMast",
-   "role": "mast",
-   "line": true,
-   "width": 0.8,
-   "color": "#3b2f22",
-   "pts": [
-    [
-     232,
-     21
-    ],
-    [
-     230,
-     63
-    ]
-   ],
-   "est": "mast position and height estimated"
-  },
-  {
-   "id": "hullBelow",
-   "role": "hull",
-   "color": "#7a2a22",
-   "pts": [
-    [
-     11,
-     0
-    ],
-    [
-     266,
-     0
-    ],
-    [
-     268.6,
-     10.5
-    ],
-    [
-     9.5,
-     10.5
-    ],
-    [
-     9.5,
-     3
-    ]
-   ],
-   "src": "S2",
-   "est": "keel/stem/stern curves estimated; waterline ends from the sourced 259.1 m between perpendiculars"
-  },
-  {
-   "id": "hullAbove",
-   "role": "hull",
-   "color": "#1b1c20",
-   "pts": [
-    [
-     9.5,
-     10.5
-    ],
-    [
-     268.6,
-     10.5
-    ],
-    [
-     269.1,
-     21
-    ],
-    [
-     134,
-     19.6
-    ],
-    [
-     0,
-     20.4
-    ],
-    [
-     0.6,
-     17.5
-    ],
-    [
-     3,
-     14
-    ],
-    [
-     6.5,
-     11.8
-    ]
-   ],
-   "src": "S1",
-   "est": "sheer at bow/stern and counter-stern curve estimated; overall length and shelter-deck height sourced"
-  },
-  {
-   "id": "bDeck",
-   "role": "hull",
-   "color": "#1b1c20",
-   "pts": [
-    [
-     30,
-     19.6
-    ],
-    [
-     236,
-     19.6
-    ],
-    [
-     236,
-     22.3
-    ],
-    [
-     30,
-     22.3
-    ]
-   ],
-   "src": "S2",
-   "est": "fore/aft extent of B deck estimated; height sourced"
-  },
-  {
-   "id": "aDeck",
-   "role": "superstructure",
-   "color": "#ece9e1",
-   "pts": [
-    [
-     52,
-     22.3
-    ],
-    [
-     218,
-     22.3
-    ],
-    [
-     218,
-     28.8
-    ],
-    [
-     52,
-     28.8
-    ]
-   ],
-   "src": "S1",
-   "est": "position along the hull estimated; 166 m length and boat-deck height sourced"
-  },
-  {
-   "id": "bridge",
-   "role": "superstructure",
-   "color": "#ece9e1",
-   "pts": [
-    [
-     200,
-     28.8
-    ],
-    [
-     216,
-     28.8
-    ],
-    [
-     216,
-     31.7
-    ],
-    [
-     200,
-     31.7
-    ]
-   ],
-   "src": "S2",
-   "est": "bridge/officers quarters fore-aft extent estimated; height sourced"
-  },
-  {
-   "id": "funnel4",
-   "role": "funnel",
-   "color": "#c98a2e",
-   "pts": [
-    [
-     97.35,
-     28.8
-    ],
-    [
-     104.65,
-     28.8
-    ],
-    [
-     102.05000000000001,
-     53.3
-    ],
-    [
-     94.75,
-     53.3
-    ]
-   ],
-   "src": "S1",
-   "est": "x position (101 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
-  },
-  {
-   "id": "funnel4top",
-   "role": "trim",
-   "color": "#16161a",
-   "pts": [
-    [
-     95.23816326530611,
-     48.7
-    ],
-    [
-     102.53816326530612,
-     48.7
-    ],
-    [
-     102.05000000000001,
-     53.3
-    ],
-    [
-     94.75,
-     53.3
-    ]
-   ],
-   "est": "black top band depth (4.6 m) estimated"
-  },
-  {
-   "id": "funnel3",
-   "role": "funnel",
-   "color": "#c98a2e",
-   "pts": [
-    [
-     125.35,
-     28.8
-    ],
-    [
-     132.65,
-     28.8
-    ],
-    [
-     130.05,
-     53.3
-    ],
-    [
-     122.75,
-     53.3
-    ]
-   ],
-   "src": "S1",
-   "est": "x position (129 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
-  },
-  {
-   "id": "funnel3top",
-   "role": "trim",
-   "color": "#16161a",
-   "pts": [
-    [
-     123.23816326530611,
-     48.7
-    ],
-    [
-     130.53816326530614,
-     48.7
-    ],
-    [
-     130.05,
-     53.3
-    ],
-    [
-     122.75,
-     53.3
-    ]
-   ],
-   "est": "black top band depth (4.6 m) estimated"
-  },
-  {
-   "id": "funnel2",
-   "role": "funnel",
-   "color": "#c98a2e",
-   "pts": [
-    [
-     153.35,
-     28.8
-    ],
-    [
-     160.65,
-     28.8
-    ],
-    [
-     158.05,
-     53.3
-    ],
-    [
-     150.75,
-     53.3
-    ]
-   ],
-   "src": "S1",
-   "est": "x position (157 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
-  },
-  {
-   "id": "funnel2top",
-   "role": "trim",
-   "color": "#16161a",
-   "pts": [
-    [
-     151.23816326530613,
-     48.7
-    ],
-    [
-     158.53816326530614,
-     48.7
-    ],
-    [
-     158.05,
-     53.3
-    ],
-    [
-     150.75,
-     53.3
-    ]
-   ],
-   "est": "black top band depth (4.6 m) estimated"
-  },
-  {
-   "id": "funnel1",
-   "role": "funnel",
-   "color": "#c98a2e",
-   "pts": [
-    [
-     181.35,
-     28.8
-    ],
-    [
-     188.65,
-     28.8
-    ],
-    [
-     186.05,
-     53.3
-    ],
-    [
-     178.75,
-     53.3
-    ]
-   ],
-   "src": "S1",
-   "est": "x position (185 m), width 7.3 m and 6° aft rake estimated; top height 53.3 m is sourced"
-  },
-  {
-   "id": "funnel1top",
-   "role": "trim",
-   "color": "#16161a",
-   "pts": [
-    [
-     179.23816326530613,
-     48.7
-    ],
-    [
-     186.53816326530614,
-     48.7
-    ],
-    [
-     186.05,
-     53.3
-    ],
-    [
-     178.75,
-     53.3
-    ]
-   ],
-   "est": "black top band depth (4.6 m) estimated"
-  }
- ],
- "sources": {
-  "S1": {
-   "title": "Wikipedia: Titanic (infobox and Dimensions and layout)",
-   "url": "https://en.wikipedia.org/wiki/Titanic",
-   "says": "Length 882 ft 9 in (269.1 m) overall; beam 92 ft 6 in (28.2 m); height 175 ft (53.3 m) keel to top of funnels; draught 34 ft 7 in (10.5 m); A deck extended along the entire 546 ft (166 m) length of the superstructure"
-  },
-  "S2": {
-   "title": "Encyclopedia Titanica: How big was the Titanic? (General Dimensions)",
-   "url": "https://www.encyclopedia-titanica.org/titanic-archive/",
-   "says": "LBP 850 ft (259.1 m); depth moulded to shelter deck 64 ft 3 in (19.6 m), to bridge deck 73 ft 3 in (22.3 m); keel to navigating bridge 104 ft (31.7 m); boat deck 60 ft above the waterline; 4 funnels"
-  }
- },
- "conflicts": [
-  "Depth 64 ft 6 in (19.7 m) in S1 vs 64 ft 3 in (19.6 m) moulded to shelter deck in S2 — used S2 (it names the deck)",
-  "A Wikipedia mirror gives each funnel as 63 ft (19 m) tall; keel-to-funnel-top 53.3 m minus boat deck 28.8 m = 24.5 m (80 ft). Used the sourced total height; funnel base may sit on a casing above the boat deck — check against the general arrangement plan"
- ],
- "todo": "Verify funnel and mast positions, B-deck extent, bridge position and hull curves against the 1911 Harland & Wolff general arrangement plan (public domain) or a dated photograph; then cite each part and set status to verified."
+  "conflicts": [
+    "Depth 64 ft 6 in (19.7 m) in S1 vs 64 ft 3 in (19.6 m) moulded to shelter deck in S2 — used S2 (it names the deck)",
+    "A Wikipedia mirror gives each funnel as 63 ft (19 m) tall; keel-to-funnel-top 53.3 m minus boat deck 28.8 m = 24.5 m (80 ft). Used the sourced total height; funnel base may sit on a casing above the boat deck — check against the general arrangement plan"
+  ],
+  "todo": "Verify funnel and mast positions, B-deck extent, bridge position and hull curves against the 1911 Harland & Wolff general arrangement plan (public domain) or a dated photograph; then cite each part and set status to verified. NOTE (suite location, The Shipbuilder 1911 boat deck plan): the wireless suite sits on the boat deck inside the officers' deckhouse, just AFT of the forward (first) funnel — not between funnels 2 and 3."
 }

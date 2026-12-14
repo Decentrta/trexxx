@@ -32,7 +32,7 @@ const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER =
 const TIT = PR.load('titanic'), CARP = PR.load('carpathia'), CAL = PR.load('californian');
 const partX = (spec, id) => { const p = spec.parts.find(q => q.id === id); let a = 1e9, b = -1e9;
   for (const [x] of p.pts) { a = Math.min(a, x); b = Math.max(b, x); } return [(a + b) / 2, a, b]; };
-const SUITE_X = (partX(TIT, 'funnel2')[0] + partX(TIT, 'funnel3')[0]) / 2;     // amidships, boat deck (cutaway)
+const SUITE_X = 173;    // boat deck, officers' deckhouse just AFT of the forward (first) funnel — The Shipbuilder 1911 boat deck plan
 
 // ── places (CAST.md §4) ──
 const MP = { wall: '#6b3a22', wain: '#4a2817', floor: '#3a2a1e', desk: '#5a3320', lamp: '#ffb862', paper: '#efe6cf', ink: '#2a2018' };
@@ -132,19 +132,18 @@ function chair(ctx, x, floorY, s, col = WOOD) {                        // drawn 
 // a full press rotates the lever 0.029 rad: the knob end drops ~5 mm onto the contact, the back end
 // rises ~2 mm. Base, pillar and terminals come from refs/morse_key.json; close shots add the posts'
 // bodies and a short wire, and let the brass catch the lamp.
-function keyAt(ctx, SC, x, y, press = 0) {
+function keyAt(ctx, SC, x, y, press = 0, opt = {}) {
   const s = SC.pxPerM, close = s > 1000;
-  SC.draw(ctx, KEY, { at: [x, y], only: ['base', 'pillar', 'terminal1', 'terminal2'] });
+  SC.draw(ctx, KEY, { at: [x, y], only: ['base', 'pivot', 'terminal'] });      // roles: base + the pillar + both terminals
   if (close) {
-    ctx.fillStyle = '#c9a64a';                                                  // terminal posts on the base top
-    ctx.fillRect(x + 0.246 * s, y - 0.036 * s, 0.009 * s, 0.014 * s);
-    ctx.fillRect(x + 0.271 * s, y - 0.036 * s, 0.009 * s, 0.014 * s);
-    ctx.strokeStyle = 'rgba(255,236,180,0.7)'; ctx.lineWidth = 2;
-    ctx.strokeRect(x + 0.246 * s, y - 0.036 * s, 0.009 * s, 0.014 * s);
-    ctx.strokeRect(x + 0.271 * s, y - 0.036 * s, 0.009 * s, 0.014 * s);
-    ctx.strokeStyle = '#3a3230'; ctx.lineWidth = Math.max(2, 0.004 * s); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x + 0.28 * s, y - 0.032 * s);                   // a short wire leaves the back
-    ctx.quadraticCurveTo(x + 0.315 * s, y - 0.03 * s, x + 0.318 * s, y - 0.008 * s); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,236,180,0.7)'; ctx.lineWidth = 2;              // lamp catching the terminal posts
+    ctx.strokeRect(x + 0.248 * s, y - 0.0367 * s, 0.014 * s, 0.0134 * s);
+    ctx.strokeRect(x + 0.268 * s, y - 0.0367 * s, 0.014 * s, 0.0134 * s);
+    if (opt.wire !== false) {
+      ctx.strokeStyle = '#3a3230'; ctx.lineWidth = Math.max(2, 0.004 * s); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x + 0.28 * s, y - 0.032 * s);                 // a short wire leaves the back
+      ctx.quadraticCurveTo(x + 0.315 * s, y - 0.03 * s, x + 0.318 * s, y - 0.008 * s); ctx.stroke();
+    }
     ctx.strokeStyle = 'rgba(46,22,8,0.5)'; ctx.lineWidth = 3;                   // base wood grain
     for (let i = 1; i < 4; i++) { const gy = y - i * 0.0055 * s; ctx.beginPath(); ctx.moveTo(x + 0.015 * s, gy); ctx.lineTo(x + 0.275 * s, gy); ctx.stroke(); }
     ctx.fillStyle = 'rgba(255,232,170,0.4)';                                    // lamp catching the pillar's top edge
@@ -205,8 +204,8 @@ function shKeyClose(db, st, t, X) {                                            /
   D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 712 });
   const press = Math.min(1, U.bump(lt, 0.25, 0.55, 0.1) + U.bump(lt, 0.9, 1.2, 0.1) + U.bump(lt, 2.05, 2.4, 0.1));
-  headphonesFlat(mc, 1430, 695, s, 0.06, '#262a33');                            // flat on the desk, behind-right, same scale
-  keyAt(mc, SC, 960 - 0.145 * s, 712, press);                                   // centred, ~half the frame width
+  headphonesFlat(mc, 1590, 625, 2100, 0.06, '#262a33');                        // flat on the desk, behind-right, higher + smaller by perspective
+  keyAt(mc, SC, 370, 712, press, { wire: false });                              // the key the hero: ~half the frame, nothing intersects it
   glow(mc, 960, 540, 660, 'rgba(255,184,98,0.32)', 0.85 + 0.08 * U.noise(lt * 7));
   const nc = D.layerCtx(db, D.NEAR);
   glow(nc, 960, 240, 900, 'rgba(255,190,110,0.14)', 1);
@@ -376,14 +375,49 @@ const SEA = { id: 'sea', cx: 960, yFar: 760, yNear: 1080, wFar: 2400, wNear: 360
 const partTop = (spec, id) => Math.max(...spec.parts.find(p => p.id === id).pts.map(q => q[1]));
 function nightSky(fc, W, horizon) {
   const g = fc.createLinearGradient(0, 0, 0, horizon);
-  g.addColorStop(0, '#050912'); g.addColorStop(1, '#101a30');
+  g.addColorStop(0, '#050912'); g.addColorStop(1, '#0d1626');
   fc.fillStyle = g; fc.fillRect(0, 0, W, horizon);
   for (let i = 0; i < 46; i++) { const x = U.hash(i * 7.3) * W, y = U.hash(i * 3.1) * horizon * 0.72;
     fc.fillStyle = `rgba(201,212,232,${(0.2 + 0.5 * U.hash(i * 11.7)).toFixed(2)})`; fc.fillRect(x, y, 2.2, 2.2); }
 }
 function seaFill(mc, D, X, horizon) {
-  mc.fillStyle = '#0a1322'; mc.fillRect(0, horizon, X.W, X.H - horizon);
-  D.drawPlane(mc, SEA, '#0c1526', { rows: 6, col: 'rgba(24,38,60,0.5)', lw: 3 });
+  mc.fillStyle = '#1a2634'; mc.fillRect(0, horizon, X.W, X.H - horizon);        // dark blue-grey, lighter than the hull
+  D.drawPlane(mc, SEA, '#22303f', { rows: 6, col: 'rgba(70,95,125,0.35)', lw: 3 });
+  for (let i = 0; i < 8; i++) {                                                 // soft horizontal highlights
+    const y = horizon + 16 + i * 36 + U.hash(i * 5.7) * 12;
+    const w = 300 + U.hash(i * 9.1) * 700, x0 = U.hash(i * 7.7) * (X.W - w);
+    mc.strokeStyle = `rgba(150,175,205,${(0.10 + 0.08 * U.hash(i * 3.3)).toFixed(3)})`; mc.lineWidth = 2 + i * 0.6;
+    mc.beginPath(); mc.moveTo(x0, y); mc.lineTo(x0 + w, y); mc.stroke();
+  }
+}
+function nightShip(mc, SC, spec, horizon, W, rows) {                            // ship + night dressing: the hull reads as a ship
+  const s = SC.pxPerM, ext = PR.extent(spec.parts);
+  const xL = SC.x(ext.x0), xR = SC.x(ext.x1);
+  mc.fillStyle = 'rgba(120,150,190,0.10)';                                      // moonlit band under the ship
+  mc.fillRect(xL - 60, horizon, xR - xL + 120, 90);
+  mc.strokeStyle = 'rgba(150,170,200,0.4)'; mc.lineWidth = 2;                   // clear horizon behind the ship
+  mc.beginPath(); mc.moveTo(0, horizon); mc.lineTo(W, horizon); mc.stroke();
+  SC.draw(mc, spec, { atM: 0, clipBelow: horizon });
+  for (const id of ['hullAbove', 'bDeck', 'aDeck', 'bridge', 'midHouse']) {     // faint cool rim along the sheer line
+    const p = spec.parts.find(q => q.id === id); if (!p) continue;
+    mc.strokeStyle = 'rgba(185,205,232,0.38)'; mc.lineWidth = 1.6;
+    mc.beginPath(); p.pts.forEach(([xm, ym], i) => { const px = SC.x(xm), py = horizon - ym * s; i ? mc.lineTo(px, py) : mc.moveTo(px, py); });
+    mc.stroke();
+  }
+  mc.strokeStyle = 'rgba(214,226,240,0.55)'; mc.lineWidth = 2;                  // waterline foam, whole length
+  mc.beginPath(); mc.moveTo(xL + 4, horizon + 1); mc.lineTo(xR - 4, horizon + 1); mc.stroke();
+  for (const [ym, xa, xb, step] of rows) {                                      // lit portholes + reflections streaking down
+    for (let xm = xa; xm <= xb; xm += step) {
+      const x = SC.x(xm), y = horizon - ym * s;
+      mc.fillStyle = 'rgba(255,196,120,0.85)';
+      mc.beginPath(); mc.arc(x, y, Math.max(1.3, 0.26 * s), 0, Math.PI * 2); mc.fill();
+      if (Math.round(xm * 10) % (step * 24) < step * 8) {
+        const g = mc.createLinearGradient(0, horizon, 0, horizon + 46);
+        g.addColorStop(0, 'rgba(255,196,120,0.30)'); g.addColorStop(1, 'rgba(255,196,120,0)');
+        mc.fillStyle = g; mc.fillRect(x - 1.4, horizon + 2, 2.8, 46);
+      }
+    }
+  }
 }
 function waveFront(nc, X, H, lt) {                                             // foreground swell, drifting highlights
   nc.fillStyle = '#081020'; nc.fillRect(0, H - 130, X.W, 130);
@@ -405,10 +439,10 @@ function shTitanicSea(db, st, t, X) {                                          /
   const mc = D.layerCtx(db, D.MID);
   seaFill(mc, D, X, horizon);
   const SC = PR.scene({ pxPerM: s, x0: 45, baseY: horizon });
-  SC.draw(mc, TIT, { atM: 0, clipBelow: horizon });
-  const wx = SC.x(SUITE_X), wy = horizon - 26.5 * s;                           // the one lit window on the boat deck
-  mc.fillStyle = '#ffd9a0'; mc.fillRect(wx - 12, wy - 9, 24, 13);
-  glow(mc, wx, wy, 66, 'rgba(255,190,110,0.5)', 0.8 + 0.2 * U.noise(lt * 3.2, 4));
+  nightShip(mc, SC, TIT, horizon, X.W, [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12], [24.6, 56, 214, 12], [27.4, 56, 214, 12]]);
+  const wx = SC.x(SUITE_X), wy = horizon - 30.2 * s;                           // the wireless window: brightest on the ship
+  mc.fillStyle = '#ffe2ae'; mc.fillRect(wx - 13, wy - 9, 26, 14);
+  glow(mc, wx, wy, 80, 'rgba(255,190,110,0.6)', 0.8 + 0.2 * U.noise(lt * 3.2, 4));
   waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
   return { planes: [SEA] };
 }
@@ -437,19 +471,19 @@ function shPovDesk(db, st, t, X) {                                             /
   D.contactShadow(nc, 790, 904, 290, 24);
   return { planes: [FLOORM] };
 }
-function shBoatDeckCutaway(db, st, t, X) {                                     // SH10: cutaway, the suite glows amidships
+function shBoatDeckCutaway(db, st, t, X) {                                     // SH10: cutaway, the suite glows aft of funnel 1
   const D = X.depth, lt = st.lt, s = 6.8, horizon = 780;
   D.fillBackground(db, '#050912');
   nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
   const mc = D.layerCtx(db, D.MID);
   seaFill(mc, D, X, horizon);
   const SC = PR.scene({ pxPerM: s, x0: 45, baseY: horizon });
-  SC.draw(mc, TIT, { atM: 0, clipBelow: horizon });
-  const hx0 = SC.x(130), hx1 = SC.x(154), roofY = horizon - 29.5 * s, baseY = horizon - 24.5 * s;   // the marconi house
+  nightShip(mc, SC, TIT, horizon, X.W, [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12], [24.6, 56, 214, 12], [27.4, 56, 214, 12]]);
+  const hx0 = SC.x(165), hx1 = SC.x(178), roofY = horizon - 32 * s, baseY = horizon - 28.8 * s;   // officers' deckhouse, aft of funnel 1
   mc.fillStyle = '#b8b09a'; mc.fillRect(hx0, roofY, hx1 - hx0, baseY - roofY);
   mc.fillStyle = '#8f8874'; mc.fillRect(hx0, roofY, hx1 - hx0, 6);
-  for (let i = 0; i < 3; i++) { mc.fillStyle = '#ffd9a0'; mc.fillRect(hx0 + 16 + i * ((hx1 - hx0 - 46) / 2), roofY + 16, 16, 11); }
-  glow(mc, (hx0 + hx1) / 2, roofY + 12, 130, 'rgba(255,190,110,0.5)', 0.72 + 0.25 * U.noise(lt * 2.4, 7));
+  for (let i = 0; i < 2; i++) { mc.fillStyle = '#ffe2ae'; mc.fillRect(hx0 + 12 + i * 40, roofY + 14, 20, 13); }
+  glow(mc, (hx0 + hx1) / 2, roofY + 14, 150, 'rgba(255,190,110,0.55)', 0.72 + 0.25 * U.noise(lt * 2.4, 7));
   const fT = [SC.x(partX(TIT, 'foreMast')[0]), horizon - partTop(TIT, 'foreMast') * s];   // aerial wires, masthead to masthead
   const aT = [SC.x(partX(TIT, 'aftMast')[0]), horizon - partTop(TIT, 'aftMast') * s];
   mc.strokeStyle = 'rgba(28,24,18,0.9)'; mc.lineWidth = 2.5;
@@ -457,57 +491,79 @@ function shBoatDeckCutaway(db, st, t, X) {                                     /
   waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
   return { planes: [SEA] };
 }
-function shFloorPlan(ctx, st, t, X) {                                          // SH11: flat floor plan, rooms light in turn
-  const W = X.W, H = X.H, tx = X.tx;
+function shFloorPlan(ctx, st, t, X) {                                          // SH11: the real boat-deck plan, rooms light in turn
+  const W = X.W, H = X.H, tx = X.tx, SCm = 110, y0 = 330, rh = 3.0 * SCm;
   ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(143,163,200,0.18)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
   for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = 60; y < H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  const rooms = [
-    { x: 190, y: 320, w: 440, h: 380, name: '[SILENT ROOM]', on: U.ramp(st.lt, 0.4, 1.1) },
-    { x: 700, y: 270, w: 520, h: 470, name: '[MARCONI ROOM]', on: U.ramp(st.lt, 2.6, 3.3) },
-    { x: 1290, y: 320, w: 440, h: 380, name: '[BED ROOM]', on: U.ramp(st.lt, 4.6, 5.3) },
+  const rooms = [                                                              // one range of three small rooms, real proportions
+    { x0: 250, w: 3.0, name: 'SILENT ROOM', on: U.ramp(st.lt, 0.4, 1.1) },
+    { x0: 250 + 3.35 * SCm, w: 3.6, name: 'MARCONI ROOM', on: U.ramp(st.lt, 2.6, 3.3) },
+    { x0: 250 + 7.25 * SCm, w: 3.0, name: 'BED ROOM', on: U.ramp(st.lt, 4.6, 5.3) },
   ];
+  const px = m => m * SCm;
   for (const r of rooms) {
-    ctx.fillStyle = '#1c2434'; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.save(); ctx.globalAlpha = r.on; ctx.fillStyle = '#6b4a26'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
-    ctx.strokeStyle = '#4a5a80'; ctx.lineWidth = 8; ctx.strokeRect(r.x, r.y, r.w, r.h);
-    tx.label(ctx, 'room' + r.name, r.name, r.x + r.w / 2, r.y - 44, 46, '#c9d4e8', Math.max(0.35, r.on), 'center');
-    if (r.on > 0.5) { glow(ctx, r.x + r.w / 2, r.y + r.h / 2, r.w * 0.55, 'rgba(255,190,110,0.35)', r.on - 0.5); }
+    ctx.fillStyle = '#1c2434'; ctx.fillRect(r.x0, y0, px(r.w), rh);
+    ctx.save(); ctx.globalAlpha = r.on; ctx.fillStyle = '#6b4a26'; ctx.fillRect(r.x0, y0, px(r.w), rh); ctx.restore();
+    if (r.on > 0.5) glow(ctx, r.x0 + px(r.w) / 2, y0 + rh / 2, px(r.w) * 0.6, 'rgba(255,190,110,0.30)', r.on - 0.5);
   }
-  ctx.fillStyle = '#2a3244';                                                                   // the gear, drawn simple
-  ctx.fillRect(790, 470, 90, 60); ctx.fillRect(810, 420, 50, 50);                              // the transmitter
-  ctx.fillRect(950, 470, 130, 56);                                                             // the operators' desk
-  ctx.fillStyle = '#39413e'; ctx.fillRect(1420, 480, 170, 64); ctx.fillRect(1440, 430, 130, 50);   // the bunk
+  ctx.strokeStyle = '#4a5a80'; ctx.lineWidth = 10;                             // the walls, with door openings between rooms
+  for (const r of rooms) { ctx.strokeRect(r.x0, y0, px(r.w), rh); }
+  ctx.strokeStyle = '#101623'; ctx.lineWidth = 14;
+  for (const r of rooms.slice(0, 2)) { ctx.beginPath(); ctx.moveTo(r.x0 + px(r.w), y0 + rh * 0.55); ctx.lineTo(r.x0 + px(r.w), y0 + rh * 0.85); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(rooms[0].x0 + px(1.1), y0); ctx.lineTo(rooms[0].x0 + px(1.7), y0); ctx.stroke();   // doors to the deck
+  ctx.beginPath(); ctx.moveTo(rooms[2].x0 + px(1.2), y0); ctx.lineTo(rooms[2].x0 + px(1.8), y0); ctx.stroke();
+  const furn = (x, y, w, h) => { ctx.fillStyle = '#39435c'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#5d6d92'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); };
+  const s0 = rooms[0], m0 = rooms[1], b0 = rooms[2];
+  ctx.setLineDash([8, 7]); ctx.strokeStyle = '#8fa3c8'; ctx.lineWidth = 3;     // the transmitter inside its mesh enclosure
+  ctx.strokeRect(s0.x0 + px(0.5), y0 + px(0.7), px(1.9), px(1.7)); ctx.setLineDash([]);
+  furn(s0.x0 + px(0.8), y0 + px(1.0), px(0.9), px(0.7));                       // the transmitter cabinet
+  ctx.fillStyle = '#5d6d92'; ctx.beginPath(); ctx.arc(s0.x0 + px(1.95), y0 + px(1.5), px(0.28), 0, Math.PI * 2); ctx.fill();   // spark helix
+  ctx.strokeStyle = '#8fa3c8'; ctx.lineWidth = 2; ctx.stroke();
+  furn(m0.x0 + px(0.5), y0 + px(0.45), px(2.5), px(0.85));                     // the operators' desk along the aft bulkhead
+  ctx.strokeStyle = '#c9a64a'; ctx.lineWidth = 4; ctx.lineCap = 'round';       // the key on the desk
+  ctx.beginPath(); ctx.moveTo(m0.x0 + px(1.0), y0 + px(0.88)); ctx.lineTo(m0.x0 + px(1.16), y0 + px(0.72)); ctx.stroke();
+  ctx.fillStyle = '#c9a64a'; ctx.beginPath(); ctx.arc(m0.x0 + px(1.16), y0 + px(0.72), 5, 0, Math.PI * 2); ctx.fill();
+  furn(m0.x0 + px(2.6), y0 + px(1.9), px(0.65), px(0.55));                     // the tuner
+  furn(m0.x0 + px(0.6), y0 + px(1.9), px(0.8), px(0.55));                      // the magnetic detector
+  ctx.strokeStyle = '#262b34'; ctx.lineWidth = 5;                              // the headphones on the desk
+  ctx.beginPath(); ctx.arc(m0.x0 + px(2.05), y0 + px(0.87), px(0.16), Math.PI, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#262b34';
+  ctx.beginPath(); ctx.arc(m0.x0 + px(1.89), y0 + px(0.87), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(m0.x0 + px(2.21), y0 + px(0.87), 6, 0, Math.PI * 2); ctx.fill();
+  for (const [i, bx] of [0, 1].map(i => [i, b0.x0 + px(0.45) + i * px(2.1)])) {                 // two berths
+    furn(bx, y0 + px(0.5), px(0.95), px(2.1));
+    ctx.fillStyle = '#59688c'; ctx.fillRect(bx + 6, y0 + px(0.6), px(0.95) - 12, px(0.4));      // pillow
+  }
+  for (const r of rooms) tx.label(ctx, 'room' + r.name, r.name, r.x0 + px(r.w) / 2, y0 - 46, 44, '#c9d4e8', Math.max(0.35, r.on), 'center');
 }
-function shTwoMen(db, st, t, X) {                                              // SH12: Phillips at the key, Bride in the doorway
+function shTwoMen(db, st, t, X) {                                              // SH12: both faces — Phillips at the key, Bride beside
   const D = X.depth, lt = st.lt, s = 205;
   D.fillBackground(db, MP.wall);
   const fc = D.layerCtx(db, D.FAR);
   marconiWall(fc, X.W);
-  fc.fillStyle = '#241408'; fc.fillRect(1500, 170, 260, 640);                  // the doorway
-  fc.fillStyle = '#0e0a08'; fc.fillRect(1516, 186, 228, 624);
-  fc.strokeStyle = '#4a2c14'; fc.lineWidth = 14; fc.strokeRect(1508, 178, 244, 632);
+  fc.fillStyle = '#241408'; fc.fillRect(1560, 170, 220, 640);                  // the doorway behind Bride
+  fc.fillStyle = '#0e0a08'; fc.fillRect(1574, 184, 192, 626);
+  fc.strokeStyle = '#4a2c14'; fc.lineWidth = 14; fc.strokeRect(1566, 176, 208, 634);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
-  const topY = deskReal(mc, 780, 2.0 * s, 880, s, MP.desk);
+  const topY = deskReal(mc, 800, 2.0 * s, 880, s, MP.desk, true);
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  keyAt(mc, SC, 840, topY + 0.2 * s);
-  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1010, y, 170 - i * 8, 8); }
+  keyAt(mc, SC, 860, topY + 0.2 * s);
+  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1040, y, 170 - i * 8, 8); }
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 780, 880, s);
-  const A = operator(nc, phillips, lt, { x: 780, y: 880, s, yaw: 172, framing: 'medium',
+  chair(nc, 800, 880, s);
+  const A = operator(nc, phillips, lt, { x: 800, y: 880, s, yaw: 10, framing: 'medium',
     pose: [[0, 'write'], [0.9, 'write', { elN: 72 }], [1.8, 'write', { elN: 66 }], [2.7, 'write', { elN: 72 }]], face: 'focus' });
   headsetOver(nc, A);
-  nc.fillStyle = '#3a2a1e';
-  nc.beginPath(); nc.roundRect(780 - 140, 712, 280, 186, [24, 24, 0, 0]); nc.fill();
-  nc.fillStyle = '#4a3626'; nc.fillRect(780 - 140, 712, 280, 13);
-  D.contactShadow(nc, 780, 884, 230, 20);
-  const B = PE.figure(nc, bride, lt, R.motion({ x: 1630, y: 880, k: 1.153, yaw: 168,
+  D.contactShadow(nc, 800, 884, 230, 20);
+  PE.figure(nc, bride, lt, R.motion({ x: 1360, y: 880, k: 1.153, yaw: 14,
     pose: [[0, 'stand'], [1.1, 'stand', { headTilt: 9, neck: 3 }], [1.9, 'stand']], face: 'pleased' }),
     { name: 'bride', framing: 'medium' });
-  X.tx.label(nc, 'lblPhil', 'JACK PHILLIPS · 25', 780, 250, 44, '#c9d4e8', U.ramp(lt, 0.3, 0.9), 'center');
-  X.tx.label(nc, 'lblBride', 'HAROLD BRIDE · 22', 1630, 250, 44, '#c9d4e8', U.ramp(lt, 2.3, 2.9), 'center');
+  D.contactShadow(nc, 1360, 884, 200, 20);
+  X.tx.label(nc, 'lblPhil', 'JACK PHILLIPS · 25', 800, 250, 44, '#c9d4e8', U.ramp(lt, 0.3, 0.9), 'center');
+  X.tx.label(nc, 'lblBride', 'HAROLD BRIDE · 22', 1360, 250, 44, '#c9d4e8', U.ramp(lt, 2.3, 2.9), 'center');
   return { planes: [FLOORM] };
 }
 function handPencil(nc, x, y, lt) {                                            // Phillips's hand, pencil on a form
@@ -537,49 +593,61 @@ function shBusyHands(db, st, t, X) {                                           /
   D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const slide = U.ramp(lt, 0.6, 1.6) * 46;                                     // a form slides across
-  for (let i = 0; i < 4; i++) { const y = 600 - i * 26; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc';
+  for (let i = 0; i < 4; i++) { const y = 700 - i * 24; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc';
     mc.fillRect(560 + (i === 0 ? slide : 0), y, 300 - i * 18, 20); }
   keyAt(mc, SC, 1450, 660);
-  handPencil(D.layerCtx(db, D.NEAR), 850, 620, lt);
+  handPencil(D.layerCtx(db, D.NEAR), 880, 655, lt);
   return { planes: [DESKC] };
 }
-function shShipNextDoor(db, st, t, X) {                                        // SH14: the Californian, far, lights on
-  const D = X.depth, lt = st.lt, s = 1.6, horizon = 762;
+function shShipNextDoor(db, st, t, X) {                                        // SH14: the Californian, stopped, lit, in the ice field
+  const D = X.depth, lt = st.lt, s = 3.2, horizon = 762;
   D.fillBackground(db, '#050912');
   nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
   const mc = D.layerCtx(db, D.MID);
   seaFill(mc, D, X, horizon);
-  const SC = PR.scene({ pxPerM: s, x0: 1280, baseY: horizon });
-  SC.draw(mc, CAL, { atM: 0, clipBelow: horizon });
+  const berg = (x, w, h, a) => { mc.fillStyle = `rgba(205,220,235,${a})`;                      // the field ice around her
+    mc.beginPath(); mc.moveTo(x, horizon + 2); mc.lineTo(x + w * 0.18, horizon - h); mc.lineTo(x + w * 0.45, horizon - h * 0.55);
+    mc.lineTo(x + w * 0.7, horizon - h * 0.9); mc.lineTo(x + w, horizon + 2); mc.closePath(); mc.fill();
+    mc.strokeStyle = 'rgba(120,150,190,0.5)'; mc.lineWidth = 4; mc.beginPath(); mc.moveTo(x - 14, horizon + 3); mc.lineTo(x + w + 14, horizon + 3); mc.stroke(); };
+  berg(560, 210, 34, 0.8); berg(880, 130, 22, 0.65); berg(1560, 240, 40, 0.8); berg(1870, 150, 26, 0.6);
+  const SC = PR.scene({ pxPerM: s, x0: 1150, baseY: horizon });
+  nightShip(mc, SC, CAL, horizon, X.W, [[7.8, 6, 132, 8], [8.8, 6, 132, 8], [11.4, 60, 84, 7]]);
   const bx = SC.x(83), by = horizon - 14.4 * s;                                // the bridge windows, flickering
-  mc.fillStyle = '#ffd9a0'; mc.fillRect(bx - 8, by - 5, 16, 6);
-  glow(mc, bx, by, 26, 'rgba(255,214,150,0.55)', 0.5 + 0.5 * Math.abs(U.noise(lt * 5.5, 11)));
-  for (let i = 0; i < 6; i++) { mc.fillStyle = 'rgba(255,214,150,0.8)';
-    mc.fillRect(SC.x(22 + i * 18), horizon - 5.5 * s, 3, 3); }
+  mc.fillStyle = '#ffe2ae'; mc.fillRect(bx - 12, by - 7, 24, 9);
+  glow(mc, bx, by, 44, 'rgba(255,214,150,0.6)', 0.5 + 0.5 * Math.abs(U.noise(lt * 5.5, 11)));
   waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
   return { planes: [SEA] };
 }
 const CABF = { id: 'cabf', cx: 1150, yFar: 780, yNear: 1040, wFar: 2200, wNear: 3000 };       // conv 0.27
-function shCottamSilhouette(db, st, t, X) {                                    // SH15: a coat on a hook, Cottam from behind
+function shCottamSilhouette(db, st, t, X) {                                    // SH15: Cottam at his desk, coat off, phones on
   const D = X.depth, lt = st.lt, s = 215;
   D.fillBackground(db, CP.wall);
   const fc = D.layerCtx(db, D.FAR);
-  cabinWall(fc, X.W, X.H, 1150);
+  cabinWall(fc, X.W, X.H, 700);
   porthole(fc, 300, 290, 80);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, CABF, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
-  wallHook(mc, 330, 330, s);
-  mc.save(); mc.translate(330, 348); mc.rotate(0.05 * Math.sin(lt * 1.8));     // the coat sways
+  wallHook(mc, 470, 330, 900);                                                 // the coat, off, on the hook beside the porthole
+  mc.save(); mc.translate(470, 348); mc.rotate(0.05 * Math.sin(lt * 1.8));     // it sways
   mc.fillStyle = '#232c3e';
-  mc.beginPath(); mc.moveTo(-120, 0); mc.lineTo(120, 0); mc.lineTo(96, 360); mc.lineTo(-96, 360); mc.closePath(); mc.fill();
+  mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(105, 0); mc.lineTo(84, 320); mc.lineTo(-84, 320); mc.closePath(); mc.fill();
   mc.fillStyle = '#1d2433';
-  mc.beginPath(); mc.moveTo(-120, 0); mc.lineTo(-52, -46); mc.lineTo(52, -46); mc.lineTo(120, 0); mc.closePath(); mc.fill();
+  mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(-46, -42); mc.lineTo(46, -42); mc.lineTo(105, 0); mc.closePath(); mc.fill();
   mc.restore();
+  const topY = deskReal(mc, 1150, 1.9 * s, 900, s, CP.desk);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  keyAt(mc, SC, 1090, topY + 0.2 * s);
+  SC.draw(mc, MAGGIE, { at: [1250, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
-  const A = PE.figure(nc, cottam, lt, R.motion({ x: 1150, y: 900, k: 1.73 * s / 300, yaw: 178,
-    pose: [[0, 'stand'], [1.3, 'relaxed']] }), { name: 'cottam', framing: 'medium' });
+  chair(nc, 1150, 900, s);
+  const A = PE.figure(nc, cottam, lt, R.motion({ x: 1150, y: 900, k: 1.73 * s / 300, yaw: 178, seat: [1150, 900 - 0.45 * s],
+    pose: [[0, 'write'], [1.0, 'write', { elN: 74 }], [2.0, 'write', { elN: 68 }], [3.0, 'write', { elN: 74 }],
+      [3.6, 'relaxed', { lean: -6, headTilt: -7, neck: 3 }]] }), { name: 'cottam', framing: 'close' });   // then he leans back
   headsetOver(nc, A);
-  D.contactShadow(nc, 1150, 904, 240, 20);
+  nc.fillStyle = '#39413e';                                                    // the chair back hides his legs
+  nc.beginPath(); nc.roundRect(1150 - 150, 720, 300, 190, [24, 24, 0, 0]); nc.fill();
+  nc.fillStyle = '#4a5450'; nc.fillRect(1150 - 150, 720, 300, 13);
+  D.contactShadow(nc, 1150, 904, 250, 22);
   return { planes: [CABF] };
 }
 
