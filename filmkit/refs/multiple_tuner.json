@@ -265,6 +265,31 @@
     ]
    ],
    "est": "brass switch estimated"
+  },
+  {
+   "id": "topFittings",
+   "role": "fittings",
+   "color": "#c9a64a",
+   "pts": [
+    [
+     0.13,
+     0.133
+    ],
+    [
+     0.17,
+     0.133
+    ],
+    [
+     0.17,
+     0.147
+    ],
+    [
+     0.13,
+     0.147
+    ]
+   ],
+   "src": "S2",
+   "est": "three brass fittings on the top sourced (S2, MOTAT); drawn as one block in this elevation, positions and spacing estimated"
   }
  ],
  "sources": {
