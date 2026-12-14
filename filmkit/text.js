@@ -57,6 +57,16 @@ function create(o = {}) {
     let fs = 30, ls = null;
     for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1380, s); if (l.length <= 2) { fs = s; ls = l; break; } }
     if (!ls) throw new Error(`caption too long for two lines at 30 px (t=${t.toFixed(2)}): "${c.txt}" — shorten the line or split the sentence`);
+    if (ls.length === 2) {                                                       // no orphan words: rebalance the two lines
+      const ws = c.txt.split(' '); let bi = -1, bd = Infinity;
+      for (let i = 1; i < ws.length; i++) {
+        const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' ');
+        const wa = measure(ctx, a, fs), wb = measure(ctx, b, fs);
+        if (Math.max(wa, wb) > 1380) continue;
+        const d = Math.abs(wa - wb); if (d < bd) { bd = d; bi = i; }
+      }
+      if (bi > 0) ls = [ws.slice(0, bi).join(' '), ws.slice(bi).join(' ')];
+    }
     const lh = Math.round(fs * 1.22), y0 = 968 - (ls.length - 1) * Math.round(lh / 2);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.textAlign = 'center';   // full opacity whatever a shot left behind (old builds faded captions with the scene) ctx.textBaseline = 'middle'; ctx.font = font(fs);
     ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * lh); ctx.fillStyle = c.hot ? COL.hot : COL.text; ctx.fillText(ln, W / 2, y0 + i * lh); });
