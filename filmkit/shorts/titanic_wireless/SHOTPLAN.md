@@ -1,4 +1,4 @@
-# SHOTPLAN.md — Titanic wireless (On Watch), draft for the human's approval
+# SHOTPLAN.md — Titanic wireless (On Watch), approved by the human, 14 Dec 2026 (with SH40/SH46/SH64/SH65 fixes for the approved script lines)
 
 Each shot opens on the first words of its line (`at: /…/` in the shot table). Places, props and
 people come from `CAST.md` and `filmkit/refs/`. Rules: `EPISODE_STANDARD.md` §C (a new picture every
@@ -77,13 +77,13 @@ Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [bracke
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH40 | "And all day long" | Card with six ship names (the list goes here, not in the voice); a stack of warning slips | G | F | slips stack up one by one |
+| SH40 | "And all day long" | Card with the five ship names the British Report lists for 14 April — [CARONIA · BALTIC · AMERIKA · CALIFORNIAN · MESABA] (the list goes here, not in the voice); a stack of warning slips | G | F | slips stack up one by one |
 | SH41 | "Evans sent one himself" | Evans's desk; the slip ["3 LARGE BERGS 5 MILES TO SOUTHWARD"] | C | D | — |
 | SH42 | "He was sending it to another ship" | Dots from the Californian toward a third ship; the Titanic's headphones picking them up on the way | G | F | dots travel |
 | SH43 | "The reply, as Evans remembered it" | Quote card, top-left, Phillips small at the desk below it | M | D | — |
 | SH44 | "So the warnings reached the wireless room." | The slip on the Marconi room desk | C | D | — |
 | SH45 | "Bride said he delivered that one himself." | Bride walking the boat deck toward the bridge with the slip | M | D | walking |
-| SH46 | "In America, he told the inquiry" | Split: [AMERICAN INQUIRY: TO THE CAPTAIN] / [BRITISH INQUIRY: TO THE OFFICER ON THE BRIDGE] — two versions of the hand-over | M | D | slip passes, left then right |
+| SH46 | "He wrote it on a slip of paper" | One version only: Bride hands the slip in at the bridge; card [DELIVERED TO THE BRIDGE — ABOUT TWO MINUTES LATER] | M | D | slip passes |
 | SH47 | "The accounts differ." | The slips fan out; one (Mesaba) fades with a [?] | G | F | fade |
 
 ## THE OTHER DESK (Californian cabin, grey-green)
@@ -111,8 +111,8 @@ Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [bracke
 | SH61 | "Then the Titanic called." | Cottam freezes, then sits back down, pencil up | M | D | sits |
 | SH62 | "He asked whether to tell his captain." | Cottam on the run along the deck with the slip | M | D | run |
 | SH63 | "Within \"a matter of a couple of minutes\"" | Carpathia's bridge, small: the captain receives the slip (Rostron, background scale) | W | D | — |
-| SH64 | "On the Titanic, the captain had written" | Close: a hand puts a small slip of paper on the Titanic desk | C | D | slip lands |
-| SH65 | "Phillips sent it" | Map: Carpathia's course line bends toward Titanic's position | G | F | line bends |
+| SH64 | "On the Carpathia, Captain Rostron wrote" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk | C | D | slip lands |
+| SH65 | "The Carpathia turned toward" | Cottam keys it; map: Carpathia's course line bends toward the Titanic's position | G | F | line bends |
 | SH66 | "One operator had taken his headphones off." | Split: the Californian hook with headphones / Cottam with headphones on | M | D | — |
 | SH67 | "On the Titanic, Phillips kept calling" | Phillips at the key, Bride beside him; card [CQD → SOS] | M | D | key |
 | SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; clock past two. **No water, no tilt.** | M | D | lamp dims to near-dark |
