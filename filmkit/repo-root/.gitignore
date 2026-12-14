@@ -1,0 +1,14 @@
+# On Watch — what never goes into git (renders made the old branch 2.7 GB)
+node_modules/
+**/out/
+**/vc_raw/
+**/qwen-env/
+**/tmp*/
+*.log
+*.mp4
+*.mov
+*.wav
+*.part.wav
+!filmkit/voice/narrator_ref.wav
+.env
+*.token

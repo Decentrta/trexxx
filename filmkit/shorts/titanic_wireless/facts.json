@@ -1,0 +1,368 @@
+{
+ "_note": "Titanic rebuild (On Watch). Inquiry testimony via titanicinquiry.org; re-open each testimony page before the final voice. F30 to re-check.",
+ "facts": [
+  {
+   "id": "F01",
+   "claim": "On 14 April 1912 the Californian's operator sent: 'Say, old man, we are stopped and surrounded by ice.'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Cyril Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "claim": "Reply: 'Shut up, shut up, I am busy; I am working Cape Race.'",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ],
+   "conflicts": "British inquiry: 'Keep out' (F26); some accounts give 'DDD'"
+  },
+  {
+   "id": "F03",
+   "claim": "Evans had been on duty since seven that morning",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "claim": "About 11:30 pm ship's time Evans put the phones down and turned in",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "claim": "Evans never received the Titanic's call for help",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    },
+    {
+     "title": "USCG Proceedings, Summer 2012 (Hersey)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "claim": "Wireless suite on the boat deck: silent room (transmitter), Marconi room, bed room",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "summary of the installation used in the v2 brief"
+    },
+    {
+     "title": "Encyclopedia Titanica: The Marconi Wireless Installation in RMS Titanic",
+     "url": "https://encyclopedia-titanica.org/the-marconi-wireless-installation-in-rms-titanic.html"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "claim": "Jack Phillips was chief operator; Harold Bride his assistant",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "claim": "Six-hour watches; at night Phillips 8\u20132, Bride 2\u20138",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F09",
+   "claim": "That night Bride took over at midnight; Phillips had had a very busy night before",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "claim": "Bride: 'I was writing up the accounts.'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "claim": "Passengers' private messages were called Marconigrams",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "v2 brief"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "claim": "About 250 telegrams between Southampton and Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "claim": "Cape Race: Marconi station at the SE tip of Newfoundland; Phillips was sending telegraphs there for relay to New York",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Wikipedia: Cape Race",
+     "url": "https://en.wikipedia.org/wiki/Cape_Race"
+    }
+   ]
+  },
+  {
+   "id": "F14",
+   "claim": "Messages for Captain Smith came 'all the time'; Bride delivered them",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Bride",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F15",
+   "claim": "5 kW spark transmitter with motor, transformer and spark gap",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Inquiry, Bride"
+    },
+    {
+     "title": "USCG Proceedings 2012 (five-kilowatt rotary spark gap)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ]
+  },
+  {
+   "id": "F16",
+   "claim": "Aerial wires strung between the two masts",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "v2 brief"
+    }
+   ]
+  },
+  {
+   "id": "F17",
+   "claim": "The set broke down the night before; nearly six hours to repair",
+   "status": "single-source",
+   "sources": [
+    {
+     "title": "Bride's letter, as cited in the v2 brief"
+    }
+   ]
+  },
+  {
+   "id": "F18",
+   "claim": "Fees were collected in advance; after the repair the operators had a backlog of passenger telegrams to clear via Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "USCG Proceedings 2012",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    },
+    {
+     "title": "RF Cafe: Titanic and the Marconi company",
+     "url": "https://rfcafe.com/miscellany/smorgasbord/titanic-marconi-wireless-telegraph-company.htm"
+    }
+   ]
+  },
+  {
+   "id": "F19",
+   "claim": "Evans: furthest reach 250 miles; 60-volt dynamo where most ships had 100; could not hear Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F20",
+   "claim": "Ice warnings all day from La Touraine, Caronia, Noordam, Amerika, Baltic, Californian",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "v2 brief"
+    }
+   ]
+  },
+  {
+   "id": "F21",
+   "claim": "Californian warning: three large bergs, five miles to southward",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Inquiry, Evans / Captain Lord"
+    }
+   ]
+  },
+  {
+   "id": "F22",
+   "claim": "Titanic's reply as Evans gave it: 'It is all right. I heard you sending it to the Antillian, and I have got it.'",
+   "status": "single-source",
+   "sources": [
+    {
+     "title": "Inquiry, Evans"
+    }
+   ]
+  },
+  {
+   "id": "F23",
+   "claim": "Bride delivered that message: to the captain (US inquiry) / to the officer on the bridge about two minutes later (British inquiry)",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "US and British inquiries, Bride"
+    }
+   ]
+  },
+  {
+   "id": "F24",
+   "claim": "Whether every warning (incl. Mesaba) reached the bridge is not clear",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "USCG Proceedings 2012 (Mesaba warning)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ]
+  },
+  {
+   "id": "F25",
+   "claim": "Evans had no assistant; watches 7:00 am to 11:20 pm with meal breaks, nearly 15 hours",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Evans",
+     "url": "https://www.titanicinquiry.org/"
+    }
+   ]
+  },
+  {
+   "id": "F26",
+   "claim": "At the British inquiry Evans gave the reply as 'Keep out'",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "British Inquiry, Evans"
+    }
+   ]
+  },
+  {
+   "id": "F27",
+   "claim": "Detector had to be wound; no way to know a signal was coming 'unless I had the 'phones on'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Evans"
+    },
+    {
+     "title": "Wikipedia: Magnetic detector (clockwork-wound iron band)",
+     "url": "https://en.wikipedia.org/wiki/Magnetic_detector"
+    }
+   ]
+  },
+  {
+   "id": "F28",
+   "claim": "Cottam (Carpathia) had taken off his coat, about to go to bed, headphones on, 'waiting for the Parisian'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Cottam"
+    }
+   ]
+  },
+  {
+   "id": "F29",
+   "claim": "'Come at once. It is a distress message; C.Q.D.'; asked whether to report to captain: 'Yes'; reported in 'a matter of a couple of minutes'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Inquiries, Cottam"
+    }
+   ]
+  },
+  {
+   "id": "F30",
+   "claim": "The Titanic's captain wrote the ship's position on a little slip of paper; Phillips sent it; the Carpathia turned toward the position",
+   "status": "single-source",
+   "sources": [
+    {
+     "title": "Inquiries, Cottam"
+    }
+   ],
+   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\""
+  },
+  {
+   "id": "F31",
+   "claim": "Phillips sent CQD; Bride suggested SOS; calls until power almost gone shortly after 2 am",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Inquiries, Bride"
+    }
+   ]
+  },
+  {
+   "id": "F32",
+   "claim": "July 1912 amendment to the Wireless Ship Act: ships licensed for 50+ persons must carry two or more operators and keep a continuous watch",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Wikipedia: Wireless Ship Act of 1910",
+     "url": "https://en.wikipedia.org/wiki/Wireless_Ship_Act_of_1910"
+    },
+    {
+     "title": "US Capitol Visitor Center / NARA: Radio Act of 1912 required constant radio alert",
+     "url": "https://www.visitthecapitol.gov/node/856"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+{
+ "id": "californian",
+ "name": "SS Californian (Leyland Line, 1902)",
+ "kind": "ship",
+ "view": "side elevation, starboard, bow to the right",
+ "status": "draft",
+ "dims": {
+  "length": {
+   "m": 136.43,
+   "src": "S1",
+   "note": "447.6 ft"
+  },
+  "height": {
+   "m": 9.3,
+   "src": "S1",
+   "note": "30.5 ft 'draft (or depth)': used as hull depth; funnel and masts above it are estimated"
+  }
+ },
+ "base": 6.8,
+ "measure": {
+  "length": [
+   "hull"
+  ],
+  "height": [
+   "hull"
+  ]
+ },
+ "require": {
+  "funnel": 1,
+  "mast": 4
+ },
+ "ink": "#0d0e12",
+ "parts": [
+  {
+   "id": "mast1",
+   "role": "mast",
+   "line": true,
+   "width": 0.5,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     14,
+     9.3
+    ],
+    [
+     13,
+     33
+    ]
+   ],
+   "est": "four masts sourced (S1); positions and heights estimated"
+  },
+  {
+   "id": "mast2",
+   "role": "mast",
+   "line": true,
+   "width": 0.5,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     38,
+     9.3
+    ],
+    [
+     37,
+     35
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "mast3",
+   "role": "mast",
+   "line": true,
+   "width": 0.5,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     96,
+     9.3
+    ],
+    [
+     95,
+     35
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "mast4",
+   "role": "mast",
+   "line": true,
+   "width": 0.5,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     118,
+     9.3
+    ],
+    [
+     117,
+     33
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "hullBelow",
+   "role": "hull",
+   "color": "#7a2a22",
+   "pts": [
+    [
+     3,
+     0
+    ],
+    [
+     132,
+     0
+    ],
+    [
+     133.6,
+     6.8
+    ],
+    [
+     1.5,
+     6.8
+    ]
+   ],
+   "est": "red boot-topping below the waterline estimated; loaded waterline (6.8 m) estimated"
+  },
+  {
+   "id": "hullAbove",
+   "role": "hull",
+   "color": "#16171b",
+   "pts": [
+    [
+     1.5,
+     6.8
+    ],
+    [
+     133.6,
+     6.8
+    ],
+    [
+     136.43,
+     9.3
+    ],
+    [
+     68,
+     8.9
+    ],
+    [
+     0,
+     9.3
+    ],
+    [
+     0.4,
+     8.2
+    ]
+   ],
+   "src": "S1",
+   "est": "sheer and stem rake estimated; length and depth sourced"
+  },
+  {
+   "id": "midHouse",
+   "role": "superstructure",
+   "color": "#e9e4d8",
+   "pts": [
+    [
+     58,
+     9.100000000000001
+    ],
+    [
+     86,
+     9.100000000000001
+    ],
+    [
+     86,
+     13.2
+    ],
+    [
+     58,
+     13.2
+    ]
+   ],
+   "est": "midships house size estimated from photographs"
+  },
+  {
+   "id": "bridge",
+   "role": "superstructure",
+   "color": "#efe9dd",
+   "pts": [
+    [
+     80,
+     13.2
+    ],
+    [
+     86,
+     13.2
+    ],
+    [
+     86,
+     15.6
+    ],
+    [
+     80,
+     15.6
+    ]
+   ],
+   "est": "estimated"
+  },
+  {
+   "id": "funnel",
+   "role": "funnel",
+   "color": "#d98a7c",
+   "pts": [
+    [
+     69,
+     13.2
+    ],
+    [
+     74.5,
+     13.2
+    ],
+    [
+     74,
+     24
+    ],
+    [
+     69.6,
+     24
+    ]
+   ],
+   "src": "S1",
+   "est": "funnel colour pink with black top sourced (S1); size estimated"
+  },
+  {
+   "id": "funnelTop",
+   "role": "trim",
+   "color": "#121214",
+   "pts": [
+    [
+     69.6,
+     22.2
+    ],
+    [
+     74.1,
+     22.2
+    ],
+    [
+     74,
+     24
+    ],
+    [
+     69.6,
+     24
+    ]
+   ],
+   "src": "S1",
+   "est": "black top band height estimated"
+  }
+ ],
+ "sources": {
+  "S1": {
+   "title": "Titanic Inquiry Project: Californian (Leyland Line)",
+   "url": "https://www.titanicinquiry.org/ships/californian.php",
+   "says": "Length 447.6 ft; breadth 53.8 ft; draft (or depth) 30.5 ft; funnel pink with black top; one funnel, four masts; steel hull"
+  },
+  "S2": {
+   "title": "Wikipedia: SS Californian",
+   "url": "https://en.wikipedia.org/wiki/SS_Californian",
+   "says": "447 ft (136 m) LOA; beam 53 ft"
+  }
+ },
+ "conflicts": [
+  "30.5 ft is given as 'draft (or depth)' \u2014 used as hull depth; the loaded waterline is estimated",
+  "Hull colour not in sources: black hull and white midships house taken from period photographs, verify"
+ ]
+}

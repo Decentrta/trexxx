@@ -1,0 +1,113 @@
+## COLD OPEN
+[VIS: SH01 — black. The Morse key, close, real size. Headphones on the desk. One lamp. Same as the thumbnail.]
+"Shut up, shut up, I am busy." [F02]
+That was the reply from the Titanic's wireless room, late on the fourteenth of April, nineteen twelve. [F01]
+It answered a friendly warning from a ship called the Californian: "Say, old man, we are stopped and surrounded by ice." [F01]
+[LOOP B: what was he so busy with that an ice warning got told to shut up?]
+By half past eleven, the Californian's operator had been on duty since seven that morning. [F03,F04]
+He took his headphones off, and went to bed. [F04]
+That night, the Titanic called for help. [F05]
+He never heard it.
+[LOOP C: why did the ship next door hear nothing?]
+
+## PROMISE
+[VIS: pull back from the key to the three small rooms on the boat deck, real scale.]
+So what does a wireless operator actually do all day?
+[LOOP A: what did the Titanic's wireless operators actually do all day?]
+Put on his headphones for one day, and you will find it is not what you'd expect.
+The wireless suite sat on the boat deck. [F06]
+It had three small rooms: one for the noisy transmitter, one to work in, and one to sleep in. [F06]
+Two young men shared it. Jack Phillips was the chief. Harold Bride was his assistant. [F07]
+By the end of their day, you will know what the busy man was busy with.
+You will know why the ship next door heard nothing.
+And you will meet a man on a third ship, already half undressed for bed, who still had his headphones on.
+[LOOP D: why did a third operator still have his headphones on?]
+
+## THE ROTA
+[VIS: a 24-hour bar; Phillips's and Bride's watches fill it.]
+Your day is a rota.
+Each man kept a watch of six hours, Bride told the inquiry. [F08]
+At night, Phillips listened from eight until two, and Bride from two until eight. [F08]
+But that night, Bride took over at midnight, two hours early. [F09]
+Phillips, he said, had had a very busy night the night before.
+[LOOP E: what made the night before so busy?]
+And listening was only half the job.
+Asked what else he did, Bride said: "I was writing up the accounts." [F10]
+Accounts, on a wireless desk? Yes, because most of what went through this room had nothing to do with the ship.
+
+## THE TRAFFIC
+[VIS: telegram slips pile up on the desk; a route line runs to the coast.]
+It had to do with the passengers.
+They paid to send private telegrams from the middle of the ocean, called Marconigrams. [F11]
+Between Southampton and Cape Race, Bride said, the two men got through about two hundred and fifty of them. [F12]
+Cape Race was the Marconi station on the tip of Newfoundland, the link that passed those messages on to New York. [F13]
+So "working Cape Race" meant sending passengers' telegrams to the one station that could carry them ashore. [F13]
+[PAYOFF B]
+Messages for Captain Smith came too, "all the time," Bride said, and he carried them up himself. [F14]
+But why was the pile so big that night?
+
+## THE MACHINE
+[VIS: the silent room; the spark gap flashes; the aerial between the masts at real scale.]
+All of it went through one machine: a five-kilowatt spark transmitter, with a motor, a transformer, and a spark gap: the noisy part. [F15]
+Its aerial was a set of wires strung between the two masts. [F16]
+And the night before, according to a letter Bride wrote, it broke down. [F17]
+The two men spent nearly six hours repairing it. [F17]
+[PAYOFF E]
+Six hours with a dead set, on a ship full of passengers who had already paid. [F18]
+When it worked again, the operators had a backlog to clear, and Cape Race was the only way out. [F18]
+Now compare the Californian. Her operator was Cyril Evans, and his set was much smaller.
+He put its furthest reach at two hundred and fifty miles, on a sixty-volt dynamo, where most ships had a hundred. [F19]
+He could not hear Cape Race at all. [F19]
+So the two ships were working different worlds: one talking to land, one only to other ships.
+
+## THE WARNINGS
+[VIS: a card with the six ship names; one warning slip travels from the wireless room toward the bridge.]
+And all day long, ships were warning about ice: six of them, the Californian among them. [F20]
+Evans sent one himself: three large bergs, five miles to the south. [F21]
+He was sending it to another ship, but the Titanic's operator was listening.
+The reply, as Evans remembered it: "It is all right. I heard you sending it to the 'Antillian,' and I have got it." [F22]
+So the warnings reached the wireless room. But did they reach the bridge?
+[LOOP F: did the ice warnings reach the bridge?]
+Bride said he delivered that one himself. [F23]
+In America, he told the inquiry he handed it to the captain. In Britain, he said the officer on the bridge, about two minutes after it arrived. [F23]
+The accounts differ. And whether every warning got there, including one from a ship called the Mesaba, is not clear from the record. [F24]
+[PAYOFF F]
+
+## THE OTHER DESK
+[VIS: the Californian's cabin; Evans's watches fill a 24-hour bar almost to the end.]
+Now cross to the other desk. Evans had no assistant. [F25]
+He told the American inquiry how his day ran: on watch from seven in the morning until twenty past eleven at night, with stops for meals. [F25]
+Added up, that is nearly fifteen hours, alone. [F25]
+The Titanic had two men to split the night. Evans had nobody to hand it to.
+So when his ship stopped in the ice, he called the Titanic, and got the reply you heard at the start. [F02]
+At the British inquiry, he remembered it as "Keep out." [F26,F02]
+Either way, at about half past eleven, ship's time, he put the phones down and turned in. [F04]
+Could his set have listened for him while he slept?
+He was asked exactly that. The detector had to be wound up by hand, he said, and nothing would tell him a signal was coming "unless I had the 'phones on." [F27]
+[PAYOFF C]
+So when the Titanic called for help, it called into an empty room. [F05]
+
+## THE ONE WHO LISTENED
+[VIS: the Carpathia's single red funnel; Cottam's coat on a hook, headphones still on.]
+But on a third ship, the Carpathia, the operator was still at his desk. [F28]
+Harold Cottam had taken off his coat and was about to go to bed. [F28]
+He still had his headphones on. Asked why, he said: "I was waiting for the Parisian." [F28]
+Then the Titanic called. "Come at once," he remembered. "It is a distress message." [F29]
+He asked whether to tell his captain. The answer was "Yes." [F29]
+Within "a matter of a couple of minutes," the captain knew, Cottam said. [F29]
+On the Titanic, the captain had written the ship's position on a little slip of paper. [F30]
+Phillips sent it, and the Carpathia turned toward it. [F30]
+[PAYOFF D]
+One operator had taken his headphones off. Another had kept his on, waiting for a reply from a different ship.
+On the Titanic, Phillips kept calling, and Bride suggested the new signal, SOS. [F31]
+The calls went on until the power was almost gone, shortly after two in the morning. [F31]
+
+## ANSWER
+[VIS: back to the key and the headphones on the desk, the lamp now off.]
+So what did a Titanic wireless operator actually do all day?
+He worked a rota. He sent passengers' telegrams, kept the accounts, carried slips to the captain, and passed ice warnings to the bridge.
+Most hours, nobody was in danger. The wireless room was a telegram office, with a lifeline attached. On one night, the two jobs collided.
+That summer, an American law required passenger ships to carry two operators and keep a continuous watch. [F32]
+In other words, nobody would ever again be the only one listening.
+[PAYOFF A]
+Subscribe, and the next desk you sit at will be one you have never heard of.

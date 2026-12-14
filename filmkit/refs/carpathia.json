@@ -1,0 +1,318 @@
+{
+ "id": "carpathia",
+ "name": "RMS Carpathia (Cunard, 1903)",
+ "kind": "ship",
+ "view": "side elevation, starboard, bow to the right",
+ "status": "draft",
+ "dims": {
+  "length": {
+   "m": 170.08,
+   "src": "S2",
+   "note": "558 ft overall (S1 gives 540 ft registered)"
+  },
+  "height": {
+   "m": 11.4,
+   "src": "S1",
+   "note": "37.4 ft 'draft (or depth)': used as hull depth to the main deck; upper decks estimated"
+  }
+ },
+ "base": 8.6,
+ "measure": {
+  "length": [
+   "hull"
+  ],
+  "height": [
+   "hull"
+  ]
+ },
+ "require": {
+  "funnel": 1,
+  "mast": 4
+ },
+ "ink": "#0d0e12",
+ "parts": [
+  {
+   "id": "mast1",
+   "role": "mast",
+   "line": true,
+   "width": 0.6,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     16,
+     11.4
+    ],
+    [
+     15,
+     42
+    ]
+   ],
+   "src": "S3",
+   "est": "four masts sourced (S3); positions and heights estimated"
+  },
+  {
+   "id": "mast2",
+   "role": "mast",
+   "line": true,
+   "width": 0.6,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     44,
+     11.4
+    ],
+    [
+     43,
+     44
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "mast3",
+   "role": "mast",
+   "line": true,
+   "width": 0.6,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     128,
+     11.4
+    ],
+    [
+     127,
+     44
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "mast4",
+   "role": "mast",
+   "line": true,
+   "width": 0.6,
+   "color": "#3b2f22",
+   "pts": [
+    [
+     150,
+     11.4
+    ],
+    [
+     149,
+     42
+    ]
+   ],
+   "est": "position/height estimated"
+  },
+  {
+   "id": "hullBelow",
+   "role": "hull",
+   "color": "#7a2a22",
+   "pts": [
+    [
+     3,
+     0
+    ],
+    [
+     166,
+     0
+    ],
+    [
+     168,
+     8.6
+    ],
+    [
+     1.5,
+     8.6
+    ]
+   ],
+   "est": "boot-topping and loaded waterline estimated"
+  },
+  {
+   "id": "hullAbove",
+   "role": "hull",
+   "color": "#16171b",
+   "pts": [
+    [
+     1.5,
+     8.6
+    ],
+    [
+     168,
+     8.6
+    ],
+    [
+     170.08,
+     11.4
+    ],
+    [
+     85,
+     11.0
+    ],
+    [
+     0,
+     11.4
+    ],
+    [
+     0.4,
+     10.6
+    ]
+   ],
+   "src": "S2",
+   "est": "sheer and stem estimated; length sourced"
+  },
+  {
+   "id": "upperHull",
+   "role": "superstructure",
+   "color": "#16171b",
+   "pts": [
+    [
+     30,
+     11.4
+    ],
+    [
+     140,
+     11.4
+    ],
+    [
+     140,
+     14.0
+    ],
+    [
+     30,
+     14.0
+    ]
+   ],
+   "est": "black shelter-deck strake estimated from photographs"
+  },
+  {
+   "id": "houses",
+   "role": "superstructure",
+   "color": "#ebe6da",
+   "pts": [
+    [
+     48,
+     14.0
+    ],
+    [
+     118,
+     14.0
+    ],
+    [
+     118,
+     16.6
+    ],
+    [
+     48,
+     16.6
+    ]
+   ],
+   "est": "white deckhouses estimated"
+  },
+  {
+   "id": "bridge",
+   "role": "superstructure",
+   "color": "#efe9dd",
+   "pts": [
+    [
+     108,
+     16.6
+    ],
+    [
+     118,
+     16.6
+    ],
+    [
+     118,
+     19.0
+    ],
+    [
+     108,
+     19.0
+    ]
+   ],
+   "est": "estimated"
+  },
+  {
+   "id": "funnel",
+   "role": "funnel",
+   "color": "#c4472c",
+   "pts": [
+    [
+     80,
+     16.6
+    ],
+    [
+     88,
+     16.6
+    ],
+    [
+     87.2,
+     33.4
+    ],
+    [
+     80.6,
+     33.4
+    ]
+   ],
+   "src": "S4",
+   "est": "single tall red funnel with black top sourced (S4, S5); size estimated"
+  },
+  {
+   "id": "funnelTop",
+   "role": "trim",
+   "color": "#121214",
+   "pts": [
+    [
+     80.6,
+     30.4
+    ],
+    [
+     87.3,
+     30.4
+    ],
+    [
+     87.2,
+     33.4
+    ],
+    [
+     80.6,
+     33.4
+    ]
+   ],
+   "src": "S4",
+   "est": "black top band height estimated"
+  }
+ ],
+ "sources": {
+  "S1": {
+   "title": "Titanic Inquiry Project: Carpathia (Cunard Line)",
+   "url": "https://www.titanicinquiry.org/ships/carpathia.php",
+   "says": "Length 540.0 ft; breadth 64.2 ft; draft (or depth) 37.4 ft"
+  },
+  "S2": {
+   "title": "Wikipedia: RMS Carpathia",
+   "url": "https://en.wikipedia.org/wiki/RMS_Carpathia",
+   "says": "Length 558 ft (170 m); beam 64 ft 6 in"
+  },
+  "S3": {
+   "title": "Chris' Cunard Page: Carpathia",
+   "url": "https://www.chriscunard.com/history-fleet/cunard-fleet/1900-1930/carpathia/",
+   "says": "Number of funnels: 1; number of masts: 4"
+  },
+  "S4": {
+   "title": "World of Cruising: RMS Carpathia",
+   "url": "https://worldofcruising.co.uk/editors-corner/rms-carpathia-titanic-hero-greatest-ship",
+   "says": "four masts and a single bright-red funnel with a black top"
+  },
+  "S5": {
+   "title": "Wikipedia: RMS Carpathia (design)",
+   "url": "https://en.wikipedia.org/wiki/RMS_Carpathia",
+   "says": "designed with a single tall funnel"
+  }
+ },
+ "conflicts": [
+  "Length 540 ft (registered, S1) vs 558 ft (overall, S2): used 558 ft overall for the drawing",
+  "37.4 ft is 'draft (or depth)': used as hull depth; loaded waterline estimated"
+ ]
+}

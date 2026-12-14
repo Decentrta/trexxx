@@ -1,0 +1,290 @@
+{
+ "id": "multiple_tuner",
+ "name": "Marconi multiple tuner (1907\u20131912)",
+ "kind": "prop",
+ "view": "front elevation",
+ "status": "draft",
+ "dims": {
+  "length": {
+   "m": 0.483,
+   "src": "S1",
+   "note": "483 mm wide"
+  },
+  "height": {
+   "m": 0.133,
+   "src": "S1",
+   "note": "133 mm high"
+  }
+ },
+ "base": 0,
+ "measure": {
+  "length": [
+   "case"
+  ],
+  "height": [
+   "case"
+  ]
+ },
+ "require": {
+  "dial": 2
+ },
+ "ink": "#1d1b22",
+ "parts": [
+  {
+   "id": "case",
+   "role": "case",
+   "color": "#6b3a22",
+   "pts": [
+    [
+     0,
+     0
+    ],
+    [
+     0.483,
+     0
+    ],
+    [
+     0.483,
+     0.133
+    ],
+    [
+     0,
+     0.133
+    ]
+   ],
+   "src": "S1",
+   "est": "wooden case sourced (S1)"
+  },
+  {
+   "id": "panel",
+   "role": "panel",
+   "color": "#24211f",
+   "pts": [
+    [
+     0.02,
+     0.015
+    ],
+    [
+     0.46299999999999997,
+     0.015
+    ],
+    [
+     0.46299999999999997,
+     0.11800000000000001
+    ],
+    [
+     0.02,
+     0.11800000000000001
+    ]
+   ],
+   "src": "S3",
+   "est": "ebonite front panel sourced (S3); margins estimated"
+  },
+  {
+   "id": "dialL",
+   "role": "dial",
+   "color": "#c9b48a",
+   "pts": [
+    [
+     0.178,
+     0.066
+    ],
+    [
+     0.1757,
+     0.079
+    ],
+    [
+     0.1691,
+     0.0904
+    ],
+    [
+     0.159,
+     0.0989
+    ],
+    [
+     0.1466,
+     0.1034
+    ],
+    [
+     0.1334,
+     0.1034
+    ],
+    [
+     0.121,
+     0.0989
+    ],
+    [
+     0.1109,
+     0.0904
+    ],
+    [
+     0.1043,
+     0.079
+    ],
+    [
+     0.102,
+     0.066
+    ],
+    [
+     0.1043,
+     0.053
+    ],
+    [
+     0.1109,
+     0.0416
+    ],
+    [
+     0.121,
+     0.0331
+    ],
+    [
+     0.1334,
+     0.0286
+    ],
+    [
+     0.1466,
+     0.0286
+    ],
+    [
+     0.159,
+     0.0331
+    ],
+    [
+     0.1691,
+     0.0416
+    ],
+    [
+     0.1757,
+     0.053
+    ]
+   ],
+   "src": "S2",
+   "est": "two dials on the face sourced (S2); size and position estimated"
+  },
+  {
+   "id": "dialR",
+   "role": "dial",
+   "color": "#c9b48a",
+   "pts": [
+    [
+     0.378,
+     0.066
+    ],
+    [
+     0.3757,
+     0.079
+    ],
+    [
+     0.3691,
+     0.0904
+    ],
+    [
+     0.359,
+     0.0989
+    ],
+    [
+     0.3466,
+     0.1034
+    ],
+    [
+     0.3334,
+     0.1034
+    ],
+    [
+     0.321,
+     0.0989
+    ],
+    [
+     0.3109,
+     0.0904
+    ],
+    [
+     0.3043,
+     0.079
+    ],
+    [
+     0.302,
+     0.066
+    ],
+    [
+     0.3043,
+     0.053
+    ],
+    [
+     0.3109,
+     0.0416
+    ],
+    [
+     0.321,
+     0.0331
+    ],
+    [
+     0.3334,
+     0.0286
+    ],
+    [
+     0.3466,
+     0.0286
+    ],
+    [
+     0.359,
+     0.0331
+    ],
+    [
+     0.3691,
+     0.0416
+    ],
+    [
+     0.3757,
+     0.053
+    ]
+   ],
+   "src": "S2",
+   "est": "estimated"
+  },
+  {
+   "id": "switch",
+   "role": "switch",
+   "color": "#c9a64a",
+   "pts": [
+    [
+     0.23,
+     0.03
+    ],
+    [
+     0.25,
+     0.03
+    ],
+    [
+     0.25,
+     0.1
+    ],
+    [
+     0.23,
+     0.1
+    ]
+   ],
+   "est": "brass switch estimated"
+  }
+ ],
+ "sources": {
+  "S1": {
+   "title": "Radiomuseum: Marconi Multiple Tuner (1907\u20131912)",
+   "url": "https://radiomuseum.org/r/marconi_wi_multiple_tuner.html",
+   "says": "Dimensions (WHD) 483 x 133 x 203 mm; wooden case"
+  },
+  "S2": {
+   "title": "MOTAT: Multiple Radio Tuner [Marconi], c.1907",
+   "url": "https://collection.motat.org.nz/objects/14193",
+   "says": "A wooden base with two dials on the face and three brass fittings on the top; used on ships including RMS Titanic"
+  },
+  "S3": {
+   "title": "National Museums Scotland: Multiple tuner, Marconi c.1907",
+   "url": "https://www.nms.ac.uk/explore-our-collections/collection-search-results/multiple-tuner/214322",
+   "says": "Ebonite, wood, metal"
+  }
+ },
+ "conflicts": [
+  "Museums Victoria example: 480 x 230 x 210 mm \u2014 sizes vary by version"
+ ]
+}

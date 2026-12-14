@@ -1,0 +1,186 @@
+'use strict';
+// filmkit/kit.test.js — tests for the kit itself. Every guard must FIRE on a known-bad case and
+// stay quiet on a good one; a guard that never fires is not protecting anything.
+//   node kit.test.js            (ladder step 3)
+// Needs @napi-rs/canvas for the depth and text tests.
+
+const path = require('path');
+const U = require('./util.js'), G = require('./guards.js'), C = require('./cues.js'), TL = require('./timeline.js');
+const fs = require('fs');
+const R = require('./rig2.js'), D = require('./depth.js'), TX = require('./text.js'), PE = require('./people.js');
+const CL = (() => { for (const m of ['@napi-rs/canvas', '/opt/npm-tools/node_modules/@napi-rs/canvas']) { try { return require(m); } catch (e) {} } return null; })();
+
+let pass = 0, fail = 0;
+const ok = (name, fn) => { try { fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + String(e.message).split('\n')[0]); } };
+const throws = (name, re, fn) => ok(name, () => { let msg = null; try { fn(); } catch (e) { msg = e.message; } if (msg == null) throw new Error('expected an error, got none'); if (!re.test(msg)) throw new Error('wrong error: ' + msg.split('\n')[0]); });
+const near = (a, b, eps, what) => { if (Math.abs(a - b) > eps) throw new Error(`${what}: ${a} vs ${b}`); };
+
+console.log('util');
+ok('kfSmooth rests at both ends; rest:false keeps end speed', () => { const kf = [[0, 0], [1, 10], [2, 30]]; near(U.kfSmooth(kf, 0.001, 0) * 1000, 0, 0.05, 'rest start'); if (!(U.kfSmooth(kf, 0.01, 0, { rest: false }) > 0.05)) throw new Error('no end speed'); });
+ok('mulberry32 is deterministic', () => { const a = U.mulberry32(5), b = U.mulberry32(5); for (let i = 0; i < 5; i++) if (a() !== b()) throw new Error('differs'); });
+
+console.log('cues + timeline');
+ok('abbreviations stay inside a sentence', () => { const c = C.splitCues('Mr. Park said none. It was late.'); if (c.length !== 2) throw new Error(JSON.stringify(c)); });
+throws('clip count mismatch is caught', /2 cues but 1 measured/, () => C.checkDurations([['a.', 'b.']], [[1]]));
+const narr = ['One opens. Two follows. Three ends.', 'Four starts here. Five closes it.'];
+const T = TL.build({ narration: narr });
+ok('estimated timing is flagged', () => { if (!T.estimated) throw new Error('not flagged'); });
+throws('G11 cue from another section', /G11/, () => T.cueT(1, 2));
+throws('cueAt needs exactly one match', /matching cues \(need exactly 1\)/, () => T.cueAt(/s\b/));
+const d = () => 0;
+throws('G9 out-of-order shots refused at load', /G9/, () => TL.shots(T, [[{ place: 'A', draw: d }, { at: /^Three/, place: 'B', draw: d }, { at: /^Two/, place: 'A', draw: d }], [{ place: 'C', draw: d }]]));
+throws('shot opener that matches no line refused', /matches 0 cues/, () => TL.shots(T, [[{ place: 'A', draw: d }, { at: /^Nine/, place: 'B', draw: d }], [{ place: 'C', draw: d }]]));
+throws('shot without a place refused', /needs place/, () => TL.shots(T, [[{ draw: d }], [{ place: 'C', draw: d }]]));
+ok('G10 dead shot reported; G5 place run reported', () => {
+  const S = TL.shots(T, [[{ place: 'A', draw: d }, { at: /^Two/, place: 'A', draw: d }, { at: /^Three/, place: 'A', draw: d }], [{ place: 'A', draw: d }, { at: /^Five/, place: 'A', draw: d }]]);
+  for (let t = 0; t < T.cueT(0, 2); t += 0.1) S.shotAt(t);
+  const e = S.report({ depthMin: 0 }).join('\n');
+  if (!/G10 sc0\.2: never on screen/.test(e)) throw new Error('no G10: ' + e);
+  if (!/G5 .*4 in a row/.test(e)) throw new Error('no G5: ' + e);
+});
+ok('G4 depth coverage enforced', () => { const S = TL.shots(T, [[{ place: 'A', draw: d }], [{ place: 'B', draw: d }]]); for (let t = 0; t < T.DUR; t += 0.2) S.shotAt(t); if (!/G4/.test(S.report().join())) throw new Error('no G4'); });
+
+ok('G14 a long held shot is reported; hold: reason exempts it', () => {
+  const T2 = TL.build({ narration: ['One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty. Short end.', 'Close.'] });
+  const mk = hold => { const S = TL.shots(T2, [[{ place: 'A', draw: d, hold }], [{ place: 'B', draw: d }]]); for (let t = 0; t < T2.DUR; t += 0.2) S.shotAt(t); return S.report({ depthMin: 0 }).join('\n'); };
+  if (!/G14 sc0\.0/.test(mk())) throw new Error('no G14'); if (/G14/.test(mk('the counter moves across the map'))) throw new Error('hold not honoured');
+});
+ok('G15 slow overall pace is reported on long films', () => {
+  const long = Array.from({ length: 6 }, (_, i) => Array.from({ length: 5 }, (_, j) => `Line ${i} ${j} has a few more words in it, about as long as a real narration sentence.`).join(' '));
+  const slow = TL.build({ narration: long, gap: 6, tails: long.map(() => 6) }), fast = TL.build({ narration: long });
+  const rep = T2 => { const S = TL.shots(T2, long.map((_, i) => [{ place: 'graphic', draw: d }])); for (let t = 0; t < T2.DUR; t += 0.5) S.shotAt(t); return S.report({ depthMin: 0, maxHold: 1e9 }).join('\n'); };
+  if (slow.SEC[slow.LAST].t1 <= 90) throw new Error('test film too short: ' + slow.DUR);
+  if (!/G15/.test(rep(slow))) throw new Error('no G15 at ' + (slow.words / slow.DUR * 60).toFixed(0) + ' wpm'); if (/G15/.test(rep(fast))) throw new Error('G15 on a normal pace');
+});
+
+if (CL) ok('captions stay at full opacity when a shot leaves alpha, transform or blend mode behind', () => {
+  const T3 = TL.build({ narration: ['A short spoken line here.'] }), tx3 = TX.create(), cv = CL.createCanvas(1920, 1080), c = cv.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 1920, 1080); c.globalAlpha = 0.15; c.globalCompositeOperation = 'destination-over'; c.setTransform(0.5, 0, 0, 0.5, 300, 0);
+  tx3.begin(T3.LINES[0].t + 0.5); tx3.captions(c, T3, T3.LINES[0].t + 0.5);
+  const d = c.getImageData(400, 930, 1120, 80).data; let mx = 0; for (let i = 0; i < d.length; i += 4) mx = Math.max(mx, d[i]);
+  if (mx < 240) throw new Error('caption brightest pixel ' + mx + ' (faded)');
+});
+console.log('script lint');
+{
+  const SL = require('./script_lint.js'), os = require('os'), tmp = f => path.join(os.tmpdir(), 'sl_' + f);
+  ok('the worked example script passes the lint', () => { const r = SL.lint(path.join(__dirname, 'examples/titanic_wireless/script.txt'), { facts: path.join(__dirname, 'examples/titanic_wireless/facts.json') }); if (r.E.length) throw new Error(r.E[0]); });
+  ok('a flat, date-first, list script fails with S1/S2/S6/S7/S9/S13', () => {
+    fs.writeFileSync(tmp('bad.txt'), ['## COLD OPEN', 'On the evening of the fourteenth of April, nineteen twelve, a long and winding sentence about a ship began here today.', 'In this video we look at it.',
+      '## PROMISE', 'Subscribe now.', '## ONE', 'The ship had funnels. It had decks. It had rooms.', '## TWO', 'Wikipedia says it was big. It was long.', '## ANSWER', 'That was the ship. Subscribe.'].join('\n'));
+    const e = SL.lint(tmp('bad.txt')).E.join('\n');
+    for (const c of ['S1 first sentence', 'S2', 'S3 no [LOOP A', 'S6 section ONE', 'S7', 'S9', 'S13']) if (!e.includes(c)) throw new Error('missing ' + c + ' in:\n' + e);
+  });
+  ok('S12 catches wording reused from another episode (quotes excluded)', () => {
+    fs.writeFileSync(tmp('a.txt'), '## COLD OPEN\nIf you want more forgotten jobs rebuilt from real records, subscribe. "I was busy all day long with the work."');
+    fs.writeFileSync(tmp('b.txt'), '## COLD OPEN\nIf you want more forgotten jobs rebuilt from real records, subscribe. "I was busy all day long with the work."');
+    const r = SL.lint(tmp('a.txt'), { against: [tmp('b.txt')] }); if (r.M.sharedPhrases !== 1) throw new Error('shared ' + r.M.sharedPhrases);
+  });
+  ok('S14 not-found fact is an error', () => {
+    fs.writeFileSync(tmp('f.json'), JSON.stringify({ facts: [{ id: 'F01', claim: 'x', status: 'not-found' }] }));
+    fs.writeFileSync(tmp('c.txt'), '## COLD OPEN\nIt took four seconds. [F01]');
+    if (!SL.lint(tmp('c.txt'), { facts: tmp('f.json') }).E.some(e => /S14 \[F01\] has status not-found/.test(e))) throw new Error('not caught');
+  });
+}
+
+console.log('rig2');
+ok('rig2 selfTest passes', () => { const e = R.selfTest(); if (e.length) throw new Error(e[0] + ` (+${e.length - 1})`); });
+ok('M16 anchors scale exactly with k', () => {
+  const Cc = R.character({ id: 'm16' }), at = k => R.anchors(R.solve(Cc, 1, R.motion({ x: 400, y: 760, k })));
+  const a1 = at(1), a2 = at(1.2);
+  for (const key of ['head', 'handN', 'handF', 'footN']) near(Math.hypot(a2[key][0] - (400 + (a1[key][0] - 400) * 1.2), a2[key][1] - (760 + (a1[key][1] - 760) * 1.2)), 0, 0.5, 'M16 ' + key);
+});
+ok('M5 a reachable hand target is hit within 0.5 px', () => {
+  const Cc = R.character({ id: 'm5' }); let worst = 0, n = 0;
+  for (let i = 0; i < 200; i++) {
+    const k = 0.95 + 0.35 * ((i * 37) % 100) / 100, x = 960, y = 880, tgt = [x + (((i * 53) % 200) - 100) * k, y - (120 + (i * 29) % 140) * k];
+    const A = R.anchors(R.solve(Cc, i * 0.37, R.motion({ x, y, k, pose: i % 2 ? 'stand' : { base: 'sit' }, seat: i % 2 ? null : [x, y - 150 * k], reach: { N: tgt } })));
+    if (A.short.handN > 0) continue; n++; worst = Math.max(worst, Math.hypot(A.handN[0] - tgt[0], A.handN[1] - tgt[1]));
+  }
+  if (n < 20) throw new Error(`only ${n}/200 reachable`); near(worst, 0, 0.5, 'M5 miss');
+});
+
+console.log('people');
+if (CL) {
+  const cv = CL.createCanvas(1920, 1080), ctx = cv.getContext('2d'), hero = R.character({ id: 'h' });
+  throws('M8 sitting with no seat', /M8/, () => PE.figure(ctx, hero, 0, R.motion({ x: 900, y: 880, pose: 'sit' })));
+  throws('G2 medium figure too small', /G2/, () => PE.figure(ctx, hero, 0, R.motion({ x: 900, y: 880, k: 0.6 })));
+  ok('G2 close-up has no height limit', () => { G.LOW.length = 0; PE.figure(ctx, hero, 0, R.motion({ x: 900, y: 1300, k: 2.6 }), { framing: 'close' }); });
+  throws('G3 figure in the caption band', /G3/, () => { G.LOW.length = 0; PE.figure(ctx, hero, 0, R.motion({ x: 900, y: 1040 })); G.captionGuard(0); });
+  throws('contact off target', /off by/, () => { PE.TOUCH.length = 0; PE.touch('hand', [0, 0], [10, 0]); PE.checkTouches(0); });
+  PE.TOUCH.length = 0; G.LOW.length = 0;
+}
+
+console.log('text');
+if (CL) {
+  const ctx = CL.createCanvas(1920, 1080).getContext('2d'), tx = TX.create();
+  throws('text overlap', /text overlap/, () => { tx.begin(0); tx.label(ctx, 'a', 'HELLO', 400, 300, 40, '#fff', 1); tx.label(ctx, 'b', 'WORLD', 420, 300, 40, '#fff', 1); });
+  throws('text under 30 px', /text < 30px/, () => { tx.begin(0); tx.outlined(ctx, 'tiny', 10, 10, 20); });
+  throws('caption longer than two lines', /caption too long/, () => { tx.begin(0); tx.captions(ctx, { LINES: [{ t: 0, max: 3, txt: 'word '.repeat(120) }] }, 0.5); });
+}
+
+console.log('depth');
+if (CL) {
+  const db = D.makeDepthBuffer(64, 36), cv = CL.createCanvas(64, 36), ctx = cv.getContext('2d');
+  const px = (x = 32, y = 18) => Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+  ok('D9 no ghost of the previous frame after a cut', () => {
+    D.beginFrame(db, ctx, {}, true); D.fillBackground(db, '#ff0000'); D.composite(db);
+    D.beginFrame(db, ctx, {}, true); D.fillBackground(db, '#0000ff'); D.composite(db);
+    if (px()[0] > 2) throw new Error('red ghost ' + px());
+  });
+  ok('layers end at exactly their dim (FAR 0.72, MID 0.88), MID opaque', () => {
+    D.beginFrame(db, ctx, {}, true); D.fillBackground(db, '#ffffff'); const m = D.layerCtx(db, D.MID); m.fillStyle = '#ffffff'; m.fillRect(0, 0, 20, 36); D.composite(db);
+    near(px(10)[0], 255 * 0.88, 2, 'MID'); near(px(50)[0], 255 * 0.72, 2, 'FAR'); const p = px(10); if (Math.abs(p[0] - p[2]) > 2) throw new Error('tinted ' + p);
+  });
+  ok('blend modes inside a layer stay inside it (the drawCanvas replay bug)', () => {
+    D.beginFrame(db, ctx, {}, false); D.fillBackground(db, '#0000ff');
+    const m = D.layerCtx(db, D.MID); m.save(); m.globalCompositeOperation = 'lighter'; m.fillStyle = '#ff0000'; m.fillRect(0, 0, 10, 10); m.restore(); D.composite(db);
+    const out = px(50), inn = px(5, 5); if (out[2] < 250 || out[0] > 3) throw new Error('outside changed ' + out); if (inn[0] < 250 || inn[2] < 250) throw new Error('lighter not applied ' + inn);
+  });
+  throws('layers must be drawn back to front', /back to front/, () => { D.beginFrame(db, ctx, {}, true); D.layerCtx(db, D.NEAR); D.layerCtx(db, D.FAR); });
+  ok('depth audit catches an exposed frame edge', () => {
+    D.beginFrame(db, ctx, { zoom: 1, x: 40 }, true); D.fillBackground(db, '#000000'); const { edgeGap } = D.composite(db);
+    if (!D.auditDepth({ layersUsed: 3, camTravel: 30, zoomTravel: 0.07, edgeGap }).some(e => /edge/.test(e))) throw new Error('not caught');
+  });
+  ok('drawPlaneImage with a draw function maps the picture onto the plane', () => {
+    const P = { cx: 32, yFar: 10, yNear: 30, wFar: 40, wNear: 60 }; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 64, 36);
+    D.drawPlaneImage(ctx, P, c => { c.fillStyle = '#00ff00'; c.fillRect(0, 0, 1920, 1080); }, 10);
+    if (px(32, 20)[1] < 250 || px(2, 20)[1] > 3) throw new Error('mapping wrong ' + px(32, 20) + ' / ' + px(2, 20));
+  });
+  ok('planeUV inverts planeProj', () => { const P = { cx: 960, yFar: 560, yNear: 800, wFar: 1100, wNear: 1500 }, p = D.planeProj(P, 0.3, 0.6), uv = D.planeUV(P, p[0], p[1]); near(uv[0], 0.3, 1e-9, 'u'); near(uv[1], 0.6, 1e-9, 'v'); });
+  ok('G13 catches a shot that leaks canvas memory', () => {
+    const EN = require('./engine.js'), T2 = TL.build({ narration: ['One line here. Two lines here.'] }), leak = CL.createCanvas(1920, 1080);
+    const S2 = TL.shots(T2, [[{ place: 'A', draw: (c) => { leak.getContext('2d').fillRect(0, 0, 2, 2); c.drawImage(leak, 0, 0); } }]]);
+    const ep = EN.episode({ T: T2, S: S2, createCanvas: CL.createCanvas, depthMin: 0, memMaxMB: 150 });
+    let msg = ''; try { ep.check(); } catch (e) { msg = e.message; }
+    if (!/G13/.test(msg)) throw new Error('not caught: ' + (msg.split('\n')[0] || 'no error'));
+  });
+}
+
+console.log('references (props.js)');
+{
+  const PR = require('./props.js'), base = () => JSON.parse(JSON.stringify(PR.load('titanic')));
+  ok('titanic reference matches its sourced dimensions (R1/R2)', () => { const v = PR.validate(base()); if (v.errs.length) throw new Error(v.errs[0]); });
+  throws('R1 a dimension without a source', /R1 .*dims.beam has no source/, () => { const s = base(); delete s.dims.beam.src; const v = PR.validate(s); if (v.errs.length) throw new Error(v.errs.join('\n')); });
+  throws('R1 a part neither sourced nor estimated', /R1 .*neither sourced/, () => { const s = base(); delete s.parts[0].est; delete s.parts[0].src; const v = PR.validate(s); if (v.errs.length) throw new Error(v.errs.join('\n')); });
+  throws('R1 "verified" with estimated parts', /status "verified"/, () => { const s = base(); s.status = 'verified'; const v = PR.validate(s); if (v.errs.length) throw new Error(v.errs.join('\n')); });
+  throws('R2 a hull drawn too short (the floating-house bug)', /R2 .*drawn length/, () => { const s = base(); for (const p of s.parts) if (p.role === 'hull') p.pts = p.pts.map(([x, y]) => [x * 0.6, y]); const v = PR.validate(s); if (v.errs.length) throw new Error(v.errs.join('\n')); });
+  throws('R2 a missing funnel', /R2 .*needs 4 × funnel/, () => { const s = base(); s.parts = s.parts.filter(p => p.id !== 'funnel4'); const v = PR.validate(s); if (v.errs.length) throw new Error(v.errs.join('\n')); });
+  if (CL) {
+    const ctx = CL.createCanvas(1920, 1080).getContext('2d'), SC = PR.scene({ pxPerM: 176, baseY: 900 });
+    throws('R3 a person not to the scene scale', /R3 .*a 1.8 m person in this scene/, () => PE.figure(ctx, R.character({ id: 'p' }), 0, R.motion({ x: 900, y: 900, k: 1 }), { scene: SC, heightM: 1.8 }));
+    ok('R3 a person at SC.figureK(h) passes', () => { G.LOW.length = 0; PE.figure(ctx, R.character({ id: 'p' }), 0, R.motion({ x: 900, y: 860, k: SC.figureK(1.7) }), { scene: SC, heightM: 1.7, framing: 'close' }); G.LOW.length = 0; });
+    throws('R3 two unrelated scales in one frame', /R3 .*unrelated scales/, () => { PR.beginFrame(); SC.draw(ctx, base(), { at: [0, 0] }); PR.scene({ pxPerM: 3, baseY: 0 }).draw(ctx, base(), { at: [0, 0] }); PR.checkFrame(0); });
+    ok('R3 a declared farther plane (SC.behind) is allowed', () => { PR.beginFrame(); SC.draw(ctx, base(), { at: [0, 0] }); SC.behind(0.04).draw(ctx, base(), { at: [0, 0] }); PR.checkFrame(0); });
+  }
+}
+
+console.log('legacy');
+ok('G12 flags rig.js / keeper / p1-p5 imports, not rig2', () => {
+  const fs = require('fs'), os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'g12-'));
+  fs.writeFileSync(path.join(dir, 'a.js'), "require('../../rig.js'); require('./keeper'); require('./p3.js'); require('../../rig2.js');");
+  const e = require('./render.js').legacyScan(dir); if (e.length !== 3) throw new Error(e.join('; '));
+});
+
+if (!CL) console.log('\n(skipped people/text/depth tests: @napi-rs/canvas not installed)');
+console.log(`\nkit tests: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,21 @@
+{
+  "name": "onwatch-filmkit",
+  "version": "3.0.0",
+  "private": true,
+  "description": "On Watch (@OnWatchHistory): code-drawn history explainers. Kit + episodes.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "bash setup.sh",
+    "test": "node kit.test.js",
+    "lint:script": "node script_lint.js"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/linux-x64": "^4.1.0",
+    "@ffprobe-installer/linux-x64": "^5.2.0",
+    "@napi-rs/canvas": "0.1.100",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "kokoro-js": "^1.2.0"
+  }
+}
