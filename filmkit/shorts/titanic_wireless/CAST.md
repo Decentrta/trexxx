@@ -8,6 +8,13 @@ Items marked **(est.)** are period-typical guesses: before the final video, comp
 photographs named under each character and fix what differs. No character is a portrait. They
 are stylised figures in the kit's look, but clothes, age, props and scale must be right.
 
+**Verification status (14 Dec 2026):** ages for Phillips, Bride, Cottam, Evans, Smith and Rostron
+are now **sourced** (inquiry transcripts and the biographies below). The costume **(est.)** items
+could NOT be compared against the photographs in this sandbox (no image access): the Phillips
+portrait and the Fr. Browne Marconi-room photograph check remains open for the human. Text
+sources confirm the Marconi company uniform and brass buttons existed (element14 blog; Marconi
+uniform buttons, Harveys London, 1912).
+
 ---
 
 ## 1. The scale rule for every shot
@@ -95,7 +102,7 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
 * **Never shown:** his injured feet, or anyone in the water.
 
 ### Cyril Evans: the only operator, SS Californian
-* **Age about 20** (est.: born 1892, verify before the final video).
+* **Age 20** **(sourced)**: US Senate Inquiry, Day 8 (Evans): "Twenty years old, sir."
 * **Role:** the other desk. Alone all day (about 15 hours on watch, sourced). Takes the headphones
   off at about 11:30 pm and goes to bed.
 * **Look:** Marconi uniform, but tired and rumpled: jacket unbuttoned, tie loosened (est., a
@@ -117,14 +124,18 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
 * **Poses:** half-standing from the chair (about to leave) → `alert` when the call comes → `write`.
 
 ### Captain Edward Smith: master, RMS Titanic (small part)
-* **Age 62** (est.: born 1850, verify).
+* **Age 62** **(sourced)**: born 27 January 1850 (Wikipedia; Britannica; Encyclopedia Titanica), so 62 on 14 April 1912.
 * **Look:** captain's uniform, navy, four gold sleeve rings (est.), peaked cap, **white beard**
   (match photographs). Rig preset `officer1912` with `hair: '#e6e2da'` and a white beard.
 * **Role on screen:** receives message slips (S Traffic); the position slip (S One Who Listened)
   is seen in his hand. No dialogue. Never shown in the sinking.
+  **CAUTION (F30 re-check, 14 Dec 2026):** Cottam's testimony (US Inquiry Day 1, Q1719–28) puts the
+  "little slip of paper" in **Captain Rostron's** hand — the **Carpathia's** position, sent by Cottam
+  to the Titanic. The slip in Smith's hand contradicts the record; this staging needs the human's
+  decision before SHOTPLAN is approved.
 
 ### Captain Arthur Rostron: master, RMS Carpathia (one shot)
-* **Age 42** (est.: born 1869, verify). Cunard captain's uniform (est.). Seen only small, on the
+* **Age 42** **(sourced)**: born 14 May 1869 (Wikipedia; Encyclopedia Titanica; The Dreadnought Project), so 42 on 14 April 1912. Cunard captain's uniform (est.). Seen only small, on the
   bridge, as the ship turns. No face detail needed.
 
 ### Captain Stanley Lord: master, SS Californian (optional, background only)

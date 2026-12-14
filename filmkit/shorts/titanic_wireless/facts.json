@@ -1,5 +1,5 @@
 {
- "_note": "Titanic rebuild (On Watch). Inquiry testimony via titanicinquiry.org; re-open each testimony page before the final voice. F30 to re-check.",
+ "_note": "Titanic rebuild (On Watch). All inquiry quotes re-checked against titanicinquiry.org 14 Dec 2026; see the \"note\" field on F14, F20, F22, F23, F24, F27, F30, F31 for findings and open wording questions.",
  "facts": [
   {
    "id": "F01",
@@ -7,8 +7,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Cyril Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Cyril Evans (verbatim, \"9.05 New York time\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
    ]
   },
@@ -18,11 +18,11 @@
    "status": "conflict",
    "sources": [
     {
-     "title": "US Senate Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Evans (verbatim)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
    ],
-   "conflicts": "British inquiry: 'Keep out' (F26); some accounts give 'DDD'"
+   "conflicts": "British inquiry (Q8993): \"Keep out\" (F26); some accounts give \"DDD\""
   },
   {
    "id": "F03",
@@ -30,8 +30,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Evans (\"From 7 o'clock in the morning until half-past 8 I was on duty\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
    ]
   },
@@ -41,10 +41,11 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Wreck Commissioner's Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Evans (\"I was on watch until 5 and 20 minutes past 11 ... put down the phones and I turned in\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
-   ]
+   ],
+   "note": "Evans gave 11:25 pm ship's time; the claim's \"about 11:30\" is close."
   },
   {
    "id": "F05",
@@ -52,8 +53,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Evans (\"I did not receive it, sir\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     },
     {
      "title": "USCG Proceedings, Summer 2012 (Hersey)",
@@ -81,19 +82,19 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 2, Bride",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
     }
    ]
   },
   {
    "id": "F08",
-   "claim": "Six-hour watches; at night Phillips 8\u20132, Bride 2\u20138",
+   "claim": "Six-hour watches; at night Phillips 8–2, Bride 2–8",
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "British Inquiry, Day 14, Bride, Q16333-35 (verbatim: Phillips 8 pm-2 am, Bride 2-8 am, \"six hours each\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
     }
    ]
   },
@@ -103,8 +104,12 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "Bride's letter, read into US Inquiry Day 14 (\"relieve Mr. Phillips ... at midnight instead of the usual time, 2 o'clock\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 2, Bride (\"I took over the watch from him\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
     }
    ]
   },
@@ -114,8 +119,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "British Inquiry, Day 14, Bride, recalled, Q16391 (verbatim \"I was writing up the accounts\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
     }
    ]
   },
@@ -125,7 +130,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "v2 brief"
+     "title": "US Senate Inquiry, Day 6, Cottam (term \"Marconigrams\" used)",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq06Cottam03.php"
     }
    ]
   },
@@ -135,8 +141,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 2, Bride (verbatim: \"we had got through about 250 telegrams\" since Southampton to Cape Race)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
     }
    ]
   },
@@ -157,10 +163,11 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Bride",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "British Inquiry, Day 14, Bride, Q16416-25 (messages for Captain Smith \"invariably delivered to the Captain\", personally)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
     }
-   ]
+   ],
+   "note": "Substance verified; the quoted phrase \"all the time\" was NOT found in the inquiry transcripts. Proposal: unquote it, or attribute it to Bride's New York Times statement. Human to decide (wording)."
   },
   {
    "id": "F15",
@@ -168,7 +175,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "Inquiry, Bride"
+     "title": "US Senate Inquiry, Day 2, Bride (\"It was a 5 kilowatt, the disk discharger fitted with magnetic detector and valve and receiver and emergency gears\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
     },
     {
      "title": "USCG Proceedings 2012 (five-kilowatt rotary spark gap)",
@@ -189,10 +197,11 @@
   {
    "id": "F17",
    "claim": "The set broke down the night before; nearly six hours to repair",
-   "status": "single-source",
+   "status": "confirmed",
    "sources": [
     {
-     "title": "Bride's letter, as cited in the v2 brief"
+     "title": "Bride's letter, read into US Senate Inquiry Day 14 (verbatim: transformer leads burnt through, \"nearly six hours' work\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
     }
    ]
   },
@@ -217,20 +226,26 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "British Inquiry, Day 8, Evans, cont. (\"the furthest distance I have got so far is 250 miles ... only a 60-volt dynamo ship; most ships have 100 volts\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans02.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 8, Evans, cont. (\"only fitted with 60-volt dynamos, and our sets are made for 100-volt dynamos\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq08EvansCF02.php"
     }
    ]
   },
   {
    "id": "F20",
    "claim": "Ice warnings all day from La Touraine, Caronia, Noordam, Amerika, Baltic, Californian",
-   "status": "confirmed",
+   "status": "conflict",
    "sources": [
     {
-     "title": "v2 brief"
+     "title": "British Wreck Commissioner's Inquiry, Report: Messages Received",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
     }
-   ]
+   ],
+   "conflicts": "The British Report lists FIVE ice messages received on 14 April: Caronia (9 am, delivered to Smith), Baltic (1.42 pm, delivered), Amerika (1.45 pm, relayed, NOT delivered), Californian/Antillian (7.30 pm, delivered to bridge by Bride), Mesaba (9.40 pm, NOT delivered). La Touraine (12 April) and Noordam are not in the 14 April record. The script's \"six of them\" and the card's ship list need the human's decision."
   },
   {
    "id": "F21",
@@ -238,19 +253,26 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "Inquiry, Evans / Captain Lord"
+     "title": "British Inquiry, Day 8, Evans, Q8943 (verbatim: \"Three large bergs five miles to southward of us\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
     }
    ]
   },
   {
    "id": "F22",
    "claim": "Titanic's reply as Evans gave it: 'It is all right. I heard you sending it to the Antillian, and I have got it.'",
-   "status": "single-source",
+   "status": "confirmed",
    "sources": [
     {
-     "title": "Inquiry, Evans"
+     "title": "British Inquiry, Day 8, Evans, Q8967/8972 (verbatim: \"It is all right; I heard you sending it to the 'Antillian,' and I have got it.\" — quoted at Bride, Day 14)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (\"It's all right, old man. I heard you send to the Antillian.\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
-   ]
+   ],
+   "note": "The script's wording matches the British inquiry; the US wording differs slightly (\"It's all right, old man\"). \"As Evans remembered it\" covers both."
   },
   {
    "id": "F23",
@@ -258,9 +280,15 @@
    "status": "conflict",
    "sources": [
     {
-     "title": "US and British inquiries, Bride"
+     "title": "US Senate Inquiry, Day 2, Bride (\"I made it on a slip of paper and handed it to the bridge\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
+    },
+    {
+     "title": "British Inquiry, Day 14, Bride, Q16412-28 (\"delivered it to the Officer on the bridge\" ... \"About two minutes\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
     }
-   ]
+   ],
+   "conflicts": "Re-checked 14 Dec 2026: the US inquiry says he handed it to the BRIDGE, not to the captain as the claim states. Both inquiries agree on the bridge/officer on the bridge. Claim wording needs the human."
   },
   {
    "id": "F24",
@@ -268,10 +296,15 @@
    "status": "conflict",
    "sources": [
     {
+     "title": "British Wreck Commissioner's Inquiry, Report: Mesaba (9.40 pm) \"does not appear to have been delivered to the Master or to any of the officers\"; Amerika \"never handed to any officer\"",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
+    },
+    {
      "title": "USCG Proceedings 2012 (Mesaba warning)",
      "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
     }
-   ]
+   ],
+   "conflicts": "The British Report is firmer than the claim: it finds the Mesaba and Amerika warnings were not delivered to the bridge. Bride publicly disputed this in 1935. Keep the script's hedge, or tighten it — human to decide."
   },
   {
    "id": "F25",
@@ -279,10 +312,11 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Evans",
-     "url": "https://www.titanicinquiry.org/"
+     "title": "US Senate Inquiry, Day 8, Evans (watch list 7 am-11.25 pm with meal breaks)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
-   ]
+   ],
+   "note": "Evans turned in at 11:25 (\"5 and 20 minutes past 11\"), not 11:20; nearly 15 hours holds."
   },
   {
    "id": "F26",
@@ -290,7 +324,8 @@
    "status": "conflict",
    "sources": [
     {
-     "title": "British Inquiry, Evans"
+     "title": "British Inquiry, Day 8, Evans, Q8993 (verbatim: \"They said, 'Keep out.'\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
     }
    ]
   },
@@ -300,13 +335,15 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "British Inquiry, Evans"
+     "title": "British Inquiry, Day 8, Evans, Q9030/Q9032 (\"has to be wound up\" / \"No, Sir, not unless I got the 'phones.\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
     },
     {
      "title": "Wikipedia: Magnetic detector (clockwork-wound iron band)",
      "url": "https://en.wikipedia.org/wiki/Magnetic_detector"
     }
-   ]
+   ],
+   "note": "Exact wording is \"not unless I got the 'phones\"; the script quotes \"unless I had the 'phones on\" — proposal to align the quote with the transcript (human to approve)."
   },
   {
    "id": "F28",
@@ -314,7 +351,8 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "US Senate Inquiry, Cottam"
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1650-56 (verbatim: coat off, telephones on, \"I was waiting for the Parisian\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam01.php"
     }
    ]
   },
@@ -324,20 +362,23 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "Inquiries, Cottam"
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1700/Q1705/Q1714 (verbatim: \"Come at once. It is a distress message; C. Q. D.\" / \"Yes.\" / \"A matter of a couple of minutes\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
     }
    ]
   },
   {
    "id": "F30",
    "claim": "The Titanic's captain wrote the ship's position on a little slip of paper; Phillips sent it; the Carpathia turned toward the position",
-   "status": "single-source",
+   "status": "conflict",
    "sources": [
     {
-     "title": "Inquiries, Cottam"
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1719-28 (\"he wrote the position out on a little slip of paper. And you sent that? - Yes, sir.\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
     }
    ],
-   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\""
+   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\"",
+   "conflicts": "Re-checked 14 Dec 2026: the \"little slip of paper\" was written by CAPTAIN ROSTRON — the CARPATHIA'S position, which Cottam sent TO the Titanic (Q1719 \"What messages? Our position.\"). It was not Titanic's captain writing Titanic's position for Phillips. The claim and the script lines need rewording (proposal in the report)."
   },
   {
    "id": "F31",
@@ -345,9 +386,11 @@
    "status": "confirmed",
    "sources": [
     {
-     "title": "Inquiries, Bride"
+     "title": "US Senate Inquiry, Day 14, Bride's letter (Phillips asked which call; captain said \"Yes\"; \"C Q D\"; worked until the power was nearly gone)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
     }
-   ]
+   ],
+   "note": "CQD and the timing are inquiry-sourced. \"Bride suggested SOS\" comes from Bride's New York Times statement (19 April 1912), not the inquiry transcripts — source updated accordingly."
   },
   {
    "id": "F32",
@@ -357,6 +400,10 @@
     {
      "title": "Wikipedia: Wireless Ship Act of 1910",
      "url": "https://en.wikipedia.org/wiki/Wireless_Ship_Act_of_1910"
+    },
+    {
+     "title": "Early Radio History: Radio Ship Act, amended 23 July 1912 (ships licensed for 50 passengers and crew; two operators)",
+     "url": "https://www.earlyradiohistory.us/1910act.htm"
     },
     {
      "title": "US Capitol Visitor Center / NARA: Radio Act of 1912 required constant radio alert",
