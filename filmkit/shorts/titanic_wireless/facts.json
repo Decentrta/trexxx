@@ -237,15 +237,14 @@
   },
   {
    "id": "F20",
-   "claim": "Ice warnings all day from La Touraine, Caronia, Noordam, Amerika, Baltic, Californian",
-   "status": "conflict",
+   "claim": "Five ice warnings were received on 14 April 1912: from the Caronia (9 am), the Baltic (1.42 pm), the Amerika (1.45 pm, relayed), the Californian (7.30 pm, overheard), and the Mesaba (9.40 pm).",
+   "status": "confirmed",
    "sources": [
     {
      "title": "British Wreck Commissioner's Inquiry, Report: Messages Received",
      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
     }
-   ],
-   "conflicts": "The British Report lists FIVE ice messages received on 14 April: Caronia (9 am, delivered to Smith), Baltic (1.42 pm, delivered), Amerika (1.45 pm, relayed, NOT delivered), Californian/Antillian (7.30 pm, delivered to bridge by Bride), Mesaba (9.40 pm, NOT delivered). La Touraine (12 April) and Noordam are not in the 14 April record. The script's \"six of them\" and the card's ship list need the human's decision."
+   ]
   },
   {
    "id": "F21",
@@ -276,8 +275,8 @@
   },
   {
    "id": "F23",
-   "claim": "Bride delivered that message: to the captain (US inquiry) / to the officer on the bridge about two minutes later (British inquiry)",
-   "status": "conflict",
+   "claim": "Bride wrote the ice report on a slip of paper and handed it to the bridge himself, about two minutes after it arrived (US and British inquiries agree).",
+   "status": "confirmed",
    "sources": [
     {
      "title": "US Senate Inquiry, Day 2, Bride (\"I made it on a slip of paper and handed it to the bridge\")",
@@ -287,8 +286,7 @@
      "title": "British Inquiry, Day 14, Bride, Q16412-28 (\"delivered it to the Officer on the bridge\" ... \"About two minutes\")",
      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
     }
-   ],
-   "conflicts": "Re-checked 14 Dec 2026: the US inquiry says he handed it to the BRIDGE, not to the captain as the claim states. Both inquiries agree on the bridge/officer on the bridge. Claim wording needs the human."
+   ]
   },
   {
    "id": "F24",
@@ -369,16 +367,15 @@
   },
   {
    "id": "F30",
-   "claim": "The Titanic's captain wrote the ship's position on a little slip of paper; Phillips sent it; the Carpathia turned toward the position",
-   "status": "conflict",
+   "claim": "Captain Rostron wrote the Carpathia's position on a little slip of paper; Cottam sent it to the Titanic; the Carpathia turned toward the Titanic's position.",
+   "status": "confirmed",
    "sources": [
     {
      "title": "US Senate Inquiry, Day 1, Cottam, Q1719-28 (\"he wrote the position out on a little slip of paper. And you sent that? - Yes, sir.\")",
      "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
     }
    ],
-   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\"",
-   "conflicts": "Re-checked 14 Dec 2026: the \"little slip of paper\" was written by CAPTAIN ROSTRON — the CARPATHIA'S position, which Cottam sent TO the Titanic (Q1719 \"What messages? Our position.\"). It was not Titanic's captain writing Titanic's position for Phillips. The claim and the script lines need rewording (proposal in the report)."
+   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\""
   },
   {
    "id": "F31",

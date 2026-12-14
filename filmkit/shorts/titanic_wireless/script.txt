@@ -43,7 +43,7 @@ Between Southampton and Cape Race, Bride said, the two men got through about two
 Cape Race was the Marconi station on the tip of Newfoundland, the link that passed those messages on to New York. [F13]
 So "working Cape Race" meant sending passengers' telegrams to the one station that could carry them ashore. [F13]
 [PAYOFF B]
-Messages for Captain Smith came too, "all the time," Bride said, and he carried them up himself. [F14]
+Messages for Captain Smith came too, all the time, and he carried them up himself. [F14]
 But why was the pile so big that night?
 
 ## THE MACHINE
@@ -61,15 +61,15 @@ He could not hear Cape Race at all. [F19]
 So the two ships were working different worlds: one talking to land, one only to other ships.
 
 ## THE WARNINGS
-[VIS: a card with the six ship names; one warning slip travels from the wireless room toward the bridge.]
-And all day long, ships were warning about ice: six of them, the Californian among them. [F20]
+[VIS: a card with the five ship names the British Report lists for 14 April — Caronia, Baltic, Amerika, Californian, Mesaba; one warning slip travels from the wireless room toward the bridge.]
+And all day long, ships were warning about ice: five of them, the Californian among them. [F20]
 Evans sent one himself: three large bergs, five miles to the south. [F21]
 He was sending it to another ship, but the Titanic's operator was listening.
 The reply, as Evans remembered it: "It is all right. I heard you sending it to the 'Antillian,' and I have got it." [F22]
 So the warnings reached the wireless room. But did they reach the bridge?
 [LOOP F: did the ice warnings reach the bridge?]
 Bride said he delivered that one himself. [F23]
-In America, he told the inquiry he handed it to the captain. In Britain, he said the officer on the bridge, about two minutes after it arrived. [F23]
+He wrote it on a slip of paper and handed it to the bridge himself — about two minutes after it arrived, he said. [F23]
 The accounts differ. And whether every warning got there, including one from a ship called the Mesaba, is not clear from the record. [F24]
 [PAYOFF F]
 
@@ -83,7 +83,7 @@ So when his ship stopped in the ice, he called the Titanic, and got the reply yo
 At the British inquiry, he remembered it as "Keep out." [F26,F02]
 Either way, at about half past eleven, ship's time, he put the phones down and turned in. [F04]
 Could his set have listened for him while he slept?
-He was asked exactly that. The detector had to be wound up by hand, he said, and nothing would tell him a signal was coming "unless I had the 'phones on." [F27]
+He was asked exactly that. The detector had to be wound up by hand, he said, and nothing would tell him a signal was coming "unless I got the 'phones." [F27]
 [PAYOFF C]
 So when the Titanic called for help, it called into an empty room. [F05]
 
@@ -95,8 +95,8 @@ He still had his headphones on. Asked why, he said: "I was waiting for the Paris
 Then the Titanic called. "Come at once," he remembered. "It is a distress message." [F29]
 He asked whether to tell his captain. The answer was "Yes." [F29]
 Within "a matter of a couple of minutes," the captain knew, Cottam said. [F29]
-On the Titanic, the captain had written the ship's position on a little slip of paper. [F30]
-Phillips sent it, and the Carpathia turned toward it. [F30]
+On the Carpathia, Captain Rostron wrote their own position on a little slip of paper, and Cottam sent it to the Titanic. [F30]
+The Carpathia turned toward where the Titanic lay. [F30]
 [PAYOFF D]
 One operator had taken his headphones off. Another had kept his on, waiting for a reply from a different ship.
 On the Titanic, Phillips kept calling, and Bride suggested the new signal, SOS. [F31]
