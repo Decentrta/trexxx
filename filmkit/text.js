@@ -55,7 +55,7 @@ function create(o = {}) {
     const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
     const a = clamp(Math.min((t - c.t) / 0.08, (tEnd - t) / 0.12, 1), 0, 1); if (a <= 0) return;
     let fs = 30, ls = null;
-    for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1500, s); if (l.length <= 2) { fs = s; ls = l; break; } }
+    for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1380, s); if (l.length <= 2) { fs = s; ls = l; break; } }
     if (!ls) throw new Error(`caption too long for two lines at 30 px (t=${t.toFixed(2)}): "${c.txt}" — shorten the line or split the sentence`);
     const lh = Math.round(fs * 1.22), y0 = 968 - (ls.length - 1) * Math.round(lh / 2);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.textAlign = 'center';   // full opacity whatever a shot left behind (old builds faded captions with the scene) ctx.textBaseline = 'middle'; ctx.font = font(fs);

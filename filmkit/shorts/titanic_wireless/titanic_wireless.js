@@ -51,6 +51,18 @@ function headphones(ctx, x, y, s, ang = 0, col = '#2e333d') {           // s = p
   for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 0.082 * s, 0.055 * s, 0.018 * s, 0.026 * s, side * 0.15, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
+function headphonesFlat(ctx, x, y, s, ang = 0, col = '#262a33') {       // lying on the desk, seen from above
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, 0.024 * s); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(0, 0, 0.085 * s, 0.062 * s, 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  ctx.fillStyle = col;
+  for (const g of [-1, 1]) { const a = g < 0 ? Math.PI * 1.12 : Math.PI * 1.88;
+    ctx.beginPath(); ctx.ellipse(0.085 * s * Math.cos(a), 0.062 * s * Math.sin(a), 0.046 * s, 0.036 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#4a4f5a';
+  for (const g of [-1, 1]) { const a = g < 0 ? Math.PI * 1.12 : Math.PI * 1.88;
+    ctx.beginPath(); ctx.ellipse(0.085 * s * Math.cos(a), 0.062 * s * Math.sin(a), 0.022 * s, 0.016 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
 function clockFace(ctx, x, y, r, h, m) {
   ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#241c14'; ctx.lineWidth = r * 0.14; ctx.stroke();
@@ -82,12 +94,18 @@ function bunk(ctx, x, bedY, w, floorY, col) {                          // bed pl
   ctx.fillStyle = '#5f4e3d'; ctx.fillRect(x + w * 0.3, bedY - 36, w * 0.62, 16);
 }
 // a real desk: top surface with depth, near edge, legs; equipment drawn on the top by the caller
-function deskReal(ctx, cx, wpx, floorY, s, col) {
+function deskReal(ctx, cx, wpx, floorY, s, col, panel = false) {
   const topY = floorY - 0.76 * s, depth = 0.5 * s;
   ctx.fillStyle = U.shade(col, 1.4);
   ctx.beginPath(); ctx.moveTo(cx - wpx / 2, topY); ctx.lineTo(cx + wpx / 2, topY);
   ctx.lineTo(cx + wpx / 2 - 24, topY + depth); ctx.lineTo(cx - wpx / 2 + 24, topY + depth); ctx.closePath(); ctx.fill();
   ctx.fillStyle = U.shade(col, 0.8); ctx.fillRect(cx - wpx / 2 + 24, topY + depth, wpx - 48, 12);
+  if (panel) {                                                                 // closed front: hides the legs behind it
+    ctx.fillStyle = col; ctx.fillRect(cx - wpx / 2 + 24, topY + depth + 10, wpx - 48, floorY - topY - depth - 10);
+    ctx.fillStyle = U.shade(col, 0.72); ctx.fillRect(cx - wpx / 2 + 24, topY + depth + 10, 10, floorY - topY - depth - 10);
+    ctx.fillRect(cx + wpx / 2 - 34, topY + depth + 10, 10, floorY - topY - depth - 10);
+    return topY;
+  }
   ctx.fillStyle = U.shade(col, 0.62);
   const legTop = topY + depth * 0.45, legH = floorY - legTop;
   ctx.fillRect(cx - wpx / 2 + 30, legTop, 0.07 * s, legH);
@@ -151,8 +169,8 @@ function cabinWall(fc, W, H, cx = 700) {
 
 // ── 4. section 0 shot functions (COLD OPEN) ──
 const DESKC = { id: 'deskC', cx: 960, yFar: 600, yNear: 830, wFar: 1750, wNear: 2200 };       // conv 0.20
-function shKeyClose(db, st, t, X) {                                            // SH01: the key fills the frame, three taps
-  const D = X.depth, lt = st.lt, s = 2600;
+function shKeyClose(db, st, t, X) {                                            // SH01: the key is the hero, three taps
+  const D = X.depth, lt = st.lt, s = 3300;
   D.fillBackground(db, '#1a1008');
   const fc = D.layerCtx(db, D.FAR);
   fc.fillStyle = '#241408'; fc.fillRect(0, 0, X.W, 560);
@@ -174,9 +192,9 @@ function shKeyClose(db, st, t, X) {                                            /
   D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 712 });
   const press = Math.min(1, U.bump(lt, 0.25, 0.55, 0.1) + U.bump(lt, 0.9, 1.2, 0.1) + U.bump(lt, 2.05, 2.4, 0.1));
-  keyAt(mc, SC, 960 - 0.145 * s, 712, press);
+  headphonesFlat(mc, 1465, 610, s, 0.08, '#262a33');                            // flat on the desk, behind-right, same scale
+  keyAt(mc, SC, 960 - 0.145 * s, 712, press);                                   // centred, ~half the frame width
   glow(mc, 960, 540, 660, 'rgba(255,184,98,0.32)', 0.85 + 0.08 * U.noise(lt * 7));
-  headphones(mc, 268, 706, s, 0.05, '#262a33');                                 // real size: same px per metre as the key
   const nc = D.layerCtx(db, D.NEAR);
   glow(nc, 960, 240, 900, 'rgba(255,190,110,0.14)', 1);
   return { planes: [DESKC] };
@@ -209,6 +227,9 @@ function shPhillipsDesk(db, st, t, X) {                                        /
     pose: [[0, 'write'], [0.7, 'write', { elN: 76 }], [1.4, 'write', { elN: 70 }], [2.1, 'write', { elN: 76 }]],
     face: 'focus' });
   headsetOver(nc, A);
+  nc.fillStyle = '#3a2a1e';                                                    // the chair back hides his legs under the desk
+  nc.beginPath(); nc.roundRect(880 - 168, 700, 336, 186, [26, 26, 0, 0]); nc.fill();
+  nc.fillStyle = '#4a3626'; nc.fillRect(880 - 168, 700, 336, 14);
   D.contactShadow(nc, 880, 884, 260, 22);
   return { planes: [FLOORM] };
 }
@@ -226,15 +247,15 @@ function shSplit(db, st, t, X) {                                               /
   D.drawPlane(mc, FLMID, MP.floor, { cols: 5, rows: 4, col: 'rgba(20,10,4,0.35)', lw: 3 });
   D.drawPlane(mc, FLR, CP.floor, { cols: 5, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const topL = deskReal(mc, 430, 1.7 * s, 900, s, MP.desk);
-  keyAt(mc, SC, 510, topL + 0.2 * s);
-  const topR = deskReal(mc, 1430, 1.15 * s, 900, s, CP.desk);
-  keyAt(mc, SC, 1468, topR + 0.2 * s);
   const nc = D.layerCtx(db, D.NEAR);
   chair(nc, 430, 900, s);
   operator(nc, phillips, lt, { x: 430, y: 900, s, yaw: 168, pose: 'sit', face: 'annoyed', framing: 'close', name: 'phillips split' });
   chair(nc, 1430, 900, s);
   operator(nc, evans, lt, { x: 1430, y: 900, s, yaw: 12, pose: 'sit', face: 'neutral', framing: 'close', name: 'evans split' });
+  const topL = deskReal(nc, 430, 1.7 * s, 950, s, MP.desk, true);                    // desks in FRONT: he sits behind it,
+  keyAt(nc, SC, 510, topL + 0.2 * s);                                          // the desk covers his legs, key nearest us
+  const topR = deskReal(nc, 1430, 1.15 * s, 950, s, CP.desk, true);
+  keyAt(nc, SC, 1468, topR + 0.2 * s);
   nc.save(); nc.beginPath(); nc.rect(960, 0, 960, X.H); nc.clip();
   nc.fillStyle = 'rgba(4,7,11,0.30)'; nc.fillRect(960, 0, 960, X.H); nc.restore();
   for (let i = 0; i < 12; i++) {                                              // the warning's dots travel right → left
@@ -256,15 +277,15 @@ function shEvansTired(db, st, t, X) {                                          /
   D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
   bunk(mc, 110, 600, 340, 720, '#39413e');
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const topY = deskReal(mc, 850, 1.9 * s, 880, s, CP.desk);
-  keyAt(mc, SC, 760, topY + 0.2 * s);
-  SC.draw(mc, MAGGIE, { at: [920, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
   chair(nc, 1080, 880, s);
   const slump = { chest: 13, neck: 18, headTilt: 15, shN: 22, shF: 20, drop: 0.03 };
   operator(nc, evans, lt, { x: 1080, y: 880, s, yaw: 55,
     pose: [[0, 'tired', slump], [2.6, 'sitBack', { chest: 8, neck: 10, headTilt: 8 }]],
     face: [[0, 'tired', { lid: 0.6, gy: 0.5 }], [1.6, 'tired', { lid: 0.85, gy: 0.6 }], [2.0, 'tired', { lid: 0.6 }]], name: 'evans tired' });
+  const topY = deskReal(nc, 1020, 1.9 * s, 912, s, CP.desk, true);             // the desk in front of him, legs hidden
+  keyAt(nc, SC, 980, topY + 0.2 * s);
+  SC.draw(nc, MAGGIE, { at: [1110, topY + 0.2 * s] });
   D.contactShadow(nc, 1080, 884, 230, 20);
   return { planes: [FLC] };
 }
@@ -285,8 +306,9 @@ function armAndHand(ctx, handX, handY, grip, a) {                              /
   ctx.strokeStyle = 'rgba(10,14,26,0.55)'; ctx.lineWidth = 8;
   ctx.beginPath(); ctx.moveTo(sh[0], sh[1] + 40); ctx.lineTo(el[0], el[1] + 40); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(el[0], el[1] + 36); ctx.lineTo(handX + 34, handY + 50); ctx.stroke();
-  ctx.fillStyle = '#f2efe6'; ctx.save(); ctx.translate(handX + 26, handY + 14); ctx.rotate(0.5);
-  ctx.fillRect(-20, -40, 30, 80); ctx.restore();                               // white cuff
+  ctx.fillStyle = '#f6f3ea'; ctx.strokeStyle = '#8d5a3b'; ctx.lineWidth = 3;
+  ctx.save(); ctx.translate(handX + 30, handY + 18); ctx.rotate(0.5);
+  ctx.beginPath(); ctx.roundRect(-26, -52, 44, 104, 8); ctx.fill(); ctx.stroke(); ctx.restore();   // white cuff
   ctx.fillStyle = '#d6a47c'; ctx.strokeStyle = '#8d5a3b'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(handX - 30, handY - 34, 64, 74, 24); ctx.fill(); ctx.stroke();   // palm behind the band
   ctx.beginPath(); ctx.roundRect(handX - 38, handY - 46 + (grip ? 0 : -14), 58, 30, 14); ctx.fill(); ctx.stroke(); // thumb over the band
