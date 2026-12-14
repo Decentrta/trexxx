@@ -2,6 +2,14 @@
 # setup.sh — one-time setup of the kit in a fresh sandbox or computer. Run from the filmkit folder:
 #   bash setup.sh            (SKIP_INSTALL=1 bash setup.sh  to only run the checks)
 # Stops at the first problem and says what to do.
+#
+# SANDBOX NOTE (Mistral sandbox, 14 Dec 2026): if the text/caption kit tests fail with
+# "caption brightest pixel 0" or "expected an error, got none", the sandbox has no system fonts
+# and measureText() returns 0. Fix: copy the kit's DejaVu fonts into ~/.fonts —
+#   mkdir -p ~/.fonts && cp node_modules/dejavu-fonts-ttf/ttf/DejaVuSans*.ttf ~/.fonts/
+# Also, ffmpeg-static/ffprobe-static cannot download here; the kit's own
+# @ffmpeg-installer/linux-x64 and @ffprobe-installer/linux-x64 packages work — point
+# FFMPEG_BIN and FFPROBE_BIN at their binaries when running setup.sh and the renders.
 set -u
 cd "$(dirname "$0")"
 ok()   { echo "  ✓ $1"; }
