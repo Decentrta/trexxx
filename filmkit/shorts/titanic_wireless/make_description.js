@@ -8,7 +8,7 @@ const narration = require('./narration.json');
 const T = TL.build({ narration, cdur: (() => { try { return require('./vcdur.json'); } catch (e) { return null; } })(), tails: 3, lastTail: 5 });
 const facts = require('./facts.json');
 const arr = facts.facts || facts;
-const mmss = t => { const m = Math.floor(t / 60), s = Math.round(t % 60); return m + ':' + String(s).padStart(2, '0'); };
+const mmss = t => { const s = Math.round(t), m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
 
 const SECS = [
   'Cold open — three taps on the key',
