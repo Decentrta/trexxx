@@ -29,6 +29,7 @@ const evans = R.character({ id: 'evans', look: { ...MARCONI, tie: '#3a3a40', hai
 const evansSet = R.character({ id: 'evans set', look: { ...evans.look, accessories: ['headset'] }, build: 'average', proportions: 'explainer' });   // Evans on watch, rig headset
 const cottam = R.character({ id: 'cottam', look: { ...MARCONI, top: '#f2efe6', jacket: 0, vest: '#2a2c36', buttons: null, hair: '#3b2c22', hairStyle: 'sidepart', accessories: ['headset'] }, build: 'slim', proportions: 'explainer' });
 const officer = R.character({ id: 'officer bridge', look: { top: '#1e2a44', buttons: '#c9a64a', jacket: 0.14, bottomColor: '#1e2a44', shoes: '#141210', hat: 'none', hairStyle: 'short', hair: '#2e2418', facialHair: 'none' }, build: 'average', proportions: 'explainer' });   // the bridge, not named, not the captain: no cap, no beard (US Q13584)
+const rostron = R.character({ id: 'rostron', look: { top: '#1e2a44', buttons: '#c9a64a', jacket: 0.14, bottomColor: '#1e2a44', shoes: '#141210', hat: 'peaked', hatColor: '#22283c', hairStyle: 'short', hair: '#4a3a28', facialHair: 'none', collar: 'shirt', shirt: '#f2efe6' }, build: 'average', proportions: 'explainer' });   // the Carpathia's captain: peaked cap, clean-shaven (no invented beard)
 
 const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER = PR.load('multiple_tuner');
 const HEADS = PR.load('headphones'), DESKP = PR.load('desk'), CHAIRP = PR.load('chair'), COATP = PR.load('coat'), CLOCKP = PR.load('wall_clock'), PORTP = PR.load('porthole');
@@ -1860,6 +1861,325 @@ function shEmptyCall(db, st, t, X) {                                            
   return { planes: [FLC] };
 }
 
+// ── 4i. section 7 shot functions (THE ONE WHO LISTENED) ──
+const KP = { wall: '#5c4434', wain: '#46301f', floor: '#3b2b21', desk: '#54382a', lamp: '#ffcaa2' };   // the Carpathia: warm, with the red funnel's mark
+function carpathiaWall(fc, W, cx = 760) {
+  fc.fillStyle = KP.wall; fc.fillRect(0, 0, W, 620);
+  fc.fillStyle = KP.wain; fc.fillRect(0, 620, W, 150);
+  fc.fillStyle = '#7a2a22'; fc.fillRect(0, 772, W, 8);                          // the red line — her funnel's colour
+  glow(fc, cx, 210, 520, 'rgba(255,202,162,0.30)', 0.9);
+}
+function shCarpathiaSea(db, st, t, X) {                                          // SH58: the Carpathia at night, real scale, one red funnel
+  const D = X.depth, lt = st.lt, s = 7.6, horizon = 740;
+  D.fillBackground(db, '#050912');
+  nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
+  const mc = D.layerCtx(db, D.MID);
+  seaFill(mc, D, X, horizon);
+  const p = U.ease.inOut(U.ramp(lt, 0.3, 4.3));
+  const SC = PR.scene({ pxPerM: s, x0: 140, baseY: horizon });
+  mc.save(); mc.translate(170 - 110 * p, 0);                                    // she drifts slowly, under way
+  nightShip(mc, SC, CARP, horizon, X.W, [[9.8, 16, 158, 5.4], [15.2, 52, 114, 4.6]]);
+  for (const id of ['funnel', 'funnelTop']) {                                   // the single red funnel: a faint cool rim so the red reads at night
+    const q = CARP.parts.find(w => w.id === id); if (!q) continue;
+    mc.strokeStyle = 'rgba(185,205,232,0.32)'; mc.lineWidth = 1.6;
+    mc.beginPath(); q.pts.forEach(([xm, ym], i) => { const px = SC.x(xm), py = horizon - ym * s; i ? mc.lineTo(px, py) : mc.moveTo(px, py); }); mc.closePath(); mc.stroke();
+  }
+  for (const xm of [110.5, 115]) {                                              // the bridge windows, lit
+    const bx = SC.x(xm), by = horizon - 17.8 * s;
+    mc.fillStyle = '#ffe2ae'; mc.fillRect(bx, by - 6, 0.55 * s, 10);
+    glow(mc, bx + 2, by, 60, 'rgba(255,214,150,0.4)', 0.7);
+  }
+  mc.restore();
+  waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
+  return { planes: [SEA] };
+}
+function shCottamRises(db, st, t, X) {                                           // SH59: coat on the hook, Cottam half-rising for bed (F28)
+  const D = X.depth, lt = st.lt, s = 262;
+  D.fillBackground(db, KP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  carpathiaWall(fc, X.W, 700);
+  porthole(SC.behind(0.8), fc, 1520, 300);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, CABF, KP.floor, { cols: 10, rows: 5, col: 'rgba(12,8,5,0.35)', lw: 3 });
+  bunk(mc, 60, 640, 330, 890, '#4a3a30');                                      // the berth he was about to go to
+  const kC = SC.behind(0.5).pxPerM;                                             // the coat from refs/coat.json at HALF its real size (the human's call)
+  mc.save(); mc.translate(1180, 560); mc.rotate(0.05 * Math.sin(lt * 1.8));
+  SC.behind(0.5).draw(mc, COATP, { at: [-0.275 * kC, 1.1 * kC] });
+  mc.restore();
+  wallHook(mc, 1180, 572, 400);                                                 // clear of the porthole at 1520
+  const nc = D.layerCtx(db, D.NEAR);
+  chair(SC, nc, 760, 1000, s);
+  PE.figure(nc, cottam, lt, R.motion({ x: 760, y: 890, k: 1.73 * s / 300, yaw: 8, seat: [760, 800],
+    pose: [[0, 'write', { chest: 8 }], [1.6, 'write', { chest: 36, neck: 2, elN: 48 }], [3.4, 'write', { chest: 36, neck: 2, elN: 48 }]] }),
+    { name: 'cottam rises', framing: 'medium' });
+  const topY = deskReal(SC, nc, 760, 890, s, KP.desk, true);                   // the desk in front of him, legs hidden
+  keyAt(nc, SC, 850, topY + 0.2 * s);
+  SC.draw(nc, MAGGIE, { at: [690, topY + 0.2 * s] });
+  D.contactShadow(nc, 760, 894, 230, 20);
+  captionBacking(nc, X);
+  return { planes: [CABF] };
+}
+function shCottamPhones(db, st, t, X) {                                          // SH60: close — the headphones still on (F28)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 480;
+  D.fillBackground(db, KP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  carpathiaWall(fc, X.W, 500);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, CABF, KP.floor, { cols: 6, rows: 3, col: 'rgba(12,8,5,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = operator(nc, cottam, lt, { x: 960, y: 1200, s, yaw: 8, framing: 'close',
+    pose: [[0, 'write', { chest: 4 }], [2.4, 'write', { chest: 4, elN: 66 }]], face: 'focus' });
+  headsetOver(nc, A);
+  const topY = deskReal(SC, nc, 960, 1200, s, KP.desk, true);
+  keyAt(nc, SC, 1080, topY + 0.1 * s);
+  captionBacking(nc, X);
+  const cq = T.cueAt(/^Asked why, he said/);                                    // the quote card when the line is spoken
+  const a = U.ramp(t, cq, cq + 0.7);
+  if (a > 0.02) {
+    const qt = '"I WAS WAITING FOR THE PARISIAN."';
+    const cw = Math.max(tx.measure(nc, qt, 40), tx.measure(nc, '— COTTAM, THE AMERICAN INQUIRY', 30)) + 76;
+    const qh = 64 + 56 + 62;
+    tx.claim('qParis', 74, 124, cw, qh + 8);
+    tx.panel(nc, 80, 132, cw, qh, a);
+    tx.outlined(nc, qt, 80 + cw / 2, 132 + 54, 40, '#ffe9c4', 'center', a);
+    tx.outlined(nc, '— COTTAM, THE AMERICAN INQUIRY', 80 + cw / 2, 132 + qh - 34, 30, '#c9d4e8', 'center', a * 0.9);
+  }
+  return { planes: [CABF] };
+}
+function shCottamFreezes(db, st, t, X) {                                         // SH61: the call comes — he freezes, then sits back down (F29)
+  const D = X.depth, lt = st.lt, s = 262;
+  D.fillBackground(db, KP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  carpathiaWall(fc, X.W, 1200);
+  porthole(SC.behind(0.8), fc, 300, 300);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, CABF, KP.floor, { cols: 10, rows: 5, col: 'rgba(12,8,5,0.35)', lw: 3 });
+  bunk(mc, 1500, 640, 330, 890, '#4a3a30');
+  wallHook(mc, 1240, 572, 400);
+  const nc = D.layerCtx(db, D.NEAR);
+  chair(SC, nc, 900, 1000, s);
+  PE.figure(nc, cottam, lt, R.motion({ x: 900, y: 890, k: 1.73 * s / 300, yaw: 8, seat: [900, 800],
+    pose: [[0, 'write', { chest: 30, neck: 4, elN: 52 }], [0.9, 'write', { chest: 30, neck: 4, elN: 52 }],   // frozen mid-rise
+      [1.9, 'write', { chest: -2, neck: 8, elN: 70, shN: 44 }],                                              // back down in the chair
+      [3.2, 'write', { chest: -2, neck: 8, elN: 70, shN: 44 }]] }),                                          // pencil up, listening
+    { name: 'cottam freezes', framing: 'medium', face: [[0, 'alert'], [1.9, 'focus']] });
+  const topY = deskReal(SC, nc, 900, 890, s, KP.desk, true);
+  keyAt(nc, SC, 1000, topY + 0.2 * s);
+  SC.draw(nc, MAGGIE, { at: [830, topY + 0.2 * s] });
+  D.contactShadow(nc, 900, 894, 230, 20);
+  captionBacking(nc, X);
+  return { planes: [CABF] };
+}
+function shCottamRuns(db, st, t, X) {                                            // SH62: Cottam runs the deck with the slip (F29)
+  const D = X.depth, lt = st.lt, s = 200;
+  D.fillBackground(db, '#241812');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = KP.wall; fc.fillRect(0, 0, X.W, 640);
+  fc.fillStyle = KP.wain; fc.fillRect(0, 640, X.W, 150);
+  for (const [dx, door] of [[240, 1], [960, 0], [1680, 1]]) {                   // the deck: doors and lit portholes passing
+    if (door) { fc.fillStyle = '#382415'; fc.fillRect(dx - 105, 250, 210, 390);
+      fc.strokeStyle = '#241812'; fc.lineWidth = 10; fc.strokeRect(dx - 105, 250, 210, 390);
+      fc.fillStyle = '#a8843c'; fc.fillRect(dx + 62, 430, 12, 34); }
+    else { fc.fillStyle = '#0d1626'; fc.fillRect(dx - 90, 280, 180, 300);
+      fc.strokeStyle = '#4a2c14'; fc.lineWidth = 12; fc.strokeRect(dx - 90, 280, 180, 300); }
+  }
+  for (const px of [620, 1300]) { fc.fillStyle = '#0d1626'; fc.fillRect(px - 40, 300, 80, 80);
+    fc.strokeStyle = '#4a2c14'; fc.lineWidth = 8; fc.strokeRect(px - 40, 300, 80, 80);
+    fc.fillStyle = 'rgba(255,202,162,0.25)'; fc.fillRect(px - 30, 310, 60, 60); }
+  glow(fc, 500, 220, 520, 'rgba(255,202,162,0.28)', 0.9);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, CABF, KP.floor, { cols: 9, rows: 3, col: 'rgba(12,8,5,0.4)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = PE.figure(nc, cottam, lt, R.motion({ x: [[0, -160], [5.4, 2080]], y: 900, k: 1.73 * s / 300,
+    yaw: R.VIEWS.threeQuarter, walk: true, pose: [[0, 'carry', { lean: 15, elN: 78, elF: 70, shN: 46, shF: 42 }]] }),
+    { name: 'cottam runs', framing: 'medium' });
+  nc.fillStyle = MP.paper;                                                      // the slip in his hand
+  nc.save(); nc.translate(A.bbox.x + A.bbox.w * 0.62, A.bbox.y + A.bbox.h * 0.42); nc.rotate(0.2);
+  nc.fillRect(-26, -16, 60, 34); nc.restore();
+  D.contactShadow(nc, A.bbox.x + A.bbox.w / 2, 904, 200, 18);
+  captionBacking(nc, X);
+  return { planes: [CABF] };
+}
+function shBridgeReceives(db, st, t, X) {                                        // SH63: the bridge, small — Rostron receives the slip (F29/F30)
+  const D = X.depth, lt = st.lt, s = 150;
+  D.fillBackground(db, '#101822');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#20262e'; fc.fillRect(0, 0, X.W, 620);
+  for (const [wx, ww] of [[140, 480], [1300, 480]]) {                           // the Carpathia's bridge windows, night beyond
+    fc.fillStyle = '#0a1220'; fc.fillRect(wx, 160, ww, 320);
+    fc.fillStyle = 'rgba(201,212,232,0.5)'; fc.fillRect(wx + 80, 230, 3, 3); fc.fillRect(wx + ww - 110, 320, 3, 3);
+    fc.strokeStyle = '#2c3848'; fc.lineWidth = 10; fc.strokeRect(wx, 160, ww, 320);
+  }
+  glow(fc, 960, 200, 620, 'rgba(255,202,162,0.22)', 0.9);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, PLHP, '#2a2622', { cols: 8, rows: 3, col: 'rgba(8,10,8,0.4)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const k = 1.73 * s / 300;
+  const A = PE.figure(nc, cottam, lt, R.motion({ x: 700, y: 880, k, yaw: 12,
+    pose: [[0, 'present'], [1.8, 'present', { shN: 56, elN: 22 }]], face: 'alert' }), { name: 'cottam bridge', framing: 'wide' });
+  const O = PE.figure(nc, rostron, lt, R.motion({ x: 1220, y: 880, k, yaw: -12,
+    pose: [[0, 'attention'], [1.8, 'reach', { shF: 62, elF: 24 }]], face: 'neutral' }), { name: 'rostron', framing: 'wide' });
+  const pass = U.ramp(lt, 1.0, 1.8);                                            // the slip: in Cottam's hand, then into the captain's
+  const hx = U.lerp(A.handN[0], O.handF[0], pass), hy = U.lerp(A.handN[1], O.handF[1], pass) - 6;
+  nc.save(); nc.translate(hx, hy); nc.rotate(0.14);
+  nc.fillStyle = MP.paper; nc.fillRect(-30, -19, 60, 38);
+  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2; nc.strokeRect(-30, -19, 60, 38); nc.restore();
+  D.contactShadow(nc, 700, 886, 160, 14); D.contactShadow(nc, 1220, 886, 160, 14);
+  captionBacking(nc, X);
+  return { planes: [PLHP] };
+}
+function shRostronSlip(db, st, t, X) {                                           // SH64: Rostron's hand puts the position slip on Cottam's desk (F30)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 420;
+  D.fillBackground(db, '#3a2414');
+  const mc = D.layerCtx(db, D.MID);
+  mc.fillStyle = '#4e3218'; mc.fillRect(0, 0, X.W, X.H);
+  glow(mc, 960, 60, 900, 'rgba(255,202,162,0.32)', 1);
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const topY = deskReal(SC, nc, 960, 1120, s, KP.desk, true);
+  keyAt(nc, SC, 670, topY + 0.1 * s);
+  SC.draw(nc, MAGGIE, { at: [1250, topY + 0.1 * s] });
+  const land = U.ease.out(U.ramp(lt, 0.4, 1.4));                                // the slip comes in from the right and lands on the desk
+  const rel = U.ease.in(U.ramp(lt, 1.7, 2.2));                                  // then the hand lets go and withdraws
+  const sx = 2080 - (2080 - 990) * land, sy = 640 + (880 - 640) * land;
+  nc.save(); nc.translate(sx, sy); nc.rotate((1 - land) * 0.3);
+  nc.fillStyle = MP.paper; nc.fillRect(-180, -55, 360, 110);
+  nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 3; nc.strokeRect(-180, -55, 360, 110);
+  nc.strokeStyle = 'rgba(42,32,24,0.65)'; nc.lineWidth = 4; nc.lineCap = 'round';   // Rostron's hand: the words are his, unquoted
+  for (let i = 0; i < 3; i++) { const w = 250 - i * 58 - U.hash(i * 9.7) * 30;
+    nc.beginPath(); nc.moveTo(-150, -22 + i * 26); nc.lineTo(-150 + w, -22 + i * 26); nc.stroke(); }
+  nc.restore();
+  D.contactShadow(nc, sx, sy + 60, 300, 16);
+  armAndHand(nc, sx + 150 + 700 * rel, sy - 20 - 260 * rel, lt < 1.8, 1);       // the captain's navy sleeve, white cuff
+  tx.label(nc, 'rs1', "THE CARPATHIA'S POSITION", 960, 560, 40, '#c9d4e8', U.ramp(lt, 1.2, 1.8), 'center');
+  captionBacking(nc, X);
+  return { planes: [] };
+}
+function shCarpathiaTurns(ctx, st, t, X) {                                       // SH65: Cottam keys the position; the course bends toward the CQD spot (F30)
+  const tx = X.tx, cue = T.cueAt(/^The Carpathia turned/);
+  mapBase(ctx, X);
+  landmass(ctx, geoPoly(NF_U, NF_BOX));                                         // Newfoundland, real simplified outline, west left
+  const cape = geo(46.66, 53.071), tit = geo(41.767, 50.233);                   // the CQD position, at the map's one scale (F, SH37)
+  const a0 = U.ramp(t, cue + 0.3, cue + 0.9);
+  tx.label(ctx, 'ctNF', 'NEWFOUNDLAND', 880, 170, 36, '#8fa3c8', a0, 'center');
+  ctx.fillStyle = `rgba(255,217,168,${a0.toFixed(2)})`; ctx.beginPath(); ctx.arc(cape[0], cape[1], 13, 0, Math.PI * 2); ctx.fill();
+  tx.label(ctx, 'ctC', 'CAPE RACE', cape[0], cape[1] - 74, 36, '#c9d4e8', a0, 'center');
+  const p = U.ease.inOut(U.ramp(t, cue + 0.6, cue + 2.4));                      // her course: under way east, then the bend toward the Titanic
+  ctx.setLineDash([14, 12]); ctx.strokeStyle = 'rgba(143,163,200,0.7)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(1876, 640); ctx.lineTo(1600, 628); ctx.stroke(); ctx.setLineDash([]);
+  if (p > 0.02) {
+    ctx.strokeStyle = '#ffd9a8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    const bx = 1600, by = 628, cxq = 1380, cyq = 668;
+    const ex = bx + (tit[0] - bx) * p, ey = by + (tit[1] - by) * p;
+    const mx = bx + (cxq - bx) * p, my = by + (cyq - by) * p;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+  }
+  ctx.fillStyle = '#ffd9a8'; ctx.beginPath(); ctx.arc(tit[0], tit[1], 13, 0, Math.PI * 2); ctx.fill();
+  tx.label(ctx, 'ctT', 'THE TITANIC · CQD POSITION', tit[0] + 24, tit[1] - 64, 36, '#ffd9a8', U.ramp(t, cue + 1.8, cue + 2.4), 'left');
+  tx.label(ctx, 'ctCar', 'THE CARPATHIA', 1836, 590, 36, '#8fa3c8', U.ramp(t, cue + 0.9, cue + 1.5), 'right');
+  const kp = U.ramp(t, cue + 0.2, cue + 0.8);                                   // Cottam keys it: the position leaves as dots
+  const SC = PR.scene({ pxPerM: 900, x0: 0, baseY: 0 });
+  keyAt(ctx, SC, 330, 820, Math.min(1, U.bump(t, cue + 0.4, cue + 0.7, 0.1) + U.bump(t, cue + 1.0, cue + 1.3, 0.1)));
+  tx.label(ctx, 'ctK', 'COTTAM SENDS THE POSITION', 330, 712, 36, '#c9d4e8', kp, 'left');
+  for (let i = 0; i < 7; i++) {                                                 // the dots run from the key to the CQD dot
+    const q = ((t * 0.5 + i / 7) % 1);
+    if (q > 0.9 || kp < 0.5) continue;
+    const qx = (1 - q) * (1 - q) * 430 + 2 * (1 - q) * q * 820 + q * q * (tit[0] - 40);
+    const qy = (1 - q) * (1 - q) * 760 + 2 * (1 - q) * q * 880 + q * q * (tit[1] + 46);
+    ctx.fillStyle = `rgba(255,196,110,${(0.9 * Math.sin(Math.PI * q)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(201,212,232,0.8)'; ctx.lineWidth = 4;                 // scale bar: 100 miles at the map's scale
+  ctx.beginPath(); ctx.moveTo(1420, 850); ctx.lineTo(1420 + 100 * GEO.mpp, 850); ctx.stroke();
+  for (const sx of [1420, 1420 + 100 * GEO.mpp]) { ctx.beginPath(); ctx.moveTo(sx, 842); ctx.lineTo(sx, 858); ctx.stroke(); }
+}
+function shTwoPhones(db, st, t, X) {                                             // SH66: taken off / kept on (F04, F28)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 240;
+  D.fillBackground(db, '#101820');
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  fc.save(); fc.beginPath(); fc.rect(0, 0, 954, 1080); fc.clip();               // left: the Californian's wall
+  fc.fillStyle = CP.wall; fc.fillRect(0, 0, 954, 620);
+  fc.fillStyle = CP.wain; fc.fillRect(0, 620, 954, 150);
+  glow(fc, 470, 220, 460, 'rgba(216,207,168,0.30)', 0.9);
+  clockAt(SC.behind(0.8), fc, 240, 320, 11, 30);
+  fc.restore();
+  fc.save(); fc.beginPath(); fc.rect(966, 0, 954, 1080); fc.clip();             // right: the Carpathia's wall
+  fc.fillStyle = KP.wall; fc.fillRect(966, 0, 954, 620);
+  fc.fillStyle = KP.wain; fc.fillRect(966, 620, 954, 150);
+  fc.fillStyle = '#7a2a22'; fc.fillRect(966, 772, 954, 8);
+  glow(fc, 1430, 220, 460, 'rgba(255,202,162,0.30)', 0.9);
+  fc.restore();
+  const mc = D.layerCtx(db, D.MID);
+  wallHook(mc, 700, 560, 420);
+  headphones(SC, mc, 700, 566, 0.06 * Math.sin(lt * 2.2));
+  const topY = deskReal(SC, mc, 1430, 1080, 260, KP.desk, true);
+  keyAt(mc, SC, 1560, topY + 0.1 * 260);
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = operator(nc, cottam, lt, { x: 1430, y: 1080, s: 260, yaw: 8, framing: 'close',
+    pose: [[0, 'write', { chest: 4 }]], face: 'alert' });
+  headsetOver(nc, A);
+  nc.fillStyle = 'rgba(8,12,16,0.9)'; nc.fillRect(954, 0, 12, 1080);            // the divider
+  tx.label(nc, 'tpL', 'THE CALIFORNIAN', 470, 130, 36, '#8fa3c8', U.ramp(lt, 0.3, 0.9), 'center');
+  tx.label(nc, 'tpR', 'THE CARPATHIA', 1440, 130, 36, '#ffd9a8', U.ramp(lt, 0.7, 1.3), 'center');
+  captionBacking(nc, X);
+  return { planes: [] };
+}
+function shCqdSos(db, st, t, X) {                                                // SH67: Phillips keeps calling; Bride suggests SOS (F31)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 210;
+  D.fillBackground(db, MP.wall);
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 6, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  let press = 0; for (let k = 0; k < 5; k++) press += U.bump(lt, 0.6 + k * 0.8, 0.9 + k * 0.8, 0.09);
+  const topY = deskReal(SC, nc, 760, 890, s, MP.desk, true);
+  keyAt(nc, SC, 850, topY + 0.05 * s, Math.min(1, press));
+  operator(nc, phillips, lt, { x: 760, y: 890, s, yaw: 30, framing: 'medium',
+    pose: [[0, 'write'], [1.4, 'write', { elN: 70 }]], face: 'determined' });
+  PE.figure(nc, bride, lt, R.motion({ x: 1240, y: 900, k: 1.73 * s / 300, yaw: -30,
+    pose: [[0, 'stand', { shN: 20, elN: 55, handN: 'grip' }], [2.2, 'present', { shN: 44, elN: 40 }]] }),
+    { name: 'bride suggests', framing: 'medium', face: [[0, 'worried'], [2.2, 'determined']] });
+  D.contactShadow(nc, 760, 894, 200, 18); D.contactShadow(nc, 1240, 904, 200, 18);
+  captionBacking(nc, X);
+  const a = U.ramp(lt, 0.5, 1.1), b = U.ramp(lt, 2.2, 2.9);                     // the card: CQD, then SOS beside it
+  const cw = 520;
+  tx.claim('cqdsos', 1340, 110, cw, 190);
+  tx.panel(nc, 1348, 118, cw, 174, Math.max(a, b));
+  tx.outlined(nc, 'CQD', 1348 + 130, 118 + 96, 56, '#ffe9c4', 'center', a);
+  tx.outlined(nc, '→', 1348 + cw / 2, 118 + 96, 44, '#8fa3c8', 'center', b);
+  tx.outlined(nc, 'SOS', 1348 + cw - 130, 118 + 96, 56, '#ff8a4c', 'center', b);
+  return { planes: [FLOORM] };
+}
+function shCallsFade(db, st, t, X) {                                             // SH68: the calls go on; the power almost gone (F31)
+  const D = X.depth, lt = st.lt, s = 210;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  clockAt(SC.behind(0.8), fc, 1450, 300, 2, 10);                                // shortly after two in the morning
+  const dim = U.ease.inOut(U.ramp(lt, 0.8, 4.8));                               // the lamp flickers lower; the room sinks toward dark
+  fc.fillStyle = `rgba(4,6,14,${(0.55 * dim).toFixed(3)})`; fc.fillRect(0, 0, X.W, X.H);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 6, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  let press = 0; for (let k = 0; k < 4; k++) press += U.bump(lt, 0.8 + k * 1.1, 1.15 + k * 1.1, 0.1);
+  const topY = deskReal(SC, nc, 900, 890, s, MP.desk, true);
+  keyAt(nc, SC, 990, topY + 0.05 * s, Math.min(1, press));
+  const A = operator(nc, phillips, lt, { x: 900, y: 890, s, yaw: 30, framing: 'medium',
+    pose: [[0, 'write'], [1.6, 'write', { elN: 68 }]], face: 'tired' });
+  headsetOver(nc, A);
+  glow(nc, 990, topY + 0.05 * s, 190 * (1 - 0.35 * dim), `rgba(255,190,110,${(0.55 - 0.22 * dim).toFixed(3)})`, 0.95);   // the key keeps a small pool of light
+  D.contactShadow(nc, 900, 894, 200, 18);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+
 // ── placeholders for sections 4–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
@@ -1949,7 +2269,21 @@ const SHOTS = [
     { at: /^He was asked exactly that/, place: 'C', depth: shMaggieStops,
       hold: 'the band slows through the cues and stops dead' },                 // SH56
     { at: /^So when the Titanic called for help/, place: 'W', depth: shEmptyCall } ],  // SH57
-  [ { place: 'K', depth: placeholder(7), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'A', depth: shCarpathiaSea },                                      // SH58
+    { at: /^Harold Cottam had taken/, place: 'M', depth: shCottamRises },       // SH59
+    { at: /^He still had his headphones/, place: 'C', depth: shCottamPhones,
+      hold: 'the PARISIAN quote card fades in on the next cue' },               // SH60
+    { at: /^Then the Titanic called/, place: 'M', depth: shCottamFreezes,
+      hold: 'he stays frozen through "Come at once" and the distress message' },  // SH61
+    { at: /^He asked whether to tell/, place: 'M', depth: shCottamRuns },       // SH62
+    { at: /^Within "a matter of a couple of minutes/, place: 'W', depth: shBridgeReceives },  // SH63
+    { at: /^On the Carpathia,/, place: 'C', depth: shRostronSlip,
+      hold: 'Rostron writes, then the slip lands on Cottam\u2019s desk through "and Cottam sent it to the Titanic"' },  // SH64
+    { at: /^The Carpathia turned/, place: 'graphic', draw: shCarpathiaTurns },  // SH65
+    { at: /^One operator had taken/, place: 'M', depth: shTwoPhones },          // SH66
+    { at: /^On the Titanic, Phillips kept/, place: 'M', depth: shCqdSos },      // SH67
+    { at: /^The calls went on/, place: 'M', depth: shCallsFade,
+      hold: 'the lamp sinks toward dark; the key keeps its pool of light' } ],  // SH68
   [ { place: 'L', depth: placeholder(8), hold: 'placeholder — builds after the section 0 notes' } ],
 ];
 const S = TL.shots(T, SHOTS);
