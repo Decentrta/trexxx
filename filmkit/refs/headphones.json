@@ -1,0 +1,130 @@
+{
+  "id": "headphones",
+  "name": "Wireless operator's headphones",
+  "kind": "prop",
+  "view": "front, band up",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 0.17,
+      "src": "S1"
+    },
+    "height": {
+      "m": 0.09,
+      "src": "S1"
+    }
+  },
+  "measure": {
+    "length": [
+      "band"
+    ],
+    "height": [
+      "band"
+    ]
+  },
+  "require": {
+    "band": 1,
+    "cup": 2
+  },
+  "sources": {
+    "S1": {
+      "title": "estimated \u2014 brief: band \u2248 0.17 m; typical period headset"
+    }
+  },
+  "parts": [
+    {
+      "id": "band",
+      "role": "band",
+      "line": 1,
+      "width": 0.018,
+      "color": "#2e333d",
+      "est": "band arc, 0.17 m tip to tip per brief",
+      "pts": [
+        [
+          -0.085,
+          0.02
+        ],
+        [
+          -0.055,
+          0.062
+        ],
+        [
+          0,
+          0.09
+        ],
+        [
+          0.055,
+          0.062
+        ],
+        [
+          0.085,
+          0.02
+        ]
+      ]
+    },
+    {
+      "id": "cupN",
+      "role": "cup",
+      "color": "#262b34",
+      "est": "earcup \u2248 50 mm across",
+      "pts": [
+        [
+          -0.107,
+          0.02
+        ],
+        [
+          -0.096,
+          0.046
+        ],
+        [
+          -0.068,
+          0.046
+        ],
+        [
+          -0.057,
+          0.02
+        ],
+        [
+          -0.068,
+          -0.006
+        ],
+        [
+          -0.096,
+          -0.006
+        ]
+      ]
+    },
+    {
+      "id": "cupF",
+      "role": "cup",
+      "color": "#262b34",
+      "est": "earcup \u2248 50 mm across",
+      "pts": [
+        [
+          0.057,
+          0.02
+        ],
+        [
+          0.068,
+          0.046
+        ],
+        [
+          0.096,
+          0.046
+        ],
+        [
+          0.107,
+          0.02
+        ],
+        [
+          0.096,
+          -0.006
+        ],
+        [
+          0.068,
+          -0.006
+        ]
+      ]
+    }
+  ]
+}

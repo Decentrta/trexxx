@@ -29,6 +29,7 @@ const evans = R.character({ id: 'evans', look: { ...MARCONI, tie: '#3a3a40', hai
 const cottam = R.character({ id: 'cottam', look: { ...MARCONI, top: '#f2efe6', jacket: 0, vest: '#2a2c36', buttons: null, hair: '#3b2c22', hairStyle: 'sidepart', accessories: ['headset'] }, build: 'slim', proportions: 'explainer' });
 
 const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER = PR.load('multiple_tuner');
+const HEADS = PR.load('headphones'), DESKP = PR.load('desk'), CHAIRP = PR.load('chair'), COATP = PR.load('coat'), CLOCKP = PR.load('wall_clock'), PORTP = PR.load('porthole');
 const TIT = PR.load('titanic'), CARP = PR.load('carpathia'), CAL = PR.load('californian');
 const partX = (spec, id) => { const p = spec.parts.find(q => q.id === id); let a = 1e9, b = -1e9;
   for (const [x] of p.pts) { a = Math.min(a, x); b = Math.max(b, x); } return [(a + b) / 2, a, b]; };
@@ -46,41 +47,30 @@ function glow(ctx, x, y, r, col, a) {
   g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
 }
-function headphones(ctx, x, y, s, ang = 0, col = '#2e333d') {           // s = px per metre; band ~0.17 m
+function headphones(SCb, ctx, x, y, ang = 0) {                          // hanging phones, refs/headphones.json (band 0.17 m); x,y = band top
+  const k = SCb.pxPerM;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, 0.024 * s); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(0, 0.02 * s, 0.085 * s, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();
-  ctx.fillStyle = col;
-  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 0.082 * s, 0.055 * s, 0.034 * s, 0.044 * s, side * 0.15, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = '#4a4f5a';
-  for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 0.082 * s, 0.055 * s, 0.018 * s, 0.026 * s, side * 0.15, 0, Math.PI * 2); ctx.fill(); }
+  SCb.draw(ctx, HEADS, { at: [-0.107 * k, 0.09 * k] });   // SC.draw anchors the spec's left extent; centre the phones on x
   ctx.restore();
 }
-function headphonesFlat(ctx, x, y, s, ang = 0, col = '#262a33') {       // lying on the desk, seen from camera height
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, 0.02 * s); ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.ellipse(0, 0, 0.085 * s, 0.018 * s, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();   // band, low and flat
-  ctx.fillStyle = col;
-  for (const g of [-1, 1]) { const ex = 0.078 * s * Math.cos(Math.PI * 1.12) * -g, ey = 0.012 * s;
-    ctx.beginPath(); ctx.ellipse(ex, ey, 0.05 * s, 0.016 * s, 0, 0, Math.PI * 2); ctx.fill(); }             // earcups: flattened ovals on the desk
-  ctx.fillStyle = '#4a4f5a';
-  for (const g of [-1, 1]) { const ex = 0.078 * s * Math.cos(Math.PI * 1.12) * -g, ey = 0.012 * s;
-    ctx.beginPath(); ctx.ellipse(ex, ey, 0.026 * s, 0.008 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+function headphonesFlat(SCb, ctx, x, y, ang = 0) {                      // lying flat on the desk: band up-screen, depth foreshortened
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(1, 0.5);
+  SCb.draw(ctx, HEADS, { at: [-0.107 * SCb.pxPerM, 0.045 * SCb.pxPerM] });   // centred on x,y; depth foreshortened
   ctx.restore();
 }
-function clockFace(ctx, x, y, r, h, m) {
-  ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#241c14'; ctx.lineWidth = r * 0.14; ctx.stroke();
+function clockAt(SCb, ctx, x, y, h, m) {                                // refs/wall_clock.json — 30 cm dial on the cabin wall
+  const k = SCb.pxPerM, r = 0.128 * k;
+  SCb.draw(ctx, CLOCKP, { at: [x - 0.15 * k, y + 0.15 * k] });   // anchors: left extent + base line
   ctx.strokeStyle = '#241c14'; ctx.lineCap = 'round';
   const ha = ((h % 12) + m / 60) / 12 * Math.PI * 2 - Math.PI / 2, ma = m / 60 * Math.PI * 2 - Math.PI / 2;
-  ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ha) * r * 0.5, y + Math.sin(ha) * r * 0.5); ctx.stroke();
-  ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ma) * r * 0.78, y + Math.sin(ma) * r * 0.78); ctx.stroke();
+  ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ha) * r * 0.5, y + Math.sin(ha) * r * 0.5); ctx.stroke();
+  ctx.lineWidth = r * 0.08; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ma) * r * 0.78, y + Math.sin(ma) * r * 0.78); ctx.stroke();
 }
-function porthole(ctx, x, y, r) {
-  ctx.fillStyle = '#1a222e'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+function porthole(SCb, ctx, x, y) {                                     // refs/porthole.json — 40 cm brass rim
+  const k = SCb.pxPerM;
+  SCb.draw(ctx, PORTP, { at: [x - 0.2 * k, y + 0.2 * k] });
   ctx.fillStyle = '#c9d4e8';
-  for (let i = 0; i < 5; i++) { const a = U.hash(i * 7.3) * Math.PI * 2, rr = U.hash(i * 3.1) * r * 0.7; ctx.fillRect(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.5, 2.5); }
-  ctx.strokeStyle = '#8a9298'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(x, y, r * 1.06, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 5; i++) { const a = U.hash(i * 7.3) * Math.PI * 2, rr = U.hash(i * 3.1) * 0.12 * k; ctx.fillRect(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.5, 2.5); }
 }
 function pigeonholes(ctx, x, y, w, h, cols, rows, paper) {
   ctx.fillStyle = '#3c2214'; ctx.fillRect(x - 8, y - 8, w + 16, h + 16);
@@ -99,34 +89,17 @@ function bunk(ctx, x, bedY, w, floorY, col) {                          // bed pl
   ctx.fillStyle = '#5f4e3d'; ctx.fillRect(x + w * 0.3, bedY - 36, w * 0.62, 16);
 }
 // a real desk: top surface with depth, near edge, legs; equipment drawn on the top by the caller
-function deskReal(ctx, cx, wpx, floorY, s, col, panel = false) {
-  const topY = floorY - 0.76 * s, depth = 0.5 * s;
-  ctx.fillStyle = U.shade(col, 1.4);
-  ctx.beginPath(); ctx.moveTo(cx - wpx / 2, topY); ctx.lineTo(cx + wpx / 2, topY);
-  ctx.lineTo(cx + wpx / 2 - 24, topY + depth); ctx.lineTo(cx - wpx / 2 + 24, topY + depth); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = U.shade(col, 0.8); ctx.fillRect(cx - wpx / 2 + 24, topY + depth, wpx - 48, 12);
-  if (panel) {                                                                 // closed front: hides the legs behind it
-    ctx.fillStyle = col; ctx.fillRect(cx - wpx / 2 + 24, topY + depth + 10, wpx - 48, floorY - topY - depth - 10);
-    ctx.fillStyle = U.shade(col, 0.72); ctx.fillRect(cx - wpx / 2 + 24, topY + depth + 10, 10, floorY - topY - depth - 10);
-    ctx.fillRect(cx + wpx / 2 - 34, topY + depth + 10, 10, floorY - topY - depth - 10);
-    return topY;
-  }
-  ctx.fillStyle = U.shade(col, 0.62);
-  const legTop = topY + depth * 0.45, legH = floorY - legTop;
-  ctx.fillRect(cx - wpx / 2 + 30, legTop, 0.07 * s, legH);
-  ctx.fillRect(cx + wpx / 2 - 30 - 0.07 * s, legTop, 0.07 * s, legH);
+function deskReal(SC, ctx, cx, floorY, s, col, panel = false) {        // refs/desk.json — 1.2 m long, 0.75 m high; equipment goes on the top
+  SC.draw(ctx, DESKP, { at: [cx, floorY], only: panel ? ['top', 'panel', 'leg'] : ['top', 'leg'] });
+  const topY = floorY - 0.75 * s, depth = 0.5 * s;
+  ctx.fillStyle = U.shade(col, 1.4);                                           // the top's seen surface, 0.5 m deep
+  ctx.beginPath(); ctx.moveTo(cx - 0.6 * s, topY); ctx.lineTo(cx + 0.6 * s, topY);
+  ctx.lineTo(cx + 0.6 * s - 24, topY + depth); ctx.lineTo(cx - 0.6 * s + 24, topY + depth); ctx.closePath(); ctx.fill();
   return topY;
 }
-function chair(ctx, x, floorY, s, col = WOOD) {                        // drawn BEFORE the figure (behind it)
-  const seatY = floorY - 0.45 * s, w = 0.42 * s;
-  ctx.fillStyle = U.shade(col, 0.7);
-  ctx.fillRect(x - w / 2 + 6, seatY, 0.05 * s, floorY - seatY);
-  ctx.fillRect(x + w / 2 - 6 - 0.05 * s, seatY, 0.05 * s, floorY - seatY);
-  ctx.fillStyle = col; ctx.fillRect(x - w / 2, seatY - 0.05 * s, w, 0.07 * s);
-  ctx.fillStyle = U.shade(col, 1.15); ctx.fillRect(x - w / 2 + 4, seatY - 0.36 * s, w - 8, 0.1 * s);
-  ctx.fillStyle = col; ctx.fillRect(x - w / 2 + 6, seatY - 0.36 * s, 0.045 * s, 0.36 * s);
-  ctx.fillRect(x + w / 2 - 6 - 0.045 * s, seatY - 0.36 * s, 0.045 * s, 0.36 * s);
-  return seatY;
+function chair(SC, ctx, x, floorY, s) {                                // refs/chair.json — seat 0.45 m; drawn BEFORE the figure
+  SC.draw(ctx, CHAIRP, { at: [x, floorY] });
+  return floorY - 0.45 * s;
 }
 // the Morse key with its lever animated. Pivot = the TOP of the pillar part (x 0.2025, y 0.05 m);
 // a full press rotates the lever 0.029 rad: the knob end drops ~5 mm onto the contact, the back end
@@ -203,7 +176,7 @@ function shKeyClose(db, st, t, X) {                                            /
   D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 712 });
   const press = Math.min(1, U.bump(lt, 0.25, 0.55, 0.1) + U.bump(lt, 0.9, 1.2, 0.1) + U.bump(lt, 2.05, 2.4, 0.1));
-  headphonesFlat(mc, 1590, 625, 2100, 0.06, '#262a33');                        // flat on the desk, behind-right, higher + smaller by perspective
+  headphonesFlat(SC, mc, 1590, 625, 0.06);                        // flat on the desk, behind-right, higher + smaller by perspective
   keyAt(mc, SC, 370, 712, press, { wire: false });                              // the key the hero: ~half the frame, nothing intersects it
   glow(mc, 960, 540, 660, 'rgba(255,184,98,0.32)', 0.85 + 0.08 * U.noise(lt * 7));
   const nc = D.layerCtx(db, D.NEAR);
@@ -221,19 +194,19 @@ const FLOORM = { id: 'mfloor', cx: 960, yFar: 660, yNear: 1000, wFar: 1500, wNea
 function shPhillipsDesk(db, st, t, X) {                                        // SH02: pull back, Phillips back to camera
   const D = X.depth, lt = st.lt, s = 260;
   D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
   marconiWall(fc, X.W);
   pigeonholes(fc, 130, 240, 380, 250, 4, 3, true);
-  clockFace(fc, 1520, 320, 74, 11, 0);
+  clockAt(SC.behind(0.8), fc, 1520, 320, 11, 0);
   glow(fc, 1520, 320, 240, 'rgba(255,214,150,0.30)', 0.9);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const topY = deskReal(mc, 880, 2.1 * s, 880, s, MP.desk);
-  keyAt(mc, SC, 940, topY + 0.2 * s);
-  for (let i = 0; i < 7; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(660, y, 190 - i * 8, 8); }
+  const topY = deskReal(SC, mc, 880, 880, s, MP.desk);
+  keyAt(mc, SC, 925, topY + 0.2 * s);
+  for (let i = 0; i < 7; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(745, y, 176 - i * 8, 8); }
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 880, 880, s);
+  chair(SC, nc, 880, 880, s);
   const A = operator(nc, phillips, lt, { x: 880, y: 880, s, yaw: 178, framing: 'close',
     pose: [[0, 'write'], [0.7, 'write', { elN: 76 }], [1.4, 'write', { elN: 70 }], [2.1, 'write', { elN: 76 }]],
     face: 'focus' });
@@ -259,14 +232,14 @@ function shSplit(db, st, t, X) {                                               /
   D.drawPlane(mc, FLR, CP.floor, { cols: 5, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 430, 900, s);
+  chair(SC, nc, 430, 900, s);
   const AL = operator(nc, phillips, lt, { x: 430, y: 900, s, yaw: 12, pose: 'sit', face: 'annoyed', framing: 'close', name: 'phillips split' });
   headsetOver(nc, AL);
-  chair(nc, 1430, 900, s);
+  chair(SC, nc, 1430, 900, s);
   operator(nc, evans, lt, { x: 1430, y: 900, s, yaw: 12, pose: 'sit', face: 'neutral', framing: 'close', name: 'evans split' });
-  const topL = deskReal(nc, 430, 1.7 * s, 950, s, MP.desk, true);                    // desks in FRONT: he sits behind it,
-  keyAt(nc, SC, 510, topL + 0.2 * s);                                          // the desk covers his legs, key nearest us
-  const topR = deskReal(nc, 1430, 1.15 * s, 950, s, CP.desk, true);
+  const topL = deskReal(SC, nc, 430, 950, s, MP.desk, true);                    // desks in FRONT: he sits behind it,
+  keyAt(nc, SC, 480, topL + 0.2 * s);                                          // the desk covers his legs, key nearest us
+  const topR = deskReal(SC, nc, 1430, 950, s, CP.desk, true);
   keyAt(nc, SC, 1468, topR + 0.2 * s);
   nc.save(); nc.beginPath(); nc.rect(960, 0, 960, X.H); nc.clip();
   nc.fillStyle = 'rgba(4,7,11,0.30)'; nc.fillRect(960, 0, 960, X.H); nc.restore();
@@ -280,24 +253,24 @@ const FLC = { id: 'cfl', cx: 960, yFar: 660, yNear: 1000, wFar: 1450, wNear: 230
 function shEvansTired(db, st, t, X) {                                          // SH04: Evans tired at his desk, clock 11:30
   const D = X.depth, lt = st.lt, s = 200;
   D.fillBackground(db, CP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
   cabinWall(fc, X.W, X.H, 820);
-  porthole(fc, 1640, 300, 88);
-  clockFace(fc, 700, 300, 92, 11, 30 + (lt > 1.2 ? 1 : 0));
+  porthole(SC.behind(0.8), fc, 1640, 300);
+  clockAt(SC.behind(0.8), fc, 700, 300, 11, 30 + (lt > 1.2 ? 1 : 0));
   glow(fc, 700, 300, 240, 'rgba(216,207,168,0.30)', 0.9);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
   bunk(mc, 110, 600, 340, 720, '#39413e');
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 1080, 880, s);
+  chair(SC, nc, 1080, 880, s);
   const slump = { chest: 13, neck: 18, headTilt: 15, shN: 22, shF: 20, drop: 0.03 };
   operator(nc, evans, lt, { x: 1080, y: 880, s, yaw: 55,
     pose: [[0, 'tired', slump], [2.6, 'sitBack', { chest: 8, neck: 10, headTilt: 8 }]],
     face: [[0, 'tired', { lid: 0.6, gy: 0.5 }], [1.6, 'tired', { lid: 0.85, gy: 0.6 }], [2.0, 'tired', { lid: 0.6 }]], name: 'evans tired' });
-  const topY = deskReal(nc, 1020, 1.9 * s, 912, s, CP.desk, true);             // the desk in front of him, legs hidden
-  keyAt(nc, SC, 980, topY + 0.2 * s);
-  SC.draw(nc, MAGGIE, { at: [1110, topY + 0.2 * s] });
+  const topY = deskReal(SC, nc, 1020, 912, s, CP.desk, true);             // the desk in front of him, legs hidden
+  keyAt(nc, SC, 930, topY + 0.2 * s);
+  SC.draw(nc, MAGGIE, { at: [1000, topY + 0.2 * s] });
   D.contactShadow(nc, 1080, 884, 230, 20);
   return { planes: [FLC] };
 }
@@ -332,33 +305,34 @@ function shHeadphonesHook(db, st, t, X) {                                      /
   const fc = D.layerCtx(db, D.FAR);
   fc.fillStyle = CP.wall; fc.fillRect(0, 0, X.W, X.H);
   glow(fc, 1150, 220, 640, 'rgba(216,207,168,0.5)', 1);
+  const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
   const mc = D.layerCtx(db, D.MID);
   wallHook(mc, 1150, 452, 1400);
   const nc = D.layerCtx(db, D.NEAR);
   const lift = U.ease.out(U.ramp(lt, 0.05, 0.75)), yPh = 720 - lift * 235;
   const ang = lt > 0.8 ? 0.14 * Math.sin((lt - 0.8) * 3.4) * Math.exp(-(lt - 0.8) * 0.5) : 0;
-  headphones(nc, 1150, yPh + 0.1 * 1400, 1400, ang, '#262b34');
+  headphones(SC, nc, 1150, yPh + 0.1 * 1400, ang);
   const out = U.ramp(lt, 0.95, 1.45), a = 1 - out;
   if (lt < 1.5) armAndHand(nc, 1185, yPh - 60 + out * 300, lt < 0.95, Math.max(0, a));
   return { planes: [DESKC] };
 }
 function shEmptyCabin(db, st, t, X, dim = 0) {                                 // SH06/SH07: the cabin, phones on the wall hook
-  const D = X.depth, lt = st.lt, s = 170;
+  const D = X.depth, lt = st.lt, s = 200;
   D.fillBackground(db, '#1b211e');
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
   cabinWall(fc, X.W, X.H, 960);
-  porthole(fc, 300, 290, 80);
+  porthole(SC.behind(0.8), fc, 300, 290);
   glow(fc, 1150, 240, 460 * (1 - 0.55 * dim), `rgba(216,207,168,${(0.5 * (1 - dim)).toFixed(3)})`, 0.95);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
   bunk(mc, 1270, 610, 380, 740, '#39413e');
   wallHook(mc, 1150, 452, 900);
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const topY = deskReal(mc, 720, 1.5 * s, 880, s, CP.desk);
-  keyAt(mc, SC, 650, topY + 0.2 * s);
-  SC.draw(mc, MAGGIE, { at: [790, topY + 0.2 * s] });
+  const topY = deskReal(SC, mc, 720, 880, s, CP.desk);
+  keyAt(mc, SC, 640, topY + 0.2 * s);
+  SC.draw(mc, MAGGIE, { at: [706, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
-  headphones(nc, 1150, 452 + 0.1 * 900, 900, 0.06 * Math.sin(lt * 2.4), '#262b34');
+  headphones(SC, nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));
   for (let i = 0; i < 8; i++) {                                               // the dots that never arrive
     const p = 0.15 + (i / 8) * 0.75, x = 500 + p * 620, a = (1 - U.ramp(lt, 0.4, 2.4)) * (1 - p) * 0.85;
     if (a > 0.02) { nc.fillStyle = `rgba(255,196,110,${a.toFixed(3)})`; nc.beginPath(); nc.arc(x, 430 + Math.sin(i * 3.3) * 8, 4, 0, Math.PI * 2); nc.fill(); }
@@ -448,18 +422,18 @@ function shTitanicSea(db, st, t, X) {                                          /
 function shPovDesk(db, st, t, X) {                                             // SH09: POV over Phillips's shoulder
   const D = X.depth, lt = st.lt, s = 300;
   D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
   marconiWall(fc, X.W);
-  clockFace(fc, 1540, 300, 70, 8, 5);
+  clockAt(SC.behind(0.8), fc, 1540, 300, 8, 5);
   glow(fc, 1540, 300, 220, 'rgba(255,214,150,0.30)', 0.9);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
-  const topY = deskReal(mc, 1020, 2.1 * s, 900, s, MP.desk);
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  keyAt(mc, SC, 1090, topY + 0.2 * s);
-  for (let i = 0; i < 6; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1330, y, 200 - i * 9, 8); }
+  const topY = deskReal(SC, mc, 1020, 900, s, MP.desk);
+  keyAt(mc, SC, 1080, topY + 0.2 * s);
+  for (let i = 0; i < 6; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(870, y, 190 - i * 9, 8); }
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 790, 900, s);
+  chair(SC, nc, 790, 900, s);
   const A = operator(nc, phillips, lt, { x: 790, y: 900, s, yaw: 178, framing: 'close',
     pose: [[0, 'write'], [0.8, 'write', { elN: 74 }], [1.6, 'write', { elN: 68 }], [2.4, 'write', { elN: 74 }]], face: 'focus' });
   const settle = 1 - U.sm(lt / 0.9);
@@ -496,10 +470,13 @@ function shFloorPlan(ctx, st, t, X) {                                          /
   ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
   for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = 60; y < H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  const c1 = T.cueAt(/^It had three small rooms/, 2.0);                        // the silent room on "noisy transmitter"
+  const c2 = T.cueAt(/^one to work in/);                                       // the Marconi room on "one to work in"
+  const c3 = T.cueAt(/^one to work in/, 1.6);                                  // the bed room on "one to sleep in"
   const rooms = [                                                              // one range of three small rooms, real proportions
-    { x0: 288, w: 3.0, name: 'SILENT ROOM', on: U.ramp(st.lt, 0.4, 1.1) },
-    { x0: 288 + 3.35 * SCm, w: 3.6, name: 'MARCONI ROOM', on: U.ramp(st.lt, 2.6, 3.3) },
-    { x0: 288 + 7.25 * SCm, w: 3.0, name: 'BED ROOM', on: U.ramp(st.lt, 4.6, 5.3) },
+    { x0: 288, w: 3.0, name: 'SILENT ROOM', on: U.ramp(t, c1, c1 + 0.7) },
+    { x0: 288 + 3.35 * SCm, w: 3.6, name: 'MARCONI ROOM', on: U.ramp(t, c2, c2 + 0.7) },
+    { x0: 288 + 7.25 * SCm, w: 3.0, name: 'BED ROOM', on: U.ramp(t, c3, c3 + 0.7) },
   ];
   const px = m => m * SCm;
   for (const r of rooms) {
@@ -549,13 +526,13 @@ function shTwoMen(db, st, t, X) {                                              /
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 800, 900, s);
+  chair(SC, nc, 800, 900, s);
   const A = operator(nc, phillips, lt, { x: 800, y: 900, s, yaw: 10, framing: 'medium',
     pose: [[0, 'write'], [0.9, 'write', { elN: 72 }], [1.8, 'write', { elN: 66 }], [2.7, 'write', { elN: 72 }]], face: 'focus' });
   headsetOver(nc, A);
-  const topY = deskReal(nc, 800, 1.8 * s, 950, s, MP.desk, true);              // the desk IN FRONT of him: covers his legs,
-  keyAt(nc, SC, 880, topY + 0.2 * s);                                          // the key on it between him and us (SH03 layout)
-  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(1030, y, 170 - i * 8, 8); }
+  const topY = deskReal(SC, nc, 800, 950, s, MP.desk, true);              // the desk IN FRONT of him: covers his legs,
+  keyAt(nc, SC, 700, topY + 0.2 * s);                                          // the key on it between him and us (SH03 layout)
+  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(775, y, 120 - i * 7, 8); }
   D.contactShadow(nc, 800, 884, 230, 20);
   PE.figure(nc, bride, lt, R.motion({ x: 1360, y: 880, k: 1.153, yaw: 14,
     pose: [[0, 'stand'], [1.1, 'stand', { headTilt: 9, neck: 3 }], [1.9, 'stand']], face: 'pleased' }),
@@ -624,22 +601,20 @@ function shCottamSilhouette(db, st, t, X) {                                    /
   D.fillBackground(db, CP.wall);
   const fc = D.layerCtx(db, D.FAR);
   cabinWall(fc, X.W, X.H, 700);
-  porthole(fc, 300, 290, 80);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  porthole(SC.behind(0.8), fc, 300, 290);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, CABF, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
-  wallHook(mc, 590, 330, 900);                                                 // the coat on the hook, a clear gap right of the porthole
-  mc.save(); mc.translate(590, 348); mc.rotate(0.05 * Math.sin(lt * 1.8));     // it sways
-  mc.fillStyle = '#232c3e';
-  mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(105, 0); mc.lineTo(84, 320); mc.lineTo(-84, 320); mc.closePath(); mc.fill();
-  mc.fillStyle = '#1d2433';
-  mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(-46, -42); mc.lineTo(46, -42); mc.lineTo(105, 0); mc.closePath(); mc.fill();
+  const kC = SC.pxPerM;                                                        // the coat from refs/coat.json: 0.55 × 1.1 m at Cottam's scale,
+  mc.save(); mc.translate(590, 900 - 1.45 * kC); mc.rotate(0.05 * Math.sin(lt * 1.8));   // shoulder to knee; it sways on the hook
+  SC.draw(mc, COATP, { at: [-0.275 * kC, 1.1 * kC] });   // centred on the hook x, base line 1.1 m down
   mc.restore();
-  const topY = deskReal(mc, 1150, 1.7 * s, 900, s, CP.desk);                   // desk top 0.75 m at Cottam's px per metre
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  keyAt(mc, SC, 1100, topY + 0.2 * s);                                         // the key on the desk, his hand near it
-  for (let i = 0; i < 4; i++) { const y = topY + 0.3 * s - i * 10; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(990, y, 150 - i * 10, 9); }
+  wallHook(mc, 590, 900 - 1.45 * kC + 12, 900);                                // the hook over the collar, clear of the porthole
+  const topY = deskReal(SC, mc, 1150, 900, s, CP.desk);                   // desk top 0.75 m at Cottam's px per metre
+  keyAt(mc, SC, 1050, topY + 0.2 * s);                                         // the key on the desk, his hand near it
+  for (let i = 0; i < 4; i++) { const y = topY + 0.3 * s - i * 10; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1135, y, 125 - i * 8, 9); }
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 1150, 900, s);
+  chair(SC, nc, 1150, 900, s);
   const lean = U.ramp(lt, 3.6, 4.3);                                           // at the end he leans back, hands behind his head
   const A = PE.figure(nc, cottam, lt, R.motion({ x: 1150, y: 900, k: 1.73 * s / 300, yaw: 178, seat: [1150, 900 - 0.45 * s],
     pose: [[0, 'write'], [1.0, 'write', { elN: 74 }], [2.0, 'write', { elN: 68 }], [3.0, 'write', { elN: 74 }],
