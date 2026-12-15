@@ -299,21 +299,20 @@ function armAndHand(ctx, handX, handY, grip, a) {                              /
   ctx.beginPath(); ctx.roundRect(handX - 38, handY - 46 + (grip ? 0 : -14), 58, 30, 14); ctx.fill(); ctx.stroke(); // thumb over the band
   ctx.restore();
 }
-function shHeadphonesHook(db, st, t, X) {                                      // SH05: CLOSE — the arm hangs the phones
-  const D = X.depth, lt = st.lt;
+function shHeadphonesHook(db, st, t, X) {                                      // SH05: CLOSE — the hand HOLDS the phones (human's call:
+  const D = X.depth, lt = st.lt;                                               // not a hanging shot; the hook only appears in SH06/07)
   D.fillBackground(db, '#232b27');
   const fc = D.layerCtx(db, D.FAR);
   fc.fillStyle = CP.wall; fc.fillRect(0, 0, X.W, X.H);
   glow(fc, 1150, 220, 640, 'rgba(216,207,168,0.5)', 1);
   const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
   const mc = D.layerCtx(db, D.MID);
-  wallHook(mc, 1150, 452, 800);
+  mc.fillStyle = 'rgba(9,13,11,0.22)'; mc.fillRect(0, 560, X.W, X.H - 560);    // the wall darkens toward the floor
   const nc = D.layerCtx(db, D.NEAR);
-  const lift = U.ease.out(U.ramp(lt, 0.05, 0.75)), yPh = 720 - lift * 235;
-  const ang = lt > 0.8 ? 0.14 * Math.sin((lt - 0.8) * 3.4) * Math.exp(-(lt - 0.8) * 0.5) : 0;
-  headphones(SC, nc, 1150, yPh + 0.1 * 1400, ang);
-  const out = U.ramp(lt, 0.95, 1.45), a = 1 - out;
-  if (lt < 1.5) armAndHand(nc, 1185, yPh - 60 + out * 300, lt < 0.95, Math.max(0, a));
+  const settle = U.ease.out(U.ramp(lt, 0.05, 0.9)), yPh = 780 - settle * 150;  // he brings them down and holds them
+  const ang = 0.1 * Math.sin(lt * 2.6) * Math.exp(-lt * 0.35);                 // the cups swing gently from his fist
+  headphones(SC, nc, 1150, yPh - 6, ang);                                      // band through the fist, cups dangling below it
+  armAndHand(nc, 1150, yPh, true, 1);                                          // the hand keeps its grip for the whole shot
   return { planes: [DESKC] };
 }
 function shEmptyCabin(db, st, t, X, dim = 0) {                                 // SH06/SH07: the cabin, phones on the wall hook
@@ -328,11 +327,12 @@ function shEmptyCabin(db, st, t, X, dim = 0) {                                 /
   D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
   bunk(mc, 1270, 610, 380, 740, '#39413e');
   wallHook(mc, 1150, 452, 360);
+  glow(mc, 1150, 500, 260, 'rgba(216,207,168,0.22)', 0.9);                     // light on the phones so the big shape reads
   const topY = deskReal(SC, mc, 720, 880, s, CP.desk);
   keyAt(mc, SC, 640, topY + 0.2 * s);
   SC.draw(mc, MAGGIE, { at: [706, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
-  headphones(SC.behind(2), nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));   // nearer plane: the human wants the phones to read bigger than the hook
+  headphones(SC.behind(5), nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));   // ZOOM on the phones (human's call): five times the room scale,
   for (let i = 0; i < 8; i++) {                                               // the dots that never arrive
     const p = 0.15 + (i / 8) * 0.75, x = 500 + p * 620, a = (1 - U.ramp(lt, 0.4, 2.4)) * (1 - p) * 0.85;
     if (a > 0.02) { nc.fillStyle = `rgba(255,196,110,${a.toFixed(3)})`; nc.beginPath(); nc.arc(x, 430 + Math.sin(i * 3.3) * 8, 4, 0, Math.PI * 2); nc.fill(); }
