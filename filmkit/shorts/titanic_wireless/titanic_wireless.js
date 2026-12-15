@@ -379,9 +379,9 @@ function nightSky(fc, W, horizon) {
   for (let i = 0; i < 46; i++) { const x = U.hash(i * 7.3) * W, y = U.hash(i * 3.1) * horizon * 0.72;
     fc.fillStyle = `rgba(201,212,232,${(0.2 + 0.5 * U.hash(i * 11.7)).toFixed(2)})`; fc.fillRect(x, y, 2.2, 2.2); }
 }
-function seaFill(mc, D, X, horizon) {
+function seaFill(mc, D, X, horizon, plane = SEA) {
   mc.fillStyle = '#1a2634'; mc.fillRect(0, horizon, X.W, X.H - horizon);        // dark blue-grey, lighter than the hull
-  D.drawPlane(mc, SEA, '#22303f', { rows: 6, col: 'rgba(70,95,125,0.35)', lw: 3 });
+  D.drawPlane(mc, plane, '#22303f', { rows: 6, col: 'rgba(70,95,125,0.35)', lw: 3 });
   for (let i = 0; i < 8; i++) {                                                 // soft horizontal highlights
     const y = horizon + 16 + i * 36 + U.hash(i * 5.7) * 12;
     const w = 300 + U.hash(i * 9.1) * 700, x0 = U.hash(i * 7.7) * (X.W - w);
@@ -491,15 +491,15 @@ function shBoatDeckCutaway(db, st, t, X) {                                     /
   return { planes: [SEA] };
 }
 function shFloorPlan(ctx, st, t, X) {                                          // SH11: the real boat-deck plan, rooms light in turn
-  const W = X.W, H = X.H, tx = X.tx, SCm = 110, y0 = 330, rh = 3.0 * SCm;
+  const W = X.W, H = X.H, tx = X.tx, SCm = 130, y0 = 380, rh = 3.0 * SCm;      // ~70% of the frame width, centred
   ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
   for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = 60; y < H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   const rooms = [                                                              // one range of three small rooms, real proportions
-    { x0: 250, w: 3.0, name: 'SILENT ROOM', on: U.ramp(st.lt, 0.4, 1.1) },
-    { x0: 250 + 3.35 * SCm, w: 3.6, name: 'MARCONI ROOM', on: U.ramp(st.lt, 2.6, 3.3) },
-    { x0: 250 + 7.25 * SCm, w: 3.0, name: 'BED ROOM', on: U.ramp(st.lt, 4.6, 5.3) },
+    { x0: 288, w: 3.0, name: 'SILENT ROOM', on: U.ramp(st.lt, 0.4, 1.1) },
+    { x0: 288 + 3.35 * SCm, w: 3.6, name: 'MARCONI ROOM', on: U.ramp(st.lt, 2.6, 3.3) },
+    { x0: 288 + 7.25 * SCm, w: 3.0, name: 'BED ROOM', on: U.ramp(st.lt, 4.6, 5.3) },
   ];
   const px = m => m * SCm;
   for (const r of rooms) {
@@ -531,7 +531,7 @@ function shFloorPlan(ctx, st, t, X) {                                          /
   ctx.fillStyle = '#262b34';
   ctx.beginPath(); ctx.arc(m0.x0 + px(1.89), y0 + px(0.87), 6, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(m0.x0 + px(2.21), y0 + px(0.87), 6, 0, Math.PI * 2); ctx.fill();
-  for (const [i, bx] of [0, 1].map(i => [i, b0.x0 + px(0.45) + i * px(2.1)])) {                 // two berths
+  for (const [i, bx] of [0, 1].map(i => [i, b0.x0 + px(0.35) + i * px(1.45)])) {                // two berths, both inside the walls
     furn(bx, y0 + px(0.5), px(0.95), px(2.1));
     ctx.fillStyle = '#59688c'; ctx.fillRect(bx + 6, y0 + px(0.6), px(0.95) - 12, px(0.4));      // pillow
   }
@@ -598,54 +598,60 @@ function shBusyHands(db, st, t, X) {                                           /
   handPencil(D.layerCtx(db, D.NEAR), 880, 655, lt);
   return { planes: [DESKC] };
 }
-function shShipNextDoor(db, st, t, X) {                                        // SH14: the Californian, stopped, lit, in the ice field
-  const D = X.depth, lt = st.lt, s = 3.2, horizon = 762;
+const SEA2 = { id: 'sea2', cx: 960, yFar: 520, yNear: 1080, wFar: 2200, wNear: 3600 };        // conv 0.39 — low horizon for SH14
+function shShipNextDoor(db, st, t, X) {                                        // SH14: the Californian close, stopped, lit, in the ice
+  const D = X.depth, lt = st.lt, s = 4.7, horizon = 520;                       // sky under half the frame
   D.fillBackground(db, '#050912');
   nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
   const mc = D.layerCtx(db, D.MID);
-  seaFill(mc, D, X, horizon);
+  seaFill(mc, D, X, horizon, SEA2);
   const berg = (x, w, h, a) => { mc.fillStyle = `rgba(205,220,235,${a})`;                      // the field ice around her
     mc.beginPath(); mc.moveTo(x, horizon + 2); mc.lineTo(x + w * 0.18, horizon - h); mc.lineTo(x + w * 0.45, horizon - h * 0.55);
     mc.lineTo(x + w * 0.7, horizon - h * 0.9); mc.lineTo(x + w, horizon + 2); mc.closePath(); mc.fill();
     mc.strokeStyle = 'rgba(120,150,190,0.5)'; mc.lineWidth = 4; mc.beginPath(); mc.moveTo(x - 14, horizon + 3); mc.lineTo(x + w + 14, horizon + 3); mc.stroke(); };
-  berg(560, 210, 34, 0.8); berg(880, 130, 22, 0.65); berg(1560, 240, 40, 0.8); berg(1870, 150, 26, 0.6);
-  const SC = PR.scene({ pxPerM: s, x0: 1150, baseY: horizon });
-  nightShip(mc, SC, CAL, horizon, X.W, [[7.8, 6, 132, 8], [8.8, 6, 132, 8], [11.4, 60, 84, 7]]);
+  berg(180, 240, 44, 0.8); berg(640, 150, 30, 0.65); berg(1760, 260, 50, 0.8); berg(2060, 170, 32, 0.6);
+  const SC = PR.scene({ pxPerM: s, x0: 1000, baseY: horizon });                // stopped: no wake, no landfall
+  nightShip(mc, SC, CAL, horizon, X.W, [[7.8, 6, 132, 6], [8.8, 6, 132, 6], [11.4, 58, 86, 5]]);
   const bx = SC.x(83), by = horizon - 14.4 * s;                                // the bridge windows, flickering
-  mc.fillStyle = '#ffe2ae'; mc.fillRect(bx - 12, by - 7, 24, 9);
-  glow(mc, bx, by, 44, 'rgba(255,214,150,0.6)', 0.5 + 0.5 * Math.abs(U.noise(lt * 5.5, 11)));
+  mc.fillStyle = '#ffe2ae'; mc.fillRect(bx - 16, by - 9, 32, 12);
+  glow(mc, bx, by, 60, 'rgba(255,214,150,0.6)', 0.5 + 0.5 * Math.abs(U.noise(lt * 5.5, 11)));
   waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
-  return { planes: [SEA] };
+  return { planes: [SEA2] };
 }
 const CABF = { id: 'cabf', cx: 1150, yFar: 780, yNear: 1040, wFar: 2200, wNear: 3000 };       // conv 0.27
 function shCottamSilhouette(db, st, t, X) {                                    // SH15: Cottam at his desk, coat off, phones on
-  const D = X.depth, lt = st.lt, s = 215;
+  const D = X.depth, lt = st.lt, s = 240;
   D.fillBackground(db, CP.wall);
   const fc = D.layerCtx(db, D.FAR);
   cabinWall(fc, X.W, X.H, 700);
   porthole(fc, 300, 290, 80);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, CABF, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
-  wallHook(mc, 470, 330, 900);                                                 // the coat, off, on the hook beside the porthole
-  mc.save(); mc.translate(470, 348); mc.rotate(0.05 * Math.sin(lt * 1.8));     // it sways
+  wallHook(mc, 590, 330, 900);                                                 // the coat on the hook, a clear gap right of the porthole
+  mc.save(); mc.translate(590, 348); mc.rotate(0.05 * Math.sin(lt * 1.8));     // it sways
   mc.fillStyle = '#232c3e';
   mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(105, 0); mc.lineTo(84, 320); mc.lineTo(-84, 320); mc.closePath(); mc.fill();
   mc.fillStyle = '#1d2433';
   mc.beginPath(); mc.moveTo(-105, 0); mc.lineTo(-46, -42); mc.lineTo(46, -42); mc.lineTo(105, 0); mc.closePath(); mc.fill();
   mc.restore();
-  const topY = deskReal(mc, 1150, 1.9 * s, 900, s, CP.desk);
+  const topY = deskReal(mc, 1150, 1.7 * s, 900, s, CP.desk);                   // desk top 0.75 m at Cottam's px per metre
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  keyAt(mc, SC, 1090, topY + 0.2 * s);
-  SC.draw(mc, MAGGIE, { at: [1250, topY + 0.2 * s] });
+  keyAt(mc, SC, 1100, topY + 0.2 * s);                                         // the key on the desk, his hand near it
+  for (let i = 0; i < 4; i++) { const y = topY + 0.3 * s - i * 10; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(990, y, 150 - i * 10, 9); }
   const nc = D.layerCtx(db, D.NEAR);
   chair(nc, 1150, 900, s);
+  const lean = U.ramp(lt, 3.6, 4.3);                                           // at the end he leans back, hands behind his head
   const A = PE.figure(nc, cottam, lt, R.motion({ x: 1150, y: 900, k: 1.73 * s / 300, yaw: 178, seat: [1150, 900 - 0.45 * s],
     pose: [[0, 'write'], [1.0, 'write', { elN: 74 }], [2.0, 'write', { elN: 68 }], [3.0, 'write', { elN: 74 }],
-      [3.6, 'relaxed', { lean: -6, headTilt: -7, neck: 3 }]] }), { name: 'cottam', framing: 'close' });   // then he leans back
+      [3.6, 'relaxed', { abN: 145 * lean, elN: 100 * lean, shN: 12 * lean, lean: -8 * lean, headTilt: -9 * lean, neck: 3 * lean }]] }),
+    { name: 'cottam', framing: 'close' });
   headsetOver(nc, A);
-  nc.fillStyle = '#39413e';                                                    // the chair back hides his legs
-  nc.beginPath(); nc.roundRect(1150 - 150, 720, 300, 190, [24, 24, 0, 0]); nc.fill();
-  nc.fillStyle = '#4a5450'; nc.fillRect(1150 - 150, 720, 300, 13);
+  nc.save();                                                                   // the chair tips back with him
+  nc.translate(1150, 905); nc.rotate(-0.07 * lean);
+  nc.fillStyle = '#39413e';
+  nc.beginPath(); nc.roundRect(-150, -185, 300, 190, [24, 24, 0, 0]); nc.fill();
+  nc.fillStyle = '#4a5450'; nc.fillRect(-150, -185, 300, 13);
+  nc.restore();
   D.contactShadow(nc, 1150, 904, 250, 22);
   return { planes: [CABF] };
 }
