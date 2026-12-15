@@ -637,9 +637,10 @@ function shCottamSilhouette(db, st, t, X) {                                    /
 }
 
 // ── 4c. section 2 shot functions (THE ROTA) ──
-function panelText(tx, ctx, name, txt, x, y, size, col, a, align, edgeL, edgeR) {   // fails the build if text leaves its panel
+function panelText(tx, ctx, name, txt, x, y, size, col, a, align, edgeL, edgeR, edgeT, edgeB) {   // fails the build if text leaves its panel
   const w = tx.measure(ctx, txt, size), x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   if (x0 < edgeL || x0 + w > edgeR) throw new Error(`panel fit ${name}: "${txt}" spans ${Math.round(x0)}-${Math.round(x0 + w)}, panel ${edgeL}-${edgeR}`);
+  if (edgeT != null && (y - size * 0.6 < edgeT || y + size * 0.6 > edgeB)) throw new Error(`panel fit ${name}: "${txt}" row ${Math.round(y - size * 0.6)}-${Math.round(y + size * 0.6)}, panel ${edgeT}-${edgeB}`);
   return tx.label(ctx, name, txt, x, y, size, col, a, align);
 }
 function rotaBase(ctx, t, X, cue, draw) {                                      // the 24-h bar both rota graphics share
@@ -863,22 +864,26 @@ function shMarconigram(db, st, t, X) {                                         /
   nc.fillStyle = '#efe6cf'; nc.save(); nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 24;
   nc.fillRect(470, 170, 980, 640); nc.restore();
   nc.strokeStyle = 'rgba(42,32,24,0.6)'; nc.lineWidth = 3; nc.strokeRect(470, 170, 980, 640);
-  tx.label(nc, 'mgTitle', 'MARCONIGRAM', 960, 266, 54, '#2a2018', 1, 'center');
+  const PL = 500, PR2 = 1420, PT = 180, PB = 800;                               // the page's own (unrotated) coordinates
+  panelText(tx, nc, 'mgTitle', 'MARCONIGRAM', 960, 266, 54, '#2a2018', 1, 'center', PL, PR2, PT, PB);
   nc.strokeStyle = '#2a2018'; nc.lineWidth = 3; nc.beginPath(); nc.moveTo(530, 302); nc.lineTo(1390, 302); nc.stroke();
-  tx.label(nc, 'mgIllu', 'ILLUSTRATION', 1390, 212, 30, '#8a7a5a', 0.95, 'right');             // top-right corner, clear of the title
-  tx.label(nc, 'mgTo', 'TO:', 540, 380, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgToTxt', 'MRS J. ARTHUR', 700, 380, 36, '#2a2018', 1, 'left');
-  tx.label(nc, 'mgVia', 'VIA CAPE RACE', 540, 475, 36, '#6b4a26', 1, 'left');
+  panelText(tx, nc, 'mgIllu', 'ILLUSTRATION', 1390, 212, 30, '#8a7a5a', 0.95, 'right', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgTo', 'TO:', 540, 380, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgToTxt', 'MRS J. ARTHUR', 700, 380, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgVia', 'VIA CAPE RACE', 540, 475, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
   nc.strokeStyle = 'rgba(107,74,38,0.8)'; nc.lineWidth = 4; nc.strokeRect(530, 440, 330, 66);
-  const msg = 'ARRIVING WEDNESDAY ALL WELL LOVE MARY';                            // invented sender, ordinary person (ILLUSTRATION)
-  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2;                        // the message in the body, on its ruled line
-  nc.beginPath(); nc.moveTo(530, 606); nc.lineTo(1390, 606); nc.stroke();
-  tx.label(nc, 'mgMsg', msg, 560, 588, 36, '#2a2018', 1, 'left');
-  const words = msg.split(' ').length;                                            // signature counts, address does not (F33)
-  tx.label(nc, 'mgWords', 'WORDS:', 540, 690, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgWordsN', String(words), 760, 690, 36, '#2a2018', 1, 'left');
-  tx.label(nc, 'mgChg', 'CHARGE:', 540, 762, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgChgN', words <= 10 ? '12s 6d' : '12s 6d + ' + (words - 10) + ' × 9d', 800, 762, 36, '#2a2018', 1, 'left');
+  const msg = ['ARRIVING WEDNESDAY', 'ALL WELL LOVE MARY'];                       // invented sender, ordinary person (ILLUSTRATION)
+  const mw = [tx.measure(nc, msg[0], 36), tx.measure(nc, msg[1], 36)];            // underlines match the text width
+  for (let i = 0; i < 2; i++) {
+    panelText(tx, nc, 'mgMsg' + i, msg[i], 560, 560 + i * 62, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+    nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2;
+    nc.beginPath(); nc.moveTo(560, 582 + i * 62); nc.lineTo(560 + mw[i], 582 + i * 62); nc.stroke();
+  }
+  const words = msg.join(' ').split(' ').length;                                  // signature counts, address does not (F33)
+  panelText(tx, nc, 'mgWords', 'WORDS:', 540, 700, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgWordsN', String(words), 760, 700, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgChg', 'CHARGE:', 540, 764, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+  panelText(tx, nc, 'mgChgN', words <= 10 ? '12s 6d' : '12s 6d + ' + (words - 10) + ' × 9d', 800, 764, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
   nc.restore();
   captionBacking(nc, X);
   return { planes: [DESKC] };
@@ -1143,15 +1148,17 @@ function shCoverOff(db, st, t, X) {                                            /
   mc.strokeStyle = '#242c36'; mc.lineWidth = 6; mc.strokeRect(cx - cw / 2, floorY - ch, cw, ch);
   mc.fillStyle = '#232a33'; mc.fillRect(cx - cw / 2 + 16, floorY - ch + 18, cw - 32, ch - 40);              // the open front
   mc.fillStyle = '#c9a64a'; mc.fillRect(cx - 0.3 * s, floorY - 1.2 * s, 0.6 * s, 10);                       // a shelf inside
-  mc.strokeStyle = '#242c36'; mc.lineWidth = 8;                                 // the cover leaning on the wall beside
-  mc.beginPath(); mc.roundRect(cx + cw / 2 + 14, floorY - ch + 60, 18, ch - 100, 6); mc.stroke();
-  mc.fillStyle = 'rgba(200,220,245,0.10)'; mc.fillRect(cx + cw / 2 + 14, floorY - ch + 60, 18, ch - 100);
+  mc.strokeStyle = '#242c36'; mc.lineWidth = 6;                                 // the cover leaning on the wall beside, clearly a panel
+  mc.fillStyle = '#5a6675'; mc.beginPath(); mc.roundRect(cx + cw / 2 + 20, floorY - ch + 60, 26, ch - 100, 6); mc.fill(); mc.stroke();
+  mc.fillStyle = 'rgba(220,232,248,0.35)'; mc.fillRect(cx + cw / 2 + 26, floorY - ch + 70, 8, ch - 120);
   const nc = D.layerCtx(db, D.NEAR);
   chair(SC, nc, 830, floorY, s);
   const P = operator(nc, phillips, lt, { x: 830, y: floorY, s, yaw: 150, framing: 'close',
     pose: [[0, 'kneel'], [2.5, 'kneel', { elN: 66 }], [4.5, 'kneel', { elN: 72 }]], face: 'focus' });       // Phillips at the base, tools in hand
   nc.fillStyle = '#8a94a3'; nc.save(); nc.translate(P.bbox.x + P.bbox.w * 0.75, P.bbox.y + P.bbox.h * 0.55); nc.rotate(0.5);
   nc.fillRect(-8, -60, 16, 120); nc.restore();                                  // the screwdriver
+  glow(nc, 830, 760, 340, 'rgba(255,214,150,0.22)', 0.95);                      // the lamp pool on each man
+  glow(nc, 1430, 760, 320, 'rgba(255,214,150,0.18)', 0.95);
   const B = PE.figure(nc, bride, lt, R.motion({ x: 1430, y: floorY, k: 1.73 * s / 300, yaw: 210,
     pose: [[0, 'reach'], [2.0, 'reach', { elN: 80 }], [4.0, 'reach', { elN: 68 }]], face: 'focus' }),
     { name: 'bride reach', framing: 'close' });                                 // Bride holding the cover edge
@@ -1241,38 +1248,33 @@ function shSetBackOn(db, st, t, X) {                                           /
 }
 function shThreeShips(ctx, st, t, X) {                                         // SH36: three ships to scale on one sea (269 / 170 / 136 m)
   const tx = X.tx, cue9 = T.cueAt(/^Now compare the Californian/), cue10 = T.cueAt(/^Her operator was Cyril Evans/);
-  const s = 2.9, horizon = 560;                                                 // one px-per-metre for all three; 575 m of ship is the most the width fits
-  ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, X.W, horizon);
-  for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(201,212,232,${(0.2 + 0.4 * U.hash(i * 7.3)).toFixed(2)})`;
-    ctx.fillRect(U.hash(i * 3.1) * X.W, U.hash(i * 9.7) * horizon * 0.7, 2.2, 2.2); }
-  ctx.fillStyle = '#1a2634'; ctx.fillRect(0, horizon, X.W, X.H - horizon);
-  ctx.strokeStyle = 'rgba(150,170,200,0.4)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(X.W, horizon); ctx.stroke();
+  const s = 5.7;                                                                // ONE px-per-metre: the Titanic spans ~80% of the width
+  ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, X.W, X.H);
+  for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(201,212,232,${(0.15 + 0.3 * U.hash(i * 7.3)).toFixed(2)})`;
+    ctx.fillRect(U.hash(i * 3.1) * X.W, U.hash(i * 9.7) * X.H * 0.92, 2.2, 2.2); }
   const ships = [
-    { spec: TIT, cx: 436, name: 'TITANIC · 269 M', rows: [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12]] },
-    { spec: CARP, cx: 1152, name: 'CARPATHIA · 170 M', rows: [[7, 8, 160, 7], [9.5, 8, 160, 7]] },
-    { spec: CAL, cx: 1676, name: 'CALIFORNIAN · 136 M', rows: [[5.5, 8, 128, 7], [8, 8, 128, 7]] },
-  ];
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: horizon });                    // ONE scale family for all three
+    { spec: TIT, base: 470, name: 'TITANIC · 269 M', rows: [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12]] },
+    { spec: CARP, base: 690, name: 'CARPATHIA · 170 M', rows: [[7, 8, 160, 7], [9.5, 8, 160, 7]] },
+    { spec: CAL, base: 845, name: 'CALIFORNIAN · 136 M', rows: [[5.5, 8, 128, 7], [8, 8, 128, 7]] },
+  ];                                                                            // three rows, bows aligned left, labels under each
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });                          // ONE scale family for all three
   for (const sh of ships) {
-    const ext = PR.extent(sh.spec.parts), w = ext.w * s, x0 = sh.cx - w / 2;
-    ctx.save(); ctx.translate(x0, 0);
-    SC.draw(ctx, sh.spec, { atM: 0, clipBelow: horizon });
-    ctx.strokeStyle = 'rgba(214,226,240,0.55)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(4, horizon + 1); ctx.lineTo(w - 4, horizon + 1); ctx.stroke();
+    const ext = PR.extent(sh.spec.parts), ax = 140 - ext.x0 * s, w = ext.w * s;
+    SC.draw(ctx, sh.spec, { at: [ax, sh.base], clipBelow: sh.base });
+    ctx.strokeStyle = 'rgba(150,170,200,0.4)'; ctx.lineWidth = 2;               // each row's waterline
+    ctx.beginPath(); ctx.moveTo(120, sh.base); ctx.lineTo(ax + w + 60, sh.base); ctx.stroke();
     for (const [ym, xa, xb, step] of sh.rows) {
       for (let xm = xa; xm <= xb; xm += step) {
-        const x = SC.x(xm), y = horizon - ym * s;
         ctx.fillStyle = 'rgba(255,196,120,0.85)';
-        ctx.beginPath(); ctx.arc(x, y, Math.max(1.3, 0.26 * s), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ax + (xm - ext.x0) * s, sh.base - ym * s, Math.max(1.3, 0.26 * s), 0, Math.PI * 2); ctx.fill();
       }
     }
-    ctx.restore();
+    sh.labelX = ax + w / 2;
   }
-  const d0 = cue10 - cue9;                                                      // the labels sit under each ship, above the caption band
-  tx.label(ctx, 'tsT', ships[0].name, 436, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5, cue9 + 1.0), 'center');
-  tx.label(ctx, 'tsC', ships[1].name, 1152, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + d0 / 3, cue9 + 1.0 + d0 / 3), 'center');
-  tx.label(ctx, 'tsK', ships[2].name, 1676, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + 2 * d0 / 3, cue9 + 1.0 + 2 * d0 / 3), 'center');
+  const d0 = cue10 - cue9;                                                      // the labels appear one by one
+  tx.label(ctx, 'tsT', ships[0].name, ships[0].labelX, 540, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5, cue9 + 1.0), 'center');
+  tx.label(ctx, 'tsC', ships[1].name, ships[1].labelX, 752, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + d0 / 3, cue9 + 1.0 + d0 / 3), 'center');
+  tx.label(ctx, 'tsK', ships[2].name, ships[2].labelX, 880, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + 2 * d0 / 3, cue9 + 1.0 + 2 * d0 / 3), 'center');
 }
 // real positions for the range maps, one projection and one px-per-mile for everything (F35, F36):
 // Titanic CQD position 41°46'N 50°14'W; Cape Race station 46°39.6'N 53°04.3'W (Cape Race light,
@@ -1321,7 +1323,7 @@ function shRangeCircles(ctx, st, t, X) {                                       /
   if (st.lt > 2.9) { ctx.strokeStyle = 'rgba(201,212,232,0.5)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(1520, 600); ctx.lineTo(1262, 598); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(1520, 656); ctx.lineTo(1268, 596); ctx.stroke(); }
-  tx.label(ctx, 'rcW', 'WORKING CAPE RACE', 1480, 240, 36, '#ffd9a8', U.ramp(st.lt, 3.4, 4.1), 'left');
+  tx.label(ctx, 'rcW', 'WORKING CAPE RACE', 330, 240, 36, '#ffd9a8', U.ramp(st.lt, 3.4, 4.1), 'left');
 }
 function shCapeRaceReach(ctx, st, t, X) {                                      // SH38: Cape Race outside Evans's circle
   const tx = X.tx;
@@ -1335,8 +1337,8 @@ function shCapeRaceReach(ctx, st, t, X) {                                      /
   ctx.strokeStyle = 'rgba(201,212,232,0.5)'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(1520, 600); ctx.lineTo(1262, 598); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(1520, 656); ctx.lineTo(1268, 596); ctx.stroke();
-  tx.label(ctx, 'rrW', 'WORKING CAPE RACE', 1480, 240, 36, '#ffd9a8', U.ramp(st.lt, 0.6, 1.3), 'left');
-  tx.label(ctx, 'rrOut', 'OUT OF EVANS\'S REACH', 1480, 300, 36, '#c9d4e8', U.ramp(st.lt, 1.4, 2.1), 'left');
+  tx.label(ctx, 'rrW', 'WORKING CAPE RACE', 330, 240, 36, '#ffd9a8', U.ramp(st.lt, 0.6, 1.3), 'left');
+  tx.label(ctx, 'rrOut', 'OUT OF EVANS\'S REACH', 330, 330, 36, '#c9d4e8', U.ramp(st.lt, 1.4, 2.1), 'left');
 }
 function shTwoWorlds(db, st, t, X) {                                           // SH39: split — Titanic linked to land, Californian only to ships
   const D = X.depth, lt = st.lt, s = 380;
