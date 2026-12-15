@@ -47,11 +47,27 @@ function legacyScan(dir) {
 }
 // raw RGBA frames → H.264 + AAC. frameBuf(i) returns a Buffer of W*H*4 bytes (or a promise of one).
 async function encode({ W, H, FPS, n, frameBuf, sfx, vox, out, ff, log = () => {} }) {
-  const FC = '[1:a]volume=0.10[sfx];[2:a]volume=2.0,asplit[vl][vsc];[sfx][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][vl]amix=inputs=2:normalize=0[a]';
+  const FCV = '[1:a]volume=0.10[sfx];[2:a]volume=2.0[v2];[sfx][v2]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][v2]amix=inputs=2,volume=2[a]';
+  const scOK = !sfx || !vox || spawnSync(ff, ['-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.1', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=0.1', '-filter_complex', '[0:a]volume=0.10[s];[1:a]volume=2.0[v];[s][v]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[d]', '-map', '[d]', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'ignore'] }).status === 0;
+  if (sfx && vox && !scOK) {
+    log('note: one-pass ducking not usable with this ffmpeg — three-pass fallback (pre-scale, duck, mux), same result');
+    const tmp = p => p.replace(/(\.[a-z]+)$/, '.tmp$1');
+    const sfx10 = tmp(sfx), vox2 = tmp(vox), duck = tmp(sfx).replace(/\.tmp(\.[a-z]+)$/, '.duck$1');
+    for (const [inp, o, g] of [[sfx, sfx10, '0.10'], [vox, vox2, '2.0']]) {
+      const r = spawnSync(ff, ['-y', '-i', inp, '-af', `volume=${g}`, o], { stdio: ['ignore', 'ignore', 'ignore'] });
+      if (r.status !== 0) throw new Error('pre-scale failed for ' + inp);
+    }
+    const r = spawnSync(ff, ['-y', '-i', sfx10, '-i', vox2, '-filter_complex', '[0:a][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck]', '-map', '[duck]', duck], { stdio: ['ignore', 'ignore', 'ignore'] });
+    if (r.status !== 0) throw new Error('duck pass failed');
+    sfx = duck; vox = vox2;
+    var postMix = '[1:a][2:a]amix=inputs=2,volume=2[a]';
+  }
+  const FC = scOK ? FCV : postMix;
   const args = ['-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-'];
   if (sfx) args.push('-i', sfx);
   if (sfx && vox) args.push('-i', vox, '-filter_complex', FC, '-map', '0:v', '-map', '[a]');
   else if (sfx) args.push('-map', '0:v', '-map', '1:a');
+  else if (vox) args.push('-i', vox, '-map', '0:v', '-map', '1:a');
   args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p');
   if (sfx) args.push('-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-shortest');
   args.push('-movflags', '+faststart', out);
