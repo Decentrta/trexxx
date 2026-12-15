@@ -635,7 +635,149 @@ function shCottamSilhouette(db, st, t, X) {                                    /
   return { planes: [CABF] };
 }
 
-// ── placeholders for sections 1–8 (built one per approved batch) ──
+// ── 4c. section 2 shot functions (THE ROTA) ──
+function rotaBase(ctx, t, X, cue, draw) {                                      // the 24-h bar both rota graphics share
+  const W = X.W, tx = X.tx, bx = 220, bw = W - 440, by = 470, bh = 96;
+  ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, W, X.H);
+  ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
+  for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, X.H); ctx.stroke(); }
+  for (let y = 60; y < X.H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  const p = U.ease.out(U.ramp(t, cue, cue + 1.4));                             // the bar draws itself
+  const hx = h => bx + bw * (((h - 16) % 24 + 24) % 24) / 24;                  // the bar runs 4 PM → 4 PM
+  ctx.fillStyle = '#1c2434'; ctx.fillRect(bx, by, bw * p, bh);
+  ctx.strokeStyle = '#4a5a80'; ctx.lineWidth = 6; ctx.strokeRect(bx, by, bw, bh);
+  for (let h = 16; h < 40; h += 2) { const x = hx(h), a = U.ramp(t, cue + (h - 16) / 24 * 1.4, cue + (h - 16) / 24 * 1.4 + 0.3);
+    if (a < 0.02) continue; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#8fa3c8'; ctx.lineWidth = h % 4 ? 2 : 4;
+    ctx.beginPath(); ctx.moveTo(x, by + bh); ctx.lineTo(x, by + bh + (h % 4 ? 12 : 20)); ctx.stroke(); ctx.restore(); }
+  const LAB = [[20, '8 PM'], [24, 'MIDNIGHT'], [28, '4 AM'], [32, '8 AM'], [36, 'NOON']];
+  for (const [h, s] of LAB) { const a = U.ramp(t, cue + (h - 16) / 24 * 1.4, cue + (h - 16) / 24 * 1.4 + 0.4);
+    if (a > 0.02) tx.label(ctx, 'rh' + h, s, hx(h), by + bh + 56, 36, '#8fa3c8', a, 'center'); }
+  draw(bx, bw, by, bh, hx);
+  return { bx, bw, by, bh, hx };
+}
+function shRotaBar(ctx, st, t, X) {                                            // SH16: a 24-hour bar across the frame
+  rotaBase(ctx, t, X, T.cueAt(/^Your day is a rota/), () => {});
+}
+function shRotaWatches(ctx, st, t, X) {                                        // SH17: the two six-hour watches fill the bar
+  const cue1 = T.cueAt(/^Each man kept a watch/), cue2 = T.cueAt(/^At night, Phillips listened/);
+  rotaBase(ctx, t, X, cue1, (bx, bw, by, bh, hx) => {
+    const watch = (h0, h1, col, on) => { if (on < 0.02) return;
+      const x0 = hx(h0), w = (hx(h1) - x0) * on;
+      ctx.fillStyle = col; ctx.fillRect(x0, by + 8, w, bh - 16);
+      ctx.fillStyle = 'rgba(255,240,200,0.35)'; ctx.fillRect(x0, by + 8, w, 6);
+      glow(ctx, x0 + w, by + bh / 2, 90, 'rgba(255,190,110,0.4)', on); };
+    watch(20, 26, '#8a5530', U.ramp(t, cue1 + 1.0, cue1 + 2.0));               // Phillips, 8 PM–2 AM
+    watch(26, 32, '#33506b', U.ramp(t, cue2 + 2.9, cue2 + 3.9));               // Bride, 2–8 AM
+    const tx = X.tx;
+    tx.label(ctx, 'wPhil', 'PHILLIPS · 8 PM–2 AM', hx(23), by - 66, 40, '#ffd9a8', U.ramp(t, cue1 + 1.4, cue1 + 2.0), 'center');
+    tx.label(ctx, 'wBride', 'BRIDE · 2–8 AM', hx(29), by - 128, 40, '#c9d4e8', U.ramp(t, cue2 + 3.2, cue2 + 3.8), 'center');
+  });
+}
+const FLB = { id: 'flb', cx: 960, yFar: 640, yNear: 980, wFar: 1500, wNear: 2300 };           // conv 0.36
+function shBrideDresses(db, st, t, X) {                                        // SH18: bed room, midnight — Bride gets up and dresses
+  const D = X.depth, lt = st.lt, s = 210;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  clockAt(SC.behind(0.8), fc, 1480, 300, 12, lt > 2.6 ? 1 : 0);                // midnight; the minute hand steps past it
+  glow(fc, 1480, 300, 240, 'rgba(255,214,150,0.30)', 0.9);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLB, MP.floor, { cols: 10, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  bunk(mc, 240, 795, 420, 900, '#4a3226');                                     // the berth, 2 m at this scale, legs on the floor
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = PE.figure(nc, bride, lt, R.motion({ x: 620, y: 900, k: 1.73 * s / 300, yaw: 10, seat: [620, 757],
+    pose: [[0, 'sit'], [0.7, 'sit', { lean: -5, chest: -4 }], [1.5, 'stand'],
+      [2.3, 'stand', { shN: 95, elN: 12, shF: 60, elF: 30, lean: -2 }],
+      [3.1, 'stand', { shN: 26, elN: 58, shF: 34, elF: 64 }], [4.6, 'stand']] }),
+    { name: 'bride dresses', framing: 'wide' });
+  const ja = U.ramp(lt, 2.4, 3.4);                                             // he pulls the jacket on: the fronts close
+  if (ja > 0.02) { const b = A.bbox, cy = b.y + b.h * 0.24, ch = b.h * 0.42, cxm = b.x + b.w / 2;
+    nc.fillStyle = '#1d2740';
+    nc.beginPath(); nc.roundRect(cxm - b.w * 0.36 * ja, cy, b.w * 0.36 * ja, ch, [10, 4, 4, 10]); nc.fill();
+    nc.beginPath(); nc.roundRect(cxm, cy, b.w * 0.36 * ja, ch, [4, 10, 10, 4]); nc.fill();
+    nc.strokeStyle = 'rgba(201,166,74,0.9)'; nc.lineWidth = 3;                 // three brass buttons
+    for (let i = 0; i < 3; i++) if (ja > 0.5 + i * 0.16) { nc.beginPath(); nc.arc(cxm, cy + ch * (0.25 + i * 0.25), 4.5, 0, Math.PI * 2); nc.fill(); nc.stroke(); } }
+  D.contactShadow(nc, 620, 904, 220, 20);
+  return { planes: [FLB] };
+}
+function shPhillipsSlump(db, st, t, X) {                                       // SH19: Phillips slumped with fatigue, rubs his eyes
+  const D = X.depth, lt = st.lt, s = 230;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  pigeonholes(fc, 130, 240, 380, 250, 4, 3, true);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  chair(SC, nc, 820, 900, s);
+  const slump = { chest: 14, neck: 16, headTilt: 12, shN: 20, elN: 70, shF: 28, elF: 82 };
+  const rub = { sit: 1, toN: 'brow', handN: 'flat', lean: 14, neck: 8, headTilt: 10, shF: 30, elF: 82 };
+  const A = operator(nc, phillips, lt, { x: 820, y: 900, s, yaw: 8, framing: 'close',
+    pose: [[0, 'write', slump], [1.2, 'write', rub], [2.3, 'write', { ...rub, toN: 'ear' }], [3.3, 'write', slump]],
+    face: [[0, 'tired', { lid: 0.6, gy: 0.5 }], [1.2, 'tired', { lid: 0.9, gy: 0.2 }], [2.3, 'tired', { lid: 0.9 }], [3.3, 'tired', { lid: 0.55, gy: 0.5 }]],
+    name: 'phillips slump' });
+  headsetOver(nc, A);
+  const topY = deskReal(SC, nc, 820, 950, s, MP.desk, true);             // the desk in front of him: covers his legs
+  keyAt(nc, SC, 730, topY + 0.2 * s);
+  for (let i = 0; i < 6; i++) { const y = topY + 0.28 * s - i * 9; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(790, y, 150 - i * 8, 8); }
+  D.contactShadow(nc, 820, 884, 240, 20);
+  return { planes: [FLOORM] };
+}
+function shBrideAccounts(db, st, t, X, q = 0) {                                // SH20/SH21: Bride at the desk side, the account book
+  const D = X.depth, lt = st.lt, s = 210;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const topY = deskReal(SC, mc, 1060, 920, s, MP.desk);
+  keyAt(mc, SC, 1180, topY + 0.2 * s);
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = operator(nc, bride, lt, { x: 690, y: 900, s, yaw: 26, framing: 'medium',
+    pose: [[0, 'present', { lean: 6 }], [1.3, 'present', { lean: 8, elN: 36 }], [2.6, 'present', { lean: 6, elN: 30 }]],
+    face: q ? [[0, 'focus'], [1.6, 'neutral']] : 'focus' });
+  const b = A.bbox, bx0 = b.x + b.w / 2 - 78, by0 = b.y + b.h * 0.34;          // the open account book in his hands
+  nc.fillStyle = '#3c2214'; nc.fillRect(bx0 - 8, by0 - 10, 172, 78);
+  nc.fillStyle = MP.paper; nc.fillRect(bx0, by0, 78, 62); nc.fillRect(bx0 + 86, by0, 78, 62);
+  nc.strokeStyle = 'rgba(42,32,24,0.7)'; nc.lineWidth = 2;
+  for (let i = 1; i < 4; i++) { nc.beginPath(); nc.moveTo(bx0 + 8, by0 + i * 14); nc.lineTo(bx0 + 70, by0 + i * 14); nc.stroke();
+    nc.beginPath(); nc.moveTo(bx0 + 94, by0 + i * 14); nc.lineTo(bx0 + 156, by0 + i * 14); nc.stroke(); }
+  const pen = Math.sin(lt * 5.2);                                              // the pen moves on the right page
+  nc.strokeStyle = '#1d1b22'; nc.lineWidth = 3; nc.lineCap = 'round';
+  nc.beginPath(); nc.moveTo(bx0 + 112 + pen * 8, by0 + 16); nc.lineTo(bx0 + 128 + pen * 8, by0 + 30); nc.stroke();
+  return { planes: [FLOORM] };
+}
+function shLedger(ctx, st, t, X) {                                             // SH22: the account book — a ledger page, numbers tick
+  const tx = X.tx, r0 = T.cueAt(/^Accounts, on a wireless desk/) + 0.6;
+  ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, X.W, X.H);
+  ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
+  for (let x = 60; x < X.W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, X.H); ctx.stroke(); }
+  for (let y = 60; y < X.H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(X.W, y); ctx.stroke(); }
+  const px0 = 540, py0 = 190, pw = 840, ph = 700;
+  ctx.fillStyle = '#e8ddc4'; ctx.beginPath(); ctx.roundRect(px0, py0, pw, ph, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(58,42,30,0.25)'; ctx.fillRect(px0 + pw / 2 - 3, py0 + 20, 6, ph - 40);   // the spine
+  const cols = [[px0 + 40, 'TIME'], [px0 + 250, 'STATION'], [px0 + 520, 'WORDS'], [px0 + 730, 'CHARGE']];
+  for (const [cx2, name] of cols) tx.label(ctx, 'lc' + name, name, cx2, py0 + 70, 36, '#6b4a26', U.ramp(t, r0, r0 + 0.4), 'left');
+  const rows = [['9:12 PM', 'SAUVIC', 24, '12s 6d'], ['10:03 PM', 'CAPE RACE', 128, '£3 4s'],
+    ['10:41 PM', 'ANTWERP', 56, '£1 8s'], ['11:37 PM', 'FRANKFURT', 19, '9s 6d'],
+    ['12:26 AM', 'CAPE RACE', 212, '£5 6s'], ['1:14 AM', 'PARIS', 47, '£1 3s']];
+  rows.forEach((r, i) => { const a = U.ramp(t, r0 + 0.5 + i * 0.85, r0 + 1.0 + i * 0.85); if (a < 0.02) return;
+    const y = py0 + 150 + i * 82;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.strokeStyle = 'rgba(58,42,30,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px0 + 30, y + 30); ctx.lineTo(px0 + pw - 30, y + 30); ctx.stroke();
+    ctx.restore();
+    tx.label(ctx, 'lr' + i + 'a', r[0], cols[0][0], y, 32, '#2a2018', a, 'left');
+    tx.label(ctx, 'lr' + i + 'b', r[1], cols[1][0], y, 32, '#2a2018', a, 'left');
+    tx.label(ctx, 'lr' + i + 'c', String(Math.round(r[2] * U.ease.out(a))), cols[2][0], y, 32, '#2a2018', a, 'left');
+    tx.label(ctx, 'lr' + i + 'd', r[3], cols[3][0], y, 32, '#6b4a26', a, 'left'); });
+  tx.label(ctx, 'illu', 'ILLUSTRATION', px0 + pw - 10, py0 + ph + 52, 30, '#8fa3c8', 0.8, 'right');
+}
+
+// ── placeholders for sections 3–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
   return function (db, st, t, X) {
@@ -674,7 +816,16 @@ const SHOTS = [
     { at: /^You will know why the ship/, place: 'A', depth: shShipNextDoor },
     { at: /^And you will meet a man/, place: 'D', depth: shCottamSilhouette,
       hold: 'the coat sways and Cottam settles; the line runs to the section break' } ],
-  [ { place: 'F', depth: placeholder(2), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'graphic', draw: shRotaBar },                                      // SH16
+    { at: /^Each man kept a watch/, place: 'graphic', draw: shRotaWatches,      // SH17
+      hold: 'the two watches slide in across cue 2' },
+    { at: /^But that night, Bride took/, place: 'E', depth: shBrideDresses },   // SH18
+    { at: /^Phillips, he said, had had/, place: 'F', depth: shPhillipsSlump },  // SH19
+    { at: /^And listening was only half/, place: 'F', depth: shBrideAccounts }, // SH20
+    { at: /^Asked what else he did/, place: 'F',                                // SH21
+      depth: (a, b, c, d) => shBrideAccounts(a, b, c, d, 1) },
+    { at: /^Accounts, on a wireless desk/, place: 'graphic', draw: shLedger,    // SH22
+      hold: 'the ledger rows tick on through the section break' } ],
   [ { place: 'G', depth: placeholder(3), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'H', depth: placeholder(4), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'J', depth: placeholder(5), hold: 'placeholder — builds after the section 0 notes' } ],
@@ -687,6 +838,7 @@ const S = TL.shots(T, SHOTS);
 // ── 6. overlays: one card (the date); no section chips, no title card ──
 const CARDS = [
   { at: /^That was the reply/, kind: 'small', txt: '14 APRIL 1912' },
+  { at: /^Asked what else he did/, kind: 'small', txt: '"I WAS WRITING UP THE ACCOUNTS." — BRIDE' },
 ];
 function overlays(ctx, st, t, X) {
   X.tx.cards(ctx, X.T, t, CARDS);
