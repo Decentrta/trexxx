@@ -28,7 +28,7 @@ const bride = R.character({ id: 'bride', look: { ...MARCONI, hair: '#5a4030', ha
 const evans = R.character({ id: 'evans', look: { ...MARCONI, tie: '#3a3a40', hair: '#3a2a20', hairStyle: 'short', skin: R.SKINS[1], accessories: [] }, build: 'average', proportions: 'explainer' });
 const evansSet = R.character({ id: 'evans set', look: { ...evans.look, accessories: ['headset'] }, build: 'average', proportions: 'explainer' });   // Evans on watch, rig headset
 const cottam = R.character({ id: 'cottam', look: { ...MARCONI, top: '#f2efe6', jacket: 0, vest: '#2a2c36', buttons: null, hair: '#3b2c22', hairStyle: 'sidepart', accessories: ['headset'] }, build: 'slim', proportions: 'explainer' });
-const officer = R.character({ id: 'officer bridge', look: { top: '#1e2a44', buttons: '#c9a64a', jacket: 0.14, bottomColor: '#1e2a44', shoes: '#141210', hat: 'peaked', hatColor: '#1e2a44', hairStyle: 'short', hair: '#3a2a1e', facialHair: 'beard' }, build: 'average', proportions: 'explainer' });   // the bridge, not named: the accounts differ
+const officer = R.character({ id: 'officer bridge', look: { top: '#1e2a44', buttons: '#c9a64a', jacket: 0.14, bottomColor: '#1e2a44', shoes: '#141210', hat: 'none', hairStyle: 'short', hair: '#2e2418', facialHair: 'none' }, build: 'average', proportions: 'explainer' });   // the bridge, not named, not the captain: no cap, no beard (US Q13584)
 
 const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER = PR.load('multiple_tuner');
 const HEADS = PR.load('headphones'), DESKP = PR.load('desk'), CHAIRP = PR.load('chair'), COATP = PR.load('coat'), CLOCKP = PR.load('wall_clock'), PORTP = PR.load('porthole');
@@ -643,6 +643,12 @@ function panelText(tx, ctx, name, txt, x, y, size, col, a, align, edgeL, edgeR, 
   if (x0 < edgeL || x0 + w > edgeR) throw new Error(`panel fit ${name}: "${txt}" spans ${Math.round(x0)}-${Math.round(x0 + w)}, panel ${edgeL}-${edgeR}`);
   if (edgeT != null && (y - size * 0.6 < edgeT || y + size * 0.6 > edgeB)) throw new Error(`panel fit ${name}: "${txt}" row ${Math.round(y - size * 0.6)}-${Math.round(y + size * 0.6)}, panel ${edgeT}-${edgeB}`);
   return tx.label(ctx, name, txt, x, y, size, col, a, align);
+}
+function wrapFit(tx, ctx, name, txt, w, size) {                                 // wrap + fail if one word sits alone on the last line
+  const ls = tx.wrap(ctx, txt, w, size);
+  if (ls.length > 1 && ls[ls.length - 1].trim().split(/\s+/).length === 1)
+    throw new Error(`wrap fit ${name}: "${ls[ls.length - 1].trim()}" sits alone on the last line — widen the panel or rebalance the lines`);
+  return ls;
 }
 function rotaBase(ctx, t, X, cue, draw) {                                      // the 24-h bar both rota graphics share
   const W = X.W, tx = X.tx, bx = 190, bw = W - 380, by = 350, bh = 300;        // 80% of the frame, 3x thicker
@@ -1409,39 +1415,51 @@ function warningSlip(ctx, x, y, w, h, a = 1) {                                  
   ctx.restore();
 }
 const WARN5 = [['CARONIA', '9 AM'], ['BALTIC', '1.42 PM'], ['AMERIKA', '1.45 PM'], ['CALIFORNIAN', '7.30 PM'], ['MESABA', '9.40 PM']];   // F20, British Report
-function shWarningsCard(ctx, st, t, X) {                                        // SH40: the five warnings of 14 April (F20)
+function shWarningsCard(ctx, st, t, X) {                                        // SH40: the five warnings of 14 April (F20), the list is the subject
   const tx = X.tx, lt = st.lt;
   ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
-  glow(ctx, 960, 400, 780, 'rgba(143,163,200,0.10)', 0.9);
-  tx.label(ctx, 'wTitle', 'ICE WARNINGS · 14 APRIL 1912', 140, 180, 44, '#c9d4e8', U.ramp(lt, 0.2, 0.9), 'left');
+  glow(ctx, 960, 460, 820, 'rgba(143,163,200,0.10)', 0.9);
+  tx.label(ctx, 'wTitle', 'ICE WARNINGS · 14 APRIL 1912', 960, 170, 52, '#c9d4e8', U.ramp(lt, 0.2, 0.9), 'center');
   WARN5.forEach(([nm, tm], i) => {
-    const a = U.ramp(lt, 1.0 + i * 0.55, 1.5 + i * 0.55), y = 300 + i * 100;
-    tx.label(ctx, 'wN' + i, nm, 200, y, 42, i === 3 ? '#ffd9a8' : '#c9d4e8', a, 'left');
-    tx.label(ctx, 'wT' + i, tm, 640, y, 36, '#8fa3c8', a, 'left');
-    if (a > 0.55) for (let k = i; k >= 0; k--) warningSlip(ctx, 1330 + (i - k) * 5, 800 - k * 24, 250, 104, k === i ? 1 : 0.92);
+    const a = U.ramp(lt, 1.0 + i * 0.55, 1.5 + i * 0.55), y = 290 + i * 118;
+    tx.label(ctx, 'wN' + i, nm, 820, y, 64, i === 3 ? '#ffd9a8' : '#c9d4e8', a, 'center');
+    tx.label(ctx, 'wT' + i, tm, 1230, y, 50, i === 3 ? '#ffd9a8' : '#8fa3c8', a, 'center');
+    if (a > 0.55) for (let k = i; k >= 0; k--) warningSlip(ctx, 1500 + (i - k) * 5, 700 - k * 24, 250, 104, k === i ? 1 : 0.92);
   });
 }
-function shEvansSlip(db, st, t, X) {                                            // SH41: Evans's slip on his desk (F21)
+function shEvansSlip(db, st, t, X) {                                            // SH41: Evans at his desk, then a close insert of the slip (F21)
   const D = X.depth, lt = st.lt, tx = X.tx, s = 280;
-  D.fillBackground(db, CP.wall);
-  const fc = D.layerCtx(db, D.FAR);
-  cabinWall(fc, X.W, X.H, 700);
+  if (lt < 1.5) {                                                               // first: Evans visible at his desk, no slip over him
+    D.fillBackground(db, CP.wall);
+    const fc = D.layerCtx(db, D.FAR);
+    cabinWall(fc, X.W, X.H, 700);
+    const mc = D.layerCtx(db, D.MID);
+    D.drawPlane(mc, FLC, CP.floor, { cols: 8, rows: 4, col: 'rgba(10,16,13,0.4)', lw: 3 });
+    const nc = D.layerCtx(db, D.NEAR);
+    const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+    const topY = deskReal(SC, nc, 960, 1120, s, CP.desk, true);
+    keyAt(nc, SC, 1080, topY + 0.05 * s, Math.min(1, U.bump(lt, 0.6, 0.9, 0.1)));
+    operator(nc, evans, lt, { x: 960, y: 1120, s, yaw: 30, framing: 'close',
+      pose: [[0, 'write'], [1.2, 'write', { elN: 70 }]], face: 'tired' });      // just written, tired
+    captionBacking(nc, X);
+    return { planes: [FLC] };
+  }
+  const il = lt - 1.5, a = U.ramp(il, 0, 0.35);                                 // then: a close insert, the slip on the desk
+  D.fillBackground(db, '#3a2410');
   const mc = D.layerCtx(db, D.MID);
-  D.drawPlane(mc, FLC, CP.floor, { cols: 8, rows: 4, col: 'rgba(10,16,13,0.4)', lw: 3 });
+  mc.fillStyle = '#5b3a1e'; mc.fillRect(0, 0, X.W, X.H);
+  for (let y = 120; y < X.H; y += 160) { mc.strokeStyle = 'rgba(30,16,6,0.5)'; mc.lineWidth = 4;
+    mc.beginPath(); mc.moveTo(0, y); mc.lineTo(X.W, y); mc.stroke(); }
+  glow(mc, 960, 40, 940, 'rgba(255,190,110,0.35)', 1);
   const nc = D.layerCtx(db, D.NEAR);
-  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const topY = deskReal(SC, nc, 960, 1120, s, CP.desk, true);
-  keyAt(nc, SC, 1080, topY + 0.05 * s, Math.min(1, U.bump(lt, 0.6, 0.9, 0.1)));
-  operator(nc, evans, lt, { x: 960, y: 1120, s, yaw: 30, framing: 'close',
-    pose: [[0, 'write'], [2, 'write', { elN: 70 }]], face: 'tired' });          // just written, tired
-  const a = U.ramp(lt, 0.4, 1.1);                                               // the slip, a close insert on the desk
-  nc.save(); nc.globalAlpha = a; nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 18;
-  nc.fillStyle = MP.paper; nc.fillRect(620, 640, 680, 240); nc.shadowBlur = 0;
-  nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 3; nc.strokeRect(620, 640, 680, 240); nc.restore();
-  panelText(tx, nc, 'es1', '3 LARGE BERGS', 960, 720, 40, MP.ink, a, 'center', 640, 1280, 655, 865);
-  panelText(tx, nc, 'es2', '5 MILES TO SOUTHWARD', 960, 780, 40, MP.ink, a, 'center', 640, 1280, 655, 865);
+  nc.save(); nc.globalAlpha = a; nc.shadowColor = 'rgba(0,0,0,0.55)'; nc.shadowBlur = 26;
+  nc.fillStyle = MP.paper; nc.fillRect(460, 240, 1000, 540); nc.shadowBlur = 0;
+  nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 4; nc.strokeRect(460, 240, 1000, 540); nc.restore();
+  panelText(tx, nc, 'es1', '3 LARGE BERGS', 960, 430, 56, MP.ink, a, 'center', 490, 1430, 270, 750);
+  panelText(tx, nc, 'es2', '5 MILES TO SOUTHWARD', 960, 530, 56, MP.ink, a, 'center', 490, 1430, 270, 750);
+  panelText(tx, nc, 'es3', '7.30 P.M.', 960, 660, 40, '#6b4a26', a, 'center', 490, 1430, 270, 750);
   captionBacking(nc, X);
-  return { planes: [FLC] };
+  return { planes: [] };
 }
 function shipSil(ctx, cx, base, s, name, tx, key, lit) {                        // a small night silhouette with its name
   const hull = [[-95, 0], [95, 0], [78, -26], [-78, -26]];
@@ -1477,8 +1495,8 @@ function shAntillianDots(ctx, st, t, X) {                                       
     ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
   }
 }
-function shEvansReply(db, st, t, X) {                                           // SH43: the reply, as Evans remembered it (F22)
-  const D = X.depth, lt = st.lt, tx = X.tx, s = 300;
+function shEvansReply(db, st, t, X) {                                           // SH43: the reply, as Evans remembered it (F22); Bride took it (US Q13581)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 260;
   D.fillBackground(db, MP.wall);
   const fc = D.layerCtx(db, D.FAR);
   marconiWall(fc, X.W);
@@ -1487,18 +1505,18 @@ function shEvansReply(db, st, t, X) {                                           
   const nc = D.layerCtx(db, D.NEAR);
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   let press = 0; for (let k = 0; k < 4; k++) press += U.bump(lt, 1.2 + k * 0.9, 1.5 + k * 0.9, 0.09);
-  const topY = deskReal(SC, nc, 1400, 1120, s, MP.desk, true);
-  keyAt(nc, SC, 1460, topY + 0.05 * s, Math.min(1, press));
-  operator(nc, phillips, lt, { x: 1400, y: 1120, s, yaw: 30, framing: 'close',
+  const topY = deskReal(SC, nc, 1440, 870, s, MP.desk, true);
+  keyAt(nc, SC, 1500, topY + 0.05 * s, Math.min(1, press));
+  operator(nc, bride, lt, { x: 1440, y: 870, s, yaw: 30, framing: 'close',
     pose: [[0, 'write'], [1.2, 'write', { elN: 68 }]], face: 'focus' });
   captionBacking(nc, X);
-  const a = U.ramp(lt, 0.3, 1.0);                                               // the quote card, top-left (F22)
+  const a = U.ramp(lt, 0.3, 1.0);                                               // the quote card, top-left, wide enough for balanced lines (F22)
   const qt = '"It is all right. I heard you sending it to the \'Antillian,\' and I have got it."';
-  const ls = tx.wrap(nc, qt, 800, 40), qh = 64 + ls.length * 56 + 62;
-  tx.claim('qEvans', 74, 124, 908, qh + 8);
-  tx.panel(nc, 80, 132, 896, qh, a);
-  ls.forEach((ln, k) => tx.outlined(nc, ln, 528, 132 + 54 + k * 56, 40, '#ffe9c4', 'center', a));
-  tx.outlined(nc, '— EVANS, THE BRITISH INQUIRY', 528, 132 + qh - 34, 30, '#c9d4e8', 'center', a * 0.9);
+  const cw = 1240, ls = wrapFit(tx, nc, 'qEvans', qt, cw - 60, 40), qh = 64 + ls.length * 56 + 62;
+  tx.claim('qEvans', 74, 124, cw + 12, qh + 8);
+  tx.panel(nc, 80, 132, cw, qh, a);
+  ls.forEach((ln, k) => tx.outlined(nc, ln, 80 + cw / 2, 132 + 54 + k * 56, 40, '#ffe9c4', 'center', a));
+  tx.outlined(nc, '— EVANS, THE BRITISH INQUIRY', 80 + cw / 2, 132 + qh - 34, 30, '#c9d4e8', 'center', a * 0.9);
   return { planes: [FLOORM] };
 }
 function shSlipOnDesk(db, st, t, X) {                                           // SH44: the warning reaches the Marconi room desk
@@ -1513,7 +1531,7 @@ function shSlipOnDesk(db, st, t, X) {                                           
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const topY = deskReal(SC, nc, 1330, 1120, s, MP.desk, true);
   keyAt(nc, SC, 1400, topY + 0.05 * s, Math.min(1, U.bump(lt, 0.8, 1.1, 0.1)));
-  operator(nc, phillips, lt, { x: 1330, y: 1120, s, yaw: 30, framing: 'close',
+  operator(nc, bride, lt, { x: 1330, y: 1120, s, yaw: 30, framing: 'close',
     pose: [[0, 'write'], [1.8, 'write', { elN: 66 }]], face: 'focus' });
   const a = U.ramp(lt, 0.3, 1.0);                                               // the slip, a close insert on the desk
   nc.save(); nc.globalAlpha = a; nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 18;
@@ -1566,11 +1584,18 @@ function shBrideHandsSlip(db, st, t, X) {                                       
     pose: [[0, 'present'], [1.8, 'present', { shN: 56, elN: 22 }]], face: 'focus' }), { name: 'bride hand', framing: 'medium' });
   const O = PE.figure(nc, officer, lt, R.motion({ x: 1250, y: 900, k, yaw: -12,
     pose: [[0, 'attention'], [1.8, 'reach', { shF: 62, elF: 24 }]], face: 'neutral' }), { name: 'officer bridge', framing: 'medium' });
-  const ha = U.ramp(lt, 0.9, 1.6);                                              // the slip passes between them
-  nc.save(); nc.globalAlpha = ha; nc.translate(985, 640); nc.rotate(0.14);
+  const pass = U.ramp(lt, 1.0, 1.8);                                            // the slip: in Bride's hand, then into the officer's
+  const hx = U.lerp(A.handN[0], O.handF[0], pass), hy = U.lerp(A.handN[1], O.handF[1], pass) - 6;
+  nc.save(); nc.translate(hx, hy); nc.rotate(0.14);
   nc.fillStyle = MP.paper; nc.fillRect(-30, -19, 60, 38);
   nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2; nc.strokeRect(-30, -19, 60, 38); nc.restore();
-  tx.small(nc, 'delivered', 'DELIVERED TO THE BRIDGE — ABOUT TWO MINUTES LATER', U.ramp(lt, 2.2, 2.9));
+  const ca = U.ramp(lt, 2.2, 2.9);                                              // the delivered card: two balanced lines, no lone word
+  const L1 = 'DELIVERED TO THE BRIDGE', L2 = 'ABOUT TWO MINUTES LATER';
+  const cw = Math.max(tx.measure(nc, L1, 40), tx.measure(nc, L2, 40)) + 68;
+  tx.claim('delivered', 50, 110, cw, 162);
+  tx.panel(nc, 50, 110, cw, 162, ca);
+  tx.outlined(nc, L1, 50 + cw / 2, 110 + 56, 40, tx.COL.pale, 'center', ca);
+  tx.outlined(nc, L2, 50 + cw / 2, 110 + 112, 40, tx.COL.pale, 'center', ca);
   D.contactShadow(nc, 700, 906, 190, 16); D.contactShadow(nc, 1250, 906, 190, 16);
   captionBacking(nc, X);
   return { planes: [PLHP] };

@@ -117,19 +117,19 @@ the caption its dark backing band.
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH40 | "And all day long" | Cold night-blue card; title "ICE WARNINGS · 14 APRIL 1912"; five rows, each a ship name and time — CARONIA 9 AM, BALTIC 1.42 PM, AMERIKA 1.45 PM, CALIFORNIAN 7.30 PM (warm, picked out), MESABA 9.40 PM — with warning slips stacking bottom-right as the rows appear | G | F | rows and slips appear one by one |
+| SH40 | "And all day long" | Cold night-blue card; "ICE WARNINGS · 14 APRIL 1912" centred on top; the list is the subject: five centred rows at caption size — CARONIA 9 AM, BALTIC 1.42 PM, AMERIKA 1.45 PM, CALIFORNIAN 7.30 PM (warm, picked out as its row appears), MESABA 9.40 PM — warning slips stacking at the right, above the caption band | G | F | rows and slips appear one by one |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH41 | "Evans sent one himself" | Evans tired at his desk (just finished writing); close insert of the slip on the desk top: "3 LARGE BERGS / 5 MILES TO SOUTHWARD" | C | D | the slip fades in as he finishes |
+| SH41 | "Evans sent one himself" | First Evans tired at his desk; then a close insert: the slip fills the frame on the desk wood — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / 7.30 P.M.". The slip never covers a person | C | D | cut to the insert as he finishes |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH42 | "He was sending it to another ship" | Night: lit silhouettes of the Californian (left) and the Antillian (right), a curved signal path between them; the Titanic's headphones on the path mid-frame, label "TITANIC · LISTENING IN" | G | F | dots travel along the path; every third one drops into the headphones |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH43 | "The reply, as Evans remembered it" | Quote card top-left with Evans's words and source; Phillips at his key at the right of frame, key pressing; caption on a dark backing band | M | D | three key presses under the quote |
+| SH43 | "The reply, as Evans remembered it" | Quote card top-left, wide, with Evans's words and source; Bride at his key at the right of frame, body above the caption band (Bride took the message: US inquiry Q13581); caption on a dark backing band | M | D | key presses under the quote |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH44 | "So the warnings reached the wireless room." | The slip insert on the Marconi room desk — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / RECEIVED 7.30 P.M." — Phillips at the key behind | C | D | the slip fades in; one key press |
+| SH44 | "So the warnings reached the wireless room." | The slip insert on the Marconi room desk — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / RECEIVED 7.30 P.M." — Bride at the key behind | C | D | the slip fades in; one key press |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH45 | "Bride said he delivered that one himself." | Bride walks the boat deck from left toward the lit bridge deckhouse at right, slip in his hand; rails, night sky | M | D | walking right to left of the door |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH46 | "He wrote it on a slip of paper" | One version only: inside the bridge, Bride (left) presents the slip, the officer (right) reaches for it; the slip passes between them; card "DELIVERED TO THE BRIDGE — ABOUT TWO MINUTES LATER" | M | D | slip passes; card fades in; held through the next cue |
+| SH46 | "He wrote it on a slip of paper" | One version only: inside the bridge, Bride (left) presents the slip in his hand, the officer (right, bare-headed, clean-shaven — not the captain, US Q13584) reaches, and the slip passes hand to hand; card "DELIVERED TO THE BRIDGE / ABOUT TWO MINUTES LATER" on two balanced lines | M | D | slip passes; card fades in; held through the next cue |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH47 | "The accounts differ." | The five slips fan out in a row, each with its ship name beneath; the Mesaba slip fades to a third of its strength with a large [?] | G | F | slips appear one by one; the Mesaba fades |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
