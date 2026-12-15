@@ -1828,11 +1828,11 @@ function shMaggieDiagram(ctx, st, t, X) {                                       
     tx.label(ctx, key, txt, lx, ly, size, '#c9d4e8', a, align || 'center');
   };
   dotLead([[420, py(0.155)], [px(0.065) - 4, py(0.155)]], 'dgP', 'PULLEYS', 250, py(0.155), 36, aP, 'center');    // the left pulley
-  dotLead([[520, 640], [700, 585], [px(0.19), py(0.09)]], 'dgB', 'IRON BAND', 470, 668, 36, aB, 'center');        // onto the bottom run of the dashed loop
+  dotLead([[300, 568], [648, 563]], 'dgB', 'IRON BAND', 170, 562, 36, aB, 'center');                              // label clear of the base; dot ON the dashed band's left end (px 0.13, py 0.09)
   lead([[760, 150], [px(0.21), py(0.245)]], 'dgM1', '', 0, 0, 36, aM);                                            // magnets: two leaders from one label
   lead([[1160, 150], [px(0.33), py(0.245)]], 'dgM2', 'MAGNETS', 960, 120, 36, aM);
   lead([[1240, 175], [px(0.27), py(0.245)]], 'dgC', 'COIL', 1290, 150, 36, aC, 'left');                           // the block between the pulleys
-  dotLead([[px(0.575), py(0.13) + 24], [px(0.575) - 10, py(0.13) + 58]], 'dgK', 'WINDING KEY', px(0.575) - 40, py(0.13) + 92, 36, aK, 'center');   // the knob
+  dotLead([[px(0.575), py(0.13) + 24], [1662, 628]], 'dgK', 'WINDING KEY', 1700, 646, 36, aK, 'center');          // label right of base (x>1556) and cover (x>1513), inside the frame
 }
 function shMaggieStops(db, st, t, X) {                                          // SH56: the real Maggie, run down (F27 · ILLUSTRATION)
   const D = X.depth, lt = st.lt, tx = X.tx, s = 620;
@@ -2011,7 +2011,7 @@ function shCottamRuns(db, st, t, X) {                                           
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, CABF, KP.floor, { cols: 9, rows: 3, col: 'rgba(12,8,5,0.4)', lw: 3 });
   const nc = D.layerCtx(db, D.NEAR);
-  const A = PE.figure(nc, cottam, lt, R.motion({ x: [[0, -160], [5.4, 2080]], y: 900, k: 1.73 * s / 300,
+  const A = PE.figure(nc, cottam, lt, R.motion({ x: [[0, 240], [5.4, 2080]], y: 900, k: 1.73 * s / 300,
     yaw: R.VIEWS.threeQuarter, walk: true, pose: [[0, 'carry', { lean: 15, elN: 78, elF: 70, shN: 46, shF: 42 }]] }),
     { name: 'cottam runs', framing: 'medium' });
   nc.fillStyle = MP.paper;                                                      // the slip in his hand
@@ -2088,7 +2088,7 @@ function shCarpathiaTurns(ctx, st, t, X) {                                      
   ctx.fillStyle = `rgba(255,217,168,${a0.toFixed(2)})`; ctx.beginPath(); ctx.arc(cape[0], cape[1], 13, 0, Math.PI * 2); ctx.fill();
   tx.label(ctx, 'ctC', 'CAPE RACE', cape[0], cape[1] - 74, 36, '#c9d4e8', a0, 'center');
   ctx.fillStyle = '#8fa3c8'; ctx.beginPath(); ctx.arc(carp[0], carp[1], 12, 0, Math.PI * 2); ctx.fill();
-  tx.label(ctx, 'ctCar', 'THE CARPATHIA', carp[0] + 26, carp[1] + 84, 36, '#8fa3c8', U.ramp(t, cue + 0.9, cue + 1.5), 'left');
+  tx.label(ctx, 'ctCar', 'THE CARPATHIA', carp[0] + 26, carp[1] + 84, 36, '#8fa3c8', U.ramp(t, cue + 0.35, cue + 0.75), 'left');
   const p = U.ease.inOut(U.ramp(t, cue + 0.6, cue + 2.2));                      // her eastbound track, then the bend north-west toward the Titanic
   ctx.setLineDash([14, 12]); ctx.strokeStyle = 'rgba(143,163,200,0.7)'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(carp[0] - 430, carp[1] + 46); ctx.lineTo(carp[0] + 300, carp[1] - 32); ctx.stroke();
@@ -2101,7 +2101,7 @@ function shCarpathiaTurns(ctx, st, t, X) {                                      
     ctx.beginPath(); ctx.moveTo(carp[0], carp[1]); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
   }
   ctx.fillStyle = '#ffd9a8'; ctx.beginPath(); ctx.arc(tit[0], tit[1], 13, 0, Math.PI * 2); ctx.fill();
-  tx.label(ctx, 'ctT', 'TITANIC', tit[0] - 30, tit[1] - 46, 40, '#ffd9a8', U.ramp(t, cue + 1.8, cue + 2.4), 'right');
+  tx.label(ctx, 'ctT', 'TITANIC', tit[0] - 30, tit[1] - 46, 40, '#ffd9a8', U.ramp(t, cue + 0.35, cue + 0.75), 'right');
   const kp = U.ramp(t, cue + 0.2, cue + 0.8);                                   // Cottam keys it: the position leaves as dots
   const SC = PR.scene({ pxPerM: 900, x0: 0, baseY: 0 });
   keyAt(ctx, SC, 330, 820, Math.min(1, U.bump(t, cue + 0.4, cue + 0.7, 0.1) + U.bump(t, cue + 1.0, cue + 1.3, 0.1)));
@@ -2203,7 +2203,7 @@ function shCallsFade(db, st, t, X) {                                            
     nc.save(); nc.globalAlpha = ins;
     nc.fillStyle = '#1a1008'; nc.fillRect(0, 0, X.W, X.H);
     glow(nc, 960, 500, 700, 'rgba(255,190,110,0.45)', 1);
-    clockAt(SC.behind(6), nc, 960, 540, 2, 10);
+    clockAt(SC.behind(6), nc, 960, 540, 2, 5);                                 // just past two: hour hand a hair past the 2, minute on the 1
     nc.restore();
   }
   captionBacking(nc, X);

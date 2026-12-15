@@ -167,16 +167,17 @@ the caption its dark backing band.
 | SH59 | "Harold Cottam had taken off his coat" | Cottam in shirtsleeves, coat on the hook, half-rising from the chair | M | D | rises |
 | SH60 | "He still had his headphones on." | Close: headphones on his head. Quote card top-left ["I WAS WAITING FOR THE PARISIAN."] | C | D | — |
 | SH61 | "Then the Titanic called." | Cottam freezes, then sits back down, pencil up | M | D | sits |
-| SH62 | "He asked whether to tell his captain." | Cottam on the run along the deck with the slip | M | D | run |
+| SH62 | "He asked whether to tell his captain." | Cottam on the run along the deck with the slip, already in frame from the first frame (no empty corridor) | M | D | run |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH63 | "Within \"a matter of a couple of minutes\"" | Carpathia's bridge, small: the captain receives the slip from Cottam's hand (Rostron, background scale); slip never hangs free | W | D | slip passes hand to hand |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH64 | "On the Carpathia, Captain Rostron wrote" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk, arm entering from the frame edge | C | D | slip lands |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH65 | "The Carpathia turned toward" | Cottam keys it; map from real positions (F35, F37): Carpathia's course line bends toward the Titanic's CQD position; Cape Race; 100-mile scale | G | F | line bends |
+| SH65 | "The Carpathia turned toward" | Cottam keys it; map from real positions (F35, F37): both dots labelled (TITANIC, THE CARPATHIA, from the first second); course line bends toward the Titanic's CQD position; Cape Race; 100-mile scale | G | F | line bends |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH66 | "One operator had taken his headphones off." | Split: the Californian hook with headphones / Cottam with headphones on | M | D | — |
 | SH67 | "On the Titanic, Phillips kept calling" | Phillips at the key, Bride beside him; card [CQD → SOS] | M | D | key |
-| SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; close insert of the clock at 2:10 first, then the room; clock past two. **No water, no tilt.** | M | D | insert → lamp dims to near-dark |
+| SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; close insert of the clock at 2:05 first (hour hand just past the 2, minute on the 1), then the room; clock past two. **No water, no tilt.** | M | D | insert → lamp dims to near-dark |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 
 ## ANSWER (back to the key)

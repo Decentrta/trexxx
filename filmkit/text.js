@@ -53,7 +53,7 @@ function create(o = {}) {
     if (act < 0) return;
     const c = L[act], nextT = act + 1 < L.length ? L[act + 1].t : Infinity, gap = nextT - (c.t + c.max);
     const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
-    const a = clamp(Math.min((t - c.t) / 0.08, (tEnd - t) / 0.12, 1), 0, 1); if (a <= 0) return;
+    const a = clamp(Math.min((t - c.t) / 0.03, (tEnd - t) / 0.12, 1), 0, 1); if (a <= 0) return;   // fade-in 0.03 s (effectively instant, so a line is never half-faded while the voice speaks), fade-out 0.12 s
     let fs = 30, ls = null;
     for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1380, s); if (l.length <= 2) { fs = s; ls = l; break; } }
     if (!ls) throw new Error(`caption too long for two lines at 30 px (t=${t.toFixed(2)}): "${c.txt}" — shorten the line or split the sentence`);
