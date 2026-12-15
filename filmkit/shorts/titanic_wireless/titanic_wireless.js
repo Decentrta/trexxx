@@ -672,7 +672,7 @@ function shRotaWatches(ctx, st, t, X) {                                        /
       ctx.fillStyle = 'rgba(255,240,200,0.35)'; ctx.fillRect(x0, by + 8, w, 6);
       glow(ctx, x0 + w, by + bh / 2, 90, 'rgba(255,190,110,0.4)', on); };
     watch(20, 26, '#8a5530', U.ramp(t, cue1 + 1.0, cue1 + 2.0));               // Phillips, 8 PM–2 AM
-    watch(26, 32, '#33506b', U.ramp(t, cue2 + 2.9, cue2 + 3.9));               // Bride, 2–8 AM
+    watch(26, 32, '#33506b', U.ramp(t, cue2 + 2.6, cue2 + 3.3));               // Bride, 2–8 AM, ends ON the 8 AM tick
     const tx = X.tx;
     tx.label(ctx, 'wPhil', 'PHILLIPS · 8 PM–2 AM', hx(23), by - 70, 46, '#ffd9a8', U.ramp(t, cue1 + 1.4, cue1 + 2.0), 'center');
     tx.label(ctx, 'wBride', 'BRIDE · 2–8 AM', hx(29), by - 134, 46, '#c9d4e8', U.ramp(t, cue2 + 3.2, cue2 + 3.8), 'center');
@@ -718,6 +718,9 @@ function shBrideDresses(db, st, t, X) {                                        /
   }
   return { planes: [FLB] };
 }
+function captionBacking(nc, X) {                                               // dark backing so captions stay readable
+  nc.fillStyle = 'rgba(5,7,14,0.62)'; nc.fillRect(0, 898, X.W, 148);           // over light desk surfaces (rule: no light object in the band)
+}
 function shPhillipsSlump(db, st, t, X) {                                       // SH19: Phillips slumped, waist up, rubs his eyes
   const D = X.depth, lt = st.lt, s = 480;
   D.fillBackground(db, MP.wall);
@@ -736,8 +739,9 @@ function shPhillipsSlump(db, st, t, X) {                                       /
     name: 'phillips slump' });
   headsetOver(nc, A);
   const topY = deskReal(SC, nc, 960, 1200, s, MP.desk, true);            // the desk in front of him, at his waist
-  keyAt(nc, SC, 800, topY + 0.2 * s);
-  for (let i = 0; i < 6; i++) { const y = topY + 0.1 * s - i * 14; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(1060, y, 220 - i * 12, 12); }
+  keyAt(nc, SC, 800, topY + 0.08 * s);
+  for (let i = 0; i < 6; i++) { const y = topY + 0.05 * s - i * 14; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(1060, y, 220 - i * 12, 12); }
+  captionBacking(nc, X);
   return { planes: [FLOORM] };
 }
 function shBrideAccounts(db, st, t, X, q = 0) {                                // SH20/SH21: Bride at the desk, waist up, in the ledger
@@ -750,20 +754,22 @@ function shBrideAccounts(db, st, t, X, q = 0) {                                /
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 8, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
   const nc = D.layerCtx(db, D.NEAR);
-  const A = operator(nc, bride, lt, { x: 880, y: 1200, s, yaw: 172, framing: 'close',
-    pose: [[0, 'write'], [1.2, 'write', { elN: 64 }], [2.4, 'write', { elN: 74 }], [3.6, 'write', { elN: 66 }]],
+  const A = operator(nc, bride, lt, { x: 780, y: 1200, s, yaw: 55, framing: 'close',
+    pose: [[0, 'write', { headTilt: 14, neck: 6 }], [1.2, 'write', { elN: 64, headTilt: 14, neck: 6 }],
+      [2.4, 'write', { elN: 74, headTilt: 14, neck: 6 }], [3.6, 'write', { elN: 66, headTilt: 14, neck: 6 }]],
     face: 'focus', name: 'bride ledger' });
-  const topY = deskReal(SC, nc, 920, 1200, s, MP.desk, true);
-  keyAt(nc, SC, 1210, topY + 0.2 * s);
-  const lx = 700, ly = topY + 14;                                              // the ledger open on the desk under his hand
-  nc.fillStyle = '#3c2214'; nc.fillRect(lx - 10, ly - 10, 400, 130);
-  nc.fillStyle = MP.paper; nc.fillRect(lx, ly, 190, 110); nc.fillRect(lx + 210, ly, 190, 110);
-  nc.strokeStyle = 'rgba(42,32,24,0.7)'; nc.lineWidth = 3;
-  for (let i = 1; i < 5; i++) { nc.beginPath(); nc.moveTo(lx + 16, ly + i * 21); nc.lineTo(lx + 174, ly + i * 21); nc.stroke();
-    nc.beginPath(); nc.moveTo(lx + 226, ly + i * 21); nc.lineTo(lx + 384, ly + i * 21); nc.stroke(); }
+  const topY = deskReal(SC, nc, 720, 1200, s, MP.desk, true);
+  keyAt(nc, SC, 800, topY + 0.08 * s);
+  const lx = 450, ly = topY + 4;                                               // the ledger open on the desk under his eyes
+  nc.fillStyle = '#3c2214'; nc.fillRect(lx - 10, ly - 8, 330, 72);
+  nc.fillStyle = MP.paper; nc.fillRect(lx, ly, 155, 56); nc.fillRect(lx + 165, ly, 155, 56);
+  nc.strokeStyle = 'rgba(42,32,24,0.7)'; nc.lineWidth = 2;
+  for (let i = 1; i < 3; i++) { nc.beginPath(); nc.moveTo(lx + 12, ly + i * 18); nc.lineTo(lx + 143, ly + i * 18); nc.stroke();
+    nc.beginPath(); nc.moveTo(lx + 177, ly + i * 18); nc.lineTo(lx + 308, ly + i * 18); nc.stroke(); }
   const pen = Math.sin(lt * 5.2);                                              // the pen moves on the right page
-  nc.strokeStyle = '#1d1b22'; nc.lineWidth = 6; nc.lineCap = 'round';
-  nc.beginPath(); nc.moveTo(lx + 268 + pen * 14, ly + 26); nc.lineTo(lx + 306 + pen * 14, ly + 58); nc.stroke();
+  nc.strokeStyle = '#1d1b22'; nc.lineWidth = 5; nc.lineCap = 'round';
+  nc.beginPath(); nc.moveTo(lx + 216 + pen * 11, ly + 12); nc.lineTo(lx + 248 + pen * 11, ly + 38); nc.stroke();
+  captionBacking(nc, X);
   return { planes: [FLOORM] };
 }
 function shLedger(ctx, st, t, X) {                                             // SH22: the ledger — rows from the sourced rate (F33)
@@ -782,8 +788,8 @@ function shLedger(ctx, st, t, X) {                                             /
   const charge = w => { const d = 150 + Math.max(0, w - 10) * 9;               // F33: via Cape Race, 12s 6d + 9d a word
     const lb = Math.floor(d / 240), rest = d - lb * 240;
     return lb ? `£${lb} ${Math.floor(rest / 12)}s${rest % 12 ? ` ${rest % 12}d` : ''}` : `${Math.floor(rest / 12)}s ${rest % 12}d`; };
-  const rows = [['9:12 PM', 'CAPE RACE', 24], ['10:03 PM', 'NEW YORK', 128], ['10:41 PM', 'CAPE RACE', 56],
-    ['11:37 PM', 'BOSTON', 19], ['12:26 AM', 'NEW YORK', 212], ['1:14 AM', 'CAPE RACE', 47]];
+  const rows = [['9:12 PM', 'NEW YORK', 24], ['10:03 PM', 'BOSTON', 128], ['10:41 PM', 'MONTREAL', 56],
+    ['11:37 PM', 'BOSTON', 19], ['12:26 AM', 'NEW YORK', 212], ['1:14 AM', 'CHICAGO', 47]];
   rows.forEach((r, i) => { const a = U.ramp(t, r0 + 0.5 + i * 0.8, r0 + 1.0 + i * 0.8); if (a < 0.02) return;
     const y = py0 + 200 + i * 62;
     ctx.save(); ctx.globalAlpha = a;
@@ -800,7 +806,230 @@ function shLedger(ctx, st, t, X) {                                             /
     U.ramp(t, r0 + 5.4, r0 + 6.0), 'center', mL, mR);
 }
 
-// ── placeholders for sections 3–8 (built one per approved batch) ──
+// ── 4d. section 3 shot functions (THE TRAFFIC) ──
+function tubeAndCapsule(nc, lt, s) {                                           // the pneumatic tube end; the capsule drops, forms spill
+  nc.strokeStyle = '#6a5226'; nc.lineWidth = 0.13 * s + 10; nc.lineCap = 'round';   // the tube from the wall, brass
+  nc.beginPath(); nc.moveTo(1640, -20); nc.quadraticCurveTo(1560, 180, 1230, 330); nc.stroke();
+  nc.strokeStyle = '#a8843c'; nc.lineWidth = 0.13 * s - 4;
+  nc.beginPath(); nc.moveTo(1640, -20); nc.quadraticCurveTo(1560, 180, 1230, 330); nc.stroke();
+  nc.strokeStyle = 'rgba(255,236,180,0.45)'; nc.lineWidth = 8;
+  nc.beginPath(); nc.moveTo(1600, 60); nc.quadraticCurveTo(1530, 210, 1260, 320); nc.stroke();
+  nc.fillStyle = '#8a6a30';                                                     // the mouth flange
+  nc.beginPath(); nc.ellipse(1218, 342, 0.085 * s, 0.032 * s, -0.42, 0, Math.PI * 2); nc.fill();
+  const drop = U.ease.out(U.ramp(lt, 0.4, 1.0)), cy = 400 + drop * 300;         // the capsule, brass with a paper band
+  nc.save(); nc.translate(1218, cy); nc.rotate(0.14 * (1 - drop));
+  nc.fillStyle = '#9a7a3c'; nc.beginPath(); nc.roundRect(-0.11 * s, -0.045 * s, 0.22 * s, 0.09 * s, 0.04 * s); nc.fill();
+  nc.fillStyle = '#c9a64a'; nc.fillRect(-0.03 * s, -0.045 * s, 0.06 * s, 0.09 * s);
+  nc.fillStyle = MP.paper; nc.fillRect(-0.075 * s, -0.045 * s, 0.05 * s, 0.09 * s);
+  nc.restore();
+  for (let i = 0; i < 4; i++) { const sp = U.ramp(lt, 1.1 + i * 0.28, 1.5 + i * 0.28);   // forms spill onto the desk
+    if (sp < 0.02) continue;
+    nc.save(); nc.globalAlpha = Math.min(1, sp * 1.4);
+    nc.translate(1218 + (i - 1.5) * 150 * sp, 690 + (i % 2) * 26 + sp * 24); nc.rotate((i - 1.5) * 0.09);
+    nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(-80, -22, 160, 44);
+    nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2; nc.beginPath(); nc.moveTo(-60, -6); nc.lineTo(60, -6); nc.stroke();
+    nc.restore(); }
+}
+function shTubeCapsule(db, st, t, X) {                                         // SH23: the pneumatic tube end; capsule drops
+  const D = X.depth, lt = st.lt, s = 700;
+  D.fillBackground(db, MP.wall);
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 6, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const topY = deskReal(SC, nc, 1050, 1250, s, MP.desk, true);
+  for (let i = 0; i < 3; i++) { const y = topY + 8 - i * 10; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(640, y, 200 - i * 14, 11); }
+  tubeAndCapsule(nc, lt, s);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function shMarconigram(db, st, t, X) {                                         // SH24: a Marconigram form, close (ILLUSTRATION)
+  const D = X.depth, lt = st.lt, tx = X.tx;
+  D.fillBackground(db, '#241408');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#180d05'; fc.fillRect(0, 700, X.W, X.H - 700);
+  glow(fc, 760, 180, 700, 'rgba(255,190,110,0.65)', 1);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, DESKC, '#8a5530');
+  D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
+  const nc = D.layerCtx(db, D.NEAR);
+  const settle = 1 - U.ease.out(U.ramp(lt, 0.05, 0.55));                       // the form settles on the desk
+  nc.save(); nc.translate(0, settle * 26); nc.rotate(-0.028 + settle * 0.02);
+  nc.fillStyle = '#efe6cf'; nc.save(); nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 24;
+  nc.fillRect(470, 170, 980, 640); nc.restore();
+  nc.strokeStyle = 'rgba(42,32,24,0.6)'; nc.lineWidth = 3; nc.strokeRect(470, 170, 980, 640);
+  tx.label(nc, 'mgTitle', 'MARCONIGRAM', 960, 246, 54, '#2a2018', 1, 'center');
+  nc.strokeStyle = '#2a2018'; nc.lineWidth = 3; nc.beginPath(); nc.moveTo(530, 290); nc.lineTo(1390, 290); nc.stroke();
+  tx.label(nc, 'mgIllu', 'ILLUSTRATION', 1390, 762, 30, '#8a7a5a', 0.95, 'right');
+  tx.label(nc, 'mgTo', 'TO:', 540, 380, 36, '#6b4a26', 1, 'left');
+  handLine(nc, [[700, 372], [850, 366], [990, 376], [1140, 368]], 1);
+  handLine(nc, [[700, 416], [820, 410], [900, 418]], 1);
+  tx.label(nc, 'mgVia', 'VIA CAPE RACE', 540, 505, 36, '#6b4a26', 1, 'left');
+  nc.strokeStyle = 'rgba(107,74,38,0.8)'; nc.lineWidth = 4; nc.strokeRect(530, 470, 330, 66);
+  tx.label(nc, 'mgWords', 'WORDS:', 540, 615, 36, '#6b4a26', 1, 'left');
+  handLine(nc, [[760, 608], [810, 600], [856, 612]], 1);
+  tx.label(nc, 'mgChg', 'CHARGE:', 540, 700, 36, '#6b4a26', 1, 'left');
+  handLine(nc, [[800, 692], [880, 686], [950, 696]], 1);
+  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2;                     // ruled writing lines
+  nc.beginPath(); nc.moveTo(530, 800); nc.lineTo(1390, 800); nc.stroke();
+  nc.restore();
+  captionBacking(nc, X);
+  return { planes: [DESKC] };
+}
+function handLine(ctx, pts, a) {                                               // a handwritten ink line (squiggle)
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    ctx.bezierCurveTo(x0 + (x1 - x0) * 0.3, y0 - 9, x0 + (x1 - x0) * 0.7, y1 + 9, x1, y1); }
+  ctx.stroke(); ctx.restore();
+}
+function mapBase(ctx, X) {                                                     // the navy map family shared by SH25/SH26
+  ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, X.W, X.H);
+  ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
+  for (let x = 60; x < X.W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, X.H); ctx.stroke(); }
+  for (let y = 60; y < X.H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(X.W, y); ctx.stroke(); }
+}
+function landmass(ctx, pts, fill = '#26314a') {                                // a muted landmass silhouette
+  ctx.fillStyle = fill; ctx.beginPath();
+  pts.forEach(([x, y], i) => { const jx = x + 10 * Math.sin(i * 2.7), jy = y + 10 * Math.cos(i * 1.9);
+    i ? ctx.lineTo(jx, jy) : ctx.moveTo(jx, jy); });
+  ctx.closePath(); ctx.fill();
+}
+function shRouteMap(ctx, st, t, X) {                                           // SH25: Southampton → Cape Race, counter [250]
+  const tx = X.tx, cue2 = T.cueAt(/^Between Southampton and Cape Race/), cue3 = T.cueAt(/^the two men got through about/);
+  mapBase(ctx, X);
+  landmass(ctx, [[260, 620], [340, 560], [420, 600], [440, 700], [380, 780], [280, 760]]);   // Britain
+  landmass(ctx, [[1420, 420], [1560, 470], [1600, 560], [1540, 640], [1420, 610], [1380, 500]]);   // Newfoundland
+  const p = U.ease.inOut(U.ramp(t, cue2, cue3 + 2.2));                         // the route draws; the ship rides it
+  const qx = (1 - p) * (1 - p) * 400 + 2 * (1 - p) * p * 960 + p * p * 1450;
+  const qy = (1 - p) * (1 - p) * 700 + 2 * (1 - p) * p * 380 + p * p * 600;
+  ctx.setLineDash([14, 12]); ctx.strokeStyle = '#8fa3c8'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(400, 700); ctx.quadraticCurveTo(960, 380, 1450, 600); ctx.stroke();
+  ctx.setLineDash([]);
+  if (p > 0.02 && p < 1) {                                                     // the ship marker
+    ctx.save(); ctx.translate(qx, qy); ctx.rotate(0.5 - p * 0.9);
+    ctx.fillStyle = '#ffd9a8'; ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(18, 20); ctx.lineTo(-18, 20); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  tx.label(ctx, 'rmS', 'SOUTHAMPTON', 400, 810, 44, '#c9d4e8', U.ramp(t, cue2 + 0.3, cue2 + 0.8), 'center');
+  tx.label(ctx, 'rmC', 'CAPE RACE', 1470, 680, 44, '#c9d4e8', U.ramp(t, cue2 + 0.6, cue2 + 1.1), 'center');
+  const n = Math.round(250 * p);                                               // the counter climbs as the ship moves
+  if (n > 0) { tx.label(ctx, 'rmN', String(n), 960, 170, 72, '#ffd9a8', 1, 'center');
+    tx.label(ctx, 'rmL', 'MARCONIGRAMS', 960, 238, 36, '#8fa3c8', 1, 'center'); }
+}
+function shCapeRaceMap(ctx, st, t, X) {                                        // SH26: close on Newfoundland; the line to New York
+  const tx = X.tx, cue4 = T.cueAt(/^Cape Race was the Marconi station/), cue5 = T.cueAt(/^the link that passed those/);
+  mapBase(ctx, X);
+  landmass(ctx, [[980, 130], [1500, 220], [1660, 420], [1560, 620], [1280, 660], [1040, 520], [940, 300]]);
+  tx.label(ctx, 'crNL', 'NEWFOUNDLAND', 1300, 350, 44, '#8fa3c8', U.ramp(t, cue4 + 0.3, cue4 + 0.9), 'center');
+  const dotOn = U.ramp(t, cue4 + 0.6, cue4 + 1.1);                             // Cape Race, the tip
+  if (dotOn > 0.02) { ctx.fillStyle = `rgba(255,217,168,${dotOn.toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(1560, 620, 16, 0, Math.PI * 2); ctx.fill();
+    glow(ctx, 1560, 620, 90, 'rgba(255,190,110,0.5)', dotOn); }
+  tx.label(ctx, 'crCR', 'CAPE RACE · THE MARCONI STATION', 1440, 710, 40, '#ffd9a8', U.ramp(t, cue4 + 1.0, cue4 + 1.6), 'center');
+  const lp = U.ease.out(U.ramp(t, cue5, cue5 + 2.0));                          // the relay line to New York
+  if (lp > 0.02) {
+    ctx.strokeStyle = '#ffd9a8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(1560, 620);
+    const seg = [[1290, 780], [1000, 860], [620, 900], [330, 906]];
+    const total = seg.length, done = lp * total;
+    ctx.lineTo(1560 + (seg[0][0] - 1560) * Math.min(1, done), 620 + (seg[0][1] - 620) * Math.min(1, done));
+    for (let i = 1; i < total; i++) if (done > i) ctx.lineTo(seg[i][0], seg[i][1]);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,217,168,${(0.3 + 0.7 * Math.abs(Math.sin(t * 3))).toFixed(2)})`;   // New York blinks
+    ctx.beginPath(); ctx.arc(310, 906, 14, 0, Math.PI * 2); ctx.fill();
+  }
+  tx.label(ctx, 'crNY', 'NEW YORK', 310, 830, 44, '#c9d4e8', U.ramp(t, cue5 + 1.4, cue5 + 2.0), 'center');
+}
+function shWorkingCapeRace(db, st, t, X) {                                     // SH27: Phillips sending, waist up; dots out of the window
+  const D = X.depth, lt = st.lt, s = 430;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  nc_window(fc, 1400, 180, 400, 400, lt);                                      // the window with the coast beyond
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 6, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const press = Math.min(1, U.bump(lt, 0.5, 0.8, 0.1) + U.bump(lt, 1.3, 1.6, 0.1) + U.bump(lt, 2.1, 2.4, 0.1) + U.bump(lt, 3.0, 3.3, 0.1));
+  const A = operator(nc, phillips, lt, { x: 640, y: 1200, s, yaw: 160, framing: 'close',
+    pose: [[0, 'write'], [1.0, 'write', { elN: 70 }], [2.0, 'write', { elN: 64 }], [3.0, 'write', { elN: 70 }]],
+    face: 'focus' });
+  headsetOver(nc, A);
+  const topY = deskReal(SC, nc, 640, 1200, s, MP.desk, true);
+  keyAt(nc, SC, 700, topY + 0.04 * s, press);
+  for (let i = 0; i < 9; i++) {                                                // the dots fly from the key out of the window
+    const p = ((lt * 0.55 + i / 9) % 1);
+    if (p > 0.92) continue;
+    const qx = (1 - p) * (1 - p) * 720 + 2 * (1 - p) * p * 1150 + p * p * 1590;
+    const qy = (1 - p) * (1 - p) * 880 + 2 * (1 - p) * p * 520 + p * p * 400;
+    nc.fillStyle = `rgba(255,196,110,${(0.9 * Math.sin(Math.PI * p)).toFixed(3)})`;
+    nc.beginPath(); nc.arc(qx, qy, 5, 0, Math.PI * 2); nc.fill();
+  }
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function nc_window(fc, x, y, w, h, lt) {                                       // the night window; the coast beyond, the dots' target
+  fc.fillStyle = '#0d1626'; fc.fillRect(x, y, w, h);
+  for (let i = 0; i < 12; i++) { fc.fillStyle = `rgba(201,212,232,${(0.3 + 0.5 * U.hash(i * 7.7)).toFixed(2)})`;
+    fc.fillRect(x + 20 + U.hash(i * 3.3) * (w - 40), y + 20 + U.hash(i * 9.1) * 120, 2.5, 2.5); }
+  fc.fillStyle = '#16222f'; fc.fillRect(x, y + h * 0.62, w, h * 0.38);         // the sea in the window
+  fc.fillStyle = '#1f2c3d';                                                    // the Newfoundland coast on the horizon
+  fc.beginPath(); fc.moveTo(x + w * 0.55, y + h * 0.62);
+  for (let i = 0; i <= 6; i++) fc.lineTo(x + w * (0.55 + i * 0.075), y + h * (0.62 - 0.05 * Math.abs(Math.sin(i * 1.7))));
+  fc.lineTo(x + w, y + h * 0.62); fc.closePath(); fc.fill();
+  fc.fillStyle = `rgba(255,217,168,${(0.5 + 0.5 * Math.abs(Math.sin(lt * 2.4))).toFixed(2)})`;
+  fc.fillRect(x + w * 0.88, y + h * 0.545, 5, 9);                              // the station light, blinking
+  fc.strokeStyle = '#4a2c14'; fc.lineWidth = 14; fc.strokeRect(x, y, w, h);
+  fc.fillStyle = 'rgba(255,196,110,0.14)'; fc.fillRect(x + 14, y + 14, w - 28, h - 28);
+}
+function shBrideWalk(db, st, t, X) {                                           // SH28: Bride walks the boat deck with the slip
+  const D = X.depth, lt = st.lt, s = 210;
+  D.fillBackground(db, '#050912');
+  const fc = D.layerCtx(db, D.FAR);
+  nightSky(fc, X.W, 640);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 9, rows: 3, col: 'rgba(20,10,4,0.3)', lw: 3 });
+  mc.fillStyle = '#1a2436'; mc.fillRect(0, 640, X.W, 12);                      // the rail rail
+  for (let x = 60; x < X.W; x += 170) { mc.fillStyle = '#241408'; mc.fillRect(x, 640, 10, 190); }   // stanchions
+  mc.fillStyle = '#241408'; mc.fillRect(1420, 240, 500, 420);                  // the deckhouse wall, right
+  mc.fillStyle = '#ffe2ae'; mc.fillRect(1500, 330, 90, 60);                    // the lit wireless window
+  glow(mc, 1545, 360, 130, 'rgba(255,190,110,0.4)', 0.75 + 0.2 * U.noise(lt * 2.2, 6));
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = PE.figure(nc, bride, lt, R.motion({ x: [[0, 520], [6.2, 1380]], y: 900, k: 1.73 * s / 300,
+    yaw: R.VIEWS.threeQuarter, walk: true, pose: 'carry' }), { name: 'bride walk', framing: 'medium' });
+  nc.fillStyle = MP.paper;                                                     // the slip in his hand
+  nc.save(); nc.translate(A.bbox.x + A.bbox.w * 0.62, A.bbox.y + A.bbox.h * 0.42); nc.rotate(0.2);
+  nc.fillRect(-26, -16, 60, 34); nc.restore();
+  D.contactShadow(nc, A.bbox.x + A.bbox.w / 2, 904, 200, 18);
+  return { planes: [FLOORM] };
+}
+function shFormsPile(db, st, t, X) {                                           // SH29: the pile, high; one more form lands
+  const D = X.depth, lt = st.lt, s = 700;
+  D.fillBackground(db, '#241408');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#180d05'; fc.fillRect(0, 620, X.W, X.H - 620);
+  glow(fc, 1160, 200, 720, 'rgba(255,190,110,0.7)', 1);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, DESKC, '#8a5530');
+  D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
+  const nc = D.layerCtx(db, D.NEAR);
+  for (let i = 0; i < 14; i++) {                                               // the pile, high
+    nc.save(); nc.translate(760 + (i % 2) * 10 - (i > 9 ? (i - 9) * 7 : 0), 800 - i * 26);
+    nc.rotate((i % 3 - 1) * 0.045);
+    nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(-160, -14, 320, 28);
+    nc.strokeStyle = 'rgba(42,32,24,0.45)'; nc.lineWidth = 2; nc.beginPath(); nc.moveTo(-120, 0); nc.lineTo(120, 0); nc.stroke();
+    nc.restore(); }
+  const drop = U.ease.out(U.ramp(lt, 0.9, 1.5));                               // one more form lands on top
+  if (drop < 1) { nc.save(); nc.translate(760, -60 + drop * (800 - 13 * 26 + 60));
+    nc.rotate(0.1 * (1 - drop)); nc.fillStyle = MP.paper; nc.fillRect(-160, -14, 320, 28); nc.restore(); }
+  captionBacking(nc, X);
+  return { planes: [DESKC] };
+}
+
+// ── placeholders for sections 4–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
   return function (db, st, t, X) {
@@ -849,7 +1078,13 @@ const SHOTS = [
       depth: (a, b, c, d) => shBrideAccounts(a, b, c, d, 1) },
     { at: /^Accounts, on a wireless desk/, place: 'graphic', draw: shLedger,    // SH22
       hold: 'the ledger rows tick on through the section break' } ],
-  [ { place: 'G', depth: placeholder(3), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'C', depth: shTubeCapsule },                                       // SH23
+    { at: /^They paid to send private/, place: 'C', depth: shMarconigram },     // SH24
+    { at: /^Between Southampton and Cape/, place: 'graphic', draw: shRouteMap },// SH25
+    { at: /^Cape Race was the Marconi/, place: 'graphic', draw: shCapeRaceMap },// SH26
+    { at: /^So "working Cape Race" meant/, place: 'F', depth: shWorkingCapeRace },  // SH27
+    { at: /^Messages for Captain Smith/, place: 'G', depth: shBrideWalk },      // SH28
+    { at: /^But why was the pile so big/, place: 'C', depth: shFormsPile } ],   // SH29
   [ { place: 'H', depth: placeholder(4), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'J', depth: placeholder(5), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'K', depth: placeholder(6), hold: 'placeholder — builds after the section 0 notes' } ],
@@ -886,7 +1121,7 @@ function sound(AU, T) {
 
 function make(createCanvas) {
   return EN.episode({ name: NAME, T, S, createCanvas, overlays, post, sound,
-    factStatus: 'CONFIRMED: F01–F33 sourced to the US Senate and British Wreck Commissioner inquiries (titanicinquiry.org), the British Report, and the White Star passenger handbook 1911 for the Marconigram rates (F33, via Encyclopedia Titanica); ages per CAST.md\nHEDGED: costume estimates in CAST.md (est.), ship part estimates marked est in refs/, F14 unquoted phrasing\nNOT SHOWN: the sinking, people in the water, ice striking the ship, injuries' });
+    factStatus: 'CONFIRMED: F01–F32 sourced to the US Senate and British Wreck Commissioner inquiries (titanicinquiry.org), the British Report; ages per CAST.md\nSINGLE-SOURCE: F33 (Marconigram rates, White Star passenger handbook 1911 quoted at Encyclopedia Titanica; handbook scan not located)\nHEDGED: costume estimates in CAST.md (est.), ship part estimates marked est in refs/, F14 unquoted phrasing\nNOT SHOWN: the sinking, people in the water, ice striking the ship, injuries' });
 }
 module.exports = make;
 if (require.main === module) require('../../render.js').cli(make, __dirname);

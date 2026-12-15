@@ -414,14 +414,14 @@
   {
    "id": "F33",
    "claim": "Marconigram rates varied by destination and shore station: to the United States or Canada via Cape Race, 12s 6d for the first ten words and 9d for each additional word",
-   "status": "confirmed",
+   "status": "single-source",
    "sources": [
     {
      "title": "White Star Line passenger handbook (1911), quoted at Encyclopedia Titanica (rates per destination and shore station)",
      "url": "https://www.encyclopedia-titanica.org/community/threads/functions-of-enquiry-office-and-pursers-office.59836/"
     }
    ],
-   "note": "SH22's ledger uses only the via-Cape-Race rate, computed as 150d + 9d per word over ten; the page itself is labelled ILLUSTRATION."
+   "note": "Rates are for messages to US/Canadian destinations sent via the Cape Race relay (Cape Race is not a destination). Only source found is a forum post quoting the White Star passenger handbook (1911); a scan of the handbook's rate table has not been located. Ledger rows in SH22 are labelled ILLUSTRATION."
   }
  ]
 }

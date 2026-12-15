@@ -8,6 +8,8 @@ motion beat per section).
 Framing: **W** wide · **M** medium (hero 270–378 px tall) · **C** close (hands/object) · **G** graphic.
 Depth: **D** = 2.5D depth shot (layers FAR/MID/NEAR) · **F** = flat graphic.
 Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [brackets].
+Rule (from 15 Dec): no light-coloured object inside the caption band — frame it above the band or give
+the caption its dark backing band.
 
 ## COLD OPEN (black, one warm lamp)
 
@@ -59,11 +61,11 @@ Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [bracke
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH19 | "Phillips, he said, had had" | Phillips at the desk, slumped with fatigue, waist up, the desk in front of him | M | D | he rubs his eyes |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH20 | "And listening was only half the job." | Bride seated at the desk, waist up, writing in the open ledger, key beside him | M | D | pen moving |
+| SH20 | "And listening was only half the job." | Bride seated at the desk, waist up, 3/4 view looking down (lowered lids, nose, ear), writing in the open ledger, key beside; caption backed | M | D | pen moving |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH21 | "Asked what else he did" | Same scene; quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] top-left, clear of Bride | M | D | — |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns TIME · TO · WORDS · CHARGE; every charge computed from the sourced via-Cape-Race rate (F33: 12s 6d for ten words, 9d each after); all text panel-fit checked inside the page; ILLUSTRATION top-right (ILLUSTRATION) | G | F | rows tick in, the word counts count up |
+| SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns TIME · TO · WORDS · CHARGE; US/Canadian destinations only (Cape Race relayed, it was not a destination); every charge computed from the sourced via-Cape-Race rate (F33, single-source: 12s 6d for ten words, 9d each after); all text panel-fit checked inside the page; ILLUSTRATION top-right (ILLUSTRATION) | G | F | rows tick in, the word counts count up |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 
 ## THE TRAFFIC (paper cream, then a night map)
