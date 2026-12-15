@@ -490,7 +490,7 @@ function solve(C, t, M) {
   // eyes, blink (also on fast head turns), mouth
   const turnRate = Math.abs(resolvePose(M(t + 0.04).pose).headTurn - resolvePose(M(t - 0.04).pose).headTurn) / 0.08;
   s.blink = clamp(Math.max(blinkAt(t, C.seed), F.blink || 0, sm((turnRate - 90) / 60)), 0, 1);
-  let gx = Math.sin(lonR) * 0.55 + F.gx, gy = F.gy;
+  let gx = Math.sin(lonR) * 0.55 + F.gx, gy = F.gy + 0.45 * clamp((P.headTilt || 0) / 16, 0, 1);   // a down-tilted head looks down
   if (S.lookAt) { const v = sub(toL(S.lookAt), headC), n = Math.hypot(v[0], v[1]) || 1; gx = v[0] / n; gy = v[1] / n; }
   s.gaze = [clamp(gx, -1, 1), clamp(gy, -1, 1)];
   s.mouthOpen = clamp(F.mo + F.talk * (0.35 + 0.35 * noise(t * 7.5, C.seed + 3)), 0, 1);
@@ -673,7 +673,9 @@ function drawLeg(ctx, C, s, sd, ol, far) {
 function hairCap(ctx, R, lonR, hs, col, ink, ol) {
   if (hs.none) return;
   const fx = R * Math.sin(lonR), a = sm((Math.cos(lonR) + 0.35) / 0.5), Rr = R * 1.05;
-  const hl = x => lerp(hs.side * R, hs.front * R, a * Math.exp(-Math.pow((x - fx) / (0.8 * R), 2)));   // hairline height at screen x
+  const back = sm((-Math.cos(lonR) - 0.35) / 0.5);                            // turned away: the whole back of the skull is hair
+  const hlF = x => lerp(hs.side * R, hs.front * R, a * Math.exp(-Math.pow((x - fx) / (0.8 * R), 2)));   // hairline height at screen x
+  const hl = x => lerp(hlF(x), R * (hs.side + 0.55), back * Math.exp(-Math.pow((x - fx) / (1.4 * R), 2)));
   const yL = hl(-Rr), yR = hl(Rr);
   blob(ctx, () => {
     let a0;
@@ -789,7 +791,8 @@ function drawHead(ctx, C, s, ol) {
       for (const g of [-1, 1]) { const b = proj(g * 42, -16); if (b[2] > 0.1) { ctx.beginPath(); ctx.ellipse(b[0], b[1], R * 0.13 * clamp(b[2], 0.4, 1), R * 0.08, 0, 0, TAU); ctx.fill(); } }
       ctx.restore();
     }
-    const lid = clamp(Math.max(F.lid, s.blink), 0, 1), sq = clamp(F.squint, 0, 1), browCol = lk.brow || shade(lk.hair, 0.7);
+    const dn = clamp((s.P.headTilt || 0) / 16, 0, 1);                          // head down: the lids lower with it
+    const lid = clamp(Math.max(F.lid, s.blink, 0.32 * dn), 0, 1), sq = clamp(F.squint, 0, 1), browCol = lk.brow || shade(lk.hair, 0.7);
     for (const g of [-1, 1]) {                                   // eyes: white, pupil with highlight, upper and lower lids, brow
       const e = proj(g * 31, 2); if (e[2] < 0.06) continue;
       const fs = clamp(e[2] * 1.15, 0.3, 1), ew = R * 0.19 * fs, eh = R * 0.24;

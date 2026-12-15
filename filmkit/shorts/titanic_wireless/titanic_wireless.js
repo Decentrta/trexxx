@@ -26,6 +26,7 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
 const phillips = R.character({ id: 'phillips', look: { ...MARCONI, hair: '#2e231c', hairStyle: 'sidepart', skin: R.SKINS[1] }, build: 'slim', proportions: 'explainer' });
 const bride = R.character({ id: 'bride', look: { ...MARCONI, hair: '#5a4030', hairStyle: 'short', skin: R.SKINS[0] }, build: 'slim', proportions: 'explainer' });
 const evans = R.character({ id: 'evans', look: { ...MARCONI, tie: '#3a3a40', hair: '#3a2a20', hairStyle: 'short', skin: R.SKINS[1], accessories: [] }, build: 'average', proportions: 'explainer' });
+const evansSet = R.character({ id: 'evans set', look: { ...evans.look, accessories: ['headset'] }, build: 'average', proportions: 'explainer' });   // Evans on watch, rig headset
 const cottam = R.character({ id: 'cottam', look: { ...MARCONI, top: '#f2efe6', jacket: 0, vest: '#2a2c36', buttons: null, hair: '#3b2c22', hairStyle: 'sidepart', accessories: ['headset'] }, build: 'slim', proportions: 'explainer' });
 
 const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER = PR.load('multiple_tuner');
@@ -1054,7 +1055,7 @@ function shSilentRoom(db, st, t, X) {                                          /
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, '#232c36', { cols: 8, rows: 4, col: 'rgba(8,12,18,0.4)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const floorY = 1060;
+  const floorY = 890;                                                           // all machinery clears the caption band
   // the motor-generator: motor + generator coupled, on a plinth
   mc.fillStyle = '#20262e'; mc.fillRect(360, floorY - 0.35 * s, 560, 0.35 * s);   // plinth
   for (const cx of [470, 700]) {                                                  // two coupled cylinders
@@ -1088,11 +1089,12 @@ function shSilentRoom(db, st, t, X) {                                          /
   }
   // the condensers: three Leyden jars on a low shelf, forward on the NEAR layer
   const nc = D.layerCtx(db, D.NEAR);
-  nc.fillStyle = '#333d49'; nc.fillRect(1500, floorY - 0.55 * s, 380, 0.14 * s);
+  const jShelf = floorY - 0.05 * s;                                             // the shelf line, clear of the caption band
+  nc.fillStyle = '#333d49'; nc.fillRect(1500, jShelf, 380, 0.14 * s);
   for (let i = 0; i < 3; i++) { const jx = 1560 + i * 130;
-    nc.fillStyle = 'rgba(205,225,245,0.5)'; nc.beginPath(); nc.roundRect(jx - 34, floorY - 1.05 * s, 68, 0.5 * s, 14); nc.fill();
-    nc.fillStyle = '#8a6a30'; nc.fillRect(jx - 34, floorY - 0.78 * s, 68, 0.1 * s);
-    nc.fillStyle = '#c9a64a'; nc.fillRect(jx - 8, floorY - 1.13 * s, 16, 0.09 * s); }
+    nc.fillStyle = 'rgba(205,225,245,0.5)'; nc.beginPath(); nc.roundRect(jx - 34, jShelf - 0.5 * s, 68, 0.5 * s, 14); nc.fill();
+    nc.fillStyle = '#8a6a30'; nc.fillRect(jx - 34, jShelf - 0.28 * s, 68, 0.1 * s);
+    nc.fillStyle = '#c9a64a'; nc.fillRect(jx - 8, jShelf - 0.59 * s, 16, 0.09 * s); }
   D.contactShadow(mc, 640, floorY + 6, 500, 22);
   D.contactShadow(mc, cx, floorY + 6, 320, 20);
   D.contactShadow(nc, 1690, floorY + 8, 300, 22);
@@ -1134,7 +1136,7 @@ function shCoverOff(db, st, t, X) {                                            /
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, '#232c36', { cols: 8, rows: 4, col: 'rgba(8,12,18,0.4)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const floorY = 1150, cx = 1150, cw = 0.95 * s, ch = 1.9 * s;
+  const floorY = 1040, cx = 1150, cw = 0.95 * s, ch = 1.9 * s;
   mc.fillStyle = '#454f5c'; mc.beginPath(); mc.roundRect(cx - cw / 2, floorY - ch, cw, ch, 10); mc.fill();   // the transmitter, cover off
   mc.strokeStyle = '#242c36'; mc.lineWidth = 6; mc.strokeRect(cx - cw / 2, floorY - ch, cw, ch);
   mc.fillStyle = '#232a33'; mc.fillRect(cx - cw / 2 + 16, floorY - ch + 18, cw - 32, ch - 40);              // the open front
@@ -1143,16 +1145,16 @@ function shCoverOff(db, st, t, X) {                                            /
   mc.beginPath(); mc.roundRect(cx + cw / 2 + 14, floorY - ch + 60, 18, ch - 100, 6); mc.stroke();
   mc.fillStyle = 'rgba(200,220,245,0.10)'; mc.fillRect(cx + cw / 2 + 14, floorY - ch + 60, 18, ch - 100);
   const nc = D.layerCtx(db, D.NEAR);
-  chair(SC, nc, 700, floorY, s);
-  const P = operator(nc, phillips, lt, { x: 700, y: floorY, s, yaw: 150, framing: 'close',
+  chair(SC, nc, 830, floorY, s);
+  const P = operator(nc, phillips, lt, { x: 830, y: floorY, s, yaw: 150, framing: 'close',
     pose: [[0, 'kneel'], [2.5, 'kneel', { elN: 66 }], [4.5, 'kneel', { elN: 72 }]], face: 'focus' });       // Phillips at the base, tools in hand
   nc.fillStyle = '#8a94a3'; nc.save(); nc.translate(P.bbox.x + P.bbox.w * 0.75, P.bbox.y + P.bbox.h * 0.55); nc.rotate(0.5);
   nc.fillRect(-8, -60, 16, 120); nc.restore();                                  // the screwdriver
-  const B = PE.figure(nc, bride, lt, R.motion({ x: 1560, y: floorY, k: 1.73 * s / 300, yaw: 210,
+  const B = PE.figure(nc, bride, lt, R.motion({ x: 1430, y: floorY, k: 1.73 * s / 300, yaw: 210,
     pose: [[0, 'reach'], [2.0, 'reach', { elN: 80 }], [4.0, 'reach', { elN: 68 }]], face: 'focus' }),
     { name: 'bride reach', framing: 'close' });                                 // Bride holding the cover edge
-  D.contactShadow(nc, 700, floorY + 6, 240, 20);
-  D.contactShadow(nc, 1560, floorY + 6, 240, 20);
+  D.contactShadow(nc, 830, floorY + 6, 240, 20);
+  D.contactShadow(nc, 1430, floorY + 6, 240, 20);
   captionBacking(nc, X);
   return { planes: [FLOORM] };
 }
@@ -1219,10 +1221,9 @@ function shSetBackOn(db, st, t, X) {                                           /
   let press = 0;                                                                // sending fast: a press every half-second
   for (let k = 0; k < 20; k++) press += U.bump(lt, 0.35 + k * 0.5, 0.6 + k * 0.5, 0.08);
   press = Math.min(1, press);
-  const A = operator(nc, phillips, lt, { x: 640, y: 1150, s, yaw: 160, framing: 'close',
+  const A = operator(nc, phillips, lt, { x: 640, y: 1150, s, yaw: 30, framing: 'close',
     pose: [[0, 'write'], [1.0, 'write', { elN: 70 }], [2.0, 'write', { elN: 64 }], [3.0, 'write', { elN: 70 }]],
-    face: 'focus' });
-  headsetOver(nc, A);
+    face: 'focus' });                                                          // 3/4 to us, the rig draws the headset
   const topY = deskReal(SC, nc, 640, 1150, s, MP.desk, true);
   keyAt(nc, SC, 700, topY + 0.04 * s, press);
   for (let i = 0; i < 12; i++) {                                                // the dots stream out of the window, faster
@@ -1238,7 +1239,7 @@ function shSetBackOn(db, st, t, X) {                                           /
 }
 function shThreeShips(ctx, st, t, X) {                                         // SH36: three ships to scale on one sea (269 / 170 / 136 m)
   const tx = X.tx, cue9 = T.cueAt(/^Now compare the Californian/), cue10 = T.cueAt(/^Her operator was Cyril Evans/);
-  const s = 2.0, horizon = 700;
+  const s = 2.9, horizon = 560;                                                 // one px-per-metre for all three; 575 m of ship is the most the width fits
   ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, X.W, horizon);
   for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(201,212,232,${(0.2 + 0.4 * U.hash(i * 7.3)).toFixed(2)})`;
     ctx.fillRect(U.hash(i * 3.1) * X.W, U.hash(i * 9.7) * horizon * 0.7, 2.2, 2.2); }
@@ -1246,9 +1247,9 @@ function shThreeShips(ctx, st, t, X) {                                         /
   ctx.strokeStyle = 'rgba(150,170,200,0.4)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(X.W, horizon); ctx.stroke();
   const ships = [
-    { spec: TIT, cx: 430, name: 'TITANIC · 269 M', rows: [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12]] },
-    { spec: CARP, cx: 1060, name: 'CARPATHIA · 170 M', rows: [[7, 8, 160, 7], [9.5, 8, 160, 7]] },
-    { spec: CAL, cx: 1560, name: 'CALIFORNIAN · 136 M', rows: [[5.5, 8, 128, 7], [8, 8, 128, 7]] },
+    { spec: TIT, cx: 436, name: 'TITANIC · 269 M', rows: [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12]] },
+    { spec: CARP, cx: 1152, name: 'CARPATHIA · 170 M', rows: [[7, 8, 160, 7], [9.5, 8, 160, 7]] },
+    { spec: CAL, cx: 1676, name: 'CALIFORNIAN · 136 M', rows: [[5.5, 8, 128, 7], [8, 8, 128, 7]] },
   ];
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: horizon });                    // ONE scale family for all three
   for (const sh of ships) {
@@ -1266,49 +1267,74 @@ function shThreeShips(ctx, st, t, X) {                                         /
     }
     ctx.restore();
   }
-  const d0 = cue10 - cue9;                                                      // the labels appear one by one
-  tx.label(ctx, 'tsT', ships[0].name, 430, 250, 44, '#c9d4e8', U.ramp(t, cue9 + 0.5, cue9 + 1.0), 'center');
-  tx.label(ctx, 'tsC', ships[1].name, 1060, 330, 44, '#c9d4e8', U.ramp(t, cue9 + 0.5 + d0 / 3, cue9 + 1.0 + d0 / 3), 'center');
-  tx.label(ctx, 'tsK', ships[2].name, 1560, 400, 44, '#c9d4e8', U.ramp(t, cue9 + 0.5 + 2 * d0 / 3, cue9 + 1.0 + 2 * d0 / 3), 'center');
+  const d0 = cue10 - cue9;                                                      // the labels sit under each ship, above the caption band
+  tx.label(ctx, 'tsT', ships[0].name, 436, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5, cue9 + 1.0), 'center');
+  tx.label(ctx, 'tsC', ships[1].name, 1152, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + d0 / 3, cue9 + 1.0 + d0 / 3), 'center');
+  tx.label(ctx, 'tsK', ships[2].name, 1676, 650, 40, '#c9d4e8', U.ramp(t, cue9 + 0.5 + 2 * d0 / 3, cue9 + 1.0 + 2 * d0 / 3), 'center');
 }
-function rangeMap(ctx, X, lt, cue11, cue13) {                                  // the shared range map for SH37/SH38
+// real positions for the range maps, one projection and one px-per-mile for everything (F35, F36):
+// Titanic CQD position 41°46'N 50°14'W; Cape Race station 46°39.6'N 53°04.3'W (Cape Race light,
+// y 46.66 / x -53.07); the Californian stopped 10–20 miles away (F36) — drawn mid-range, 15 miles
+// NNE of the Titanic. Newfoundland is drawn in the same projection, its SE tip at Cape Race.
+const GEO = { lat0: 46.66, lon0: 53.071, x0: 1134, y0: 330, mpp: 0.95 };       // Cape Race pins the frame
+const GEOCOS = Math.cos(44.5 * Math.PI / 180);
+const geo = (lat, lon) => [GEO.x0 + (GEO.lon0 - lon) * 60 * GEOCOS * GEO.mpp, GEO.y0 - (lat - GEO.lat0) * 60 * GEO.mpp];
+const NF_BOX = { latT: 50.384, latB: 45.484, lonW: 58.57, lonE: 53.07 };       // sized so the outline's SE tip is Cape Race
+const geoPoly = (u, box) => u.map(([ux, uy]) => geo(box.latT - uy * (box.latT - box.latB), box.lonW + ux * (box.lonE - box.lonW)));
+function rangeMap(ctx, X, lt, grow) {                                          // the shared range map for SH37/SH38
   mapBase(ctx, X);
-  landmass(ctx, polyAt(NF_U, 240, 300, 220, 180));                              // Newfoundland, small, west left
-  const cape = [240 + 0.98 * 220, 300 + 0.76 * 180];
-  const tit = [900, 430], cal = [980, 540];
-  const rEv = 260 * U.ease.out(U.ramp(lt, cue11 ? 0.4 : 99, 2.2)) + (cue11 ? 0 : 260);   // Evans's reach: 250 miles
-  const rTi = 460 * U.ease.out(U.ramp(lt, cue11 ? 1.6 : 0, 2.2));               // the Titanic's set reaches further
+  landmass(ctx, geoPoly(NF_U, NF_BOX));                                        // Newfoundland, west left, real outline
+  const cape = geo(46.66, 53.071), tit = geo(41.767, 50.233), cal = geo(41.998, 50.104);
+  const rEv = 250 * GEO.mpp * (grow ? U.ease.out(U.ramp(lt, 0.4, 2.6)) : 1);   // Evans's reach: exactly 250 miles at this scale
   ctx.setLineDash([16, 12]); ctx.strokeStyle = 'rgba(143,163,200,0.75)'; ctx.lineWidth = 5;   // dashed: an estimate
   ctx.beginPath(); ctx.arc(cal[0], cal[1], rEv, 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(255,217,168,0.8)'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.arc(tit[0], tit[1], rTi, 0, Math.PI * 2); ctx.stroke();
+  const wp = U.ease.inOut(U.ramp(lt, grow ? 2.4 : 0, grow ? 3.6 : 1.2));                    // she was working Cape Race that night (F01, F13)
+  if (wp > 0.02) {
+    ctx.strokeStyle = `rgba(255,217,168,${(0.85 * wp).toFixed(2)})`; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(tit[0], tit[1]); ctx.quadraticCurveTo(1160, 480, cape[0], cape[1]); ctx.stroke();
+  }
   for (const [p, c] of [[tit, '#ffd9a8'], [cal, '#8fa3c8']]) {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p[0], p[1], 12, 0, Math.PI * 2); ctx.fill(); }
-  const blink = 0.4 + 0.6 * Math.abs(Math.sin(lt * 3));                         // Cape Race blinks
+  const blink = 0.4 + 0.6 * Math.abs(Math.sin(lt * 3));                        // Cape Race blinks
   ctx.fillStyle = `rgba(255,217,168,${blink.toFixed(2)})`;
   ctx.beginPath(); ctx.arc(cape[0], cape[1], 14, 0, Math.PI * 2); ctx.fill();
-  return { cape, tit, cal, rEv, rTi };
+  ctx.strokeStyle = 'rgba(201,212,232,0.8)'; ctx.lineWidth = 4;                // scale bar: 100 miles at the map's scale
+  ctx.beginPath(); ctx.moveTo(300, 840); ctx.lineTo(300 + 100 * GEO.mpp, 840); ctx.stroke();
+  for (const sx of [300, 300 + 100 * GEO.mpp]) { ctx.beginPath(); ctx.moveTo(sx, 832); ctx.lineTo(sx, 848); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(201,212,232,0.8)'; ctx.lineWidth = 4;                // north arrow
+  ctx.beginPath(); ctx.moveTo(300, 400); ctx.lineTo(300, 340); ctx.moveTo(291, 352); ctx.lineTo(300, 340); ctx.lineTo(309, 352); ctx.stroke();
+  return { cape, tit, cal, rEv };
 }
-function shRangeCircles(ctx, st, t, X) {                                       // SH37: the 250-mile circle; the Titanic's bigger one
-  const tx = X.tx, cue11 = T.cueAt(/^He put its furthest reach/);
-  const cue12 = T.cueAt(/^on a sixty-volt dynamo/);
-  const { cape, tit, cal, rEv, rTi } = rangeMap(ctx, X, st.lt, cue11, null);
-  void cue12;
-  tx.label(ctx, 'rcE', 'EVANS · 250 MILES', cal[0] + 40, cal[1] + rEv + 50, 40, '#8fa3c8', U.ramp(st.lt, 1.2, 1.9), 'left');
-  tx.label(ctx, 'rcT', 'TITANIC', 900, 150, 44, '#ffd9a8', U.ramp(st.lt, 2.4, 3.1), 'center');
-  tx.label(ctx, 'rcC', 'CAPE RACE', cape[0], cape[1] + 60, 40, '#c9d4e8', U.ramp(st.lt, 0.4, 1.0), 'center');
-}
-function shCapeRaceReach(ctx, st, t, X) {                                      // SH38: Cape Race outside Evans's circle, inside the Titanic's
+function shRangeCircles(ctx, st, t, X) {                                       // SH37: the 250-mile circle, one map scale
   const tx = X.tx;
-  const { cape, tit, cal, rEv, rTi } = rangeMap(ctx, X, st.lt, null, null);
-  const dEv = Math.hypot(cape[0] - cal[0], cape[1] - cal[1]), dTi = Math.hypot(cape[0] - tit[0], cape[1] - tit[1]);
-  tx.label(ctx, 'rrE', 'EVANS · 250 MILES', cal[0] + 40, cal[1] + rEv + 50, 40, '#8fa3c8', 1, 'left');
-  tx.label(ctx, 'rrT', 'TITANIC', 900, 150, 44, '#ffd9a8', 1, 'center');
-  tx.label(ctx, 'rrC', 'CAPE RACE', cape[0], cape[1] + 60, 40, '#c9d4e8', U.ramp(st.lt, 0.3, 0.9), 'center');
-  tx.label(ctx, 'rrOut', 'OUT OF EVANS\'S REACH', cape[0] + 200, cape[1] + 130, 36, '#c9d4e8', U.ramp(st.lt, 1.2, 1.9), 'left');
-  tx.label(ctx, 'rrIn', 'INSIDE TITANIC\'S', 655, 710, 36, '#ffd9a8', U.ramp(st.lt, 2.4, 3.1), 'center');
-  void dEv; void dTi; void rEv; void rTi;
+  const { cape, cal, rEv } = rangeMap(ctx, X, st.lt, true);
+  void cape; void cal;
+  tx.label(ctx, 'rcC', 'CAPE RACE', 1080, 285, 40, '#c9d4e8', U.ramp(st.lt, 0.4, 1.0), 'center');
+  tx.label(ctx, 'rcE', 'EVANS · 250 MILES', 330, 560, 40, '#8fa3c8', U.ramp(st.lt, 1.2, 1.9), 'left');
+  if (st.lt > 1.9) { ctx.strokeStyle = 'rgba(143,163,200,0.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(770, 555); ctx.lineTo(1020, 568); ctx.stroke(); }             // leader to the circle
+  tx.label(ctx, 'rcT', 'TITANIC', 1530, 605, 40, '#ffd9a8', U.ramp(st.lt, 2.2, 2.9), 'left');
+  tx.label(ctx, 'rcK', 'CALIFORNIAN', 1530, 662, 40, '#8fa3c8', U.ramp(st.lt, 2.6, 3.3), 'left');
+  if (st.lt > 2.9) { ctx.strokeStyle = 'rgba(201,212,232,0.5)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(1520, 600); ctx.lineTo(1262, 598); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1520, 656); ctx.lineTo(1268, 596); ctx.stroke(); }
+  tx.label(ctx, 'rcW', 'WORKING CAPE RACE', 1480, 240, 36, '#ffd9a8', U.ramp(st.lt, 3.4, 4.1), 'left');
+}
+function shCapeRaceReach(ctx, st, t, X) {                                      // SH38: Cape Race outside Evans's circle
+  const tx = X.tx;
+  rangeMap(ctx, X, st.lt, false);
+  tx.label(ctx, 'rrC', 'CAPE RACE', 1080, 285, 40, '#c9d4e8', U.ramp(st.lt, 0.3, 0.9), 'center');
+  tx.label(ctx, 'rrE', 'EVANS · 250 MILES', 330, 560, 40, '#8fa3c8', 1, 'left');
+  ctx.strokeStyle = 'rgba(143,163,200,0.6)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(770, 555); ctx.lineTo(1020, 568); ctx.stroke();
+  tx.label(ctx, 'rrT', 'TITANIC', 1530, 605, 40, '#ffd9a8', 1, 'left');
+  tx.label(ctx, 'rrK', 'CALIFORNIAN', 1530, 662, 40, '#8fa3c8', 1, 'left');
+  ctx.strokeStyle = 'rgba(201,212,232,0.5)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(1520, 600); ctx.lineTo(1262, 598); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1520, 656); ctx.lineTo(1268, 596); ctx.stroke();
+  tx.label(ctx, 'rrW', 'WORKING CAPE RACE', 1480, 240, 36, '#ffd9a8', U.ramp(st.lt, 0.6, 1.3), 'left');
+  tx.label(ctx, 'rrOut', 'OUT OF EVANS\'S REACH', 1480, 300, 36, '#c9d4e8', U.ramp(st.lt, 1.4, 2.1), 'left');
 }
 function shTwoWorlds(db, st, t, X) {                                           // SH39: split — Titanic linked to land, Californian only to ships
   const D = X.depth, lt = st.lt, s = 380;
@@ -1321,36 +1347,48 @@ function shTwoWorlds(db, st, t, X) {                                           /
   const L = { x: 952, y: 0, w: 952, h: X.H };                                   // left: the Titanic's room, warm
   nc.save(); nc.beginPath(); nc.rect(0, 0, 952, X.H); nc.clip();
   marconiWall(nc, 952);
-  nc_window(nc, 560, 150, 330, 340, lt);                                        // the window: the coast beyond
+  nc_window(nc, 560, 150, 330, 340, lt);                                        // the window: the coast and the Cape Race light beyond
+  nc.fillStyle = '#0e1626'; nc.beginPath();                                     // a headland with the lighthouse on it
+  nc.moveTo(566, 428); nc.quadraticCurveTo(700, 380, 884, 420); nc.lineTo(884, 484); nc.lineTo(566, 484); nc.closePath(); nc.fill();
+  nc.fillStyle = '#232c3a'; nc.fillRect(776, 300, 22, 90);                      // the tower
+  nc.fillStyle = '#1a212c'; nc.fillRect(770, 288, 34, 14);
+  nc.fillStyle = `rgba(255,217,168,${(0.45 + 0.55 * Math.abs(Math.sin(lt * 3))).toFixed(2)})`;
+  nc.beginPath(); nc.arc(787, 280, 7, 0, Math.PI * 2); nc.fill();               // Cape Race light, blinking
+  glow(nc, 787, 280, 60, 'rgba(255,217,168,0.35)', 0.9);
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  const A = operator(nc, phillips, lt, { x: 330, y: 1150, s, yaw: 160, framing: 'close',
+  const A = operator(nc, phillips, lt, { x: 330, y: 1150, s, yaw: 30, framing: 'close',
     pose: [[0, 'write'], [1.2, 'write', { elN: 68 }], [2.4, 'write', { elN: 72 }]], face: 'focus' });
-  headsetOver(nc, A);
   const topY = deskReal(SC, nc, 330, 1150, s, MP.desk, true);
   keyAt(nc, SC, 390, topY + 0.04 * s, Math.min(1, U.bump(lt, 0.5, 0.8, 0.1) + U.bump(lt, 1.4, 1.7, 0.1) + U.bump(lt, 2.3, 2.6, 0.1)));
-  for (let i = 0; i < 7; i++) {                                                 // his dots go out toward the land station
+  for (let i = 0; i < 7; i++) {                                                 // his dots go out to the Cape Race light
     const p = ((lt * 0.7 + i / 7) % 1);
     if (p > 0.9) continue;
-    const qx = (1 - p) * (1 - p) * 430 + 2 * (1 - p) * p * 700 + p * p * 900;
-    const qy = (1 - p) * (1 - p) * 850 + 2 * (1 - p) * p * 500 + p * p * 330;
+    const qx = (1 - p) * (1 - p) * 430 + 2 * (1 - p) * p * 620 + p * p * 787;
+    const qy = (1 - p) * (1 - p) * 850 + 2 * (1 - p) * p * 520 + p * p * 280;
     nc.fillStyle = `rgba(255,196,110,${(0.9 * Math.sin(Math.PI * p)).toFixed(3)})`;
     nc.beginPath(); nc.arc(qx, qy, 5, 0, Math.PI * 2); nc.fill();
   }
   nc.restore();
   nc.save(); nc.beginPath(); nc.rect(968, 0, X.W - 968, X.H); nc.clip();        // right: the Californian's cabin, dim
   cabinWall(nc, X.W, X.H, 1450);
-  nc.fillStyle = '#0d1626'; nc.fillRect(1400, 150, 330, 340);                   // his window: only ships out there
+  nc.fillStyle = '#0d1626'; nc.fillRect(1400, 150, 330, 340);                   // his window: only one ship's light out there
   nc.fillStyle = '#16222f'; nc.fillRect(1400, 362, 330, 128);
-  for (const [sx, dim] of [[1180, 0.5], [1620, 0.35]]) {                        // two ship lights, no land
-    nc.fillStyle = `rgba(255,217,168,${(dim * (0.5 + 0.5 * Math.abs(Math.sin(lt * 2 + sx)))).toFixed(2)})`;
-    nc.fillRect(sx, 356, 5, 8);
-  }
+  nc.fillStyle = `rgba(255,217,168,${(0.5 * (0.5 + 0.5 * Math.abs(Math.sin(lt * 2)))).toFixed(2)})`;
+  nc.fillRect(1620, 356, 5, 8);
+  glow(nc, 1622, 360, 40, 'rgba(255,217,168,0.3)', 0.8);
   nc.strokeStyle = '#4a2c14'; nc.lineWidth = 12; nc.strokeRect(1400, 150, 330, 340);
-  const B = operator(nc, evans, lt, { x: 1290, y: 1150, s, yaw: 200, framing: 'close',
-    pose: [[0, 'write'], [1.6, 'write', { elN: 64 }]], face: 'tired' });
-  headsetOver(nc, B);
+  const B = operator(nc, evansSet, lt, { x: 1290, y: 1150, s, yaw: 14, framing: 'close',
+    pose: [[0, 'write'], [1.6, 'write', { elN: 64 }]], face: 'tired' });       // 3/4 to us, tired, his own rig headset
   const topYr = deskReal(SC, nc, 1290, 1150, s, '#4a3626', true);
   keyAt(nc, SC, 1350, topYr + 0.04 * s, Math.min(1, U.bump(lt, 1.0, 1.3, 0.1) + U.bump(lt, 2.8, 3.1, 0.1)));
+  for (let i = 0; i < 5; i++) {                                                 // his dots go only to the single ship's light
+    const p = ((lt * 0.7 + i / 5) % 1);
+    if (p > 0.9) continue;
+    const qx = (1 - p) * (1 - p) * 1380 + 2 * (1 - p) * p * 1520 + p * p * 1622;
+    const qy = (1 - p) * (1 - p) * 850 + 2 * (1 - p) * p * 560 + p * p * 360;
+    nc.fillStyle = `rgba(255,196,110,${(0.75 * Math.sin(Math.PI * p)).toFixed(3)})`;
+    nc.beginPath(); nc.arc(qx, qy, 4, 0, Math.PI * 2); nc.fill();
+  }
   nc.restore();
   captionBacking(nc, X);
   return { planes: [FLOORM] };

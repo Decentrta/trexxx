@@ -89,16 +89,23 @@ the caption its dark backing band.
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH30 | "All of it went through one machine" | Silent room: motor-generator, rotary spark gap under its cover, condensers | W | D | spark flashes on each key press |
+| SH30 | "All of it went through one machine" | Silent room: motor-generator on a plinth, rotary spark gap under its lifted cover, three Leyden jars on a low shelf right; every machine clears the caption band, nothing cut at the frame edges | W | D | spark flashes on each key press |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH31 | "Its aerial was a set of wires" | Titanic side view, real scale; aerial wires highlighted between the masts | W | D | a pulse runs along the wires |
-| SH32 | "And the night before" | The room by lamplight, the set's cover off, both men working | M | D | tools in hands |
+| SH32 | "And the night before" | The room by lamplight, the set's cover off and leaning beside it; Phillips kneeling at the base with the screwdriver, Bride holding the cover edge; both men fully above the caption band | M | D | tools in hands |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH33 | "The two men spent nearly six hours" | Graphic clock face, hands sweep six hours [6 HOURS] | G | F | hands sweep |
 | SH34 | "Six hours with a dead set" | The forms pile up in the pigeonholes while the set is dark | M | D | pile grows |
-| SH35 | "When it worked again" | The set back on; Phillips sending fast | M | D | key speed up |
-| SH36 | "Now compare the Californian." | **Three ships to scale** on one sea: Titanic 269 m, Carpathia 170 m, Californian 136 m, one pxPerM | W | D | a label appears on each |
-| SH37 | "He put its furthest reach" | Map: a 250-mile circle around the Californian; Titanic's bigger circle | G | F | circles grow |
-| SH38 | "He could not hear Cape Race at all." | Cape Race outside Evans's circle, inside Titanic's | G | F | Cape Race blinks |
-| SH39 | "So the two ships were working different worlds" | Split screen: Titanic room linked to land; Californian room linked only to ships | M | D | — |
+| SH35 | "When it worked again" | The set back on, dial lit; Phillips at the desk 3/4 to us (face readable, headset on), key on the desk in front of him; the dots stream out of the window faster | M | D | key speed up |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH36 | "Now compare the Californian." | **Three ships to scale** on one sea, low horizon: Titanic 269 m, Carpathia 170 m, Californian 136 m at one pxPerM — the widest framing that fits all three; a label under each ship | W | D | a label appears on each |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH37 | "He put its furthest reach" | Map from the real positions at one px-per-mile (F35, F36): Newfoundland's outline with Cape Race at its SE tip, the Californian's dashed 250-mile circle, the Titanic–Cape Race working line (F01/F13); scale bar and north arrow; no Titanic range circle (no sourced fact) | G | F | the circle grows, then the working line draws |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH38 | "He could not hear Cape Race at all." | The same one-scale map: Cape Race blinking far outside Evans's 250-mile circle, the Titanic still joined to Cape Race by the working line | G | F | Cape Race blinks |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH39 | "So the two ships were working different worlds" | Split screen: left, Phillips 3/4 to us at the key, his dots going to the Cape Race light blinking on a headland through the window; right, Evans (tired, headset on) at the key, his dots going to one dim ship's light | M | D | — |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 
 ## THE WARNINGS (cold blue-grey; no ice near the ship)
 
