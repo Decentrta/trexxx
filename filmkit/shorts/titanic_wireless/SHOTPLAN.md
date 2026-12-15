@@ -192,7 +192,8 @@ the caption its dark backing band.
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH71 | "Most hours, nobody was in danger." | Thesis card ["A TELEGRAM OFFICE, WITH A LIFELINE ATTACHED."] over the room; no wall clock behind the card | M | D | — |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH72 | "That summer, an American law" | Document card [1912 — LICENSED FOR 50 OR MORE PERSONS: TWO OR MORE OPERATORS, A CONTINUOUS WATCH. — WIRELESS SHIP ACT, 23 JULY 1912], text fitted inside the card, PASSED stamp clear of the text | G | F | stamp |
+| SH72 | "That summer, an American law" | Document card [1912 — LICENSED FOR 50 OR MORE PERSONS: TWO OR MORE OPERATORS, A CONTINUOUS WATCH. — WIRELESS SHIP ACT OF 1910, AS AMENDED 23 JULY 1912], text fitted inside the card, PASSED stamp clear of the text | G | F | stamp |
+| | | changed 15 Dec 2026, approved by the human | | | |
 |  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH73 | "In other words, nobody would ever again" | Two pairs of headphones on two hooks | C | D | — |
 | SH74 | "Subscribe, and the next desk" | The key from SH01; the lamp goes out. End card (brand.js), sources, [NO SINKING OR CASUALTIES ARE SHOWN] | C | D | lamp off → end card |

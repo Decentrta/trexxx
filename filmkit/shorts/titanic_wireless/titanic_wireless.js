@@ -2326,9 +2326,10 @@ function shLawCard(ctx, st, t, X) {                                             
   const fit = (l, s) => { if (tx.measure(ctx, l, s) > 830) throw new Error(`SH72 text overflows the card: "${l}"`); return l; };
   ['LICENSED FOR 50 OR MORE PERSONS:', 'TWO OR MORE OPERATORS,', 'A CONTINUOUS WATCH.']
     .forEach((ln, k) => tx.outlined(ctx, fit(ln, 36), 960, 372 + k * 56, 36, '#efe6cf', 'center', a));
-  const src = '— WIRELESS SHIP ACT, 23 JULY 1912';
-  if (tx.measure(ctx, src, 30) > 830) throw new Error('SH72 attribution overflows the card');
-  tx.outlined(ctx, src, 960, 372 + 3 * 56 + 26, 30, '#8fa3c8', 'center', a);
+  const src1 = '— WIRELESS SHIP ACT OF 1910,', src2 = 'AS AMENDED 23 JULY 1912';
+  if (tx.measure(ctx, src1, 30) > 830 || tx.measure(ctx, src2, 30) > 830) throw new Error('SH72 attribution overflows the card');
+  tx.outlined(ctx, src1, 960, 372 + 3 * 56 + 26, 30, '#8fa3c8', 'center', a);
+  tx.outlined(ctx, src2, 960, 372 + 3 * 56 + 68, 30, '#8fa3c8', 'center', a);
   const stamp = U.bump(t, c2 + 0.1, c2 + 0.6, 0.15);
   if (stamp > 0.02) {                                                            // the stamp lands on the second cue, clear of the text
     ctx.save(); ctx.globalAlpha = Math.min(1, stamp * 1.6); ctx.translate(1360, 250); ctx.rotate(-0.18);
