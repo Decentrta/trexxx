@@ -138,16 +138,25 @@ the caption its dark backing band.
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH48 | "Now cross to the other desk." | Camera crosses the dark sea from Titanic's lit window to the Californian's | W | D | pan |
-| SH49 | "He told the American inquiry" | A 24-hour bar: Evans's watches fill it almost to the end | G | F | bar fills |
-| SH50 | "Added up, that is nearly fifteen hours" | Evans, chin on hand, the clock | M | D | head nods |
-| SH51 | "The Titanic had two men" | Split: two men vs one | M | D | — |
-| SH52 | "So when his ship stopped in the ice" | Evans at the key; the reply comes back (echo of SH01's card, now dimmer) | M | D | key |
-| SH53 | "At the British inquiry" | Card ["KEEP OUT."] beside the first version; [ACCOUNTS DIFFER] | G | F | — |
-| SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: headphones on the hook | C | D | sway |
-| SH55 | "Could his set have listened" | Diagram of the Maggie from `refs/magnetic_detector.json`: band, two pulleys, coil, winding key | G | F | band runs, labels appear |
-| SH56 | "He was asked exactly that." | The real Maggie on Evans's desk: the clockwork has run down, the band stops. Tag [ILLUSTRATION] | C | D | band slows and stops |
-| SH57 | "So when the Titanic called for help" | Empty cabin, dots arrive and fade (echo of SH06) | W | D | dots fade |
+| SH48 | "Now cross to the other desk." | Night sea, one scale: the Titanic slides out left, her lit wireless window last to go; the Californian slides in from the right, bridge windows flickering, field ice showing around her | W | D | eased pan |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH49 | "He told the American inquiry" | 24-hour bar 6 AM → 6 AM: Evans's watch blocks fill it — 7 AM to 11:20 PM with the meal breaks between; ticks and end labels "7 AM" / "11:20 PM" | G | F | bar draws, blocks fill one by one |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH50 | "Added up, that is nearly fifteen hours" | Evans seated, chin on hand, head nodding; the clock at 11:20 on the wall behind; desk, key and Maggie at one scale | M | D | head nods |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH51 | "The Titanic had two men" | Split with a visible divider: left the Titanic's two operators at their desks (one scale, labels "TWO OPERATORS"), right Evans alone, dimmer ("ONE OPERATOR") | M | D | — |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — the cold open's card, now dimmer | M | D | three key presses, card fades in |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH53 | "At the British inquiry" | Two quote cards side by side: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | G | F | cards appear in turn |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass wall hook, the arm lowers away; the clock at 11:30; the sway never quite stops | C | D | hang, settle, sway |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil, winding key; the band runs (dashes); lead-line labels "IRON BAND", "PULLEYS", "COIL", "WINDING KEY" | G | F | band runs, labels appear |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH56 | "He was asked exactly that." | The real Maggie on Evans's desk, close: the band dashes slow and stop dead as the clockwork runs down; ILLUSTRATION tag top-right | C | D | band slows and stops |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH57 | "So when the Titanic called for help" | The empty cabin: headphones on the hook, desk and key, dots arrive from the right and fade out at the set (echo of SH06) | W | D | dots arrive and fade |
 
 ## THE ONE WHO LISTENED (Carpathia, warm with red)
 

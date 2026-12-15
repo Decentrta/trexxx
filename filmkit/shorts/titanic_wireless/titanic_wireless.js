@@ -650,22 +650,23 @@ function wrapFit(tx, ctx, name, txt, w, size) {                                 
     throw new Error(`wrap fit ${name}: "${ls[ls.length - 1].trim()}" sits alone on the last line — widen the panel or rebalance the lines`);
   return ls;
 }
-function rotaBase(ctx, t, X, cue, draw) {                                      // the 24-h bar both rota graphics share
+function rotaBase(ctx, t, X, cue, draw, o = { }) {                              // the 24-h bar both rota graphics share
   const W = X.W, tx = X.tx, bx = 190, bw = W - 380, by = 350, bh = 300;        // 80% of the frame, 3x thicker
+  const sh = o.startH || 16;
   ctx.fillStyle = '#101623'; ctx.fillRect(0, 0, W, X.H);
   ctx.strokeStyle = 'rgba(143,163,200,0.15)'; ctx.lineWidth = 2;
   for (let x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, X.H); ctx.stroke(); }
   for (let y = 60; y < X.H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   const p = U.ease.out(U.ramp(t, cue, cue + 1.4));                             // the bar draws itself
-  const hx = h => bx + bw * (((h - 16) % 24 + 24) % 24) / 24;                  // the bar runs 4 PM → 4 PM
+  const hx = h => bx + bw * (((h - sh) % 24 + 24) % 24) / 24;                  // the bar runs startH → startH
   ctx.fillStyle = '#1c2434'; ctx.fillRect(bx, by, bw * p, bh);
   ctx.strokeStyle = '#4a5a80'; ctx.lineWidth = 6; ctx.strokeRect(bx, by, bw, bh);
-  for (let h = 16; h < 40; h += 2) { const x = hx(h), a = U.ramp(t, cue + (h - 16) / 24 * 1.4, cue + (h - 16) / 24 * 1.4 + 0.3);
+  for (let h = sh; h < sh + 24; h += 2) { const x = hx(h), a = U.ramp(t, cue + (h - sh) / 24 * 1.4, cue + (h - sh) / 24 * 1.4 + 0.3);
     if (a < 0.02) continue; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#8fa3c8'; ctx.lineWidth = h % 4 ? 3 : 5;
     ctx.beginPath(); ctx.moveTo(x, by + bh); ctx.lineTo(x, by + bh + (h % 4 ? 14 : 24)); ctx.stroke(); ctx.restore(); }
-  const LAB = [[16, '4 PM'], [20, '8 PM'], [24, 'MIDNIGHT'], [28, '4 AM'], [32, '8 AM'], [36, 'NOON'], [40, '4 PM']];
-  for (const [h, s] of LAB) { const a = U.ramp(t, cue + (h - 16) / 24 * 1.4, cue + (h - 16) / 24 * 1.4 + 0.4);
-    if (a > 0.02) tx.label(ctx, 'rh' + h, s, h === 40 ? bx + bw - 4 : hx(h), by + bh + 62, 46, '#8fa3c8', a, h === 40 ? 'right' : 'center'); }
+  const hn = h => { h = ((h % 24) + 24) % 24; return h === 0 ? 'MIDNIGHT' : h === 12 ? 'NOON' : h < 12 ? h + ' AM' : (h - 12) + ' PM'; };
+  for (let h = sh; h <= sh + 24; h += 4) { const a = U.ramp(t, cue + (h - sh) / 24 * 1.4, cue + (h - sh) / 24 * 1.4 + 0.4);
+    if (a > 0.02) tx.label(ctx, 'rh' + sh + h, hn(h), h === sh + 24 ? bx + bw - 4 : hx(h), by + bh + 62, 46, '#8fa3c8', a, h === sh + 24 ? 'right' : 'center'); }
   draw(bx, bw, by, bh, hx);
   return { bx, bw, by, bh, hx };
 }
@@ -1618,6 +1619,246 @@ function shSlipsFan(ctx, st, t, X) {                                            
   });
 }
 
+// ── 4g. THE OTHER DESK (SH48–SH57, Californian cabin, grey-green) ──
+function shCrossSea(db, st, t, X) {                                             // SH48: across the dark sea, lit window to lit window
+  const D = X.depth, lt = st.lt, s = 4.5, horizon = 700;
+  D.fillBackground(db, '#050912');
+  nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
+  const mc = D.layerCtx(db, D.MID);
+  seaFill(mc, D, X, horizon);
+  const p = U.ease.inOut(U.ramp(lt, 0.25, 4.3));
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: horizon });                    // one scene, one scale; the pan is a translate
+  const offT = 355 - 2200 * p, offC = 773 + 1750 * (1 - p);
+  mc.save(); mc.translate(offT, 0);
+  nightShip(mc, SC, TIT, horizon, X.W, [[13.5, 12, 256, 8], [16.5, 12, 256, 8], [21, 34, 232, 12], [24.6, 56, 214, 12], [27.4, 56, 214, 12]]);
+  const wx = SC.x(SUITE_X), wy = horizon - 30.2 * s;                            // her wireless window: the brightest thing out here
+  if (wx > -80 - offT && wx < X.W + 80 - offT) { mc.fillStyle = '#ffe2ae'; mc.fillRect(wx - 11, wy - 8, 22, 12);
+    glow(mc, wx, wy, 90, 'rgba(255,190,110,0.55)', 0.8 + 0.2 * U.noise(lt * 3.2, 4)); }
+  mc.restore();
+  mc.save(); mc.translate(offC, 0);
+  nightShip(mc, SC, CAL, horizon, X.W, [[7.8, 6, 132, 6], [8.8, 6, 132, 6], [11.4, 58, 86, 5]]);
+  const bx2 = SC.x(83), by2 = horizon - 14.4 * s;
+  if (bx2 > -60 - offC && bx2 < X.W + 60 - offC) { mc.fillStyle = '#ffe2ae'; mc.fillRect(bx2 - 14, by2 - 8, 28, 11);
+    glow(mc, bx2, by2, 70, 'rgba(255,214,150,0.55)', 0.5 + 0.5 * Math.abs(U.noise(lt * 5.5, 11))); }
+  mc.restore();
+  const ia = U.ramp(p, 0.55, 0.85);                                             // the field ice shows around the Californian only
+  for (const [bxx, bww, bhh] of [[430, 240, 46], [1260, 150, 30], [1560, 200, 38]]) {
+    if (ia < 0.02) break;
+    mc.fillStyle = `rgba(205,220,235,${(0.75 * ia).toFixed(3)})`;
+    mc.beginPath(); mc.moveTo(bxx, horizon + 2); mc.lineTo(bxx + bww * 0.18, horizon - bhh); mc.lineTo(bxx + bww * 0.45, horizon - bhh * 0.55);
+    mc.lineTo(bxx + bww * 0.7, horizon - bhh * 0.9); mc.lineTo(bxx + bww, horizon + 2); mc.closePath(); mc.fill();
+  }
+  waveFront(D.layerCtx(db, D.NEAR), X, X.H, lt);
+  return { planes: [SEA] };
+}
+function shEvansBar(ctx, st, t, X) {                                            // SH49: Evans's day fills the 24-hour bar (F25)
+  rotaBase(ctx, t, X, T.cueAt(/^He told the American inquiry/), (bx, bw, by, bh, hx) => {
+    const tx = X.tx, cue = T.cueAt(/^He told the American inquiry/);
+    [[7.0, 8.0], [8.75, 12.5], [13.25, 17.5], [18.25, 23.33]].forEach(([h0, h1], i) => {   // watch blocks with the meal breaks between
+      const a = U.ramp(t, cue + 0.4 + i * 1.1, cue + 0.9 + i * 1.1); if (a < 0.02) return;
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#8fa3c8';
+      ctx.fillRect(hx(h0), by + 26, hx(h1) - hx(h0), bh - 52); ctx.restore();
+    });
+    const ae = U.ramp(t, cue + 4.2, cue + 5.0);
+    tx.label(ctx, 'eb7', '7 AM', hx(7), by - 40, 44, '#c9d4e8', ae, 'center');
+    tx.label(ctx, 'eb11', '11:20 PM', hx(23.33), by - 40, 44, '#ffd9a8', ae, 'center');
+  }, { startH: 6 });
+}
+function shEvansChin(db, st, t, X) {                                            // SH50: chin on hand, the clock at 11:20 (F25)
+  const D = X.depth, lt = st.lt, s = 215;
+  D.fillBackground(db, CP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  cabinWall(fc, X.W, X.H, 760);
+  clockAt(SC.behind(0.8), fc, 640, 290, 11, 20);
+  glow(fc, 640, 290, 240, 'rgba(216,207,168,0.30)', 0.9);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
+  bunk(mc, 1300, 610, 360, 720, '#39413e');
+  const nc = D.layerCtx(db, D.NEAR);
+  chair(SC, nc, 880, 900, s);
+  const nod = Math.sin(lt * 1.6) * 6;                                           // the head nods: fifteen hours
+  operator(nc, evans, lt, { x: 880, y: 880, s, yaw: 30, framing: 'medium',
+    pose: [[0, 'think', { sit: 1, headTilt: 10 + nod }], [1.8, 'think', { sit: 1, headTilt: 12 + nod }]], face: 'tired' });
+  const topY = deskReal(SC, nc, 820, 915, s, CP.desk, true);
+  keyAt(nc, SC, 730, topY + 0.2 * s);
+  SC.draw(nc, MAGGIE, { at: [800, topY + 0.2 * s] });
+  D.contactShadow(nc, 880, 904, 220, 18);
+  captionBacking(nc, X);
+  return { planes: [FLC] };
+}
+function shOneManSplit(db, st, t, X) {                                          // SH51: two operators vs one (F07/F25)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 205;
+  D.fillBackground(db, '#101418');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.save(); fc.beginPath(); fc.rect(0, 0, 1090, X.H); fc.clip(); marconiWall(fc, 1090); fc.restore();
+  fc.save(); fc.beginPath(); fc.rect(1090, 0, X.W - 1090, X.H); fc.clip(); cabinWall(fc, X.W, X.H, 1550); fc.restore();
+  fc.fillStyle = '#05070a'; fc.fillRect(1078, 0, 24, X.H);
+  fc.fillStyle = '#8a6a3a'; fc.fillRect(1087, 0, 6, X.H);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLMID, MP.floor, { cols: 5, rows: 4, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  D.drawPlane(mc, FLR, CP.floor, { cols: 5, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const topL1 = deskReal(SC, nc, 300, 935, s, MP.desk, true);                   // left: the Titanic's two men, one scale
+  keyAt(nc, SC, 350, topL1 + 0.2 * s);
+  const A1 = operator(nc, phillips, lt, { x: 300, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'focus', framing: 'medium', name: 'phillips two' });
+  headsetOver(nc, A1);
+  const topL2 = deskReal(SC, nc, 740, 935, s, MP.desk, true);
+  keyAt(nc, SC, 790, topL2 + 0.2 * s);
+  const A2 = operator(nc, bride, lt, { x: 740, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'focus', framing: 'medium', name: 'bride two' });
+  headsetOver(nc, A2);
+  chair(SC, nc, 1520, 935, s);                                                  // right: Evans alone
+  operator(nc, evans, lt, { x: 1520, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'tired', framing: 'medium', name: 'evans one' });
+  const topR = deskReal(SC, nc, 1520, 935, s, CP.desk, true);
+  keyAt(nc, SC, 1570, topR + 0.2 * s);
+  nc.save(); nc.beginPath(); nc.rect(1090, 0, X.W - 1090, X.H); nc.clip();
+  nc.fillStyle = 'rgba(4,7,11,0.30)'; nc.fillRect(1090, 0, X.W - 1090, X.H); nc.restore();
+  tx.label(nc, 'sp2', 'TWO OPERATORS', 520, 210, 34, '#ffe2ae', U.ramp(lt, 0.3, 1.0), 'center');
+  tx.label(nc, 'sp1', 'ONE OPERATOR', 1520, 210, 34, '#c9d4e8', U.ramp(lt, 0.3, 1.0), 'center');
+  captionBacking(nc, X);
+  return { planes: [FLMID, FLR] };
+}
+function shEvansCalled(db, st, t, X) {                                          // SH52: Evans calls; the reply, dimmer this time (F02)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 210;
+  D.fillBackground(db, CP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  cabinWall(fc, X.W, X.H, 640);
+  clockAt(SC.behind(0.8), fc, 1600, 300, 11, 30);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLC, CP.floor, { cols: 8, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  let press = 0; for (let k = 0; k < 3; k++) press += U.bump(lt, 1.0 + k * 1.1, 1.35 + k * 1.1, 0.1);
+  const topY = deskReal(SC, nc, 1330, 935, s, CP.desk, true);
+  keyAt(nc, SC, 1400, topY + 0.2 * s, Math.min(1, press));
+  operator(nc, evans, lt, { x: 1330, y: 890, s, yaw: 30, framing: 'medium',
+    pose: [[0, 'write'], [1.0, 'write', { elN: 66 }]], face: 'tired' });
+  captionBacking(nc, X);
+  const a = 0.72 * U.ramp(lt, 2.6, 3.4);                                        // the reply card, dimmer than the cold open's (F02)
+  const qt = '"Shut up, shut up, I am busy; I am working Cape Race."';
+  const ls = wrapFit(tx, nc, 'qShut', qt, 700, 36), qh = 56 + ls.length * 50 + 62;
+  tx.claim('qShut', 60, 120, 720, qh + 8);
+  tx.panel(nc, 66, 128, 700, qh, a);
+  ls.forEach((ln, k) => tx.outlined(nc, ln, 66 + 350, 128 + 48 + k * 50, 36, '#e8d9b8', 'center', a));
+  tx.outlined(nc, '— THE REPLY, AS THE TITANIC SENT IT', 66 + 350, 128 + qh - 32, 30, '#9aa4b8', 'center', a);
+  return { planes: [FLC] };
+}
+function shKeepOut(ctx, st, t, X) {                                             // SH53: the two accounts differ (F26 conflict)
+  const tx = X.tx, lt = st.lt;
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 420, 800, 'rgba(143,163,200,0.08)', 0.9);
+  const a1 = U.ramp(lt, 0.3, 1.0), a2 = U.ramp(lt, 1.6, 2.3);
+  const ls1 = wrapFit(tx, ctx, 'ko1', '"Shut up, shut up, I am busy; I am working Cape Race."', 780, 38);
+  const h1 = 56 + ls1.length * 52 + 96;
+  tx.claim('ko1', 60, 170, 840, h1);
+  tx.panel(ctx, 60, 170, 840, h1, a1);
+  ls1.forEach((ln, k) => tx.outlined(ctx, ln, 480, 170 + 52 + k * 52, 38, '#ffe9c4', 'center', a1));
+  tx.outlined(ctx, '— THE AMERICAN INQUIRY', 480, 170 + h1 - 44, 30, '#c9d4e8', 'center', a1);
+  const h2 = 56 + 52 + 96;
+  tx.claim('ko2', 1150, 170, 680, h2);
+  tx.panel(ctx, 1150, 170, 680, h2, a2 * 0.8);
+  tx.outlined(ctx, '"Keep out."', 1490, 170 + 78, 44, 'rgba(233,228,210,0.85)', 'center', a2);
+  tx.outlined(ctx, '— THE BRITISH INQUIRY', 1490, 170 + h2 - 44, 30, '#8fa3c8', 'center', a2);
+  tx.label(ctx, 'koD', 'ACCOUNTS DIFFER', 960, 820, 52, '#ffd9a8', U.ramp(lt, 2.3, 3.0), 'center');
+}
+function shPhonesDown(db, st, t, X) {                                           // SH54: the phones go on the hook — now we know why (F04)
+  const D = X.depth, lt = st.lt;
+  D.fillBackground(db, '#232b27');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = CP.wall; fc.fillRect(0, 0, X.W, X.H);
+  glow(fc, 1150, 220, 640, 'rgba(216,207,168,0.5)', 1);
+  const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
+  clockAt(SC.behind(0.9), fc, 300, 260, 11, 30);
+  const mc = D.layerCtx(db, D.MID);
+  wallHook(mc, 1150, 452, 800);
+  mc.fillStyle = 'rgba(9,13,11,0.22)'; mc.fillRect(0, 560, X.W, X.H - 560);
+  const nc = D.layerCtx(db, D.NEAR);
+  const lift = U.ease.out(U.ramp(lt, 0.1, 1.2)), yPh = 790 - lift * 322;
+  const t2 = Math.max(0, lt - 1.2);
+  const ang = lt < 1.2 ? 0.1 * Math.sin(lt * 2.6) * (1 - lift)                  // the swing from his fist, the settle,
+    : 0.06 * Math.sin(t2 * 2.2) * Math.exp(-t2 * 0.7) + 0.035 * Math.sin(t2 * 1.15);   // then a gentle sway that never quite stops
+  headphones(SC, nc, 1150, yPh - 6, ang);
+  const drop = U.ramp(lt, 1.2, 1.9);
+  armAndHand(nc, 1150, yPh + drop * drop * 620, lt < 1.35, 1 - U.ramp(lt, 3.6, 4.4));   // the arm lowers and leaves
+  captionBacking(nc, X);
+  return { planes: [DESKC] };
+}
+function maggieBand(ctx, x0, by, s, off, a = 1) {                               // the iron band, dashed so the run shows
+  const px = m => x0 + m * s, py = m => by - m * s;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = 'rgba(143,183,224,0.85)'; ctx.lineWidth = Math.max(4, 0.004 * s); ctx.setLineDash([0.006 * s, 0.008 * s]);
+  ctx.lineDashOffset = -off;
+  ctx.beginPath(); ctx.moveTo(px(0.13), py(0.22)); ctx.lineTo(px(0.412), py(0.22)); ctx.stroke();
+  ctx.lineDashOffset = off;
+  ctx.beginPath(); ctx.moveTo(px(0.13), py(0.09)); ctx.lineTo(px(0.412), py(0.09)); ctx.stroke();
+  ctx.restore();
+}
+function shMaggieDiagram(ctx, st, t, X) {                                       // SH55: the Maggie, labelled (F27)
+  const tx = X.tx, lt = st.lt, s = 2600, x0 = 255, by = 820;
+  const px = m => x0 + m * s, py = m => by - m * s;
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 480, 900, 'rgba(143,163,200,0.10)', 0.9);
+  const SC = PR.scene({ pxPerM: s, x0, baseY: by });
+  SC.draw(ctx, MAGGIE, { at: [x0, by] });
+  maggieBand(ctx, x0, by, s, lt * 90);
+  const lead = (x1, y1, x2, y2, key, txt, lx, ly, size, a, align) => {
+    if (a < 0.02) return;
+    ctx.save(); ctx.globalAlpha = a * 0.7; ctx.strokeStyle = '#5a6a8a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+    tx.label(ctx, key, txt, lx, ly, size, '#c9d4e8', a, align || 'center');
+  };
+  const aB = U.ramp(lt, 0.3, 0.9), aP = U.ramp(lt, 0.9, 1.5), aC = U.ramp(lt, 1.5, 2.1), aK = U.ramp(lt, 2.1, 2.7);
+  lead(px(0.27), py(0.26), px(0.27), py(0.225), 'dgB', 'IRON BAND', px(0.27), 130, 36, aB);
+  lead(500, 600, px(0.104), py(0.18), 'dgP', 'PULLEYS', 430, 660, 36, aP);
+  lead(1210, 330, px(0.302), py(0.235), 'dgC', 'COIL', 1300, 320, 36, aC, 'left');
+  lead(px(0.532), py(0.115), px(0.532), py(0.05), 'dgK', 'WINDING KEY', px(0.532), 120, 36, aK);
+}
+function shMaggieStops(db, st, t, X) {                                          // SH56: the real Maggie, run down (F27 · ILLUSTRATION)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 620;
+  D.fillBackground(db, CP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  cabinWall(fc, X.W, X.H, 960);
+  glow(fc, 960, 180, 700, 'rgba(216,207,168,0.35)', 0.95);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLC, CP.floor, { cols: 6, rows: 3, col: 'rgba(10,14,12,0.3)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const topY = deskReal(SC, nc, 960, 1000, s, CP.desk, true);
+  keyAt(nc, SC, 600, topY + 0.2 * s);
+  const at = [1080, topY + 0.2 * s];
+  SC.draw(nc, MAGGIE, { at });
+  const spin = 1 - U.ease.inOut(U.ramp(lt, 2.0, 9.0));                          // the clockwork runs down; the band stops dead
+  maggieBand(nc, at[0], at[1], s, spin * lt * 90, 0.9);
+  panelText(tx, nc, 'mgIllu2', 'ILLUSTRATION', 1860, 150, 30, '#8a7a5a', 0.95, 'right', 1500, 1900, 100, 220);
+  captionBacking(nc, X);
+  return { planes: [FLC] };
+}
+function shEmptyCall(db, st, t, X) {                                            // SH57: the call arrives into the empty room (F05, echo of SH06)
+  const D = X.depth, lt = st.lt, s = 200;
+  D.fillBackground(db, '#1b211e');
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  cabinWall(fc, X.W, X.H, 960);
+  porthole(SC.behind(0.8), fc, 300, 290);
+  glow(fc, 1150, 240, 460, 'rgba(216,207,168,0.5)', 0.95);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
+  bunk(mc, 1270, 610, 380, 740, '#39413e');
+  wallHook(mc, 1150, 452, 360);
+  glow(mc, 1150, 500, 260, 'rgba(216,207,168,0.22)', 0.9);
+  const topY = deskReal(SC, mc, 720, 880, s, CP.desk);
+  keyAt(mc, SC, 640, topY + 0.2 * s);
+  SC.draw(mc, MAGGIE, { at: [706, topY + 0.2 * s] });
+  const nc = D.layerCtx(db, D.NEAR);
+  headphones(SC, nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));             // true room scale — the zoom below is the camera's,
+  for (let i = 0; i < 10; i++) {                                                // the call arrives — into an empty room
+    const p = ((lt * 0.3 + i / 10) % 1), x = 1620 - p * 880, a = 0.85 * Math.sin(Math.PI * p);
+    if (a > 0.02) { nc.fillStyle = `rgba(255,196,110,${a.toFixed(3)})`; nc.beginPath(); nc.arc(x, 520 + Math.sin(i * 2.9) * 10, 4.5, 0, Math.PI * 2); nc.fill(); }
+  }
+  return { planes: [FLC] };
+}
+
 // ── placeholders for sections 4–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
@@ -1695,9 +1936,20 @@ const SHOTS = [
       hold: 'the slip passes from Bride\u2019s hand into the officer\u2019s, then the DELIVERED card fades in' },  // SH46
     { at: /^The accounts differ/, place: 'graphic', draw: shSlipsFan,
       hold: 'the Mesaba slip stays faded with its [?] through the section break' } ],  // SH47
-  [ { place: 'K', depth: placeholder(6), hold: 'placeholder — builds after the section 0 notes' } ],
-  [ { place: 'L', depth: placeholder(7), hold: 'placeholder — builds after the section 0 notes' } ],
-  [ { place: 'M', depth: placeholder(8), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'W', depth: shCrossSea },                                          // SH48
+    { at: /^He told the American inquiry/, place: 'graphic', draw: shEvansBar,
+      hold: 'the bar fills hour by hour through the meal stops to 11:20 pm' },  // SH49
+    { at: /^Added up, that is nearly/, place: 'C', depth: shEvansChin },        // SH50
+    { at: /^The Titanic had two men/, place: 'M', depth: shOneManSplit },       // SH51
+    { at: /^So when his ship stopped/, place: 'M', depth: shEvansCalled },      // SH52
+    { at: /^At the British inquiry/, place: 'graphic', draw: shKeepOut },       // SH53
+    { at: /^Either way, at about half past eleven/, place: 'C', depth: shPhonesDown },  // SH54
+    { at: /^Could his set have listened/, place: 'graphic', draw: shMaggieDiagram },    // SH55
+    { at: /^He was asked exactly that/, place: 'C', depth: shMaggieStops,
+      hold: 'the band slows through the cues and stops dead' },                 // SH56
+    { at: /^So when the Titanic called for help/, place: 'W', depth: shEmptyCall } ],  // SH57
+  [ { place: 'K', depth: placeholder(7), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'L', depth: placeholder(8), hold: 'placeholder — builds after the section 0 notes' } ],
 ];
 const S = TL.shots(T, SHOTS);
 
