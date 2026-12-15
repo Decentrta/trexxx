@@ -299,20 +299,23 @@ function armAndHand(ctx, handX, handY, grip, a) {                              /
   ctx.beginPath(); ctx.roundRect(handX - 38, handY - 46 + (grip ? 0 : -14), 58, 30, 14); ctx.fill(); ctx.stroke(); // thumb over the band
   ctx.restore();
 }
-function shHeadphonesHook(db, st, t, X) {                                      // SH05: CLOSE — the hand HOLDS the phones (human's call:
-  const D = X.depth, lt = st.lt;                                               // not a hanging shot; the hook only appears in SH06/07)
+function shHeadphonesHook(db, st, t, X) {                                      // SH05: CLOSE — the hand carries the phones up
+  const D = X.depth, lt = st.lt;                                               // and HANGS them on the wall hook
   D.fillBackground(db, '#232b27');
   const fc = D.layerCtx(db, D.FAR);
   fc.fillStyle = CP.wall; fc.fillRect(0, 0, X.W, X.H);
   glow(fc, 1150, 220, 640, 'rgba(216,207,168,0.5)', 1);
   const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
   const mc = D.layerCtx(db, D.MID);
+  wallHook(mc, 1150, 452, 800);
   mc.fillStyle = 'rgba(9,13,11,0.22)'; mc.fillRect(0, 560, X.W, X.H - 560);    // the wall darkens toward the floor
   const nc = D.layerCtx(db, D.NEAR);
-  const settle = U.ease.out(U.ramp(lt, 0.05, 0.9)), yPh = 780 - settle * 150;  // he brings them down and holds them
-  const ang = 0.1 * Math.sin(lt * 2.6) * Math.exp(-lt * 0.35);                 // the cups swing gently from his fist
-  headphones(SC, nc, 1150, yPh - 6, ang);                                      // band through the fist, cups dangling below it
-  armAndHand(nc, 1150, yPh, true, 1);                                          // the hand keeps its grip for the whole shot
+  const lift = U.ease.out(U.ramp(lt, 0.05, 1.1)), yPh = 780 - lift * 304;      // band top ends on the hook at y 470
+  const ang = lt < 1.1 ? 0.1 * Math.sin(lt * 2.6) * (1 - lift)                 // the cups swing from his fist while he carries them
+    : 0.06 * Math.sin((lt - 1.1) * 3.0) * Math.exp(-(lt - 1.1) * 0.8);         // then a settling sway on the hook
+  headphones(SC, nc, 1150, yPh - 6, ang);
+  const drop = U.ramp(lt, 1.1, 1.8);                                           // he sets the band on the hook, opens his hand
+  armAndHand(nc, 1150, yPh + drop * drop * 600, lt < 1.25, 1);                 // and lowers his arm out of shot
   return { planes: [DESKC] };
 }
 function shEmptyCabin(db, st, t, X, dim = 0) {                                 // SH06/SH07: the cabin, phones on the wall hook
@@ -332,12 +335,13 @@ function shEmptyCabin(db, st, t, X, dim = 0) {                                 /
   keyAt(mc, SC, 640, topY + 0.2 * s);
   SC.draw(mc, MAGGIE, { at: [706, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
-  headphones(SC.behind(5), nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));   // ZOOM on the phones (human's call): five times the room scale,
+  headphones(SC, nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));             // true room scale — the zoom below is the camera's,
   for (let i = 0; i < 8; i++) {                                               // the dots that never arrive
     const p = 0.15 + (i / 8) * 0.75, x = 500 + p * 620, a = (1 - U.ramp(lt, 0.4, 2.4)) * (1 - p) * 0.85;
     if (a > 0.02) { nc.fillStyle = `rgba(255,196,110,${a.toFixed(3)})`; nc.beginPath(); nc.arc(x, 430 + Math.sin(i * 3.3) * 8, 4, 0, Math.PI * 2); nc.fill(); }
   }
   if (dim > 0) { nc.save(); nc.globalAlpha = dim; nc.fillStyle = '#04060c'; nc.fillRect(0, 0, X.W, X.H); nc.restore(); }
+  if (dim > 0) headphones(SC, nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));       // the lamp dies but the phones keep the porthole light
   return { planes: [FLC] };
 }
 function shCabinDots(db, st, t, X) { return shEmptyCabin(db, st, t, X, 0); }
@@ -655,8 +659,11 @@ const SHOTS = [
     { at: /^It answered a friendly/, place: 'B', depth: shSplit },
     { at: /^By half past eleven/, place: 'C', depth: shEvansTired },
     { at: /^He took his headphones/, place: 'D', depth: shHeadphonesHook },
-    { at: /^That night, the Titanic/, place: 'C', depth: shCabinDots },
-    { at: /^He never heard it/, place: 'C', depth: shLampDims } ],
+    { at: /^That night, the Titanic/, place: 'C', depth: shCabinDots,
+      cam: st => { const p = U.sm(st.f); return { zoom: 1 + 3.5 * p, x: -590 * p, y: 195 * p }; } },   // slow zoom onto the phones on the hook
+    { at: /^He never heard it/, place: 'C', depth: shLampDims,
+      cam: st => { const p = U.sm(st.f); return { zoom: 4.4 - 0.1 * p, x: -580 - 10 * p, y: 190 + 5 * p }; } },   // holds the close framing while the lamp dims
+  ],
   [ { place: 'A', depth: shTitanicSea,
       cam: st => { const p = U.sm(st.lt / 5); return { zoom: 1 + 0.1 * p, x: 50 * p, y: 30 * p }; } },   // drifts toward the lit window
     { at: /^Put on his headphones/, place: 'B', depth: shPovDesk },
