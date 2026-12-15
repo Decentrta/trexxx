@@ -2210,6 +2210,171 @@ function shCallsFade(db, st, t, X) {                                            
   return { planes: [FLOORM] };
 }
 
+// ── 4j. section 8 shot functions (ANSWER) ──
+function shAnswerDesk(db, st, t, X) {                                            // SH69: the desk in daylight, empty (echo of SH09)
+  const D = X.depth, s = 300;
+  D.fillBackground(db, '#8a6a48');
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#9a7a54'; fc.fillRect(0, 0, X.W, 620);
+  fc.fillStyle = '#7a5638'; fc.fillRect(0, 620, X.W, 150);
+  fc.fillStyle = '#cfe0ea'; fc.fillRect(1330, 180, 340, 400);                    // the daylight window
+  fc.strokeStyle = '#5a3d24'; fc.lineWidth = 16; fc.strokeRect(1330, 180, 340, 400);
+  glow(fc, 1500, 380, 500, 'rgba(255,244,214,0.5)', 1);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, '#8a6242', { cols: 11, rows: 5, col: 'rgba(60,30,10,0.25)', lw: 3 });
+  const topY = deskReal(SC, mc, 1020, 900, s, MP.desk);
+  keyAt(mc, SC, 1080, topY + 0.2 * s);
+  headphonesFlat(SC, mc, 1430, topY + 0.12 * s, 0.05);
+  for (let i = 0; i < 6; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(860, y, 190 - i * 9, 8); }
+  const nc = D.layerCtx(db, D.NEAR);
+  D.contactShadow(nc, 1020, 904, 300, 22);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function shAnswerVerbs(ctx, st, t, X) {                                          // SH70: four inserts, one per verb
+  const tx = X.tx;
+  const cR = T.cueAt(/^He worked a rota/), cT2 = T.cueAt(/^He sent passengers/), cS = T.cueAt(/^carried slips/), cN = T.cueAt(/^Most hours/);
+  const wCut = cS + (cN - cS) * 0.55;                                            // the warning slip cuts in mid-cue 3
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 420, 860, 'rgba(143,163,200,0.08)', 0.9);
+  if (t < cT2) {                                                                 // 1. the rota bar (F25)
+    const a = U.ramp(t, cR + 0.15, cR + 0.5), bx = 210, bw = 1500, by = 470, bh = 110;
+    ctx.fillStyle = '#22304a'; ctx.fillRect(bx, by, bw, bh);
+    for (let h = 0; h <= 24; h += 4) { const x = bx + bw * h / 24;
+      ctx.fillStyle = '#8fa3c8'; ctx.fillRect(x - 2, by - 14, 4, bh + 28);
+      if (h % 8 === 0) tx.label(ctx, 'avh' + h, String(h), x, by + bh + 56, 30, '#8fa3c8', a, 'center'); }
+    tx.label(ctx, 'avR', 'THE ROTA — TWO MEN, ROUND THE CLOCK', 960, 250, 44, '#c9d4e8', a, 'center');
+    tx.label(ctx, 'avR2', '7 AM', bx, by - 56, 36, '#ffd9a8', a, 'left');
+    tx.label(ctx, 'avR3', '7 AM', bx + bw, by - 56, 36, '#ffd9a8', a, 'right');
+  } else if (t < cS) {                                                           // 2. a passenger telegram (F33 rate, invented sender)
+    const a = U.ramp(t, cT2 + 0.15, cT2 + 0.5);
+    tx.claim('av2', 560, 170, 800, 560);
+    tx.panel(ctx, 560, 170, 800, 560, a);
+    ctx.fillStyle = MP.paper; ctx.fillRect(560, 170, 800, 560);
+    ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 4; ctx.strokeRect(560, 170, 800, 560);
+    ctx.beginPath(); ctx.moveTo(640, 330); ctx.lineTo(1280, 330); ctx.stroke();
+    tx.outlined(ctx, 'MARCONIGRAM', 960, 240, 40, MP.ink, 'center', a);
+    tx.outlined(ctx, 'SHIPS OF ALL COUNTRIES', 960, 292, 30, '#6a5a44', 'center', a);
+    ['ARRIVING WEDNESDAY', 'ALL WELL LOVE MARY'].forEach((ln, i) => tx.outlined(ctx, ln, 660, 410 + i * 64, 38, MP.ink, 'left', a));
+    tx.outlined(ctx, 'WORDS  6          CHARGE  12s 6d', 660, 610, 34, MP.ink, 'left', a);
+    tx.label(ctx, 'avT1', 'ILLUSTRATION', 1780, 150, 30, '#8a7a5a', a, 'right');
+  } else if (t < wCut) {                                                         // 3. a slip carried to the captain
+    const a = U.ramp(t, cS + 0.1, cS + 0.4);
+    ctx.fillStyle = '#1a1008'; ctx.fillRect(0, 0, X.W, X.H);
+    glow(ctx, 960, 380, 700, 'rgba(255,190,110,0.35)', 1);
+    tx.claim('av3', 700, 430, 520, 180);
+    ctx.save(); ctx.translate(960, 520); ctx.rotate(-0.08);
+    ctx.fillStyle = MP.paper; ctx.fillRect(-240, -80, 480, 160);
+    ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 3; ctx.strokeRect(-240, -80, 480, 160);
+    ctx.restore();
+    tx.outlined(ctx, 'TO THE CAPTAIN', 960, 498, 36, MP.ink, 'center', a);
+    armAndHand(ctx, 1150, 520, 1, 1, { shX: 1980 });
+  } else {                                                                       // 4. the ice warning slip (paraphrased)
+    const a = U.ramp(t, wCut + 0.1, wCut + 0.4);
+    ctx.fillStyle = '#101a26'; ctx.fillRect(0, 0, X.W, X.H);
+    glow(ctx, 960, 420, 760, 'rgba(143,163,200,0.12)', 0.9);
+    tx.claim('av4', 610, 300, 700, 300);
+    ctx.save(); ctx.translate(960, 450); ctx.rotate(0.06);
+    ctx.fillStyle = MP.paper; ctx.fillRect(-330, -140, 660, 280);
+    ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 3; ctx.strokeRect(-330, -140, 660, 280);
+    ctx.restore();
+    tx.outlined(ctx, 'ICE.', 960, 425, 72, MP.ink, 'center', a);
+    tx.outlined(ctx, 'REPORTED BY MANY SHIPS.', 960, 512, 34, '#6a5a44', 'center', a);
+    tx.label(ctx, 'avT2', 'ILLUSTRATION', 1780, 150, 30, '#8a7a5a', a, 'right');
+  }
+}
+function shThesisRoom(db, st, t, X) {                                            // SH71: the room behind the thesis
+  const D = X.depth, s = 300;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  clockAt(SC.behind(0.8), fc, 1540, 300, 11, 40);
+  glow(fc, 1540, 300, 200, 'rgba(255,214,150,0.25)', 0.9);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const topY = deskReal(SC, mc, 1020, 900, s, MP.desk);
+  keyAt(mc, SC, 1080, topY + 0.2 * s);
+  const nc = D.layerCtx(db, D.NEAR);
+  headphonesFlat(SC, nc, 1430, topY + 0.12 * s, 0.05);
+  const cC = T.cueAt(/^The wireless room was a telegram office/);
+  const a = U.ramp(t, cC + 0.2, cC + 0.8);
+  X.tx.claim('th1', 360, 300, 1200, 300);
+  X.tx.panel(nc, 360, 300, 1200, 300, a);
+  ['A TELEGRAM OFFICE,', 'WITH A LIFELINE ATTACHED.'].forEach((ln, i) => X.tx.outlined(nc, ln, 960, 400 + i * 90, 54, '#ffe9c4', 'center', a));
+  D.contactShadow(nc, 1020, 904, 300, 22);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function shLawCard(ctx, st, t, X) {                                              // SH72: the 1912 Act (F32)
+  const tx = X.tx, c1 = T.cueAt(/^That summer,/), c2 = T.cueAt(/^an American law required/);
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 420, 820, 'rgba(143,163,200,0.10)', 0.9);
+  const a = U.ramp(t, c1 + 0.2, c1 + 0.8);
+  tx.claim('lw1', 510, 200, 900, 500);
+  tx.panel(ctx, 510, 200, 900, 500, a);
+  tx.outlined(ctx, '1912', 960, 300, 84, '#ffe9c4', 'center', a);
+  tx.outlined(ctx, 'TWO OPERATORS ON EVERY PASSENGER SHIP.', 960, 430, 38, '#efe6cf', 'center', a);
+  tx.outlined(ctx, 'A CONTINUOUS WIRELESS WATCH.', 960, 490, 38, '#efe6cf', 'center', a);
+  tx.outlined(ctx, '— THE AMERICAN ACT OF 1912', 960, 610, 30, '#8fa3c8', 'center', a);
+  const stamp = U.bump(t, c2 + 0.1, c2 + 0.5, 0.15);
+  if (stamp > 0.02) {                                                            // the stamp lands on the second cue
+    ctx.save(); ctx.globalAlpha = Math.min(1, stamp * 1.6); ctx.translate(1300, 330); ctx.rotate(-0.18);
+    const sc = 0.8 + 0.2 * Math.min(1, stamp * 2); ctx.scale(sc, sc);
+    ctx.strokeStyle = '#b04a3a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 95, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(176,74,58,0.95)'; ctx.font = tx.font(40); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('PASSED', 0, 2);
+    ctx.restore();
+  }
+}
+function shTwoHooks(db, st, t, X) {                                              // SH73: two pairs of phones, two hooks
+  const D = X.depth, lt = st.lt;
+  D.fillBackground(db, MP.wall);
+  const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = MP.wall; fc.fillRect(0, 0, X.W, X.H);
+  glow(fc, 960, 240, 900, 'rgba(255,214,150,0.4)', 1);
+  const mc = D.layerCtx(db, D.MID);
+  wallHook(mc, 640, 452, 800);
+  wallHook(mc, 1280, 452, 800);
+  mc.fillStyle = 'rgba(9,13,11,0.18)'; mc.fillRect(0, 560, X.W, X.H - 560);
+  const nc = D.layerCtx(db, D.NEAR);
+  const sway = 0.04 * Math.sin(lt * 1.4);
+  headphones(SC, nc, 640, 462, sway);
+  headphones(SC, nc, 1280, 462, -sway * 0.8);
+  captionBacking(nc, X);
+  return { planes: [DESKC] };
+}
+function shEndKey(db, st, t, X) {                                                // SH74: back to the key; the lamp goes out
+  const D = X.depth, lt = st.lt;
+  const out = U.ease.inOut(U.ramp(lt, 1.2, 3.0));
+  D.fillBackground(db, '#1a1008');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#241408'; fc.fillRect(0, 0, X.W, 560);
+  fc.fillStyle = '#180d05'; fc.fillRect(0, 560, X.W, X.H - 560);
+  glow(fc, 960, 200, 820 * (1 - 0.85 * out), `rgba(255,190,110,${(0.8 * (1 - 0.9 * out)).toFixed(3)})`, 1);
+  const mc = D.layerCtx(db, D.MID);
+  mc.strokeStyle = '#120a04'; mc.lineWidth = 8; mc.beginPath(); mc.moveTo(960, 0); mc.lineTo(960, 78); mc.stroke();
+  mc.fillStyle = '#2e4a3a';
+  mc.beginPath(); mc.moveTo(960 - 105, 176); mc.lineTo(960 + 105, 176); mc.lineTo(960 + 46, 84); mc.lineTo(960 - 46, 84); mc.closePath(); mc.fill();
+  mc.fillStyle = '#1d3328'; mc.fillRect(960 - 116, 170, 232, 14);
+  D.drawPlane(mc, DESKC, '#8a5530');
+  for (let i = 1; i < 7; i++) { const v = i / 7, a = D.planeProj(DESKC, 0.04, v), b = D.planeProj(DESKC, 0.96, v);
+    mc.strokeStyle = `rgba(46,22,8,${(0.4 - i * 0.04).toFixed(2)})`; mc.lineWidth = 3;
+    mc.beginPath(); mc.moveTo(a[0], a[1]); mc.lineTo(b[0], b[1]); mc.stroke(); }
+  D.drawPlaneLip(mc, DESKC, 26, '#3a2212');
+  const SC = PR.scene({ pxPerM: 3300, x0: 0, baseY: 712 });
+  headphonesFlat(SC, mc, 1590, 625, 0.06);
+  keyAt(mc, SC, 370, 712);
+  glow(mc, 960, 540, 660 * (1 - 0.85 * out), `rgba(255,184,98,${(0.32 * (1 - 0.92 * out)).toFixed(3)})`, 0.85);
+  const nc = D.layerCtx(db, D.NEAR);
+  glow(nc, 960, 240, 900, `rgba(255,190,110,${(0.14 * (1 - 0.9 * out)).toFixed(3)})`, 1);
+  nc.fillStyle = `rgba(2,3,8,${(0.85 * out).toFixed(3)})`; nc.fillRect(0, 0, X.W, X.H);
+  return { planes: [DESKC] };
+}
+
 // ── placeholders for sections 4–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
@@ -2314,7 +2479,17 @@ const SHOTS = [
     { at: /^On the Titanic, Phillips kept/, place: 'M', depth: shCqdSos },      // SH67
     { at: /^The calls went on/, place: 'M', depth: shCallsFade,
       hold: 'the lamp sinks toward dark; the key keeps its pool of light' } ],  // SH68
-  [ { place: 'L', depth: placeholder(8), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'B', depth: shAnswerDesk,                                          // SH69: daylight, empty
+      cam: st => { const p = U.sm(st.f); return { zoom: 1 + 0.1 * p, x: -40 * p, y: 20 * p }; } },   // slow push
+    { at: /^He worked a rota/, place: 'graphic', draw: shAnswerVerbs,           // SH70
+      hold: 'four inserts cut on the verbs: rota bar, telegram, slip in hand, warning slip' },
+    { at: /^Most hours, nobody/, place: 'M', depth: shThesisRoom,               // SH71
+      hold: 'the thesis card rises on the second cue and holds through the third' },
+    { at: /^That summer,/, place: 'graphic', draw: shLawCard,                   // SH72
+      hold: 'the stamp lands on the second cue' },
+    { at: /^In other words, nobody/, place: 'C', depth: shTwoHooks },           // SH73
+    { at: /^Subscribe,/, place: 'C', depth: shEndKey,                           // SH74
+      hold: 'the lamp goes out; the end card rises over the dark' } ],
 ];
 const S = TL.shots(T, SHOTS);
 
@@ -2325,6 +2500,14 @@ const CARDS = [
 ];
 function overlays(ctx, st, t, X) {
   X.tx.cards(ctx, X.T, t, CARDS);
+  if (st.sec === X.T.LAST && st.shot === S.SHOTS[X.T.LAST].length - 1) {          // SH74: the end card
+    const t0 = X.T.cueAt(/^Subscribe/);
+    X.tx.endCard(ctx, U.ramp(t, t0 - 0.15, t0 + 0.85), [
+      { txt: require('../../brand.js').tagline, size: 40 },
+      { txt: 'SUBSCRIBE', size: 54, col: '#ff8a4c', pulse: true },
+      { txt: 'SOURCES: TITANICINQUIRY.ORG · THE BRITISH WRECK COMMISSIONER\u2019S REPORT', size: 30, col: '#c9d4e8' },
+      { txt: 'NO SINKING OR CASUALTIES ARE SHOWN', size: 30, col: '#8fa3c8' }]);
+  }
 }
 function post(ctx, st, t, X) {
   for (let i = 1; i < X.T.SEC.length; i++) { const bt = X.T.SEC[i].t0; if (t >= bt && t < bt + 0.12) { ctx.fillStyle = `rgba(210,225,245,${0.3 * (1 - (t - bt) / 0.12)})`; ctx.fillRect(0, 0, X.W, X.H); } }
