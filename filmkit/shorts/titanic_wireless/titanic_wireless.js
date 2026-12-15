@@ -28,6 +28,7 @@ const bride = R.character({ id: 'bride', look: { ...MARCONI, hair: '#5a4030', ha
 const evans = R.character({ id: 'evans', look: { ...MARCONI, tie: '#3a3a40', hair: '#3a2a20', hairStyle: 'short', skin: R.SKINS[1], accessories: [] }, build: 'average', proportions: 'explainer' });
 const evansSet = R.character({ id: 'evans set', look: { ...evans.look, accessories: ['headset'] }, build: 'average', proportions: 'explainer' });   // Evans on watch, rig headset
 const cottam = R.character({ id: 'cottam', look: { ...MARCONI, top: '#f2efe6', jacket: 0, vest: '#2a2c36', buttons: null, hair: '#3b2c22', hairStyle: 'sidepart', accessories: ['headset'] }, build: 'slim', proportions: 'explainer' });
+const officer = R.character({ id: 'officer bridge', look: { top: '#1e2a44', buttons: '#c9a64a', jacket: 0.14, bottomColor: '#1e2a44', shoes: '#141210', hat: 'peaked', hatColor: '#1e2a44', hairStyle: 'short', hair: '#3a2a1e', facialHair: 'beard' }, build: 'average', proportions: 'explainer' });   // the bridge, not named: the accounts differ
 
 const KEY = PR.load('morse_key'), MAGGIE = PR.load('magnetic_detector'), TUNER = PR.load('multiple_tuner');
 const HEADS = PR.load('headphones'), DESKP = PR.load('desk'), CHAIRP = PR.load('chair'), COATP = PR.load('coat'), CLOCKP = PR.load('wall_clock'), PORTP = PR.load('porthole');
@@ -1398,6 +1399,200 @@ function shTwoWorlds(db, st, t, X) {                                           /
   return { planes: [FLOORM] };
 }
 
+// ── 4f. THE WARNINGS (SH40–SH47, cold blue-grey; ice never near the Titanic) ──
+function warningSlip(ctx, x, y, w, h, a = 1) {                                  // a warning slip: paper with ruled lines
+  ctx.save(); ctx.globalAlpha *= a; ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
+  ctx.fillStyle = MP.paper; ctx.fillRect(x, y, w, h); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(42,32,24,0.55)'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+  for (let i = 1; i < 4; i++) { ctx.strokeStyle = 'rgba(107,74,38,0.35)';
+    ctx.beginPath(); ctx.moveTo(x + 14, y + (h * i) / 4); ctx.lineTo(x + w - 14, y + (h * i) / 4); ctx.stroke(); }
+  ctx.restore();
+}
+const WARN5 = [['CARONIA', '9 AM'], ['BALTIC', '1.42 PM'], ['AMERIKA', '1.45 PM'], ['CALIFORNIAN', '7.30 PM'], ['MESABA', '9.40 PM']];   // F20, British Report
+function shWarningsCard(ctx, st, t, X) {                                        // SH40: the five warnings of 14 April (F20)
+  const tx = X.tx, lt = st.lt;
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 400, 780, 'rgba(143,163,200,0.10)', 0.9);
+  tx.label(ctx, 'wTitle', 'ICE WARNINGS · 14 APRIL 1912', 140, 180, 44, '#c9d4e8', U.ramp(lt, 0.2, 0.9), 'left');
+  WARN5.forEach(([nm, tm], i) => {
+    const a = U.ramp(lt, 1.0 + i * 0.55, 1.5 + i * 0.55), y = 300 + i * 100;
+    tx.label(ctx, 'wN' + i, nm, 200, y, 42, i === 3 ? '#ffd9a8' : '#c9d4e8', a, 'left');
+    tx.label(ctx, 'wT' + i, tm, 640, y, 36, '#8fa3c8', a, 'left');
+    if (a > 0.55) for (let k = i; k >= 0; k--) warningSlip(ctx, 1330 + (i - k) * 5, 800 - k * 24, 250, 104, k === i ? 1 : 0.92);
+  });
+}
+function shEvansSlip(db, st, t, X) {                                            // SH41: Evans's slip on his desk (F21)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 280;
+  D.fillBackground(db, CP.wall);
+  const fc = D.layerCtx(db, D.FAR);
+  cabinWall(fc, X.W, X.H, 700);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLC, CP.floor, { cols: 8, rows: 4, col: 'rgba(10,16,13,0.4)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const topY = deskReal(SC, nc, 960, 1120, s, CP.desk, true);
+  keyAt(nc, SC, 1080, topY + 0.05 * s, Math.min(1, U.bump(lt, 0.6, 0.9, 0.1)));
+  operator(nc, evans, lt, { x: 960, y: 1120, s, yaw: 30, framing: 'close',
+    pose: [[0, 'write'], [2, 'write', { elN: 70 }]], face: 'tired' });          // just written, tired
+  const a = U.ramp(lt, 0.4, 1.1);                                               // the slip, a close insert on the desk
+  nc.save(); nc.globalAlpha = a; nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 18;
+  nc.fillStyle = MP.paper; nc.fillRect(620, 640, 680, 240); nc.shadowBlur = 0;
+  nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 3; nc.strokeRect(620, 640, 680, 240); nc.restore();
+  panelText(tx, nc, 'es1', '3 LARGE BERGS', 960, 720, 40, MP.ink, a, 'center', 640, 1280, 655, 865);
+  panelText(tx, nc, 'es2', '5 MILES TO SOUTHWARD', 960, 780, 40, MP.ink, a, 'center', 640, 1280, 655, 865);
+  captionBacking(nc, X);
+  return { planes: [FLC] };
+}
+function shipSil(ctx, cx, base, s, name, tx, key, lit) {                        // a small night silhouette with its name
+  const hull = [[-95, 0], [95, 0], [78, -26], [-78, -26]];
+  ctx.fillStyle = '#161d29'; ctx.beginPath(); hull.forEach(([x, y], i) => (i ? ctx.lineTo(cx + x * s, base + y * s) : ctx.moveTo(cx + x * s, base + y * s))); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1b2331'; ctx.fillRect(cx - 12 * s, base - 74 * s, 24 * s, 48 * s);        // funnel
+  ctx.strokeStyle = '#1b2331'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 52 * s, base - 26 * s); ctx.lineTo(cx + 52 * s, base - 110 * s); ctx.stroke();   // mast
+  if (lit) { ctx.fillStyle = 'rgba(255,217,168,0.9)'; ctx.fillRect(cx + 50 * s, base - 112 * s, 4, 7); }
+  tx.label(ctx, key, name, cx, base + 52, 36, '#8fa3c8', 1, 'center');
+}
+function shAntillianDots(ctx, st, t, X) {                                       // SH42: the warning goes to the Antillian; the Titanic listens in
+  const tx = X.tx, lt = st.lt;
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  ctx.strokeStyle = 'rgba(143,163,200,0.25)'; ctx.lineWidth = 3;                // the path from ship to ship
+  ctx.beginPath(); ctx.moveTo(360, 640); ctx.quadraticCurveTo(960, 420, 1560, 640); ctx.stroke();
+  shipSil(ctx, 300, 760, 1.5, 'CALIFORNIAN', tx, 'adC', true);
+  shipSil(ctx, 1620, 760, 1.5, 'THE ANTILLIAN', tx, 'adA', true);
+  const hx = 960, hy = 470;                                                     // the Titanic's headphones on the path
+  ctx.strokeStyle = '#2b2e36'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(hx, hy + 8, 52, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.strokeStyle = '#3a3e48'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(hx, hy + 8, 52, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  for (const g of [-1, 1]) { ctx.fillStyle = '#262b34'; ctx.beginPath(); ctx.ellipse(hx + g * 54, hy + 16, 17, 27, 0, 0, Math.PI * 2); ctx.fill(); }
+  tx.label(ctx, 'adL', 'TITANIC · LISTENING IN', hx, 610, 36, '#ffd9a8', U.ramp(lt, 0.8, 1.5), 'center');
+  for (let i = 0; i < 7; i++) {                                                 // the dots travel ship to ship
+    const p = (lt * 0.45 + i / 7) % 1; if (p > 0.94) continue;
+    const q = 1 - p, x = q * q * 360 + 2 * q * p * 960 + p * p * 1560, y = q * q * 640 + 2 * q * p * 420 + p * p * 640;
+    ctx.fillStyle = `rgba(143,183,224,${(0.9 * Math.sin(Math.PI * p)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 3; i++) {                                                 // every third one drops into the headphones
+    const p = (lt * 0.45 + 0.5 + i / 3) % 1; if (p > 0.9) continue;
+    const q = 1 - p, x = q * q * 920 + 2 * q * p * 960 + p * p * 990, y = q * q * 470 + 2 * q * p * 500 + p * p * 470;
+    ctx.fillStyle = `rgba(255,196,110,${(0.85 * Math.sin(Math.PI * p)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function shEvansReply(db, st, t, X) {                                           // SH43: the reply, as Evans remembered it (F22)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 300;
+  D.fillBackground(db, MP.wall);
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 6, rows: 3, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  let press = 0; for (let k = 0; k < 4; k++) press += U.bump(lt, 1.2 + k * 0.9, 1.5 + k * 0.9, 0.09);
+  const topY = deskReal(SC, nc, 1400, 1120, s, MP.desk, true);
+  keyAt(nc, SC, 1460, topY + 0.05 * s, Math.min(1, press));
+  operator(nc, phillips, lt, { x: 1400, y: 1120, s, yaw: 30, framing: 'close',
+    pose: [[0, 'write'], [1.2, 'write', { elN: 68 }]], face: 'focus' });
+  captionBacking(nc, X);
+  const a = U.ramp(lt, 0.3, 1.0);                                               // the quote card, top-left (F22)
+  const qt = '"It is all right. I heard you sending it to the \'Antillian,\' and I have got it."';
+  const ls = tx.wrap(nc, qt, 800, 40), qh = 64 + ls.length * 56 + 62;
+  tx.claim('qEvans', 74, 124, 908, qh + 8);
+  tx.panel(nc, 80, 132, 896, qh, a);
+  ls.forEach((ln, k) => tx.outlined(nc, ln, 528, 132 + 54 + k * 56, 40, '#ffe9c4', 'center', a));
+  tx.outlined(nc, '— EVANS, THE BRITISH INQUIRY', 528, 132 + qh - 34, 30, '#c9d4e8', 'center', a * 0.9);
+  return { planes: [FLOORM] };
+}
+function shSlipOnDesk(db, st, t, X) {                                           // SH44: the warning reaches the Marconi room desk
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 300;
+  D.fillBackground(db, MP.wall);
+  const fc = D.layerCtx(db, D.FAR);
+  marconiWall(fc, X.W);
+  nc_window(fc, 300, 170, 340, 330, lt);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 8, rows: 4, col: 'rgba(20,10,4,0.35)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
+  const topY = deskReal(SC, nc, 1330, 1120, s, MP.desk, true);
+  keyAt(nc, SC, 1400, topY + 0.05 * s, Math.min(1, U.bump(lt, 0.8, 1.1, 0.1)));
+  operator(nc, phillips, lt, { x: 1330, y: 1120, s, yaw: 30, framing: 'close',
+    pose: [[0, 'write'], [1.8, 'write', { elN: 66 }]], face: 'focus' });
+  const a = U.ramp(lt, 0.3, 1.0);                                               // the slip, a close insert on the desk
+  nc.save(); nc.globalAlpha = a; nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 18;
+  nc.fillStyle = MP.paper; nc.fillRect(300, 600, 680, 250); nc.shadowBlur = 0;
+  nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 3; nc.strokeRect(300, 600, 680, 250); nc.restore();
+  panelText(tx, nc, 'sd1', '3 LARGE BERGS', 640, 680, 40, MP.ink, a, 'center', 320, 960, 615, 835);
+  panelText(tx, nc, 'sd2', '5 MILES TO SOUTHWARD', 640, 740, 40, MP.ink, a, 'center', 320, 960, 615, 835);
+  panelText(tx, nc, 'sd3', 'RECEIVED 7.30 P.M.', 640, 806, 30, '#6b4a26', a, 'center', 320, 960, 615, 835);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function shBrideBridgeWalk(db, st, t, X) {                                      // SH45: Bride walks the deck toward the bridge (F23)
+  const D = X.depth, lt = st.lt, s = 210;
+  D.fillBackground(db, '#050912');
+  const fc = D.layerCtx(db, D.FAR);
+  nightSky(fc, X.W, 640);
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, FLOORM, MP.floor, { cols: 9, rows: 3, col: 'rgba(20,10,4,0.3)', lw: 3 });
+  mc.fillStyle = '#1a2436'; mc.fillRect(0, 640, X.W, 12);                       // the rail
+  for (let x = 60; x < X.W; x += 170) { mc.fillStyle = '#241408'; mc.fillRect(x, 640, 10, 190); }
+  mc.fillStyle = '#241408'; mc.fillRect(1430, 220, 490, 440);                   // the bridge deckhouse, right
+  mc.fillStyle = '#2e3c50'; mc.fillRect(1560, 320, 120, 340);                   // its door
+  mc.fillStyle = '#ffe2ae'; mc.fillRect(1450, 300, 70, 56);                     // a lit port beside it
+  glow(mc, 1485, 328, 110, 'rgba(255,190,110,0.35)', 0.75 + 0.2 * U.noise(lt * 2.2, 6));
+  const nc = D.layerCtx(db, D.NEAR);
+  const A = PE.figure(nc, bride, lt, R.motion({ x: [[0, 480], [6.2, 1380]], y: 900, k: 1.73 * s / 300,
+    yaw: R.VIEWS.threeQuarter, walk: true, pose: 'carry' }), { name: 'bride bridge walk', framing: 'medium' });
+  nc.fillStyle = MP.paper;                                                      // the slip in his hand
+  nc.save(); nc.translate(A.bbox.x + A.bbox.w * 0.62, A.bbox.y + A.bbox.h * 0.42); nc.rotate(0.2);
+  nc.fillRect(-26, -16, 60, 34); nc.restore();
+  D.contactShadow(nc, A.bbox.x + A.bbox.w / 2, 904, 200, 18);
+  captionBacking(nc, X);
+  return { planes: [FLOORM] };
+}
+function shBrideHandsSlip(db, st, t, X) {                                       // SH46: Bride hands the slip in at the bridge (F23)
+  const D = X.depth, lt = st.lt, tx = X.tx, s = 210;
+  D.fillBackground(db, '#101822');
+  const fc = D.layerCtx(db, D.FAR);
+  fc.fillStyle = '#1c2634'; fc.fillRect(0, 0, X.W, 620);
+  for (const [wx, ww] of [[180, 400], [1340, 400]]) {                           // the bridge windows, night beyond
+    fc.fillStyle = '#0a1220'; fc.fillRect(wx, 160, ww, 300);
+    fc.fillStyle = 'rgba(201,212,232,0.5)'; fc.fillRect(wx + 60, 220, 3, 3); fc.fillRect(wx + ww - 90, 300, 3, 3);
+    fc.strokeStyle = '#2c3848'; fc.lineWidth = 10; fc.strokeRect(wx, 160, ww, 300);
+  }
+  const mc = D.layerCtx(db, D.MID);
+  D.drawPlane(mc, PLHP, '#20262e', { cols: 8, rows: 3, col: 'rgba(8,12,18,0.4)', lw: 3 });
+  const nc = D.layerCtx(db, D.NEAR);
+  const k = 1.73 * s / 300;
+  const A = PE.figure(nc, bride, lt, R.motion({ x: 700, y: 900, k, yaw: 12,
+    pose: [[0, 'present'], [1.8, 'present', { shN: 56, elN: 22 }]], face: 'focus' }), { name: 'bride hand', framing: 'medium' });
+  const O = PE.figure(nc, officer, lt, R.motion({ x: 1250, y: 900, k, yaw: -12,
+    pose: [[0, 'attention'], [1.8, 'reach', { shF: 62, elF: 24 }]], face: 'neutral' }), { name: 'officer bridge', framing: 'medium' });
+  const ha = U.ramp(lt, 0.9, 1.6);                                              // the slip passes between them
+  nc.save(); nc.globalAlpha = ha; nc.translate(985, 640); nc.rotate(0.14);
+  nc.fillStyle = MP.paper; nc.fillRect(-30, -19, 60, 38);
+  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2; nc.strokeRect(-30, -19, 60, 38); nc.restore();
+  tx.small(nc, 'delivered', 'DELIVERED TO THE BRIDGE — ABOUT TWO MINUTES LATER', U.ramp(lt, 2.2, 2.9));
+  D.contactShadow(nc, 700, 906, 190, 16); D.contactShadow(nc, 1250, 906, 190, 16);
+  captionBacking(nc, X);
+  return { planes: [PLHP] };
+}
+function shSlipsFan(ctx, st, t, X) {                                            // SH47: the accounts differ (F24)
+  const tx = X.tx, lt = st.lt;
+  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
+  WARN5.forEach(([nm], i) => {
+    const a = U.ramp(lt, 0.3 + i * 0.4, 0.9 + i * 0.4), x = 260 + i * 322, y = 700, rot = -0.16 + i * 0.08;
+    const fade = i === 4 ? U.lerp(0.92, 0.32, U.ramp(lt, 2.2, 4.0)) : 1;        // the Mesaba slip fades
+    ctx.save(); ctx.globalAlpha = a * fade; ctx.translate(x, y); ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
+    ctx.fillStyle = MP.paper; ctx.fillRect(-125, -95, 250, 150); ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(42,32,24,0.55)'; ctx.lineWidth = 2; ctx.strokeRect(-125, -95, 250, 150);
+    for (let l = 0; l < 3; l++) { ctx.strokeStyle = 'rgba(107,74,38,0.35)';
+      ctx.beginPath(); ctx.moveTo(-105, -55 + l * 40); ctx.lineTo(105, -55 + l * 40); ctx.stroke(); }
+    ctx.restore();
+    tx.label(ctx, 'fN' + i, nm, x, 880, 36, i === 4 ? `rgba(201,212,232,${(0.35 + 0.65 * fade).toFixed(2)})` : '#c9d4e8', a, 'center');
+    if (i === 4 && fade < 0.85) tx.label(ctx, 'fQ', '?', x, 700, 72, '#ffd9a8', U.ramp(lt, 2.6, 3.3), 'center');
+  });
+}
+
 // ── placeholders for sections 4–8 (built one per approved batch) ──
 const PLHP = { id: 'plh', cx: 960, yFar: 620, yNear: 1000, wFar: 1500, wNear: 2300 };
 function placeholder(n) {
@@ -1465,7 +1660,16 @@ const SHOTS = [
     { at: /^He could not hear Cape Race/, place: 'graphic', draw: shCapeRaceReach },  // SH38
     { at: /^So the two ships were working different/, place: 'B', depth: shTwoWorlds,
       hold: 'dots stream on both sides of the split through the section break' } ],  // SH39
-  [ { place: 'J', depth: placeholder(5), hold: 'placeholder — builds after the section 0 notes' } ],
+  [ { place: 'graphic', draw: shWarningsCard },                                 // SH40
+    { at: /^Evans sent one himself/, place: 'C', depth: shEvansSlip },          // SH41
+    { at: /^He was sending it to another ship/, place: 'graphic', draw: shAntillianDots },  // SH42
+    { at: /^The reply, as Evans remembered/, place: 'G', depth: shEvansReply },  // SH43
+    { at: /^So the warnings reached/, place: 'C', depth: shSlipOnDesk },        // SH44
+    { at: /^Bride said he delivered/, place: 'G', depth: shBrideBridgeWalk },   // SH45
+    { at: /^He wrote it on a slip/, place: 'G', depth: shBrideHandsSlip,
+      hold: 'the slip passes from Bride\u2019s hand into the officer\u2019s, then the DELIVERED card fades in' },  // SH46
+    { at: /^The accounts differ/, place: 'graphic', draw: shSlipsFan,
+      hold: 'the Mesaba slip stays faded with its [?] through the section break' } ],  // SH47
   [ { place: 'K', depth: placeholder(6), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'L', depth: placeholder(7), hold: 'placeholder — builds after the section 0 notes' } ],
   [ { place: 'M', depth: placeholder(8), hold: 'placeholder — builds after the section 0 notes' } ],
