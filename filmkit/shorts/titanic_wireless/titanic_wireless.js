@@ -1458,7 +1458,7 @@ function shEvansSlip(db, st, t, X) {                                            
   nc.strokeStyle = 'rgba(42,32,24,0.55)'; nc.lineWidth = 4; nc.strokeRect(460, 240, 1000, 540); nc.restore();
   panelText(tx, nc, 'es1', '3 LARGE BERGS', 960, 430, 56, MP.ink, a, 'center', 490, 1430, 270, 750);
   panelText(tx, nc, 'es2', '5 MILES TO SOUTHWARD', 960, 530, 56, MP.ink, a, 'center', 490, 1430, 270, 750);
-  panelText(tx, nc, 'es3', '7.30 P.M.', 960, 660, 40, '#6b4a26', a, 'center', 490, 1430, 270, 750);
+  panelText(tx, nc, 'es3', '6.30 P.M.', 960, 660, 40, '#6b4a26', a, 'center', 490, 1430, 270, 750);   // his time (British Report, Evans 8943); 7.30 is the Titanic's received time (SH44)
   captionBacking(nc, X);
   return { planes: [] };
 }
@@ -1664,26 +1664,23 @@ function shEvansBar(ctx, st, t, X) {                                            
     tx.label(ctx, 'eb11', '11:20 PM', hx(23.33), by - 40, 44, '#ffd9a8', ae, 'center');
   }, { startH: 6 });
 }
-function shEvansChin(db, st, t, X) {                                            // SH50: chin on hand, the clock at 11:20 (F25)
-  const D = X.depth, lt = st.lt, s = 215;
+function shEvansChin(db, st, t, X) {                                            // SH50: waist up, chin on hand, the clock at 11:20 (F25)
+  const D = X.depth, lt = st.lt, s = 480;
   D.fillBackground(db, CP.wall);
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
-  cabinWall(fc, X.W, X.H, 760);
-  clockAt(SC.behind(0.8), fc, 640, 290, 11, 20);
-  glow(fc, 640, 290, 240, 'rgba(216,207,168,0.30)', 0.9);
+  cabinWall(fc, X.W, X.H, 480);
+  clockAt(SC.behind(0.8), fc, 480, 300, 11, 20);
+  glow(fc, 480, 300, 260, 'rgba(216,207,168,0.32)', 0.9);
   const mc = D.layerCtx(db, D.MID);
-  D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
-  bunk(mc, 1300, 610, 360, 720, '#39413e');
+  D.drawPlane(mc, FLC, CP.floor, { cols: 8, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
   const nc = D.layerCtx(db, D.NEAR);
-  chair(SC, nc, 880, 900, s);
   const nod = Math.sin(lt * 1.6) * 6;                                           // the head nods: fifteen hours
-  operator(nc, evans, lt, { x: 880, y: 880, s, yaw: 30, framing: 'medium',
+  operator(nc, evans, lt, { x: 1050, y: 1200, s, yaw: 30, framing: 'close',
     pose: [[0, 'think', { sit: 1, headTilt: 10 + nod }], [1.8, 'think', { sit: 1, headTilt: 12 + nod }]], face: 'tired' });
-  const topY = deskReal(SC, nc, 820, 915, s, CP.desk, true);
-  keyAt(nc, SC, 730, topY + 0.2 * s);
-  SC.draw(nc, MAGGIE, { at: [800, topY + 0.2 * s] });
-  D.contactShadow(nc, 880, 904, 220, 18);
+  const topY = deskReal(SC, nc, 1050, 1200, s, CP.desk, true);                  // the desk in front of him, at his waist
+  keyAt(nc, SC, 900, topY + 0.1 * s);
+  SC.draw(nc, MAGGIE, { at: [1050, topY + 0.1 * s] });
   captionBacking(nc, X);
   return { planes: [FLC] };
 }
@@ -1700,15 +1697,17 @@ function shOneManSplit(db, st, t, X) {                                          
   D.drawPlane(mc, FLR, CP.floor, { cols: 5, rows: 4, col: 'rgba(10,14,12,0.35)', lw: 3 });
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const nc = D.layerCtx(db, D.NEAR);
-  const topL1 = deskReal(SC, nc, 300, 935, s, MP.desk, true);                   // left: the Titanic's two men, one scale
-  keyAt(nc, SC, 350, topL1 + 0.2 * s);
+  chair(SC, nc, 300, 890, s);                                                   // left: the two men BEHIND their desks, facing us
   const A1 = operator(nc, phillips, lt, { x: 300, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'focus', framing: 'medium', name: 'phillips two' });
   headsetOver(nc, A1);
-  const topL2 = deskReal(SC, nc, 740, 935, s, MP.desk, true);
-  keyAt(nc, SC, 790, topL2 + 0.2 * s);
+  const topL1 = deskReal(SC, nc, 300, 935, s, MP.desk, true);                   // the desk in front covers his legs
+  keyAt(nc, SC, 350, topL1 + 0.2 * s);
+  chair(SC, nc, 740, 890, s);
   const A2 = operator(nc, bride, lt, { x: 740, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'focus', framing: 'medium', name: 'bride two' });
   headsetOver(nc, A2);
-  chair(SC, nc, 1520, 935, s);                                                  // right: Evans alone
+  const topL2 = deskReal(SC, nc, 740, 935, s, MP.desk, true);
+  keyAt(nc, SC, 790, topL2 + 0.2 * s);
+  chair(SC, nc, 1520, 890, s);                                                  // right: Evans alone, same pattern
   operator(nc, evans, lt, { x: 1520, y: 890, s, yaw: 12, pose: [[0, 'write']], face: 'tired', framing: 'medium', name: 'evans one' });
   const topR = deskReal(SC, nc, 1520, 935, s, CP.desk, true);
   keyAt(nc, SC, 1570, topR + 0.2 * s);
@@ -1736,12 +1735,12 @@ function shEvansCalled(db, st, t, X) {                                          
     pose: [[0, 'write'], [1.0, 'write', { elN: 66 }]], face: 'tired' });
   captionBacking(nc, X);
   const a = 0.72 * U.ramp(lt, 2.6, 3.4);                                        // the reply card, dimmer than the cold open's (F02)
-  const qt = '"Shut up, shut up, I am busy; I am working Cape Race."';
-  const ls = wrapFit(tx, nc, 'qShut', qt, 700, 36), qh = 56 + ls.length * 50 + 62;
-  tx.claim('qShut', 60, 120, 720, qh + 8);
-  tx.panel(nc, 66, 128, 700, qh, a);
-  ls.forEach((ln, k) => tx.outlined(nc, ln, 66 + 350, 128 + 48 + k * 50, 36, '#e8d9b8', 'center', a));
-  tx.outlined(nc, '— THE REPLY, AS THE TITANIC SENT IT', 66 + 350, 128 + qh - 32, 30, '#9aa4b8', 'center', a);
+  const qt = '"Shut up, shut up, I am busy; I am working Cape Race."';          // EVANS'S account — nobody recorded what the Titanic sent
+  const ls = wrapFit(tx, nc, 'qShut', qt, 640, 36), qh = 56 + ls.length * 50 + 62;
+  tx.claim('qShut', 80, 120, 700, qh + 8);
+  tx.panel(nc, 80, 128, 700, qh, a);
+  ls.forEach((ln, k) => tx.outlined(nc, ln, 80 + 350, 128 + 48 + k * 50, 36, '#e8d9b8', 'center', a));
+  tx.outlined(nc, '— EVANS, THE AMERICAN INQUIRY', 80 + 350, 128 + qh - 32, 30, '#9aa4b8', 'center', a);
   return { planes: [FLC] };
 }
 function shKeepOut(ctx, st, t, X) {                                             // SH53: the two accounts differ (F26 conflict)
@@ -1795,24 +1794,26 @@ function maggieBand(ctx, x0, by, s, off, a = 1) {                               
   ctx.restore();
 }
 function shMaggieDiagram(ctx, st, t, X) {                                       // SH55: the Maggie, labelled (F27)
-  const tx = X.tx, lt = st.lt, s = 2600, x0 = 255, by = 820;
+  const tx = X.tx, lt = st.lt, s = 2200, x0 = 364, by = 760;
   const px = m => x0 + m * s, py = m => by - m * s;
   ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
-  glow(ctx, 960, 480, 900, 'rgba(143,163,200,0.10)', 0.9);
+  glow(ctx, 960, 440, 900, 'rgba(143,163,200,0.10)', 0.9);
   const SC = PR.scene({ pxPerM: s, x0, baseY: by });
   SC.draw(ctx, MAGGIE, { at: [x0, by] });
   maggieBand(ctx, x0, by, s, lt * 90);
-  const lead = (x1, y1, x2, y2, key, txt, lx, ly, size, a, align) => {
+  const lead = (pts, key, txt, lx, ly, size, a, align) => {                     // a leader line to the part, then its label
     if (a < 0.02) return;
     ctx.save(); ctx.globalAlpha = a * 0.7; ctx.strokeStyle = '#5a6a8a'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); pts.forEach(([x1, y1], i) => (i ? ctx.lineTo(x1, y1) : ctx.moveTo(x1, y1))); ctx.stroke(); ctx.restore();
     tx.label(ctx, key, txt, lx, ly, size, '#c9d4e8', a, align || 'center');
   };
-  const aB = U.ramp(lt, 0.3, 0.9), aP = U.ramp(lt, 0.9, 1.5), aC = U.ramp(lt, 1.5, 2.1), aK = U.ramp(lt, 2.1, 2.7);
-  lead(px(0.27), py(0.26), px(0.27), py(0.225), 'dgB', 'IRON BAND', px(0.27), 130, 36, aB);
-  lead(500, 600, px(0.104), py(0.18), 'dgP', 'PULLEYS', 430, 660, 36, aP);
-  lead(1210, 330, px(0.302), py(0.235), 'dgC', 'COIL', 1300, 320, 36, aC, 'left');
-  lead(px(0.532), py(0.115), px(0.532), py(0.05), 'dgK', 'WINDING KEY', px(0.532), 120, 36, aK);
+  const aP = U.ramp(lt, 0.3, 0.9), aB = U.ramp(lt, 0.9, 1.5), aM = U.ramp(lt, 1.5, 2.1), aC = U.ramp(lt, 2.1, 2.7), aK = U.ramp(lt, 2.7, 3.3);
+  lead([[380, py(0.155)], [px(0.065) - 4, py(0.155)]], 'dgP', 'PULLEYS', 250, py(0.155), 36, aP, 'center');       // the left pulley
+  lead([[560, 610], [px(0.17), py(0.09)]], 'dgB', 'IRON BAND', 500, 660, 36, aB, 'center');                       // the bottom run of the dashed loop
+  lead([[760, 150], [px(0.21), py(0.245)]], 'dgM1', '', 0, 0, 36, aM);                                            // magnets: two leaders from one label
+  lead([[1160, 150], [px(0.33), py(0.245)]], 'dgM2', 'MAGNETS', 960, 120, 36, aM);
+  lead([[1240, 175], [px(0.27), py(0.245)]], 'dgC', 'COIL', 1290, 150, 36, aC, 'left');                           // the block between the pulleys
+  lead([[px(0.532), 545], [px(0.532), py(0.135)]], 'dgK', 'WINDING KEY', px(0.532), 590, 36, aK);                 // the key itself
 }
 function shMaggieStops(db, st, t, X) {                                          // SH56: the real Maggie, run down (F27 · ILLUSTRATION)
   const D = X.depth, lt = st.lt, tx = X.tx, s = 620;
@@ -1830,7 +1831,7 @@ function shMaggieStops(db, st, t, X) {                                          
   SC.draw(nc, MAGGIE, { at });
   const spin = 1 - U.ease.inOut(U.ramp(lt, 2.0, 9.0));                          // the clockwork runs down; the band stops dead
   maggieBand(nc, at[0], at[1], s, spin * lt * 90, 0.9);
-  panelText(tx, nc, 'mgIllu2', 'ILLUSTRATION', 1860, 150, 30, '#8a7a5a', 0.95, 'right', 1500, 1900, 100, 220);
+  panelText(tx, nc, 'mgIllu2', 'ILLUSTRATION', 1770, 160, 36, '#c9b28a', 0.95, 'right', 1400, 1810, 100, 230);   // 1770 not 1840: the default camera push (zoom 1.07, x +30) would carry 1840 off the frame by the end of the shot
   captionBacking(nc, X);
   return { planes: [FLC] };
 }

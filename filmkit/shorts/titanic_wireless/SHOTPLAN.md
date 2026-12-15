@@ -119,7 +119,7 @@ the caption its dark backing band.
 |---|---|---|---|---|---|
 | SH40 | "And all day long" | Cold night-blue card; "ICE WARNINGS · 14 APRIL 1912" centred on top; the list is the subject: five centred rows at caption size — CARONIA 9 AM, BALTIC 1.42 PM, AMERIKA 1.45 PM, CALIFORNIAN 7.30 PM (warm, picked out as its row appears), MESABA 9.40 PM — warning slips stacking at the right, above the caption band | G | F | rows and slips appear one by one |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH41 | "Evans sent one himself" | First Evans tired at his desk; then a close insert: the slip fills the frame on the desk wood — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / 7.30 P.M.". The slip never covers a person | C | D | cut to the insert as he finishes |
+| SH41 | "Evans sent one himself" | First Evans tired at his desk; then a close insert: the slip fills the frame on the desk wood — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / 6.30 P.M." (his time, British Report/Evans 8943; 7.30 is the Titanic's received time, SH44). The slip never covers a person | C | D | cut to the insert as he finishes |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH42 | "He was sending it to another ship" | Night: lit silhouettes of the Californian (left) and the Antillian (right), a curved signal path between them; the Titanic's headphones on the path mid-frame, label "TITANIC · LISTENING IN" | G | F | dots travel along the path; every third one drops into the headphones |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
@@ -144,15 +144,15 @@ the caption its dark backing band.
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH50 | "Added up, that is nearly fifteen hours" | Evans seated, chin on hand, head nodding; the clock at 11:20 on the wall behind; desk, key and Maggie at one scale | M | D | head nods |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH51 | "The Titanic had two men" | Split with a visible divider: left the Titanic's two operators at their desks (one scale, labels "TWO OPERATORS"), right Evans alone, dimmer ("ONE OPERATOR") | M | D | — |
+| SH51 | "The Titanic had two men" | Split with a visible divider: left the Titanic's two operators behind their desks facing us (chair and shoulders first, desk over the legs, key and Maggie on each desk top, one scale, labels "TWO OPERATORS"), right Evans alone at his desk, dimmer ("ONE OPERATOR") | M | D | — |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — the cold open's card, now dimmer | M | D | three key presses, card fades in |
+| SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — attributed "— EVANS, THE AMERICAN INQUIRY" (his account; nobody recorded what the Titanic sent), the cold open's card, now dimmer | M | D | three key presses, card fades in |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH53 | "At the British inquiry" | Two quote cards side by side: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | G | F | cards appear in turn |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass wall hook, the arm lowers away; the clock at 11:30; the sway never quite stops | C | D | hang, settle, sway |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil, winding key; the band runs (dashes); lead-line labels "IRON BAND", "PULLEYS", "COIL", "WINDING KEY" | G | F | band runs, labels appear |
+| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil (glass tube between the pulleys), permanent magnets beside the coil, winding key; the band runs (dashes); lead-line labels "IRON BAND", "PULLEYS", "COIL", "MAGNETS", "WINDING KEY", each to its own part | G | F | band runs, labels appear |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH56 | "He was asked exactly that." | The real Maggie on Evans's desk, close: the band dashes slow and stop dead as the clockwork runs down; ILLUSTRATION tag top-right | C | D | band slows and stops |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
