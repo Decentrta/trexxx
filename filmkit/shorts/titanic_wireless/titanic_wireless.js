@@ -307,7 +307,7 @@ function shHeadphonesHook(db, st, t, X) {                                      /
   glow(fc, 1150, 220, 640, 'rgba(216,207,168,0.5)', 1);
   const SC = PR.scene({ pxPerM: 1400, x0: 0, baseY: 0 });
   const mc = D.layerCtx(db, D.MID);
-  wallHook(mc, 1150, 452, 1400);
+  wallHook(mc, 1150, 452, 800);
   const nc = D.layerCtx(db, D.NEAR);
   const lift = U.ease.out(U.ramp(lt, 0.05, 0.75)), yPh = 720 - lift * 235;
   const ang = lt > 0.8 ? 0.14 * Math.sin((lt - 0.8) * 3.4) * Math.exp(-(lt - 0.8) * 0.5) : 0;
@@ -327,12 +327,12 @@ function shEmptyCabin(db, st, t, X, dim = 0) {                                 /
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLC, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
   bunk(mc, 1270, 610, 380, 740, '#39413e');
-  wallHook(mc, 1150, 452, 900);
+  wallHook(mc, 1150, 452, 360);
   const topY = deskReal(SC, mc, 720, 880, s, CP.desk);
   keyAt(mc, SC, 640, topY + 0.2 * s);
   SC.draw(mc, MAGGIE, { at: [706, topY + 0.2 * s] });
   const nc = D.layerCtx(db, D.NEAR);
-  headphones(SC, nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));
+  headphones(SC.behind(2), nc, 1150, 470, 0.06 * Math.sin(lt * 2.4));   // nearer plane: the human wants the phones to read bigger than the hook
   for (let i = 0; i < 8; i++) {                                               // the dots that never arrive
     const p = 0.15 + (i / 8) * 0.75, x = 500 + p * 620, a = (1 - U.ramp(lt, 0.4, 2.4)) * (1 - p) * 0.85;
     if (a > 0.02) { nc.fillStyle = `rgba(255,196,110,${a.toFixed(3)})`; nc.beginPath(); nc.arc(x, 430 + Math.sin(i * 3.3) * 8, 4, 0, Math.PI * 2); nc.fill(); }
@@ -605,11 +605,11 @@ function shCottamSilhouette(db, st, t, X) {                                    /
   porthole(SC.behind(0.8), fc, 300, 290);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, CABF, CP.floor, { cols: 10, rows: 5, col: 'rgba(10,14,12,0.35)', lw: 3 });
-  const kC = SC.pxPerM;                                                        // the coat from refs/coat.json: 0.55 × 1.1 m at Cottam's scale,
-  mc.save(); mc.translate(590, 900 - 1.45 * kC); mc.rotate(0.05 * Math.sin(lt * 1.8));   // shoulder to knee; it sways on the hook
-  SC.draw(mc, COATP, { at: [-0.275 * kC, 1.1 * kC] });   // centred on the hook x, base line 1.1 m down
+  const kC = SC.behind(0.5).pxPerM;                                            // the coat from refs/coat.json, drawn at HALF its real size
+  mc.save(); mc.translate(590, 556); mc.rotate(0.05 * Math.sin(lt * 1.8));     // (the human's call); it hangs from the hook and sways
+  SC.behind(0.5).draw(mc, COATP, { at: [-0.275 * kC, 1.1 * kC] });             // centred on the hook x, base line 1.1 m down
   mc.restore();
-  wallHook(mc, 590, 900 - 1.45 * kC + 12, 900);                                // the hook over the collar, clear of the porthole
+  wallHook(mc, 590, 568, 400);                                                 // the hook over the collar, clear of the porthole
   const topY = deskReal(SC, mc, 1150, 900, s, CP.desk);                   // desk top 0.75 m at Cottam's px per metre
   keyAt(mc, SC, 1050, topY + 0.2 * s);                                         // the key on the desk, his hand near it
   for (let i = 0; i < 4; i++) { const y = topY + 0.3 * s - i * 10; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1135, y, 125 - i * 8, 9); }
