@@ -1606,7 +1606,7 @@ function shSlipsFan(ctx, st, t, X) {                                            
   const tx = X.tx, lt = st.lt;
   ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
   WARN5.forEach(([nm], i) => {
-    const a = U.ramp(lt, 0.3 + i * 0.4, 0.9 + i * 0.4), x = 260 + i * 322, y = 700, rot = -0.16 + i * 0.08;
+    const a = U.ramp(lt, 0.3 + i * 0.4, 0.9 + i * 0.4), x = 260 + i * 322, y = 640, rot = -0.16 + i * 0.08;   // slips and names live above the caption band
     const fade = i === 4 ? U.lerp(0.92, 0.32, U.ramp(lt, 2.2, 4.0)) : 1;        // the Mesaba slip fades
     ctx.save(); ctx.globalAlpha = a * fade; ctx.translate(x, y); ctx.rotate(rot);
     ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12;
@@ -1615,8 +1615,8 @@ function shSlipsFan(ctx, st, t, X) {                                            
     for (let l = 0; l < 3; l++) { ctx.strokeStyle = 'rgba(107,74,38,0.35)';
       ctx.beginPath(); ctx.moveTo(-105, -55 + l * 40); ctx.lineTo(105, -55 + l * 40); ctx.stroke(); }
     ctx.restore();
-    tx.label(ctx, 'fN' + i, nm, x, 880, 36, i === 4 ? `rgba(201,212,232,${(0.35 + 0.65 * fade).toFixed(2)})` : '#c9d4e8', a, 'center');
-    if (i === 4 && fade < 0.85) tx.label(ctx, 'fQ', '?', x, 700, 72, '#ffd9a8', U.ramp(lt, 2.6, 3.3), 'center');
+    tx.label(ctx, 'fN' + i, nm, x, 828, 36, i === 4 ? `rgba(201,212,232,${(0.35 + 0.65 * fade).toFixed(2)})` : '#c9d4e8', a, 'center');
+    if (i === 4 && fade < 0.85) tx.label(ctx, 'fQ', '?', x, 640, 72, '#ffd9a8', U.ramp(lt, 2.6, 3.3), 'center');
   });
 }
 
@@ -1748,7 +1748,7 @@ function shKeepOut(ctx, st, t, X) {                                             
   const tx = X.tx, lt = st.lt;
   ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
   glow(ctx, 960, 420, 800, 'rgba(143,163,200,0.08)', 0.9);
-  const a1 = U.ramp(lt, 0.3, 1.0), a2 = U.ramp(lt, 1.6, 2.3);
+  const a1 = U.ramp(lt, 0.0, 0.2), a2 = U.ramp(lt, 1.6, 2.3);                   // the first card is up from the first frame
   const ls1 = wrapFit(tx, ctx, 'ko1', '"Shut up, shut up, I am busy; I am working Cape Race."', 780, 38);
   const h1 = 56 + ls1.length * 52 + 96;
   tx.claim('ko1', 60, 170, 840, h1);
@@ -2232,34 +2232,43 @@ function shAnswerDesk(db, st, t, X) {                                           
   captionBacking(nc, X);
   return { planes: [FLOORM] };
 }
-function shAnswerVerbs(ctx, st, t, X) {                                          // SH70: four inserts, one per verb
+function shAnswerVerbs(ctx, st, t, X) {                                          // SH70: inserts cut on each verb
   const tx = X.tx;
   const cR = T.cueAt(/^He worked a rota/), cT2 = T.cueAt(/^He sent passengers/), cS = T.cueAt(/^carried slips/), cN = T.cueAt(/^Most hours/);
-  const wCut = cS + (cN - cS) * 0.55;                                            // the warning slip cuts in mid-cue 3
-  ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
-  glow(ctx, 960, 420, 860, 'rgba(143,163,200,0.08)', 0.9);
-  if (t < cT2) {                                                                 // 1. the rota bar (F25)
-    const a = U.ramp(t, cR + 0.15, cR + 0.5), bx = 210, bw = 1500, by = 470, bh = 110;
-    ctx.fillStyle = '#22304a'; ctx.fillRect(bx, by, bw, bh);
-    for (let h = 0; h <= 24; h += 4) { const x = bx + bw * h / 24;
-      ctx.fillStyle = '#8fa3c8'; ctx.fillRect(x - 2, by - 14, 4, bh + 28);
-      if (h % 8 === 0) tx.label(ctx, 'avh' + h, String(h), x, by + bh + 56, 30, '#8fa3c8', a, 'center'); }
-    tx.label(ctx, 'avR', 'THE ROTA — TWO MEN, ROUND THE CLOCK', 960, 250, 44, '#c9d4e8', a, 'center');
-    tx.label(ctx, 'avR2', '7 AM', bx, by - 56, 36, '#ffd9a8', a, 'left');
-    tx.label(ctx, 'avR3', '7 AM', bx + bw, by - 56, 36, '#ffd9a8', a, 'right');
-  } else if (t < cS) {                                                           // 2. a passenger telegram (F33 rate, invented sender)
-    const a = U.ramp(t, cT2 + 0.15, cT2 + 0.5);
-    tx.claim('av2', 560, 170, 800, 560);
-    tx.panel(ctx, 560, 170, 800, 560, a);
-    ctx.fillStyle = MP.paper; ctx.fillRect(560, 170, 800, 560);
-    ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 4; ctx.strokeRect(560, 170, 800, 560);
-    ctx.beginPath(); ctx.moveTo(640, 330); ctx.lineTo(1280, 330); ctx.stroke();
-    tx.outlined(ctx, 'MARCONIGRAM', 960, 240, 40, MP.ink, 'center', a);
-    tx.outlined(ctx, 'SHIPS OF ALL COUNTRIES', 960, 292, 30, '#6a5a44', 'center', a);
-    ['ARRIVING WEDNESDAY', 'ALL WELL LOVE MARY'].forEach((ln, i) => tx.outlined(ctx, ln, 660, 410 + i * 64, 38, MP.ink, 'left', a));
-    tx.outlined(ctx, 'WORDS  6          CHARGE  12s 6d', 660, 610, 34, MP.ink, 'left', a);
-    tx.label(ctx, 'avT1', 'ILLUSTRATION', 1780, 150, 30, '#8a7a5a', a, 'right');
-  } else if (t < wCut) {                                                         // 3. a slip carried to the captain
+  const accCut = cT2 + (cS - cT2) * 0.5;                                         // telegrams, then the accounts
+  const wCut = cS + (cN - cS) * 0.5;                                             // carried slips, then the ice warning
+  if (t < cT2) { shRotaWatches(ctx, st, t, X); return; }                         // (a) the rota bar, both blocks (SH17 design)
+  if (t < accCut) {                                                              // (b) the SH24 Marconigram form, exactly
+    const a = U.ramp(t, cT2 + 0.05, cT2 + 0.25);
+    ctx.fillStyle = '#241408'; ctx.fillRect(0, 0, X.W, X.H);
+    glow(ctx, 760, 180, 700, 'rgba(255,190,110,0.65)', 1);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = '#efe6cf'; ctx.fillRect(470, 170, 980, 640);
+    ctx.strokeStyle = 'rgba(42,32,24,0.6)'; ctx.lineWidth = 3; ctx.strokeRect(470, 170, 980, 640);
+    const PL = 500, PR2 = 1420, PT = 180, PB = 800;
+    panelText(tx, ctx, 'mgTitle', 'MARCONIGRAM', 960, 266, 54, '#2a2018', 1, 'center', PL, PR2, PT, PB);
+    ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(530, 302); ctx.lineTo(1390, 302); ctx.stroke();
+    panelText(tx, ctx, 'mgIllu', 'ILLUSTRATION', 1390, 212, 30, '#8a7a5a', 0.95, 'right', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgTo', 'TO:', 540, 380, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgToTxt', 'MRS J. ARTHUR', 700, 380, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgVia', 'VIA CAPE RACE', 540, 475, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+    ctx.strokeStyle = 'rgba(107,74,38,0.8)'; ctx.lineWidth = 4; ctx.strokeRect(530, 440, 330, 66);
+    const msg = ['ARRIVING WEDNESDAY', 'ALL WELL LOVE MARY'];
+    const mw = [tx.measure(ctx, msg[0], 36), tx.measure(ctx, msg[1], 36)];
+    for (let i = 0; i < 2; i++) {
+      panelText(tx, ctx, 'mgMsg' + i, msg[i], 560, 560 + i * 62, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+      ctx.strokeStyle = 'rgba(42,32,24,0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(560, 582 + i * 62); ctx.lineTo(560 + mw[i], 582 + i * 62); ctx.stroke();
+    }
+    panelText(tx, ctx, 'mgWords', 'WORDS:', 540, 700, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgWordsN', '6', 760, 700, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgChg', 'CHARGE:', 540, 764, 36, '#6b4a26', 1, 'left', PL, PR2, PT, PB);
+    panelText(tx, ctx, 'mgChgN', '12s 6d', 800, 764, 36, '#2a2018', 1, 'left', PL, PR2, PT, PB);
+    ctx.restore();
+    return;
+  }
+  if (t < cS) { shLedger(ctx, st, t, X); return; }                               // (c) the accounts (SH22 ledger)
+  if (t < wCut) {                                                                // (d) a slip carried to the captain
     const a = U.ramp(t, cS + 0.1, cS + 0.4);
     ctx.fillStyle = '#1a1008'; ctx.fillRect(0, 0, X.W, X.H);
     glow(ctx, 960, 380, 700, 'rgba(255,190,110,0.35)', 1);
@@ -2270,19 +2279,19 @@ function shAnswerVerbs(ctx, st, t, X) {                                         
     ctx.restore();
     tx.outlined(ctx, 'TO THE CAPTAIN', 960, 498, 36, MP.ink, 'center', a);
     armAndHand(ctx, 1150, 520, 1, 1, { shX: 1980 });
-  } else {                                                                       // 4. the ice warning slip (paraphrased)
-    const a = U.ramp(t, wCut + 0.1, wCut + 0.4);
-    ctx.fillStyle = '#101a26'; ctx.fillRect(0, 0, X.W, X.H);
-    glow(ctx, 960, 420, 760, 'rgba(143,163,200,0.12)', 0.9);
-    tx.claim('av4', 610, 300, 700, 300);
-    ctx.save(); ctx.translate(960, 450); ctx.rotate(0.06);
-    ctx.fillStyle = MP.paper; ctx.fillRect(-330, -140, 660, 280);
-    ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 3; ctx.strokeRect(-330, -140, 660, 280);
-    ctx.restore();
-    tx.outlined(ctx, 'ICE.', 960, 425, 72, MP.ink, 'center', a);
-    tx.outlined(ctx, 'REPORTED BY MANY SHIPS.', 960, 512, 34, '#6a5a44', 'center', a);
-    tx.label(ctx, 'avT2', 'ILLUSTRATION', 1780, 150, 30, '#8a7a5a', a, 'right');
+    return;
   }
+  const a = U.ramp(t, wCut + 0.1, wCut + 0.4);                                   // (e) the real ice slip, in his hand
+  ctx.fillStyle = '#1a1008'; ctx.fillRect(0, 0, X.W, X.H);
+  glow(ctx, 960, 380, 700, 'rgba(255,190,110,0.35)', 1);
+  ctx.save(); ctx.translate(900, 500); ctx.rotate(-0.07);
+  ctx.fillStyle = MP.paper; ctx.fillRect(-330, -140, 660, 280);
+  ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 3; ctx.strokeRect(-330, -140, 660, 280);
+  ctx.restore();
+  const PL3 = 600, PR3 = 1240, PT3 = 380, PB3 = 620;
+  panelText(tx, ctx, 'avB1', '3 LARGE BERGS', 900, 452, 54, MP.ink, a, 'center', PL3, PR3, PT3, PB3);
+  panelText(tx, ctx, 'avB2', '5 MILES TO SOUTHWARD', 900, 540, 40, MP.ink, a, 'center', PL3, PR3, PT3, PB3);
+  armAndHand(ctx, 1180, 500, 1, 1, { shX: 1980 });
 }
 function shThesisRoom(db, st, t, X) {                                            // SH71: the room behind the thesis
   const D = X.depth, s = 300;
@@ -2290,7 +2299,6 @@ function shThesisRoom(db, st, t, X) {                                           
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
   const fc = D.layerCtx(db, D.FAR);
   marconiWall(fc, X.W);
-  clockAt(SC.behind(0.8), fc, 1540, 300, 11, 40);
   glow(fc, 1540, 300, 200, 'rgba(255,214,150,0.25)', 0.9);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
@@ -2307,20 +2315,23 @@ function shThesisRoom(db, st, t, X) {                                           
   captionBacking(nc, X);
   return { planes: [FLOORM] };
 }
-function shLawCard(ctx, st, t, X) {                                              // SH72: the 1912 Act (F32)
+function shLawCard(ctx, st, t, X) {                                              // SH72: the 1912 amendment, worded as F32
   const tx = X.tx, c1 = T.cueAt(/^That summer,/), c2 = T.cueAt(/^an American law required/);
   ctx.fillStyle = '#0e1620'; ctx.fillRect(0, 0, X.W, X.H);
   glow(ctx, 960, 420, 820, 'rgba(143,163,200,0.10)', 0.9);
   const a = U.ramp(t, c1 + 0.2, c1 + 0.8);
   tx.claim('lw1', 510, 200, 900, 500);
   tx.panel(ctx, 510, 200, 900, 500, a);
-  tx.outlined(ctx, '1912', 960, 300, 84, '#ffe9c4', 'center', a);
-  tx.outlined(ctx, 'TWO OPERATORS ON EVERY PASSENGER SHIP.', 960, 430, 38, '#efe6cf', 'center', a);
-  tx.outlined(ctx, 'A CONTINUOUS WIRELESS WATCH.', 960, 490, 38, '#efe6cf', 'center', a);
-  tx.outlined(ctx, '— THE AMERICAN ACT OF 1912', 960, 610, 30, '#8fa3c8', 'center', a);
-  const stamp = U.bump(t, c2 + 0.1, c2 + 0.5, 0.15);
-  if (stamp > 0.02) {                                                            // the stamp lands on the second cue
-    ctx.save(); ctx.globalAlpha = Math.min(1, stamp * 1.6); ctx.translate(1300, 330); ctx.rotate(-0.18);
+  tx.outlined(ctx, '1912', 960, 290, 84, '#ffe9c4', 'center', a);
+  const fit = (l, s) => { if (tx.measure(ctx, l, s) > 830) throw new Error(`SH72 text overflows the card: "${l}"`); return l; };
+  ['LICENSED FOR 50 OR MORE PERSONS:', 'TWO OR MORE OPERATORS,', 'A CONTINUOUS WATCH.']
+    .forEach((ln, k) => tx.outlined(ctx, fit(ln, 36), 960, 372 + k * 56, 36, '#efe6cf', 'center', a));
+  const src = '— WIRELESS SHIP ACT, 23 JULY 1912';
+  if (tx.measure(ctx, src, 30) > 830) throw new Error('SH72 attribution overflows the card');
+  tx.outlined(ctx, src, 960, 372 + 3 * 56 + 26, 30, '#8fa3c8', 'center', a);
+  const stamp = U.bump(t, c2 + 0.1, c2 + 0.6, 0.15);
+  if (stamp > 0.02) {                                                            // the stamp lands on the second cue, clear of the text
+    ctx.save(); ctx.globalAlpha = Math.min(1, stamp * 1.6); ctx.translate(1360, 250); ctx.rotate(-0.18);
     const sc = 0.8 + 0.2 * Math.min(1, stamp * 2); ctx.scale(sc, sc);
     ctx.strokeStyle = '#b04a3a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 95, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
@@ -2496,7 +2507,7 @@ const S = TL.shots(T, SHOTS);
 // ── 6. overlays: one card (the date); no section chips, no title card ──
 const CARDS = [
   { at: /^That was the reply/, kind: 'small', txt: '14 APRIL 1912' },
-  { at: /^Asked what else he did/, kind: 'small', txt: '"I WAS WRITING UP THE ACCOUNTS." — BRIDE' },
+  { at: /^And listening was only half/, span: 2, kind: 'small', txt: '"I WAS WRITING UP THE ACCOUNTS." — BRIDE' },   // up before the quote, holds through it
 ];
 function overlays(ctx, st, t, X) {
   X.tx.cards(ctx, X.T, t, CARDS);
@@ -2506,6 +2517,7 @@ function overlays(ctx, st, t, X) {
       { txt: require('../../brand.js').tagline, size: 40 },
       { txt: 'SUBSCRIBE', size: 54, col: '#ff8a4c', pulse: true },
       { txt: 'SOURCES: TITANICINQUIRY.ORG · THE BRITISH WRECK COMMISSIONER\u2019S REPORT', size: 30, col: '#c9d4e8' },
+      { txt: 'FULL SOURCES IN THE DESCRIPTION', size: 30, col: '#c9d4e8' },
       { txt: 'NO SINKING OR CASUALTIES ARE SHOWN', size: 30, col: '#8fa3c8' }]);
   }
 }

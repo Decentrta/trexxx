@@ -63,7 +63,8 @@ the caption its dark backing band.
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH20 | "And listening was only half the job." | Bride seated at the desk, waist up, 3/4 view looking down (lowered lids, nose, ear), writing in the open ledger, key beside; caption backed | M | D | pen moving |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH21 | "Asked what else he did" | Same scene; quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] top-left, clear of Bride | M | D | — |
+| SH21 | "Asked what else he did" | Same scene; quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] top-left, up before the quote starts and holding through it, clear of Bride | M | D | — |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns TIME · TO · WORDS · CHARGE; US/Canadian destinations only (Cape Race relayed, it was not a destination); every charge computed from the sourced via-Cape-Race rate (F33, single-source: 12s 6d for ten words, 9d each after); all text panel-fit checked inside the page; ILLUSTRATION top-right (ILLUSTRATION) | G | F | rows tick in, the word counts count up |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
@@ -131,7 +132,8 @@ the caption its dark backing band.
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH46 | "He wrote it on a slip of paper" | One version only: inside the bridge, Bride (left) presents the slip in his hand, the officer (right, bare-headed, clean-shaven — not the captain, US Q13584) reaches, and the slip passes hand to hand; card "DELIVERED TO THE BRIDGE / ABOUT TWO MINUTES LATER" on two balanced lines | M | D | slip passes; card fades in; held through the next cue |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH47 | "The accounts differ." | The five slips fan out in a row, each with its ship name beneath; the Mesaba slip fades to a third of its strength with a large [?] | G | F | slips appear one by one; the Mesaba fades |
+| SH47 | "The accounts differ." | The five slips fan out in a row above the caption band, each with its ship name beneath; the Mesaba slip fades to a third of its strength with a large [?] | G | F | slips appear one by one; the Mesaba fades |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 
 ## THE OTHER DESK (Californian cabin, grey-green)
@@ -148,7 +150,8 @@ the caption its dark backing band.
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — attributed "— EVANS, THE AMERICAN INQUIRY" (his account; nobody recorded what the Titanic sent), the cold open's card, now dimmer | M | D | three key presses, card fades in |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH53 | "At the British inquiry" | Two quote cards side by side: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | G | F | cards appear in turn |
+| SH53 | "At the British inquiry" | Two quote cards side by side, the first up from the first frame: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | G | F | cards appear in turn |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass wall hook, the arm lowers away; the clock at 11:30; the sway never quite stops | C | D | hang, settle, sway |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
@@ -185,9 +188,12 @@ the caption its dark backing band.
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
 | SH69 | "So what did a Titanic wireless operator" | Echo of SH09: the desk in daylight, empty | M | D | slow push |
-| SH70 | "He worked a rota." | Four quick inserts, one per verb: rota bar · telegram · slip in hand · warning slip | C | D | cut on each verb |
-| SH71 | "Most hours, nobody was in danger." | Thesis card ["A TELEGRAM OFFICE, WITH A LIFELINE ATTACHED."] over the room | M | D | — |
-| SH72 | "That summer, an American law" | Document card [1912: TWO OPERATORS · CONTINUOUS WATCH] | G | F | stamp |
+| SH70 | "He worked a rota." | Inserts cut on each verb: the SH17 rota bar with both blocks · the SH24 Marconigram form · the SH22 ledger · a slip in Bride's hand · the real ice slip ("3 LARGE BERGS / 5 MILES TO SOUTHWARD") | C | D | cut on each verb |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
+| SH71 | "Most hours, nobody was in danger." | Thesis card ["A TELEGRAM OFFICE, WITH A LIFELINE ATTACHED."] over the room; no wall clock behind the card | M | D | — |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
+| SH72 | "That summer, an American law" | Document card [1912 — LICENSED FOR 50 OR MORE PERSONS: TWO OR MORE OPERATORS, A CONTINUOUS WATCH. — WIRELESS SHIP ACT, 23 JULY 1912], text fitted inside the card, PASSED stamp clear of the text | G | F | stamp |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH73 | "In other words, nobody would ever again" | Two pairs of headphones on two hooks | C | D | — |
 | SH74 | "Subscribe, and the next desk" | The key from SH01; the lamp goes out. End card (brand.js), sources, [NO SINKING OR CASUALTIES ARE SHOWN] | C | D | lamp off → end card |
 
