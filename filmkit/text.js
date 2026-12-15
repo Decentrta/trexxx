@@ -11,7 +11,7 @@ const { clamp, bump, ramp } = require('./util.js');
 const G = require('./guards.js');
 
 function create(o = {}) {
-  const W = o.W || 1920, H = o.H || 1080, FONT = o.font || 'CapFont, DejaVu Sans, Arial, sans-serif';
+  const W = o.W || 1920, H = o.H || 1080, FONT = o.font || 'CapFont, DejaVu Sans, Arial, sans-serif', MINCAP = o.minCap || 0;
   const COL = Object.assign({ text: '#ffffff', pale: '#c9d4e8', warm: '#ffd9a8', hot: '#ff8a4c', panel: 'rgba(8,12,24,0.88)', edge: 'rgba(255,214,150,0.5)' }, o.colors || {});
   const font = size => `bold ${size}px ${FONT}`;
   let RECTS = [], T_NOW = 0;
@@ -57,6 +57,7 @@ function create(o = {}) {
     let fs = 30, ls = null;
     for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1380, s); if (l.length <= 2) { fs = s; ls = l; break; } }
     if (!ls) throw new Error(`caption too long for two lines at 30 px (t=${t.toFixed(2)}): "${c.txt}" — shorten the line or split the sentence`);
+    if (MINCAP && fs < MINCAP) throw new Error(`caption ${fs} px is below minCap ${MINCAP} px at t=${t.toFixed(2)}: "${c.txt}" — never shrink captions: split the sentence into two cues`);
     if (ls.length === 2) {                                                       // no orphan words: rebalance the two lines
       const ws = c.txt.split(' '); let bi = -1, bd = Infinity;
       for (let i = 1; i < ws.length; i++) {

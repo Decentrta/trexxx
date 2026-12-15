@@ -422,6 +422,17 @@
     }
    ],
    "note": "Rates are for messages to US/Canadian destinations sent via the Cape Race relay (Cape Race is not a destination). Only source found is a forum post quoting the White Star passenger handbook (1911); a scan of the handbook's rate table has not been located. Ledger rows in SH22 are labelled ILLUSTRATION."
+  },
+  {
+   "id": "F34",
+   "claim": "Passengers' messages travelled between the purser's office and the wireless room by pneumatic tube",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Day 14, Harold Bride: 'In the case of the \"Titanic\" the message was sent up by a pneumatic tube to our office' (q. 16646)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride04.php"
+    }
+   ]
   }
  ]
 }

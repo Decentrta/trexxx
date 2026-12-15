@@ -13,7 +13,7 @@ Read `filmkit/START_HERE.md` first; this page is only what is specific to this e
 |---|---|---|
 | `script.txt` | the narration with loops, payoffs, fact ids and [VIS] notes | passes `script_lint.js` (0 errors); approved by the human 14 Dec 2026 |
 | `narration.json` | built from script.txt by `build_narration.js` | rebuild after any script change |
-| `facts.json` | 33 claims with status and sources | see "to verify" below |
+| `facts.json` | 34 claims with status and sources | see "to verify" below |
 | `CAST.md` | every person: age, uniform, props, rig settings, poses; the scale table | costumes partly estimated, see the marks |
 | `SHOTPLAN.md` | 74 shots anchored to their opening words, with framing, depth and motion | approved by the human 14 Dec 2026 |
 

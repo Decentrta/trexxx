@@ -24,7 +24,7 @@ function episode(o) {
   const W = o.W || 1920, H = o.H || 1080, FPS = o.FPS || 30, T = o.T, S = o.S;
   if (!T || !S) throw new Error('episode: needs T (timeline.build) and S (timeline.shots)');
   if (!o.createCanvas) throw new Error('episode: needs createCanvas (render.js passes @napi-rs/canvas)');
-  const tx = TX.create({ W, H, font: o.font, colors: o.colors });
+  const tx = TX.create({ W, H, font: o.font, colors: o.colors, minCap: o.minCap });
   const DB = D.makeDepthBuffer(W, H);
   const DEPTH_LOG = {};
   let deep = o.deep !== false;

@@ -72,11 +72,16 @@ the caption its dark backing band.
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH23 | "It had to do with the passengers." | The pneumatic-tube end in the Marconi room: a capsule drops out, full of message forms | C | D | capsule drops, forms spill |
-| SH24 | "They paid to send private telegrams" | A Marconigram form close, printed header, handwritten text (invented, labelled ILLUSTRATION) | C | D | — |
-| SH25 | "Between Southampton and Cape Race" | Route map: Southampton → Atlantic → Cape Race; a counter [250] | G | F | the counter climbs as the ship moves |
-| SH26 | "Cape Race was the Marconi station" | Map close on Newfoundland; a line Cape Race → New York | G | F | line draws |
-| SH27 | "So \"working Cape Race\" meant" | Phillips sending; the dots go out of the window toward the map's coast | M | D | key goes down |
+| SH23 | "It had to do with the passengers." | The pneumatic tube (F34): a wall receiver box above the desk, brass tube 7 cm across running up the wall in brackets; the capsule drops from the box door onto the desk, forms spill | C | D | capsule drops, forms spill |
+  changed 15 Dec 2026, approved by the human
+| SH24 | "They paid to send private telegrams" | A Marconigram form close, printed header; readable invented text — TO MRS J. ARTHUR, WORDS 3, CHARGE 12S 6D (F33 rate), message "COME ON THE NEXT BOAT. — JACK"; ILLUSTRATION top-right of the form | C | D | the form settles on the desk |
+  changed 15 Dec 2026, approved by the human
+| SH25 | "Between Southampton and Cape Race" | Route map, west LEFT: simplified real coastlines — Newfoundland left with Cape Race at its SE tip, Ireland and Britain right with Southampton on the south coast; dashed route sags south, drawn right → left; counter [250] | G | F | the counter climbs as the ship moves west |
+  changed 15 Dec 2026, approved by the human
+| SH26 | "Cape Race was the Marconi station" | Map close on Newfoundland, real simplified outline, Cape Race at the SE tip; relay line Cape Race → New York bottom-left, clear of every label; whole map above the caption band | G | F | line draws |
+  changed 15 Dec 2026, approved by the human
+| SH27 | "So \"working Cape Race\" meant" | Phillips sending, waist up behind his desk, key framed above the caption band; the dots go out of the window toward the map's coast; narration now two cues, split at "meant", captions full size | M | D | key goes down |
+  changed 15 Dec 2026, approved by the human
 | SH28 | "Messages for Captain Smith came too" | Boat deck: Bride walking forward with a slip toward the bridge | M | D | walking (rig walk) |
 | SH29 | "But why was the pile so big" | The pile of forms on the desk, high | C | D | one more form lands |
 
