@@ -4,14 +4,14 @@ ON WATCH · Episode 1. Rebuilt from the inquiry records: the Marconi room of the
 
 CHAPTERS
 0:00 Cold open — three taps on the key
-0:40 The promise — two desks, one ocean
-1:34 The rota — a working day
-2:19 The traffic — what went through the room
-3:08 The machine — what the set could reach
-4:18 The warnings — did they reach the bridge?
-5:18 The other desk — Evans, alone
-6:32 The one who listened — Cottam wakes the Carpathia
-7:46 The answer — back to the key
+0:34 The promise — two desks, one ocean
+1:15 The rota — a working day
+1:50 The traffic — what went through the room
+2:31 The machine — what the set could reach
+3:28 The warnings — did they reach the bridge?
+4:17 The other desk — Evans, alone
+5:14 The one who listened — Cottam wakes the Carpathia
+6:17 The answer — back to the key
 
 SOURCES
 
