@@ -863,20 +863,22 @@ function shMarconigram(db, st, t, X) {                                         /
   nc.fillStyle = '#efe6cf'; nc.save(); nc.shadowColor = 'rgba(0,0,0,0.5)'; nc.shadowBlur = 24;
   nc.fillRect(470, 170, 980, 640); nc.restore();
   nc.strokeStyle = 'rgba(42,32,24,0.6)'; nc.lineWidth = 3; nc.strokeRect(470, 170, 980, 640);
-  tx.label(nc, 'mgTitle', 'MARCONIGRAM', 960, 246, 54, '#2a2018', 1, 'center');
-  nc.strokeStyle = '#2a2018'; nc.lineWidth = 3; nc.beginPath(); nc.moveTo(530, 290); nc.lineTo(1390, 290); nc.stroke();
-  tx.label(nc, 'mgIllu', 'ILLUSTRATION', 1390, 690, 30, '#8a7a5a', 0.95, 'right');
+  tx.label(nc, 'mgTitle', 'MARCONIGRAM', 960, 266, 54, '#2a2018', 1, 'center');
+  nc.strokeStyle = '#2a2018'; nc.lineWidth = 3; nc.beginPath(); nc.moveTo(530, 302); nc.lineTo(1390, 302); nc.stroke();
+  tx.label(nc, 'mgIllu', 'ILLUSTRATION', 1390, 212, 30, '#8a7a5a', 0.95, 'right');             // top-right corner, clear of the title
   tx.label(nc, 'mgTo', 'TO:', 540, 380, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgToTxt', 'MRS J. ARTHUR', 700, 380, 36, '#2a2018', 1, 'left');   // the invented message, readable (ILLUSTRATION)
-  tx.label(nc, 'mgVia', 'VIA CAPE RACE', 540, 505, 36, '#6b4a26', 1, 'left');
-  nc.strokeStyle = 'rgba(107,74,38,0.8)'; nc.lineWidth = 4; nc.strokeRect(530, 470, 330, 66);
-  tx.label(nc, 'mgWords', 'WORDS:', 540, 615, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgWordsN', '3', 760, 615, 36, '#2a2018', 1, 'left');
-  tx.label(nc, 'mgChg', 'CHARGE:', 540, 700, 36, '#6b4a26', 1, 'left');
-  tx.label(nc, 'mgChgN', '12S 6D', 800, 700, 36, '#2a2018', 1, 'left');
-  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2;                     // ruled writing lines
-  nc.beginPath(); nc.moveTo(530, 800); nc.lineTo(1390, 800); nc.stroke();
-  tx.label(nc, 'mgMsg', 'COME ON THE NEXT BOAT. — JACK', 560, 782, 36, '#2a2018', 1, 'left');
+  tx.label(nc, 'mgToTxt', 'MRS J. ARTHUR', 700, 380, 36, '#2a2018', 1, 'left');
+  tx.label(nc, 'mgVia', 'VIA CAPE RACE', 540, 475, 36, '#6b4a26', 1, 'left');
+  nc.strokeStyle = 'rgba(107,74,38,0.8)'; nc.lineWidth = 4; nc.strokeRect(530, 440, 330, 66);
+  const msg = 'ARRIVING WEDNESDAY ALL WELL LOVE MARY';                            // invented sender, ordinary person (ILLUSTRATION)
+  nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2;                        // the message in the body, on its ruled line
+  nc.beginPath(); nc.moveTo(530, 606); nc.lineTo(1390, 606); nc.stroke();
+  tx.label(nc, 'mgMsg', msg, 560, 588, 36, '#2a2018', 1, 'left');
+  const words = msg.split(' ').length;                                            // signature counts, address does not (F33)
+  tx.label(nc, 'mgWords', 'WORDS:', 540, 690, 36, '#6b4a26', 1, 'left');
+  tx.label(nc, 'mgWordsN', String(words), 760, 690, 36, '#2a2018', 1, 'left');
+  tx.label(nc, 'mgChg', 'CHARGE:', 540, 762, 36, '#6b4a26', 1, 'left');
+  tx.label(nc, 'mgChgN', words <= 10 ? '12s 6d' : '12s 6d + ' + (words - 10) + ' × 9d', 800, 762, 36, '#2a2018', 1, 'left');
   nc.restore();
   captionBacking(nc, X);
   return { planes: [DESKC] };

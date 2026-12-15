@@ -74,7 +74,8 @@ the caption its dark backing band.
 |---|---|---|---|---|---|
 | SH23 | "It had to do with the passengers." | The pneumatic tube (F34): a wall receiver box above the desk, brass tube 7 cm across running up the wall in brackets; the capsule drops from the box door onto the desk, forms spill | C | D | capsule drops, forms spill |
   changed 15 Dec 2026, approved by the human
-| SH24 | "They paid to send private telegrams" | A Marconigram form close, printed header; readable invented text — TO MRS J. ARTHUR, WORDS 3, CHARGE 12S 6D (F33 rate), message "COME ON THE NEXT BOAT. — JACK"; ILLUSTRATION top-right of the form | C | D | the form settles on the desk |
+| SH24 | "They paid to send private telegrams" | A Marconigram form close, printed header; readable invented text — TO MRS J. ARTHUR, message in the body above the boxes: "ARRIVING WEDNESDAY ALL WELL LOVE MARY" (ordinary invented sender, ILLUSTRATION), WORDS 6 (counted from the message, signature in, address out), CHARGE 12s 6d (F33 rate covers up to ten words); ILLUSTRATION top-right of the form, clear of all other text | C | D | the form settles on the desk |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
   changed 15 Dec 2026, approved by the human
 | SH25 | "Between Southampton and Cape Race" | Route map, west LEFT: simplified real coastlines — Newfoundland left with Cape Race at its SE tip, Ireland and Britain right with Southampton on the south coast; dashed route sags south, drawn right → left; counter [250] | G | F | the counter climbs as the ship moves west |
   changed 15 Dec 2026, approved by the human
