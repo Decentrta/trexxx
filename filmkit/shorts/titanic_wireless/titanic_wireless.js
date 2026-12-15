@@ -581,7 +581,7 @@ function shBusyHands(db, st, t, X) {                                           /
 }
 const SEA2 = { id: 'sea2', cx: 960, yFar: 520, yNear: 1080, wFar: 2200, wNear: 3600 };        // conv 0.39 — low horizon for SH14
 function shShipNextDoor(db, st, t, X) {                                        // SH14: the Californian close, stopped, lit, in the ice
-  const D = X.depth, lt = st.lt, s = 4.7, horizon = 520;                       // sky under half the frame
+  const D = X.depth, lt = st.lt, s = 6.2, horizon = 520;                       // sky under half the frame
   D.fillBackground(db, '#050912');
   nightSky(D.layerCtx(db, D.FAR), X.W, horizon);
   const mc = D.layerCtx(db, D.MID);
@@ -590,7 +590,7 @@ function shShipNextDoor(db, st, t, X) {                                        /
     mc.beginPath(); mc.moveTo(x, horizon + 2); mc.lineTo(x + w * 0.18, horizon - h); mc.lineTo(x + w * 0.45, horizon - h * 0.55);
     mc.lineTo(x + w * 0.7, horizon - h * 0.9); mc.lineTo(x + w, horizon + 2); mc.closePath(); mc.fill();
     mc.strokeStyle = 'rgba(120,150,190,0.5)'; mc.lineWidth = 4; mc.beginPath(); mc.moveTo(x - 14, horizon + 3); mc.lineTo(x + w + 14, horizon + 3); mc.stroke(); };
-  berg(180, 240, 44, 0.8); berg(640, 150, 30, 0.65); berg(1760, 260, 50, 0.8); berg(2060, 170, 32, 0.6);
+  berg(160, 240, 44, 0.8); berg(600, 150, 30, 0.65); berg(1890, 200, 46, 0.75); berg(2160, 150, 30, 0.6);
   const SC = PR.scene({ pxPerM: s, x0: 1000, baseY: horizon });                // stopped: no wake, no landfall
   nightShip(mc, SC, CAL, horizon, X.W, [[7.8, 6, 132, 6], [8.8, 6, 132, 6], [11.4, 58, 86, 5]]);
   const bx = SC.x(83), by = horizon - 14.4 * s;                                // the bridge windows, flickering
@@ -621,7 +621,7 @@ function shCottamSilhouette(db, st, t, X) {                                    /
   chair(SC, nc, 1150, 900, s);
   const lean = U.ramp(lt, 3.6, 4.3);                                           // at the end he leans back, hands behind his head
   const A = PE.figure(nc, cottam, lt, R.motion({ x: 1150, y: 900, k: 1.73 * s / 300, yaw: 178, seat: [1150, 900 - 0.45 * s],
-    pose: [[0, 'write'], [1.0, 'write', { elN: 74 }], [2.0, 'write', { elN: 68 }], [3.0, 'write', { elN: 74 }],
+    pose: [[0, 'write', { chest: -12, neck: -14 }], [1.0, 'write', { elN: 74, chest: -12, neck: -14 }], [2.0, 'write', { elN: 68, chest: -12, neck: -14 }], [3.0, 'write', { elN: 74, chest: -12, neck: -14 }],
       [3.6, 'relaxed', { abN: 145 * lean, elN: 100 * lean, shN: 12 * lean, lean: -8 * lean, headTilt: -9 * lean, neck: 3 * lean }]] }),
     { name: 'cottam', framing: 'close' });
   headsetOver(nc, A);

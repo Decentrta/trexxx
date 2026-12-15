@@ -13,26 +13,39 @@ Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [bracke
 
 | Shot | Opens on | Picture | Fr | D | Motion beat |
 |---|---|---|---|---|---|
-| SH01 | "Shut up, shut up" | The Morse key at real size, lamp-lit; headphones beside it. **= thumbnail.** Text card ["SHUT UP. I AM BUSY."] | C | D | the key goes down three times in rhythm with the words |
-| SH02 | "That was the reply" | Pull back: Phillips at the desk, headphones on, back to camera; message forms piled left | M | D | pencil moving; chip [14 APRIL 1912] |
-| SH03 | "It answered a friendly warning" | Split: left, Titanic's room (warm); right, a smaller dim cabin, Evans at his key | M | D | a thin line of dots travels right → left between the two desks |
-| SH04 | "By half past eleven" | Evans alone, tired; wall clock 11:30 | M | D | the clock's minute hand steps |
-| SH05 | "He took his headphones off" | Close: hands lift the headphones, hang them on a hook | C | D | the headphones sway on the hook |
-| SH06 | "That night, the Titanic called" | The empty Californian cabin; the headphones on the hook; faint dots in the air | W | D | the dots fade before they reach the headphones |
-| SH07 | "He never heard it." | Same frame, the lamp dims. Hold 2 s of quiet | W | D | lamp dims |
+| SH01 | "Shut up, shut up" | The Morse key fills the frame at its real size, lamp-lit: mahogany base with thickness, brass pivot pillar, brass lever, black knob, two brass terminals; the headphones lie flat on the desk behind and right of it at the same px per metre; the lamp glow at the top edge. No title card. Text card ["SHUT UP. I AM BUSY."] + caption only | C | D | the lever pivots on the pillar, knob down ~5 mm, three times in rhythm with the words |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH02 | "That was the reply" | Pull back: Phillips at the desk, headphones on, back to camera, legs hidden under the desk (chair back and shoulders visible); message forms piled on the desk left; clock about 11 pm | M | D | pencil moving; chip [14 APRIL 1912] |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH03 | "It answered a friendly warning" | Split with a visible divider: left, Titanic's room (warm), Phillips facing his desk behind it; right, a smaller dim cabin, Evans facing the camera behind his desk; each man at his own key on a real desk | M | D | a thin line of dots travels right → left between the two desks |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH04 | "By half past eleven" | Evans alone at his desk, tired: slumped shoulders, head down; wall clock 11:30 | M | D | the clock's minute hand steps |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH05 | "He took his headphones off" | Close: Evans's arm in from the frame edge (navy sleeve, white cuff, a hand with a thumb) carries the headphones up to a brass wall hook on the cabin wall | C | D | he hangs the headphones on the hook; they sway; the arm lowers away |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH06 | "That night, the Titanic called" | The empty Californian cabin; the camera zooms in on the headphones on the wall hook beside the desk (room scale, phones ≈ 1/7 of the desk width); faint dots in the air | W | D | zoom in on the headphones; the dots fade before they reach them |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH07 | "He never heard it." | Same zoomed frame; the lamp dims, the light pool shrinks; the headphones stay lit on the hook. Hold 2 s of quiet | W | D | lamp dims to a clearly darker room |
 
 ## PROMISE (night deck, navy)
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH08 | "So what does a wireless operator" | Titanic at sea at night, real scale, side view; one lit window on the boat deck | W | D | camera drifts toward the lit window |
+| SH08 | "So what does a wireless operator" | Titanic at sea at night, real scale, side view: lighter blue-grey sea with soft highlights, pale waterline line, cool rim light along the sheer, rows of warm portholes with reflections, sky a different value with a clear horizon; one lit window on the boat deck just aft of the FIRST funnel, on the centre line | W | D | camera drifts toward the lit window |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH09 | "Put on his headphones" | POV over Phillips's shoulder: the desk, the key, the clock | M | D | headphones settle; faint Morse ticks on the soundtrack |
-| SH10 | "The wireless suite sat on the boat deck" | Cutaway of the boat deck, real scale: the suite drawn inboard on the centreline, the four funnels, the aerial wires between the masts | W | D | a glow highlights the suite |
-| SH11 | "It had three small rooms" | Floor plan, three rooms labelled [SILENT ROOM] [MARCONI ROOM] [BED ROOM] | G | F | each room lights as it's named |
-| SH12 | "Two young men shared it" | Phillips seated, Bride standing in the doorway; name chips [JACK PHILLIPS · 25] [HAROLD BRIDE · 22] | M | D | Bride's nod |
-| SH13 | "By the end of their day" | Phillips's busy hands: forms, pencil, key | C | D | papers slide |
-| SH14 | "You will know why the ship next door" | Far on the dark horizon, a small single-funnel ship (Californian), lights on, no sound | W | D | its lights flicker |
-| SH15 | "And you will meet a man on a third ship" | Silhouette: a coat on a hook, headphones on a head, back to camera (Cottam, not yet named) | M | D | the coat sways |
+| SH10 | "The wireless suite sat on the boat deck" | Cutaway of the boat deck, real scale: the suite drawn inboard on the centreline just aft of the first funnel (The Shipbuilder 1911, boat deck plan), the four funnels, the aerial wires between the masts | W | D | a glow highlights the suite |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH11 | "It had three small rooms" | Floor plan of the three rooms at real proportion, arranged as on the 1911 boat deck plan, centred, ≈ 70% of frame width: silent room with the transmitter (enclosed), Marconi room with the operators' desk, key, tuner, detector, headphones, bed room with two berths; labels 40 px apart, no square brackets | G | F | each room lights as the caption names it |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH12 | "Two young men shared it" | Phillips seated behind his desk facing the camera, headset on; Bride standing in the doorway; name chips [JACK PHILLIPS · 25] [HAROLD BRIDE · 22], 40 px inside the edges | M | D | Bride's nod |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH13 | "By the end of their day" | Phillips's busy hands: forms, pencil, key; the forms stack sits on the desk top, inside its edges | C | D | papers slide |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH14 | "You will know why the ship next door" | The Californian close, about a third of the frame width: stopped (no wake), lit portholes, one funnel, masts, field ice around her far off; low horizon (sky under half the frame) | W | D | its lights flicker |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH15 | "And you will meet a man on a third ship" | Cottam at his desk facing us on the Carpathia, in shirtsleeves: his coat on the hook beside the porthole, headphones on, hand near the key; desk top at his waist (not yet named) | M | D | at the end he leans back: chair tips, hands behind his head |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 
 ## THE ROTA (Marconi room, warm wood)
 
