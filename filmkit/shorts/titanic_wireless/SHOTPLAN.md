@@ -51,13 +51,20 @@ Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [bracke
 
 | Shot | Opens on | Picture | Fr | D | Motion |
 |---|---|---|---|---|---|
-| SH16 | "Your day is a rota." | A 24-hour bar across the frame | G | F | the bar draws itself |
-| SH17 | "Each man kept a watch" | Two six-hour blocks fill the bar [PHILLIPS 8 PM–2 AM] [BRIDE 2–8 AM] | G | F | blocks slide in |
-| SH18 | "But that night, Bride took over" | Bed room: Bride gets up and dresses; clock at midnight | M | D | he pulls on the jacket |
-| SH19 | "Phillips, he said, had had" | Phillips at the desk, slumped with fatigue | M | D | he rubs his eyes |
-| SH20 | "And listening was only half the job." | Bride at the side of the desk with the account book | M | D | pen moving |
-| SH21 | "Asked what else he did" | Quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] **placed top-left, clear of Bride** | M | D | — |
-| SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns for words and charges (ILLUSTRATION) | G | F | numbers tick |
+| SH16 | "Your day is a rota." | A 24-hour bar across ~80% of the frame, thick; hour ticks at caption size; both ends labelled 4 PM | G | F | the bar draws itself, the ticks fade in with it |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH17 | "Each man kept a watch" | The same bar; two six-hour blocks fill it [PHILLIPS 8 PM–2 AM] [BRIDE 2–8 AM], labels staggered above the bar at caption size | G | F | blocks slide in |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH18 | "But that night, Bride took over" | Opens on a close insert of the wall clock at 12:00 (the minute hand steps past midnight), then the small bed room with two berths: Bride sits up in his berth, stands and pulls on the jacket | M | D | clock insert → he gets out of the berth and dresses |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH19 | "Phillips, he said, had had" | Phillips at the desk, slumped with fatigue, waist up, the desk in front of him | M | D | he rubs his eyes |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH20 | "And listening was only half the job." | Bride seated at the desk, waist up, writing in the open ledger, key beside him | M | D | pen moving |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH21 | "Asked what else he did" | Same scene; quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] top-left, clear of Bride | M | D | — |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+| SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns TIME · TO · WORDS · CHARGE; every charge computed from the sourced via-Cape-Race rate (F33: 12s 6d for ten words, 9d each after); all text panel-fit checked inside the page; ILLUSTRATION top-right (ILLUSTRATION) | G | F | rows tick in, the word counts count up |
+|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 
 ## THE TRAFFIC (paper cream, then a night map)
 
