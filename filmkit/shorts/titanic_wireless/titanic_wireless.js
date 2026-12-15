@@ -285,9 +285,9 @@ function wallHook(ctx, x, y, s) {                                              /
   ctx.strokeStyle = 'rgba(255,236,180,0.5)'; ctx.lineWidth = Math.max(1.5, 0.005 * s);
   ctx.beginPath(); ctx.arc(x, y - 0.03 * s, 0.038 * s, Math.PI * 1.55, Math.PI * 1.9); ctx.stroke();
 }
-function armAndHand(ctx, handX, handY, grip, a) {                              // navy sleeve, white cuff, thumb over the band
+function armAndHand(ctx, handX, handY, grip, a, o = { }) {                     // navy sleeve, white cuff, thumb over the band
   ctx.save(); ctx.globalAlpha = a;
-  const el = [handX + 300, handY + 190], sh = [1980, handY + 420];
+  const el = [handX + 300, handY + 190], sh = [o.shX != null ? o.shX : 1980, handY + 420];
   ctx.strokeStyle = '#1d2740'; ctx.lineCap = 'round';
   ctx.lineWidth = 92; ctx.beginPath(); ctx.moveTo(sh[0], sh[1]); ctx.lineTo(el[0], el[1]); ctx.stroke();
   ctx.lineWidth = 74; ctx.beginPath(); ctx.moveTo(el[0], el[1]); ctx.lineTo(handX + 34, handY + 16); ctx.stroke();
@@ -1809,12 +1809,30 @@ function shMaggieDiagram(ctx, st, t, X) {                                       
     tx.label(ctx, key, txt, lx, ly, size, '#c9d4e8', a, align || 'center');
   };
   const aP = U.ramp(lt, 0.3, 0.9), aB = U.ramp(lt, 0.9, 1.5), aM = U.ramp(lt, 1.5, 2.1), aC = U.ramp(lt, 2.1, 2.7), aK = U.ramp(lt, 2.7, 3.3);
-  lead([[380, py(0.155)], [px(0.065) - 4, py(0.155)]], 'dgP', 'PULLEYS', 250, py(0.155), 36, aP, 'center');       // the left pulley
-  lead([[560, 610], [px(0.17), py(0.09)]], 'dgB', 'IRON BAND', 500, 660, 36, aB, 'center');                       // the bottom run of the dashed loop
+  const aKey = U.ramp(lt, 2.5, 3.0);                                            // the winding key, drawn clear of the cover so it reads
+  if (aKey > 0.02) {
+    ctx.save(); ctx.globalAlpha = aKey;
+    ctx.strokeStyle = '#2a2a2e'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px(0.522), py(0.13)); ctx.lineTo(px(0.562), py(0.13)); ctx.stroke();
+    ctx.fillStyle = '#c9a64a'; ctx.strokeStyle = '#1c1408'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(px(0.575), py(0.13), 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,236,180,0.55)'; ctx.beginPath(); ctx.arc(px(0.575) - 5, py(0.13) - 5, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const dotLead = (pts, key, txt, lx, ly, size, a, align, dx, dy) => {          // leader ending in a dot ON the part
+    if (a < 0.02) return;
+    ctx.save(); ctx.globalAlpha = a * 0.7; ctx.strokeStyle = '#5a6a8a'; ctx.lineWidth = 2;
+    ctx.beginPath(); pts.forEach(([x1, y1], i) => (i ? ctx.lineTo(x1, y1) : ctx.moveTo(x1, y1))); ctx.stroke();
+    ctx.fillStyle = '#8fa3c8'; ctx.beginPath(); ctx.arc(pts[pts.length - 1][0], pts[pts.length - 1][1], 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    tx.label(ctx, key, txt, lx, ly, size, '#c9d4e8', a, align || 'center');
+  };
+  dotLead([[420, py(0.155)], [px(0.065) - 4, py(0.155)]], 'dgP', 'PULLEYS', 250, py(0.155), 36, aP, 'center');    // the left pulley
+  dotLead([[520, 640], [700, 585], [px(0.19), py(0.09)]], 'dgB', 'IRON BAND', 470, 668, 36, aB, 'center');        // onto the bottom run of the dashed loop
   lead([[760, 150], [px(0.21), py(0.245)]], 'dgM1', '', 0, 0, 36, aM);                                            // magnets: two leaders from one label
   lead([[1160, 150], [px(0.33), py(0.245)]], 'dgM2', 'MAGNETS', 960, 120, 36, aM);
   lead([[1240, 175], [px(0.27), py(0.245)]], 'dgC', 'COIL', 1290, 150, 36, aC, 'left');                           // the block between the pulleys
-  lead([[px(0.532), 545], [px(0.532), py(0.135)]], 'dgK', 'WINDING KEY', px(0.532), 590, 36, aK);                 // the key itself
+  dotLead([[px(0.575), py(0.13) + 24], [px(0.575) - 10, py(0.13) + 58]], 'dgK', 'WINDING KEY', px(0.575) - 40, py(0.13) + 92, 36, aK, 'center');   // the knob
 }
 function shMaggieStops(db, st, t, X) {                                          // SH56: the real Maggie, run down (F27 · ILLUSTRATION)
   const D = X.depth, lt = st.lt, tx = X.tx, s = 620;
@@ -2018,16 +2036,16 @@ function shBridgeReceives(db, st, t, X) {                                       
   D.drawPlane(mc, PLHP, '#2a2622', { cols: 8, rows: 3, col: 'rgba(8,10,8,0.4)', lw: 3 });
   const nc = D.layerCtx(db, D.NEAR);
   const k = 1.73 * s / 300;
-  const A = PE.figure(nc, cottam, lt, R.motion({ x: 700, y: 880, k, yaw: 12,
-    pose: [[0, 'present'], [1.8, 'present', { shN: 56, elN: 22 }]], face: 'alert' }), { name: 'cottam bridge', framing: 'wide' });
-  const O = PE.figure(nc, rostron, lt, R.motion({ x: 1220, y: 880, k, yaw: -12,
-    pose: [[0, 'attention'], [1.8, 'reach', { shF: 62, elF: 24 }]], face: 'neutral' }), { name: 'rostron', framing: 'wide' });
-  const pass = U.ramp(lt, 1.0, 1.8);                                            // the slip: in Cottam's hand, then into the captain's
+  const A = PE.figure(nc, cottam, lt, R.motion({ x: 800, y: 880, k, yaw: 12,
+    pose: [[0, 'present'], [1.4, 'present', { shN: 62, elN: 16, shF: 34, elF: 46 }]], face: 'alert' }), { name: 'cottam bridge', framing: 'wide' });
+  const O = PE.figure(nc, rostron, lt, R.motion({ x: 1140, y: 880, k, yaw: -12,
+    pose: [[0, 'attention'], [1.4, 'reach', { shF: 70, elF: 16 }]], face: 'neutral' }), { name: 'rostron', framing: 'wide' });
+  const pass = U.ramp(lt, 1.4, 2.0);                                            // the slip: held in Cottam's hand, then a short pass into the captain's
   const hx = U.lerp(A.handN[0], O.handF[0], pass), hy = U.lerp(A.handN[1], O.handF[1], pass) - 6;
   nc.save(); nc.translate(hx, hy); nc.rotate(0.14);
   nc.fillStyle = MP.paper; nc.fillRect(-30, -19, 60, 38);
   nc.strokeStyle = 'rgba(42,32,24,0.5)'; nc.lineWidth = 2; nc.strokeRect(-30, -19, 60, 38); nc.restore();
-  D.contactShadow(nc, 700, 886, 160, 14); D.contactShadow(nc, 1220, 886, 160, 14);
+  D.contactShadow(nc, 800, 886, 160, 14); D.contactShadow(nc, 1140, 886, 160, 14);
   captionBacking(nc, X);
   return { planes: [PLHP] };
 }
@@ -2053,33 +2071,37 @@ function shRostronSlip(db, st, t, X) {                                          
     nc.beginPath(); nc.moveTo(-150, -22 + i * 26); nc.lineTo(-150 + w, -22 + i * 26); nc.stroke(); }
   nc.restore();
   D.contactShadow(nc, sx, sy + 60, 300, 16);
-  armAndHand(nc, sx + 150 + 700 * rel, sy - 20 - 260 * rel, lt < 1.8, 1);       // the captain's navy sleeve, white cuff
+  const ax = sx + 150 + 1500 * rel;
+  armAndHand(nc, ax, sy - 20 - 320 * rel, lt < 1.8, 1, { shX: ax + 700 });       // the captain's navy sleeve, white cuff
   tx.label(nc, 'rs1', "THE CARPATHIA'S POSITION", 960, 560, 40, '#c9d4e8', U.ramp(lt, 1.2, 1.8), 'center');
   captionBacking(nc, X);
   return { planes: [] };
 }
-function shCarpathiaTurns(ctx, st, t, X) {                                       // SH65: Cottam keys the position; the course bends toward the CQD spot (F30)
+function shCarpathiaTurns(ctx, st, t, X) {                                       // SH65: real positions on the SH37 projection (F30, F35, F37)
   const tx = X.tx, cue = T.cueAt(/^The Carpathia turned/);
   mapBase(ctx, X);
   landmass(ctx, geoPoly(NF_U, NF_BOX));                                         // Newfoundland, real simplified outline, west left
-  const cape = geo(46.66, 53.071), tit = geo(41.767, 50.233);                   // the CQD position, at the map's one scale (F, SH37)
+  const cape = geo(46.66, 53.071), tit = geo(41.767, 50.233);                   // Cape Race; the CQD position (F35)
+  const carp = geo(41.172, 49.216);                                             // the Carpathia: 58 miles from the Titanic, Titanic bearing N52°W true (F37, Rostron Q290)
   const a0 = U.ramp(t, cue + 0.3, cue + 0.9);
   tx.label(ctx, 'ctNF', 'NEWFOUNDLAND', 880, 170, 36, '#8fa3c8', a0, 'center');
   ctx.fillStyle = `rgba(255,217,168,${a0.toFixed(2)})`; ctx.beginPath(); ctx.arc(cape[0], cape[1], 13, 0, Math.PI * 2); ctx.fill();
   tx.label(ctx, 'ctC', 'CAPE RACE', cape[0], cape[1] - 74, 36, '#c9d4e8', a0, 'center');
-  const p = U.ease.inOut(U.ramp(t, cue + 0.6, cue + 2.4));                      // her course: under way east, then the bend toward the Titanic
+  ctx.fillStyle = '#8fa3c8'; ctx.beginPath(); ctx.arc(carp[0], carp[1], 12, 0, Math.PI * 2); ctx.fill();
+  tx.label(ctx, 'ctCar', 'THE CARPATHIA', carp[0] + 26, carp[1] + 84, 36, '#8fa3c8', U.ramp(t, cue + 0.9, cue + 1.5), 'left');
+  const p = U.ease.inOut(U.ramp(t, cue + 0.6, cue + 2.2));                      // her eastbound track, then the bend north-west toward the Titanic
   ctx.setLineDash([14, 12]); ctx.strokeStyle = 'rgba(143,163,200,0.7)'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(1876, 640); ctx.lineTo(1600, 628); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(carp[0] - 430, carp[1] + 46); ctx.lineTo(carp[0] + 300, carp[1] - 32); ctx.stroke();
+  ctx.setLineDash([]);
   if (p > 0.02) {
     ctx.strokeStyle = '#ffd9a8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-    const bx = 1600, by = 628, cxq = 1380, cyq = 668;
-    const ex = bx + (tit[0] - bx) * p, ey = by + (tit[1] - by) * p;
-    const mx = bx + (cxq - bx) * p, my = by + (cyq - by) * p;
-    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+    const cxq = carp[0] - 46, cyq = carp[1] + 4;
+    const ex = carp[0] + (tit[0] - carp[0]) * p, ey = carp[1] + (tit[1] - carp[1]) * p;
+    const mx = carp[0] + (cxq - carp[0]) * p, my = carp[1] + (cyq - carp[1]) * p;
+    ctx.beginPath(); ctx.moveTo(carp[0], carp[1]); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
   }
   ctx.fillStyle = '#ffd9a8'; ctx.beginPath(); ctx.arc(tit[0], tit[1], 13, 0, Math.PI * 2); ctx.fill();
-  tx.label(ctx, 'ctT', 'THE TITANIC · CQD POSITION', tit[0] + 24, tit[1] - 64, 36, '#ffd9a8', U.ramp(t, cue + 1.8, cue + 2.4), 'left');
-  tx.label(ctx, 'ctCar', 'THE CARPATHIA', 1836, 590, 36, '#8fa3c8', U.ramp(t, cue + 0.9, cue + 1.5), 'right');
+  tx.label(ctx, 'ctT', 'TITANIC', tit[0] - 30, tit[1] - 46, 40, '#ffd9a8', U.ramp(t, cue + 1.8, cue + 2.4), 'right');
   const kp = U.ramp(t, cue + 0.2, cue + 0.8);                                   // Cottam keys it: the position leaves as dots
   const SC = PR.scene({ pxPerM: 900, x0: 0, baseY: 0 });
   keyAt(ctx, SC, 330, 820, Math.min(1, U.bump(t, cue + 0.4, cue + 0.7, 0.1) + U.bump(t, cue + 1.0, cue + 1.3, 0.1)));
@@ -2087,8 +2109,8 @@ function shCarpathiaTurns(ctx, st, t, X) {                                      
   for (let i = 0; i < 7; i++) {                                                 // the dots run from the key to the CQD dot
     const q = ((t * 0.5 + i / 7) % 1);
     if (q > 0.9 || kp < 0.5) continue;
-    const qx = (1 - q) * (1 - q) * 430 + 2 * (1 - q) * q * 820 + q * q * (tit[0] - 40);
-    const qy = (1 - q) * (1 - q) * 760 + 2 * (1 - q) * q * 880 + q * q * (tit[1] + 46);
+    const qx = (1 - q) * (1 - q) * 430 + 2 * (1 - q) * q * 820 + q * q * (tit[0] - 60);
+    const qy = (1 - q) * (1 - q) * 760 + 2 * (1 - q) * q * 900 + q * q * (tit[1] + 50);
     ctx.fillStyle = `rgba(255,196,110,${(0.9 * Math.sin(Math.PI * q)).toFixed(3)})`;
     ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI * 2); ctx.fill();
   }
@@ -2176,6 +2198,14 @@ function shCallsFade(db, st, t, X) {                                            
   headsetOver(nc, A);
   glow(nc, 990, topY + 0.05 * s, 190 * (1 - 0.35 * dim), `rgba(255,190,110,${(0.55 - 0.22 * dim).toFixed(3)})`, 0.95);   // the key keeps a small pool of light
   D.contactShadow(nc, 900, 894, 200, 18);
+  const ins = 1 - U.ramp(lt, 1.2, 1.7);                                        // the shot OPENS on a close insert of the clock, past two
+  if (ins > 0.02) {
+    nc.save(); nc.globalAlpha = ins;
+    nc.fillStyle = '#1a1008'; nc.fillRect(0, 0, X.W, X.H);
+    glow(nc, 960, 500, 700, 'rgba(255,190,110,0.45)', 1);
+    clockAt(SC.behind(6), nc, 960, 540, 2, 10);
+    nc.restore();
+  }
   captionBacking(nc, X);
   return { planes: [FLOORM] };
 }

@@ -152,7 +152,8 @@ the caption its dark backing band.
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass wall hook, the arm lowers away; the clock at 11:30; the sway never quite stops | C | D | hang, settle, sway |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil (glass tube between the pulleys), permanent magnets beside the coil, winding key; the band runs (dashes); lead-line labels "IRON BAND", "PULLEYS", "COIL", "MAGNETS", "WINDING KEY", each to its own part | G | F | band runs, labels appear |
+| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil (glass tube between the pulleys), permanent magnets beside the coil, winding key clear of the cover; the band runs (dashes); leader-line labels "IRON BAND", "PULLEYS", "COIL", "MAGNETS", "WINDING KEY", each ending on its own part | G | F | band runs, labels appear |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
 | SH56 | "He was asked exactly that." | The real Maggie on Evans's desk, close: the band dashes slow and stop dead as the clockwork runs down; ILLUSTRATION tag top-right | C | D | band slows and stops |
 |  |  | changed 15 Dec 2026, approved by the human |  |  |  |
@@ -167,12 +168,16 @@ the caption its dark backing band.
 | SH60 | "He still had his headphones on." | Close: headphones on his head. Quote card top-left ["I WAS WAITING FOR THE PARISIAN."] | C | D | — |
 | SH61 | "Then the Titanic called." | Cottam freezes, then sits back down, pencil up | M | D | sits |
 | SH62 | "He asked whether to tell his captain." | Cottam on the run along the deck with the slip | M | D | run |
-| SH63 | "Within \"a matter of a couple of minutes\"" | Carpathia's bridge, small: the captain receives the slip (Rostron, background scale) | W | D | — |
-| SH64 | "On the Carpathia, Captain Rostron wrote" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk | C | D | slip lands |
-| SH65 | "The Carpathia turned toward" | Cottam keys it; map: Carpathia's course line bends toward the Titanic's position | G | F | line bends |
+| SH63 | "Within \"a matter of a couple of minutes\"" | Carpathia's bridge, small: the captain receives the slip from Cottam's hand (Rostron, background scale); slip never hangs free | W | D | slip passes hand to hand |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
+| SH64 | "On the Carpathia, Captain Rostron wrote" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk, arm entering from the frame edge | C | D | slip lands |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
+| SH65 | "The Carpathia turned toward" | Cottam keys it; map from real positions (F35, F37): Carpathia's course line bends toward the Titanic's CQD position; Cape Race; 100-mile scale | G | F | line bends |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 | SH66 | "One operator had taken his headphones off." | Split: the Californian hook with headphones / Cottam with headphones on | M | D | — |
 | SH67 | "On the Titanic, Phillips kept calling" | Phillips at the key, Bride beside him; card [CQD → SOS] | M | D | key |
-| SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; clock past two. **No water, no tilt.** | M | D | lamp dims to near-dark |
+| SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; close insert of the clock at 2:10 first, then the room; clock past two. **No water, no tilt.** | M | D | insert → lamp dims to near-dark |
+|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
 
 ## ANSWER (back to the key)
 

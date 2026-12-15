@@ -1,473 +1,485 @@
 {
-  "_note": "Titanic rebuild (On Watch). All inquiry quotes re-checked against titanicinquiry.org 14 Dec 2026; see the \"note\" field on F14, F20, F22, F23, F24, F27, F30, F31 for findings and open wording questions.",
-  "facts": [
+ "_note": "Titanic rebuild (On Watch). All inquiry quotes re-checked against titanicinquiry.org 14 Dec 2026; see the \"note\" field on F14, F20, F22, F23, F24, F27, F30, F31 for findings and open wording questions.",
+ "facts": [
+  {
+   "id": "F01",
+   "claim": "On 14 April 1912 the Californian's operator sent: 'Say, old man, we are stopped and surrounded by ice.'",
+   "status": "confirmed",
+   "sources": [
     {
-      "id": "F01",
-      "claim": "On 14 April 1912 the Californian's operator sent: 'Say, old man, we are stopped and surrounded by ice.'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Cyril Evans (verbatim, \"9.05 New York time\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ]
-    },
-    {
-      "id": "F02",
-      "claim": "Reply: 'Shut up, shut up, I am busy; I am working Cape Race.'",
-      "status": "conflict",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (verbatim)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ],
-      "conflicts": "British inquiry (Q8993): \"Keep out\" (F26); some accounts give \"DDD\""
-    },
-    {
-      "id": "F03",
-      "claim": "Evans had been on duty since seven that morning",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (\"From 7 o'clock in the morning until half-past 8 I was on duty\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ]
-    },
-    {
-      "id": "F04",
-      "claim": "About 11:30 pm ship's time Evans put the phones down and turned in",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (\"I was on watch until 5 and 20 minutes past 11 ... put down the phones and I turned in\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ],
-      "note": "Evans gave 11:25 pm ship's time; the claim's \"about 11:30\" is close."
-    },
-    {
-      "id": "F05",
-      "claim": "Evans never received the Titanic's call for help",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (\"I did not receive it, sir\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        },
-        {
-          "title": "USCG Proceedings, Summer 2012 (Hersey)",
-          "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
-        }
-      ]
-    },
-    {
-      "id": "F06",
-      "claim": "Wireless suite on the boat deck: silent room (transmitter), Marconi room, bed room",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "summary of the installation used in the v2 brief"
-        },
-        {
-          "title": "Encyclopedia Titanica: The Marconi Wireless Installation in RMS Titanic",
-          "url": "https://encyclopedia-titanica.org/the-marconi-wireless-installation-in-rms-titanic.html"
-        },
-        {
-          "title": "The Shipbuilder 1911 (Titanic special number), boat deck plan — suite aft of the officers' deckhouse, just aft of the forward funnel"
-        }
-      ]
-    },
-    {
-      "id": "F07",
-      "claim": "Jack Phillips was chief operator; Harold Bride his assistant",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 2, Bride",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
-        }
-      ]
-    },
-    {
-      "id": "F08",
-      "claim": "Six-hour watches; at night Phillips 8–2, Bride 2–8",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 14, Bride, Q16333-35 (verbatim: Phillips 8 pm-2 am, Bride 2-8 am, \"six hours each\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
-        }
-      ]
-    },
-    {
-      "id": "F09",
-      "claim": "That night Bride took over at midnight; Phillips had had a very busy night before",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "Bride's letter, read into US Inquiry Day 14 (\"relieve Mr. Phillips ... at midnight instead of the usual time, 2 o'clock\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
-        },
-        {
-          "title": "US Senate Inquiry, Day 2, Bride (\"I took over the watch from him\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
-        }
-      ]
-    },
-    {
-      "id": "F10",
-      "claim": "Bride: 'I was writing up the accounts.'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 14, Bride, recalled, Q16391 (verbatim \"I was writing up the accounts\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
-        }
-      ]
-    },
-    {
-      "id": "F11",
-      "claim": "Passengers' private messages were called Marconigrams",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 6, Cottam (term \"Marconigrams\" used)",
-          "url": "https://www.titanicinquiry.org/USInq2/AmInq06Cottam03.php"
-        }
-      ]
-    },
-    {
-      "id": "F12",
-      "claim": "About 250 telegrams between Southampton and Cape Race",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 2, Bride (verbatim: \"we had got through about 250 telegrams\" since Southampton to Cape Race)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
-        }
-      ]
-    },
-    {
-      "id": "F13",
-      "claim": "Cape Race: Marconi station at the SE tip of Newfoundland; Phillips was sending telegraphs there for relay to New York",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "Wikipedia: Cape Race",
-          "url": "https://en.wikipedia.org/wiki/Cape_Race"
-        }
-      ]
-    },
-    {
-      "id": "F14",
-      "claim": "Messages for Captain Smith came 'all the time'; Bride delivered them",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 14, Bride, Q16416-25 (messages for Captain Smith \"invariably delivered to the Captain\", personally)",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
-        }
-      ],
-      "note": "Substance verified; the quoted phrase \"all the time\" was NOT found in the inquiry transcripts. Proposal: unquote it, or attribute it to Bride's New York Times statement. Human to decide (wording)."
-    },
-    {
-      "id": "F15",
-      "claim": "5 kW spark transmitter with motor, transformer and spark gap",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 2, Bride (\"It was a 5 kilowatt, the disk discharger fitted with magnetic detector and valve and receiver and emergency gears\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
-        },
-        {
-          "title": "USCG Proceedings 2012 (five-kilowatt rotary spark gap)",
-          "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
-        }
-      ]
-    },
-    {
-      "id": "F16",
-      "claim": "Aerial wires strung between the two masts",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "v2 brief"
-        }
-      ]
-    },
-    {
-      "id": "F17",
-      "claim": "The set broke down the night before; nearly six hours to repair",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "Bride's letter, read into US Senate Inquiry Day 14 (verbatim: transformer leads burnt through, \"nearly six hours' work\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
-        }
-      ]
-    },
-    {
-      "id": "F18",
-      "claim": "Fees were collected in advance; after the repair the operators had a backlog of passenger telegrams to clear via Cape Race",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "USCG Proceedings 2012",
-          "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
-        },
-        {
-          "title": "RF Cafe: Titanic and the Marconi company",
-          "url": "https://rfcafe.com/miscellany/smorgasbord/titanic-marconi-wireless-telegraph-company.htm"
-        }
-      ]
-    },
-    {
-      "id": "F19",
-      "claim": "Evans: furthest reach 250 miles; 60-volt dynamo where most ships had 100; could not hear Cape Race",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 8, Evans, cont. (\"the furthest distance I have got so far is 250 miles ... only a 60-volt dynamo ship; most ships have 100 volts\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans02.php"
-        },
-        {
-          "title": "US Senate Inquiry, Day 8, Evans, cont. (\"only fitted with 60-volt dynamos, and our sets are made for 100-volt dynamos\")",
-          "url": "https://www.titanicinquiry.org/USInq2/AmInq08EvansCF02.php"
-        }
-      ]
-    },
-    {
-      "id": "F20",
-      "claim": "Five ice warnings were received on 14 April 1912: from the Caronia (9 am), the Baltic (1.42 pm), the Amerika (1.45 pm, relayed), the Californian (7.30 pm, overheard), and the Mesaba (9.40 pm).",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Wreck Commissioner's Inquiry, Report: Messages Received",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
-        }
-      ]
-    },
-    {
-      "id": "F21",
-      "claim": "Californian warning: three large bergs, five miles to southward",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 8, Evans, Q8943 (verbatim: \"Three large bergs five miles to southward of us\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
-        }
-      ],
-      "note": "Time zones: Evans's message was timed 6.30 p.m. APPARENT SHIP'S TIME (British Report, quoting the message; Evans Q8943). 7.30 p.m. is the TITANIC's received time (Californian was 1h2m behind) — shown on SH44 only; SH41 carries 6.30 P.M."
-    },
-    {
-      "id": "F22",
-      "claim": "Titanic's reply as Evans gave it: 'It is all right. I heard you sending it to the Antillian, and I have got it.'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 8, Evans, Q8967/8972 (verbatim: \"It is all right; I heard you sending it to the 'Antillian,' and I have got it.\" — quoted at Bride, Day 14)",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
-        },
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (\"It's all right, old man. I heard you send to the Antillian.\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ],
-      "note": "The script's wording matches the British inquiry; the US wording differs slightly (\"It's all right, old man\"). \"As Evans remembered it\" covers both."
-    },
-    {
-      "id": "F23",
-      "claim": "Bride wrote the ice report on a slip of paper and handed it to the bridge himself, about two minutes after it arrived (US and British inquiries agree).",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 2, Bride (\"I made it on a slip of paper and handed it to the bridge\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
-        },
-        {
-          "title": "British Inquiry, Day 14, Bride, Q16412-28 (\"delivered it to the Officer on the bridge\" ... \"About two minutes\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
-        },
-        {
-          "title": "US Senate Inquiry, Day 10, Bride, Q13581 (\"Who took it, Phillips or yourself? - I took it myself, sir\")",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq10Bride01.php"
-        }
-      ]
-    },
-    {
-      "id": "F24",
-      "claim": "Whether every warning (incl. Mesaba) reached the bridge is not clear",
-      "status": "conflict",
-      "sources": [
-        {
-          "title": "British Wreck Commissioner's Inquiry, Report: Mesaba (9.40 pm) \"does not appear to have been delivered to the Master or to any of the officers\"; Amerika \"never handed to any officer\"",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
-        },
-        {
-          "title": "USCG Proceedings 2012 (Mesaba warning)",
-          "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
-        }
-      ],
-      "conflicts": "The British Report is firmer than the claim: it finds the Mesaba and Amerika warnings were not delivered to the bridge. Bride publicly disputed this in 1935. Keep the script's hedge, or tighten it — human to decide."
-    },
-    {
-      "id": "F25",
-      "claim": "Evans had no assistant; watches 7:00 am to 11:20 pm with meal breaks, nearly 15 hours",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 8, Evans (watch list 7 am-11.25 pm with meal breaks)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
-        }
-      ],
-      "note": "Evans turned in at 11:25 (\"5 and 20 minutes past 11\"), not 11:20; nearly 15 hours holds."
-    },
-    {
-      "id": "F26",
-      "claim": "At the British inquiry Evans gave the reply as 'Keep out'",
-      "status": "conflict",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 8, Evans, Q8993 (verbatim: \"They said, 'Keep out.'\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
-        }
-      ]
-    },
-    {
-      "id": "F27",
-      "claim": "Detector had to be wound; no way to know a signal was coming 'unless I had the 'phones on'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Inquiry, Day 8, Evans, Q9030/Q9032 (\"has to be wound up\" / \"No, Sir, not unless I got the 'phones.\")",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
-        },
-        {
-          "title": "Wikipedia: Magnetic detector (clockwork-wound iron band)",
-          "url": "https://en.wikipedia.org/wiki/Magnetic_detector"
-        }
-      ],
-      "note": "Exact wording is \"not unless I got the 'phones\"; the script quotes \"unless I had the 'phones on\" — proposal to align the quote with the transcript (human to approve)."
-    },
-    {
-      "id": "F28",
-      "claim": "Cottam (Carpathia) had taken off his coat, about to go to bed, headphones on, 'waiting for the Parisian'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 1, Cottam, Q1650-56 (verbatim: coat off, telephones on, \"I was waiting for the Parisian\")",
-          "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam01.php"
-        }
-      ]
-    },
-    {
-      "id": "F29",
-      "claim": "'Come at once. It is a distress message; C.Q.D.'; asked whether to report to captain: 'Yes'; reported in 'a matter of a couple of minutes'",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 1, Cottam, Q1700/Q1705/Q1714 (verbatim: \"Come at once. It is a distress message; C. Q. D.\" / \"Yes.\" / \"A matter of a couple of minutes\")",
-          "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
-        }
-      ]
-    },
-    {
-      "id": "F30",
-      "claim": "Captain Rostron wrote the Carpathia's position on a little slip of paper; Cottam sent it to the Titanic; the Carpathia turned toward the Titanic's position.",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 1, Cottam, Q1719-28 (\"he wrote the position out on a little slip of paper. And you sent that? - Yes, sir.\")",
-          "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
-        }
-      ],
-      "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\""
-    },
-    {
-      "id": "F31",
-      "claim": "Phillips sent CQD; Bride suggested SOS; calls until power almost gone shortly after 2 am",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Senate Inquiry, Day 14, Bride's letter (Phillips asked which call; captain said \"Yes\"; \"C Q D\"; worked until the power was nearly gone)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
-        }
-      ],
-      "note": "CQD and the timing are inquiry-sourced. \"Bride suggested SOS\" comes from Bride's New York Times statement (19 April 1912), not the inquiry transcripts — source updated accordingly."
-    },
-    {
-      "id": "F32",
-      "claim": "July 1912 amendment to the Wireless Ship Act: ships licensed for 50+ persons must carry two or more operators and keep a continuous watch",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "Wikipedia: Wireless Ship Act of 1910",
-          "url": "https://en.wikipedia.org/wiki/Wireless_Ship_Act_of_1910"
-        },
-        {
-          "title": "Early Radio History: Radio Ship Act, amended 23 July 1912 (ships licensed for 50 passengers and crew; two operators)",
-          "url": "https://www.earlyradiohistory.us/1910act.htm"
-        },
-        {
-          "title": "US Capitol Visitor Center / NARA: Radio Act of 1912 required constant radio alert",
-          "url": "https://www.visitthecapitol.gov/node/856"
-        }
-      ]
-    },
-    {
-      "id": "F33",
-      "claim": "Marconigram rates varied by destination and shore station: to the United States or Canada via Cape Race, 12s 6d for the first ten words and 9d for each additional word",
-      "status": "single-source",
-      "sources": [
-        {
-          "title": "White Star Line passenger handbook (1911), quoted at Encyclopedia Titanica (rates per destination and shore station)",
-          "url": "https://www.encyclopedia-titanica.org/community/threads/functions-of-enquiry-office-and-pursers-office.59836/"
-        }
-      ],
-      "note": "Rates are for messages to US/Canadian destinations sent via the Cape Race relay (Cape Race is not a destination). Only source found is a forum post quoting the White Star passenger handbook (1911); a scan of the handbook's rate table has not been located. Ledger rows in SH22 are labelled ILLUSTRATION."
-    },
-    {
-      "id": "F34",
-      "claim": "Passengers' messages travelled between the purser's office and the wireless room by pneumatic tube",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Wreck Commissioner's Inquiry, Day 14, Harold Bride: 'In the case of the \"Titanic\" the message was sent up by a pneumatic tube to our office' (q. 16646)",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride04.php"
-        }
-      ]
-    },
-    {
-      "id": "F35",
-      "claim": "The Titanic's distress position, worked out by Fourth Officer Boxhall: 41 degrees 46 minutes North, 50 degrees 14 minutes West",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "US Inquiry, Day 5, Joseph Boxhall (the position given in the distress call)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq05Boxhall01.php"
-        },
-        {
-          "title": "Encyclopedia Titanica: SOS - Position of the Titanic",
-          "url": "https://www.encyclopedia-titanica.org/titanic/sos-position-titanic.html"
-        }
-      ]
-    },
-    {
-      "id": "F36",
-      "claim": "The Californian lay stopped among the ice within sight of the Titanic; the distances given at the inquiries conflicted - about 5 miles by her officers, 19 to 20 miles by Captain Lord - and the British Report held it was not more than 8 to 10 miles",
-      "status": "confirmed",
-      "sources": [
-        {
-          "title": "British Wreck Commissioner's Inquiry, Report on the Californian (distances discussed, Court's view)",
-          "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCalifornian.php"
-        },
-        {
-          "title": "US Inquiry, Day 7, Stanley Lord (19 1/2 to 20 miles)",
-          "url": "https://www.titanicinquiry.org/USInq/AmInq07Lord01.php"
-        }
-      ]
+     "title": "US Senate Inquiry, Day 8, Cyril Evans (verbatim, \"9.05 New York time\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
     }
-  ]
+   ]
+  },
+  {
+   "id": "F02",
+   "claim": "Reply: 'Shut up, shut up, I am busy; I am working Cape Race.'",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (verbatim)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    }
+   ],
+   "conflicts": "British inquiry (Q8993): \"Keep out\" (F26); some accounts give \"DDD\""
+  },
+  {
+   "id": "F03",
+   "claim": "Evans had been on duty since seven that morning",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (\"From 7 o'clock in the morning until half-past 8 I was on duty\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "claim": "About 11:30 pm ship's time Evans put the phones down and turned in",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (\"I was on watch until 5 and 20 minutes past 11 ... put down the phones and I turned in\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    }
+   ],
+   "note": "Evans gave 11:25 pm ship's time; the claim's \"about 11:30\" is close."
+  },
+  {
+   "id": "F05",
+   "claim": "Evans never received the Titanic's call for help",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (\"I did not receive it, sir\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    },
+    {
+     "title": "USCG Proceedings, Summer 2012 (Hersey)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "claim": "Wireless suite on the boat deck: silent room (transmitter), Marconi room, bed room",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "summary of the installation used in the v2 brief"
+    },
+    {
+     "title": "Encyclopedia Titanica: The Marconi Wireless Installation in RMS Titanic",
+     "url": "https://encyclopedia-titanica.org/the-marconi-wireless-installation-in-rms-titanic.html"
+    },
+    {
+     "title": "The Shipbuilder 1911 (Titanic special number), boat deck plan — suite aft of the officers' deckhouse, just aft of the forward funnel"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "claim": "Jack Phillips was chief operator; Harold Bride his assistant",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 2, Bride",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "claim": "Six-hour watches; at night Phillips 8–2, Bride 2–8",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 14, Bride, Q16333-35 (verbatim: Phillips 8 pm-2 am, Bride 2-8 am, \"six hours each\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
+    }
+   ]
+  },
+  {
+   "id": "F09",
+   "claim": "That night Bride took over at midnight; Phillips had had a very busy night before",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Bride's letter, read into US Inquiry Day 14 (\"relieve Mr. Phillips ... at midnight instead of the usual time, 2 o'clock\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 2, Bride (\"I took over the watch from him\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "claim": "Bride: 'I was writing up the accounts.'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 14, Bride, recalled, Q16391 (verbatim \"I was writing up the accounts\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "claim": "Passengers' private messages were called Marconigrams",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 6, Cottam (term \"Marconigrams\" used)",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq06Cottam03.php"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "claim": "About 250 telegrams between Southampton and Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 2, Bride (verbatim: \"we had got through about 250 telegrams\" since Southampton to Cape Race)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "claim": "Cape Race: Marconi station at the SE tip of Newfoundland; Phillips was sending telegraphs there for relay to New York",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Wikipedia: Cape Race",
+     "url": "https://en.wikipedia.org/wiki/Cape_Race"
+    }
+   ]
+  },
+  {
+   "id": "F14",
+   "claim": "Messages for Captain Smith came 'all the time'; Bride delivered them",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 14, Bride, Q16416-25 (messages for Captain Smith \"invariably delivered to the Captain\", personally)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
+    }
+   ],
+   "note": "Substance verified; the quoted phrase \"all the time\" was NOT found in the inquiry transcripts. Proposal: unquote it, or attribute it to Bride's New York Times statement. Human to decide (wording)."
+  },
+  {
+   "id": "F15",
+   "claim": "5 kW spark transmitter with motor, transformer and spark gap",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 2, Bride (\"It was a 5 kilowatt, the disk discharger fitted with magnetic detector and valve and receiver and emergency gears\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php"
+    },
+    {
+     "title": "USCG Proceedings 2012 (five-kilowatt rotary spark gap)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ]
+  },
+  {
+   "id": "F16",
+   "claim": "Aerial wires strung between the two masts",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "v2 brief"
+    }
+   ]
+  },
+  {
+   "id": "F17",
+   "claim": "The set broke down the night before; nearly six hours to repair",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Bride's letter, read into US Senate Inquiry Day 14 (verbatim: transformer leads burnt through, \"nearly six hours' work\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
+    }
+   ]
+  },
+  {
+   "id": "F18",
+   "claim": "Fees were collected in advance; after the repair the operators had a backlog of passenger telegrams to clear via Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "USCG Proceedings 2012",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    },
+    {
+     "title": "RF Cafe: Titanic and the Marconi company",
+     "url": "https://rfcafe.com/miscellany/smorgasbord/titanic-marconi-wireless-telegraph-company.htm"
+    }
+   ]
+  },
+  {
+   "id": "F19",
+   "claim": "Evans: furthest reach 250 miles; 60-volt dynamo where most ships had 100; could not hear Cape Race",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 8, Evans, cont. (\"the furthest distance I have got so far is 250 miles ... only a 60-volt dynamo ship; most ships have 100 volts\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans02.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 8, Evans, cont. (\"only fitted with 60-volt dynamos, and our sets are made for 100-volt dynamos\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq08EvansCF02.php"
+    }
+   ]
+  },
+  {
+   "id": "F20",
+   "claim": "Five ice warnings were received on 14 April 1912: from the Caronia (9 am), the Baltic (1.42 pm), the Amerika (1.45 pm, relayed), the Californian (7.30 pm, overheard), and the Mesaba (9.40 pm).",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Report: Messages Received",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
+    }
+   ]
+  },
+  {
+   "id": "F21",
+   "claim": "Californian warning: three large bergs, five miles to southward",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 8, Evans, Q8943 (verbatim: \"Three large bergs five miles to southward of us\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+    }
+   ],
+   "note": "Time zones: Evans's message was timed 6.30 p.m. APPARENT SHIP'S TIME (British Report, quoting the message; Evans Q8943). 7.30 p.m. is the TITANIC's received time (Californian was 1h2m behind) — shown on SH44 only; SH41 carries 6.30 P.M."
+  },
+  {
+   "id": "F22",
+   "claim": "Titanic's reply as Evans gave it: 'It is all right. I heard you sending it to the Antillian, and I have got it.'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 8, Evans, Q8967/8972 (verbatim: \"It is all right; I heard you sending it to the 'Antillian,' and I have got it.\" — quoted at Bride, Day 14)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (\"It's all right, old man. I heard you send to the Antillian.\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    }
+   ],
+   "note": "The script's wording matches the British inquiry; the US wording differs slightly (\"It's all right, old man\"). \"As Evans remembered it\" covers both."
+  },
+  {
+   "id": "F23",
+   "claim": "Bride wrote the ice report on a slip of paper and handed it to the bridge himself, about two minutes after it arrived (US and British inquiries agree).",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 2, Bride (\"I made it on a slip of paper and handed it to the bridge\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php"
+    },
+    {
+     "title": "British Inquiry, Day 14, Bride, Q16412-28 (\"delivered it to the Officer on the bridge\" ... \"About two minutes\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride02.php"
+    },
+    {
+     "title": "US Senate Inquiry, Day 10, Bride, Q13581 (\"Who took it, Phillips or yourself? - I took it myself, sir\")",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq10Bride01.php"
+    }
+   ]
+  },
+  {
+   "id": "F24",
+   "claim": "Whether every warning (incl. Mesaba) reached the bridge is not clear",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Report: Mesaba (9.40 pm) \"does not appear to have been delivered to the Master or to any of the officers\"; Amerika \"never handed to any officer\"",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
+    },
+    {
+     "title": "USCG Proceedings 2012 (Mesaba warning)",
+     "url": "https://media.defense.gov/2021/Sep/30/2002864733/-1/-1/0/HERSEY_RADIO-COMMS-HISTORY2012.PDF"
+    }
+   ],
+   "conflicts": "The British Report is firmer than the claim: it finds the Mesaba and Amerika warnings were not delivered to the bridge. Bride publicly disputed this in 1935. Keep the script's hedge, or tighten it — human to decide."
+  },
+  {
+   "id": "F25",
+   "claim": "Evans had no assistant; watches 7:00 am to 11:20 pm with meal breaks, nearly 15 hours",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 8, Evans (watch list 7 am-11.25 pm with meal breaks)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq08EvansCF01.php"
+    }
+   ],
+   "note": "Evans turned in at 11:25 (\"5 and 20 minutes past 11\"), not 11:20; nearly 15 hours holds."
+  },
+  {
+   "id": "F26",
+   "claim": "At the British inquiry Evans gave the reply as 'Keep out'",
+   "status": "conflict",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 8, Evans, Q8993 (verbatim: \"They said, 'Keep out.'\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+    }
+   ]
+  },
+  {
+   "id": "F27",
+   "claim": "Detector had to be wound; no way to know a signal was coming 'unless I had the 'phones on'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Inquiry, Day 8, Evans, Q9030/Q9032 (\"has to be wound up\" / \"No, Sir, not unless I got the 'phones.\")",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+    },
+    {
+     "title": "Wikipedia: Magnetic detector (clockwork-wound iron band)",
+     "url": "https://en.wikipedia.org/wiki/Magnetic_detector"
+    }
+   ],
+   "note": "Exact wording is \"not unless I got the 'phones\"; the script quotes \"unless I had the 'phones on\" — proposal to align the quote with the transcript (human to approve)."
+  },
+  {
+   "id": "F28",
+   "claim": "Cottam (Carpathia) had taken off his coat, about to go to bed, headphones on, 'waiting for the Parisian'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1650-56 (verbatim: coat off, telephones on, \"I was waiting for the Parisian\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam01.php"
+    }
+   ]
+  },
+  {
+   "id": "F29",
+   "claim": "'Come at once. It is a distress message; C.Q.D.'; asked whether to report to captain: 'Yes'; reported in 'a matter of a couple of minutes'",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1700/Q1705/Q1714 (verbatim: \"Come at once. It is a distress message; C. Q. D.\" / \"Yes.\" / \"A matter of a couple of minutes\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
+    }
+   ]
+  },
+  {
+   "id": "F30",
+   "claim": "Captain Rostron wrote the Carpathia's position on a little slip of paper; Cottam sent it to the Titanic; the Carpathia turned toward the Titanic's position.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 1, Cottam, Q1719-28 (\"he wrote the position out on a little slip of paper. And you sent that? - Yes, sir.\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Cottam02.php"
+    }
+   ],
+   "note": "re-open the Bride/Cottam testimony: confirm who wrote the slip and the wording \"a little slip of paper\""
+  },
+  {
+   "id": "F31",
+   "claim": "Phillips sent CQD; Bride suggested SOS; calls until power almost gone shortly after 2 am",
+   "status": "single-source",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 14, Bride's letter (Phillips asked which call; captain said \"Yes\"; \"C Q D\"; worked until the power was nearly gone)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php"
+    }
+   ],
+   "note": "SINGLE-SOURCE: \"Bride suggested SOS\" rests only on Bride’s own account (his letter / New York Times statement, 19 April 1912); the CQD sending and the timing are inquiry-sourced."
+  },
+  {
+   "id": "F32",
+   "claim": "July 1912 amendment to the Wireless Ship Act: ships licensed for 50+ persons must carry two or more operators and keep a continuous watch",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "Wikipedia: Wireless Ship Act of 1910",
+     "url": "https://en.wikipedia.org/wiki/Wireless_Ship_Act_of_1910"
+    },
+    {
+     "title": "Early Radio History: Radio Ship Act, amended 23 July 1912 (ships licensed for 50 passengers and crew; two operators)",
+     "url": "https://www.earlyradiohistory.us/1910act.htm"
+    },
+    {
+     "title": "US Capitol Visitor Center / NARA: Radio Act of 1912 required constant radio alert",
+     "url": "https://www.visitthecapitol.gov/node/856"
+    }
+   ]
+  },
+  {
+   "id": "F33",
+   "claim": "Marconigram rates varied by destination and shore station: to the United States or Canada via Cape Race, 12s 6d for the first ten words and 9d for each additional word",
+   "status": "single-source",
+   "sources": [
+    {
+     "title": "White Star Line passenger handbook (1911), quoted at Encyclopedia Titanica (rates per destination and shore station)",
+     "url": "https://www.encyclopedia-titanica.org/community/threads/functions-of-enquiry-office-and-pursers-office.59836/"
+    }
+   ],
+   "note": "Rates are for messages to US/Canadian destinations sent via the Cape Race relay (Cape Race is not a destination). Only source found is a forum post quoting the White Star passenger handbook (1911); a scan of the handbook's rate table has not been located. Ledger rows in SH22 are labelled ILLUSTRATION."
+  },
+  {
+   "id": "F34",
+   "claim": "Passengers' messages travelled between the purser's office and the wireless room by pneumatic tube",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Day 14, Harold Bride: 'In the case of the \"Titanic\" the message was sent up by a pneumatic tube to our office' (q. 16646)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride04.php"
+    }
+   ]
+  },
+  {
+   "id": "F35",
+   "claim": "The Titanic's distress position, worked out by Fourth Officer Boxhall: 41 degrees 46 minutes North, 50 degrees 14 minutes West",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Inquiry, Day 5, Joseph Boxhall (the position given in the distress call)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq05Boxhall01.php"
+    },
+    {
+     "title": "Encyclopedia Titanica: SOS - Position of the Titanic",
+     "url": "https://www.encyclopedia-titanica.org/titanic/sos-position-titanic.html"
+    }
+   ]
+  },
+  {
+   "id": "F36",
+   "claim": "The Californian lay stopped among the ice within sight of the Titanic; the distances given at the inquiries conflicted - about 5 miles by her officers, 19 to 20 miles by Captain Lord - and the British Report held it was not more than 8 to 10 miles",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "British Wreck Commissioner's Inquiry, Report on the Californian (distances discussed, Court's view)",
+     "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCalifornian.php"
+    },
+    {
+     "title": "US Inquiry, Day 7, Stanley Lord (19 1/2 to 20 miles)",
+     "url": "https://www.titanicinquiry.org/USInq/AmInq07Lord01.php"
+    }
+   ]
+  },
+  {
+   "id": "F37",
+   "claim": "The Carpathia was 58 miles from the Titanic, the Titanic bearing north 52 degrees west (true) from her; Rostron picked up the position on his chart and set that course at 12:35 a.m. Monday, Carpathia’s apparent time.",
+   "status": "confirmed",
+   "sources": [
+    {
+     "title": "US Senate Inquiry, Day 1, Rostron, Q286/Q290 (verbatim: \"The course was north 52 degrees west true 58 miles from my position\")",
+     "url": "https://www.titanicinquiry.org/USInq2/AmInq01Rostron01.php"
+    }
+   ],
+   "note": "Rostron did not state the Carpathia’s own coordinates; her plotted position (about 41°10′N 49°13′W) is derived from Q290’s distance and bearing. SH65 plots her at that derived position on the SH37 projection."
+  }
+ ]
 }
