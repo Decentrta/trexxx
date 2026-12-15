@@ -136,9 +136,8 @@ function keyAt(ctx, SC, x, y, press = 0, opt = {}) {
   const s = SC.pxPerM, close = s > 1000;
   SC.draw(ctx, KEY, { at: [x, y], only: ['base', 'pivot', 'terminal'] });      // roles: base + the pillar + both terminals
   if (close) {
-    ctx.strokeStyle = 'rgba(255,236,180,0.7)'; ctx.lineWidth = 2;              // lamp catching the terminal posts
-    ctx.strokeRect(x + 0.248 * s, y - 0.0367 * s, 0.014 * s, 0.0134 * s);
-    ctx.strokeRect(x + 0.268 * s, y - 0.0367 * s, 0.014 * s, 0.0134 * s);
+    ctx.fillStyle = 'rgba(255,232,170,0.5)';                                   // a small brass contact under the knob
+    ctx.fillRect(x + 0.043 * s, y - 0.03 * s, 0.012 * s, 0.009 * s);
     if (opt.wire !== false) {
       ctx.strokeStyle = '#3a3230'; ctx.lineWidth = Math.max(2, 0.004 * s); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x + 0.28 * s, y - 0.032 * s);                 // a short wire leaves the back
@@ -548,15 +547,15 @@ function shTwoMen(db, st, t, X) {                                              /
   fc.strokeStyle = '#4a2c14'; fc.lineWidth = 14; fc.strokeRect(1566, 176, 208, 634);
   const mc = D.layerCtx(db, D.MID);
   D.drawPlane(mc, FLOORM, MP.floor, { cols: 11, rows: 5, col: 'rgba(20,10,4,0.35)', lw: 3 });
-  const topY = deskReal(mc, 800, 2.0 * s, 880, s, MP.desk, true);
   const SC = PR.scene({ pxPerM: s, x0: 0, baseY: 0 });
-  keyAt(mc, SC, 860, topY + 0.2 * s);
-  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; mc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; mc.fillRect(1040, y, 170 - i * 8, 8); }
   const nc = D.layerCtx(db, D.NEAR);
-  chair(nc, 800, 880, s);
-  const A = operator(nc, phillips, lt, { x: 800, y: 880, s, yaw: 10, framing: 'medium',
+  chair(nc, 800, 900, s);
+  const A = operator(nc, phillips, lt, { x: 800, y: 900, s, yaw: 10, framing: 'medium',
     pose: [[0, 'write'], [0.9, 'write', { elN: 72 }], [1.8, 'write', { elN: 66 }], [2.7, 'write', { elN: 72 }]], face: 'focus' });
   headsetOver(nc, A);
+  const topY = deskReal(nc, 800, 1.8 * s, 950, s, MP.desk, true);              // the desk IN FRONT of him: covers his legs,
+  keyAt(nc, SC, 880, topY + 0.2 * s);                                          // the key on it between him and us (SH03 layout)
+  for (let i = 0; i < 5; i++) { const y = topY + 0.28 * s - i * 9; nc.fillStyle = i % 2 ? MP.paper : '#e2d6bc'; nc.fillRect(1030, y, 170 - i * 8, 8); }
   D.contactShadow(nc, 800, 884, 230, 20);
   PE.figure(nc, bride, lt, R.motion({ x: 1360, y: 880, k: 1.153, yaw: 14,
     pose: [[0, 'stand'], [1.1, 'stand', { headTilt: 9, neck: 3 }], [1.9, 'stand']], face: 'pleased' }),
