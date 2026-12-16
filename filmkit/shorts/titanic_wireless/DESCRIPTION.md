@@ -6,12 +6,12 @@ CHAPTERS
 0:00 Cold open — three taps on the key
 0:31 The promise — two desks, one ocean
 1:08 The rota — a working day
-1:43 The traffic — what went through the room
-2:20 The machine — what the set could reach
-3:14 The warnings — did they reach the bridge?
-4:00 The other desk — Evans, alone
-4:52 The one who listened — Cottam wakes the Carpathia
-5:47 The answer — back to the key
+1:42 The traffic — what went through the room
+2:19 The machine — what the set could reach
+3:13 The warnings — did they reach the bridge?
+3:58 The other desk — Evans, alone
+4:50 The one who listened — Cottam wakes the Carpathia
+5:45 The answer — back to the key
 
 SOURCES
 

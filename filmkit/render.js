@@ -46,23 +46,23 @@ function legacyScan(dir) {
   return errs;
 }
 // raw RGBA frames → H.264 + AAC. frameBuf(i) returns a Buffer of W*H*4 bytes (or a promise of one).
+const LIMITER = 'alimiter=limit=0.8414:level=0'; // true-peak ceiling -1.5 dBFS (AAC adds ≈0.3 dB overshoot; check requires final max ≤ -1.0); levels come from import-voice.js, not here
+const DUCK = 'sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350';
 async function encode({ W, H, FPS, n, frameBuf, sfx, vox, out, ff, log = () => {} }) {
-  const FCV = '[1:a]volume=0.10[sfx];[2:a]volume=2.0[v2];[sfx][v2]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][v2]amix=inputs=2,volume=2[a]';
-  const scOK = !sfx || !vox || spawnSync(ff, ['-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.1', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=0.1', '-filter_complex', '[0:a]volume=0.10[s];[1:a]volume=2.0[v];[s][v]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[d]', '-map', '[d]', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'ignore'] }).status === 0;
-  if (sfx && vox && !scOK) {
-    log('note: one-pass ducking not usable with this ffmpeg — three-pass fallback (pre-scale, duck, mux), same result');
-    const tmp = p => p.replace(/(\.[a-z]+)$/, '.tmp$1');
-    const sfx10 = tmp(sfx), vox2 = tmp(vox), duck = tmp(sfx).replace(/\.tmp(\.[a-z]+)$/, '.duck$1');
-    for (const [inp, o, g] of [[sfx, sfx10, '0.10'], [vox, vox2, '2.0']]) {
-      const r = spawnSync(ff, ['-y', '-i', inp, '-af', `volume=${g}`, o], { stdio: ['ignore', 'ignore', 'ignore'] });
-      if (r.status !== 0) throw new Error('pre-scale failed for ' + inp);
-    }
-    const r = spawnSync(ff, ['-y', '-i', sfx10, '-i', vox2, '-filter_complex', '[0:a][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck]', '-map', '[duck]', duck], { stdio: ['ignore', 'ignore', 'ignore'] });
-    if (r.status !== 0) throw new Error('duck pass failed');
-    sfx = duck; vox = vox2;
-    var postMix = '[1:a][2:a]amix=inputs=2,volume=2[a]';
+  // one float filter graph, no gain via 16-bit temp files. sfx sits 20 dB under the voice (-20 dB
+  // mean); duck = sfx compressed by the voice, then a fixed sum via amerge+pan (amix's
+  // normalize/dropout would change the voice level when a stream starts or ends), limiter last.
+  const FCV = '[1:a]volume=0.10,apad[sfx];[2:a]apad[v];[sfx][v]' + DUCK + '[duck];[duck][v]amerge=inputs=2,pan=stereo|c0=c0+c1|c1=c0+c1,' + LIMITER + '[a]';
+  const FCO = '[1:a]volume=0.10,apad[sfxd];[2:a]apad[v];[sfxd][v]amerge=inputs=2,pan=stereo|c0=c0+c1|c1=c0+c1,' + LIMITER + '[a]';
+  const oneOK = !sfx || !vox || spawnSync(ff, ['-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.1', '-f', 'lavfi', '-i', 'sine=frequency=880:duration=0.1', '-filter_complex', '[0:a]volume=0.10,apad[s];[1:a]apad[v];[s][v]' + DUCK + '[d]', '-map', '[d]', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'ignore'] }).status === 0;
+  let FC = FCV, duckTmp = null;
+  if (sfx && vox && !oneOK) {
+    log('note: one-pass ducking not usable with this ffmpeg — duck pre-pass writes a float temp, mix stays one float graph');
+    duckTmp = sfx.replace(/(\.[a-z]+)$/, '.duck.f32.wav');
+    const r = spawnSync(ff, ['-y', '-i', sfx, '-i', vox, '-filter_complex', '[0:a][1:a]' + DUCK + '[duck]', '-map', '[duck]', '-c:a', 'pcm_f32le', duckTmp], { stdio: ['ignore', 'ignore', 'pipe'] });
+    if (r.status !== 0) throw new Error('duck pre-pass failed: ' + String(r.stderr).slice(-300));
+    sfx = duckTmp; FC = FCO;
   }
-  const FC = scOK ? FCV : postMix;
   const args = ['-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-'];
   if (sfx) args.push('-i', sfx);
   if (sfx && vox) args.push('-i', vox, '-filter_complex', FC, '-map', '0:v', '-map', '[a]');
@@ -81,6 +81,16 @@ async function encode({ W, H, FPS, n, frameBuf, sfx, vox, out, ff, log = () => {
     if (i % 300 === 0) log(`frame ${i}/${n}`);
   }
   p.stdin.end(); await done;
+  if (duckTmp) { try { fs.unlinkSync(duckTmp); } catch (e) {} }
+  if (sfx || vox) {
+    const r = spawnSync(ff, ['-i', out, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+    const max = parseFloat((r.stderr.match(/max_volume: ([-\d.]+) dB/) || [])[1]);
+    const mean = parseFloat((r.stderr.match(/mean_volume: ([-\d.]+) dB/) || [])[1]);
+    const e = spawnSync(ff, ['-i', out, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+    const lufs = [...e.stderr.matchAll(/I:\s+([-\d.]+) LUFS/g)].pop();
+    log(`loudness: max ${max} dB, mean ${mean} dB, integrated ${lufs ? lufs[1] : '?'} LUFS (target ≈ -16)`);
+    if (!(max <= -1.0)) throw new Error(`final audio too loud: max ${max} dB > -1.0 dB (limiter should hold -1)`);
+  }
 }
 
 async function cli(make, dir, argv = process.argv.slice(2)) {
