@@ -41,6 +41,14 @@ clearing only that gate, with the specs exactly as approved on every sheet in ea
 - Voiceover staging rebuilt without any amix: each loudness-matched clip front-padded to its
   cue slot, exact-length float pieces, concat (the previous amix staging was the source of
   the 0 dB peaks in the voice track itself).
+- Voiceover staging sync fix (voice ran ~1 s ahead of the captions): the piecewise builder
+  started its concat clock at the first cue instead of 0, shifting every clip 1.0 s early
+  (old first speech onset 0.01 s vs cue 1.00 s). Piece 0 now spans [0, d1) and each clip is
+  delayed by dᵢ − sᵢ within its own piece. Verified against the srt: first speech onset
+  1.01 s (cue 1.00), and spot checks cue 31: 88.30 vs 88.09, cue 65: 204.09 vs 203.88,
+  cue 101: 309.40 vs 309.19, cue 121: 367.61 vs 367.15 — speech lands on or just after its
+  caption everywhere (max +0.46 s). The mp4 re-render matches (cue 65/121 identical to the
+  voiceover measurements); caption diff still DIFF EMPTY.
 - `make_description.js`: chapter formatting printed `3:60` when rounding hit 60 s; now
   rounds total seconds first (4:00).
 - ffprobe shim rebuilt for this sandbox (`/tmp/ffprobe.sh`, not in repo).
