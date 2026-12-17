@@ -2545,4 +2545,7 @@ function make(createCanvas) {
     factStatus: 'CONFIRMED: F01–F32 sourced to the US Senate and British Wreck Commissioner inquiries (titanicinquiry.org), the British Report; F34 (pneumatic tube) Bride, British Inquiry Day 14; ages per CAST.md\nSINGLE-SOURCE: F33 (Marconigram rates, White Star passenger handbook 1911 quoted at Encyclopedia Titanica; handbook scan not located)\nHEDGED: costume estimates in CAST.md (est.), ship part estimates marked est in refs/, F14 unquoted phrasing\nNOT SHOWN: the sinking, people in the water, ice striking the ship, injuries' });
 }
 module.exports = make;
+module.exports.art = { glow, headphones, headphonesFlat, keyAt, operator, marconiWall, cabinWall,
+  wallHook, deskReal, chair, pigeonholes, bunk, porthole, clockAt, headsetOver, armAndHand,
+  MP, CP, phillips, evans, KEY, MAGGIE, HEADS, DESKP, CHAIRP, PORTP };
 if (require.main === module) require('../../render.js').cli(make, __dirname);
