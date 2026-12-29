@@ -39,6 +39,8 @@ function shName(db, st, t, X) {                    // st.lt = seconds in this sh
 * Two people who talk to each other face each other across the cut: draw one room mirrored (`mirrored(ctx, fn)`).
 * Real objects come from `refs/` at real scale. A close-up drawn by hand uses the ref's proportions.
 * Working figure: `k` 3.2–3.5 with `framing: 'mediumClose'`. Every section needs at least one insert (hands or an object filling the frame).
+* Framing `medium` (270–378 px) is for walking and wide action only. Seated, talking and working people are `mediumClose` (480 px or more), also when two share the frame.
+* Two people in one scene must be told apart at a glance: different hair, `face`, `build` and clothes. Set `look.face` (all optional): `{ w, jaw, chin, brow, nose, eyes }` as multipliers around 1 (0.72–1.4) and `hairline` (−0.1…0.1). Pattern: `shorts/titanic_wireless/cast.js`.
 * Shot length 2.5–6.5 s. Past 6.5 s something new must happen in it.
 
 ## 2. Movement

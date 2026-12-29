@@ -620,6 +620,7 @@ function torsoLevels(s) {
 }
 const edge = (l, side, k = 1) => { const e = (side > 0 ? l.f : -l.b) * k; return [l.c[0] + l.n[0] * e, l.c[1] + l.n[1] * e]; };
 const frontLine = (s, l) => [l.c[0] + l.n[0] * l.f * s.sY * 0.94, l.c[1] + l.n[1] * l.f * s.sY * 0.94];
+const mixLv = (a, b, q) => Object.assign({}, a, { c: mix(a.c, b.c, q), f: lerp(a.f, b.f, q), b: lerp(a.b, b.b, q) });
 const scaleLv = (l, k) => Object.assign({}, l, { f: l.f * k, b: l.b * k });
 function torsoShape(ctx, levels) { smoothClosed(ctx, levels.map(l => edge(l, -1)).concat(levels.slice().reverse().map(l => edge(l, 1)))); }
 
@@ -643,7 +644,7 @@ function drawTorso(ctx, C, s, ol) {
     blob(ctx, () => { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.quadraticCurveTo(bot[0], bot[1], c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.closePath(); }, lk.bottomColor, ink, ol);
   }
   if (kilt) drawKilt(ctx, C, s, ol);                              // over the belly, so the waistband shows
-  if (lk.vest) blob(ctx, () => torsoShape(ctx, [scaleLv(lv[1], 0.99), scaleLv(lv[2], 0.99), scaleLv(lv[3], 0.72)]), lk.vest, ink, ol);
+  if (lk.vest) blob(ctx, () => torsoShape(ctx, STY ? [scaleLv(mixLv(lv[1], lv[0], 0.55), 0.99), scaleLv(lv[1], 1.0), scaleLv(lv[2], 0.97), scaleLv(lv[3], 0.72)] : [scaleLv(lv[1], 0.99), scaleLv(lv[2], 0.99), scaleLv(lv[3], 0.72)]), lk.vest, ink, ol);
   if (lk.apron && frontVis) {
     const fl = frontLine(s, lv[1]), hw = lerp(d.hipD * 0.42, d.hipHalf * 0.85, s.c2), back = d.hipD * 0.3 * s.sY;
     const xa = fl[0] - hw - back * 0.5, xb = fl[0] + hw * (1 - s.sY * 0.8), yb = s.pel[1] + 0.5 * s.L;
@@ -870,13 +871,17 @@ function drawHeadset(ctx, s, lk, R, proj, ol) {
 }
 // lamp style head: skull, cheekbone and jaw; width per level blends from front view to profile
 const HEADLV = [[-1.03, 0.42, 0.34, 0.5], [-0.78, 0.8, 0.7, 0.92], [-0.2, 0.95, 0.9, 1.06], [0.3, 0.9, 0.86, 0.94], [0.68, 0.72, 0.84, 0.76], [0.98, 0.42, 0.72, 0.36], [1.06, 0.16, 0.42, 0.0]];
-function headShape(ctx, R, sinL) {
-  const a = Math.abs(sinL), g = sinL >= 0 ? 1 : -1, F = HEADLV.map(l => [g * lerp(l[1], l[2], a) * R, l[0] * R]), B = HEADLV.map(l => [-g * lerp(l[1], l[3], a) * R, l[0] * R]);
+// look.face (all optional, 1 = the standard head): w head width, jaw jaw width, chin chin length, nose, brow thickness, eyes size,
+//   hairline (+ higher, - lower, in head radii), side sideburn length. Two men in one scene must differ in at least three of face, hair, build, clothes.
+function headShape(ctx, R, sinL, f = {}) {
+  const fw = f.w || 1, fj = f.jaw || 1, fc = f.chin || 1, HL = f.w || f.jaw || f.chin ? HEADLV.map(l => { const m = fw * (l[0] > 0.2 ? lerp(1, fj, Math.min(1, (l[0] - 0.2) / 0.45)) : 1); return [l[0] > 0.5 ? 0.5 + (l[0] - 0.5) * fc : l[0], l[1] * m, l[2] * m, l[3] * m]; }) : HEADLV;
+  const a = Math.abs(sinL), g = sinL >= 0 ? 1 : -1, F = HL.map(l => [g * lerp(l[1], l[2], a) * R, l[0] * R]), B = HL.map(l => [-g * lerp(l[1], l[3], a) * R, l[0] * R]);
   smoothClosed(ctx, F.concat(B.reverse()));
 }
 function drawHead(ctx, C, s, ol) {
   const lk = C.look, R = s.R, F = s.F, ink = lk.ink, lonR = s.lonR, sinL = Math.sin(lonR), cosL = Math.cos(lonR);
-  const hs = HAIR[lk.hairStyle] || HAIR.short, hairD = shade(lk.hair, 0.82), acc = lk.accessories || [];
+  const fc = lk.face || {}, hs = Object.assign({}, HAIR[lk.hairStyle] || HAIR.short), hairD = shade(lk.hair, 0.82), acc = lk.accessories || [];
+  if (fc.hairline) hs.front -= fc.hairline; if (fc.side) hs.side += fc.side;
   // a point on the skull at longitude dl (degrees from the face centre) and latitude lat → [x, y, facing-camera z]
   const proj = (dl, lat) => { const a = lonR + dl * D2R, b = lat * D2R; return [R * Math.sin(a) * Math.cos(b), -R * Math.sin(b), Math.cos(a) * Math.cos(b)]; };
   ctx.save(); ctx.translate(s.headC[0], s.headC[1]); ctx.rotate(s.headA);
@@ -888,7 +893,7 @@ function drawHead(ctx, C, s, ol) {
   if (bun && bun[2] < 0) drawBun();
   if (tail && tail[2] < 0.15) drawTail();
   // 2 skull, cel shade, ears
-  const skull = STY ? () => headShape(ctx, R, sinL) : () => ctx.arc(0, 0, R, 0, TAU);
+  const skull = STY ? () => headShape(ctx, R, sinL, fc) : () => ctx.arc(0, 0, R, 0, TAU);
   soft(R * 0.3, () => blob(ctx, skull, lk.skin, ink, ol));
   ctx.save(); ctx.beginPath(); STY ? skull() : ctx.arc(0, 0, R - ol * 0.5, 0, TAU); ctx.clip();
   if (!STY) {
@@ -915,7 +920,7 @@ function drawHead(ctx, C, s, ol) {
     const eyeLon = STY ? 25 : 31;
     for (const g of [-1, 1]) {                                   // eyes: white, pupil with highlight, upper and lower lids, brow
       const e = proj(g * eyeLon, 2); if (e[2] < 0.06) continue;
-      const fs = clamp(e[2] * 1.15, 0.3, 1), ew = R * (STY ? 0.155 : 0.19) * fs, eh = R * (STY ? 0.125 : 0.24);
+      const fs = clamp(e[2] * 1.15, 0.3, 1), ez = fc.eyes || 1, ew = R * (STY ? 0.155 : 0.19) * fs * ez, eh = R * (STY ? 0.125 : 0.24) * ez;
       const lt = e[1] - eh + 2 * eh * lid * 0.96, lb = e[1] + eh - 2 * eh * sq * 0.42;
       ctx.save(); ctx.beginPath(); ctx.ellipse(e[0], e[1], ew, eh, 0, 0, TAU); ctx.clip();
       ctx.fillStyle = STY ? tones('#e9e2d4').lit : '#fbf8f1'; ctx.fillRect(e[0] - ew - 2, e[1] - eh - 2, 2 * ew + 4, 2 * eh + 4);
@@ -931,16 +936,16 @@ function drawHead(ctx, C, s, ol) {
       if (lid > 0.04) { ctx.lineWidth = ol * 1.3; ctx.beginPath(); ctx.moveTo(e[0] - ew, lt); ctx.quadraticCurveTo(e[0], lt + (lid > 0.85 ? eh * 0.25 : 0), e[0] + ew, lt); ctx.stroke(); }
       const by = proj(g * eyeLon, (STY ? 21 : 30) + F.bh * 9 + (g > 0 ? F.ba * 9 : 0))[1], hw = R * 0.2 * fs, inner = -g;
       const yi = by - F.bt * R * 0.085, yo = by + F.bt * R * 0.03;
-      ctx.strokeStyle = browCol; ctx.lineWidth = R * (STY ? 0.065 : 0.085); ctx.beginPath(); ctx.moveTo(e[0] + inner * hw, yi); ctx.quadraticCurveTo(e[0], Math.min(yi, yo) - R * 0.035, e[0] - inner * hw, yo); ctx.stroke();
+      ctx.strokeStyle = browCol; ctx.lineWidth = R * (STY ? 0.065 : 0.085) * (fc.brow || 1); ctx.beginPath(); ctx.moveTo(e[0] + inner * hw, yi); ctx.quadraticCurveTo(e[0], Math.min(yi, yo) - R * 0.035, e[0] - inner * hw, yo); ctx.stroke();
     }
     if (STY) ctx.restore();
     const nz = proj(0, -8);                                      // nose: profile bump past the silhouette, or a small curve
     if (nz[2] > -0.2) {
       if (STY && Math.abs(sinL) < 0.9) {                         // front and three-quarter: bridge, tip and a shadow under it, no cut-out triangle
-        const g = Math.sign(sinL) || 1, k = Math.abs(sinL), tx = nz[0] + g * R * 0.1 * k, q = tones(lk.skin);
+        const g = Math.sign(sinL) || 1, k = Math.abs(sinL), nn = fc.nose || 1, tx = nz[0] + g * R * 0.1 * k * nn, q = tones(lk.skin);
         ctx.strokeStyle = q.line; ctx.lineWidth = ol * 0.75; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha *= 0.8;
-        ctx.beginPath(); if (k > 0.3) ctx.moveTo(nz[0] - g * R * 0.02, nz[1] - R * 0.2); else ctx.moveTo(tx - R * 0.08, nz[1] + R * 0.1);
-        if (k > 0.3) ctx.quadraticCurveTo(tx + g * R * 0.02, nz[1] - R * 0.05, tx + g * R * 0.06, nz[1] + R * 0.1);
+        ctx.beginPath(); if (k > 0.3) ctx.moveTo(nz[0] - g * R * 0.02, nz[1] - R * 0.2); else ctx.moveTo(tx - R * 0.08 * nn, nz[1] + R * 0.1);
+        if (k > 0.3) ctx.quadraticCurveTo(tx + g * R * 0.02, nz[1] - R * 0.05, tx + g * R * 0.06 * nn, nz[1] + R * (0.1 + 0.05 * (nn - 1)));
         ctx.quadraticCurveTo(tx, nz[1] + R * 0.17, tx + (k > 0.3 ? -g * R * 0.1 : R * 0.08), nz[1] + R * 0.12); ctx.stroke(); ctx.globalAlpha /= 0.8;
       } else if (Math.abs(sinL) > 0.55) {
         const g = Math.sign(sinL), tip = [nz[0] + g * R * 0.17, nz[1] + R * 0.06];
@@ -962,7 +967,8 @@ function drawHead(ctx, C, s, ol) {
     }
     if (lk.facialHair === 'moustache' || lk.facialHair === 'beard') {
       const m = proj(0, -25);
-      if (m[2] > -0.1) { const w2 = R * 0.17 * clamp(m[2], 0.5, 1);
+      if (STY) { if (m[2] > -0.1) { const w = R * 0.3 * clamp(m[2], 0.5, 1), x = m[0], y = m[1] + R * 0.02; ctx.fillStyle = shade(css(rgbOf(tones(lk.hair).sh)), 1); ctx.beginPath(); ctx.moveTo(x, y - R * 0.07); ctx.quadraticCurveTo(x + w * 0.7, y - R * 0.09, x + w, y + R * 0.07); ctx.quadraticCurveTo(x + w * 0.5, y + R * 0.09, x, y + R * 0.045); ctx.quadraticCurveTo(x - w * 0.5, y + R * 0.09, x - w, y + R * 0.07); ctx.quadraticCurveTo(x - w * 0.7, y - R * 0.09, x, y - R * 0.07); ctx.fill(); } }
+      else if (m[2] > -0.1) { const w2 = R * 0.17 * clamp(m[2], 0.5, 1);
         blob(ctx, () => ctx.ellipse(m[0] - w2 * 0.75, m[1], w2, R * 0.07, 0.15, 0, TAU), lk.hair, ink, ol * 0.6);
         blob(ctx, () => ctx.ellipse(m[0] + w2 * 0.75, m[1], w2, R * 0.07, -0.15, 0, TAU), lk.hair, ink, ol * 0.6); }
     }
