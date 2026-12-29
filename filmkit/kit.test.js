@@ -197,6 +197,13 @@ if (CL) {
   });
 }
 
+ok('look.face changes the head and only the head; without it nothing changes', () => {
+  const R6 = require('./rig2.js'), CL6 = require('./render.js').loadCanvas(), LT6 = require('./light.js'), lk = { style: 'lamp', top: '#26335a', bottomColor: '#26335a', hair: '#2c201a', hairStyle: 'short' };
+  const sh = x => { const c = CL6.createCanvas(400, 700), g = c.getContext('2d'); R6.draw(g, R6.character({ id: 'q', look: Object.assign({}, lk, x), proportions: 'documentary' }), 0.5, R6.motion({ x: 200, y: 680, k: 2, yaw: 30, pose: 'stand', face: 'neutral' }), { light: LT6.lamp(0.5, { x: 350, y: 60, r: 900 }) }); return Buffer.from(c.data()); };
+  const a = sh({}), b = sh({ face: {} }), d = sh({ face: { w: 1.03, jaw: 1.15, chin: 0.75, brow: 1.4 } }); if (!a.equals(b)) throw new Error('an empty face changed the picture'); if (a.equals(d)) throw new Error('face has no effect');
+  const row = y => y * 1600; if (!a.subarray(row(330)).equals(d.subarray(row(330)))) throw new Error('face changed the body');
+});
+
 console.log('sound');
 {
   const FX = require('./sfx.js'), AU = require('./audio.js'), fs = require('fs'), os = require('os'), T5 = TL.build({ narration: ['One plain spoken line here. And a second line follows it.'] });
