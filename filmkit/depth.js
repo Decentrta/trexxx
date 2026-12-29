@@ -59,6 +59,7 @@ function layerCtx(db, i) {
     const z = 1 + ((cam.zoom || 1) - 1) * par, ox = (cam.x || 0) * par, oy = (cam.y || 0) * par;
     L.used = true; L.z = z; L.ox = ox; L.oy = oy;
     const c = db.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+    if (db.reframe) { const f = db.reframe; c.translate(db.w / 2, db.h / 2); c.scale(f.z, f.z); c.translate(-f.x, -f.y); }   // shot.reframe: { z, x, y } or (st, t) => ({ z, x, y }): crops the whole scene in on a point; as a function it is a push-in or pan
     c.translate(db.w / 2 + ox, db.h / 2 + oy); c.scale(z, z); c.translate(-db.w / 2, -db.h / 2);
     db.cur = i;
   }

@@ -1,0 +1,133 @@
+{
+  "id": "chair",
+  "name": "Office chair",
+  "kind": "prop",
+  "view": "side",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 0.45,
+      "src": "S1"
+    },
+    "height": {
+      "m": 0.88,
+      "src": "S1"
+    }
+  },
+  "measure": {
+    "length": [
+      "seat"
+    ],
+    "height": [
+      "back"
+    ]
+  },
+  "require": {
+    "seat": 1,
+    "leg": 2,
+    "back": 1
+  },
+  "sources": {
+    "S1": {
+      "title": "estimated \u2014 brief: seat 0.45 m high"
+    }
+  },
+  "parts": [
+    {
+      "id": "seat",
+      "role": "seat",
+      "color": "#4a3226",
+      "est": "seat at 0.45 m per brief",
+      "pts": [
+        [
+          -0.225,
+          0.42
+        ],
+        [
+          0.225,
+          0.42
+        ],
+        [
+          0.225,
+          0.46
+        ],
+        [
+          -0.225,
+          0.46
+        ]
+      ]
+    },
+    {
+      "id": "legN",
+      "role": "leg",
+      "color": "#3d2a1c",
+      "est": "leg",
+      "pts": [
+        [
+          -0.2,
+          0
+        ],
+        [
+          -0.165,
+          0
+        ],
+        [
+          -0.165,
+          0.42
+        ],
+        [
+          -0.2,
+          0.42
+        ]
+      ]
+    },
+    {
+      "id": "legF",
+      "role": "leg",
+      "color": "#3d2a1c",
+      "est": "leg",
+      "pts": [
+        [
+          0.165,
+          0
+        ],
+        [
+          0.2,
+          0
+        ],
+        [
+          0.2,
+          0.42
+        ],
+        [
+          0.165,
+          0.42
+        ]
+      ]
+    },
+    {
+      "id": "back",
+      "role": "back",
+      "color": "#4a3226",
+      "est": "backrest to 0.88 m",
+      "pts": [
+        [
+          -0.225,
+          0.46
+        ],
+        [
+          -0.185,
+          0.46
+        ],
+        [
+          -0.185,
+          0.88
+        ],
+        [
+          -0.225,
+          0.88
+        ]
+      ]
+    }
+  ]
+}

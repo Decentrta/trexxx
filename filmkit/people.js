@@ -7,6 +7,7 @@
 //
 // framing: 'medium' (default) — figure height 270–378 px (25–35% of 1080, G2)
 //          'wide'             — 120–378 px (crowds, establishing shots)
+//          'mediumClose'      — 480–820 px (45–75% of the frame): the working shot of a hero; only the head must clear the captions
 //          'close'            — no height limit; only the head must stay out of the caption band
 //          persp: true        — height set by a perspective plane (stairs, floors); no height check
 //          scene: SC, heightM — real scale next to real objects (props.js): height must be heightM × SC.pxPerM (R3);
@@ -17,8 +18,9 @@ const R = require('./rig2.js');
 const G = require('./guards.js');
 const PR = require('./props.js');
 
+const SEEN = [];                                                                  // figures drawn this frame, for look.js
 const TOUCH = [];                                                                 // cleared by the engine every frame
-const BANDS = { medium: [270, 378], wide: [120, 378] };
+const BANDS = { medium: [270, 378], mediumClose: [480, 820], wide: [120, 378] };
 
 function figure(ctx, C, t, M, opt = {}) {
   const name = opt.name || C.id, framing = opt.framing || 'medium';
@@ -27,8 +29,9 @@ function figure(ctx, C, t, M, opt = {}) {
   if ((A.pose.sit || 0) > 0.5 && !S.seat) throw new Error(`M8 ${name} at t=${t.toFixed(2)}: sitting with no seat (pass seat: [x, y] in motion)`);
   if (opt.scene) PR.checkFigure(opt.scene, A, opt.heightM || 1.7, name);
   else if (!opt.persp && BANDS[framing]) { const [lo, hi] = BANDS[framing]; if (A.height < lo || A.height > hi) throw new Error(`G2 ${name} (${framing}) at t=${t.toFixed(2)}: figure ${A.height.toFixed(0)} px, needs ${lo}-${hi} (change k, or set framing)`); }
-  if (framing === 'close') G.lowGeom(name + ' head', A.head[0] - A.headR, A.head[1] - A.headR, 2 * A.headR, 2 * A.headR);
+  if (framing === 'close' || framing === 'mediumClose') G.lowGeom(name + ' head', A.head[0] - A.headR, A.head[1] - A.headR, 2 * A.headR, 2 * A.headR);
   else G.lowGeom(name, A.bbox.x, A.bbox.y, A.bbox.w, A.bbox.h);
+  SEEN.push({ name, h: A.height, framing, bbox: A.bbox });
   return A;
 }
 // a contact that must hold (hand on a prop, rake on a counter); tol in px
@@ -41,4 +44,4 @@ function checkTouches(t) {
   }
 }
 
-module.exports = { figure, touch, checkTouches, TOUCH, R };
+module.exports = { figure, touch, checkTouches, TOUCH, SEEN, R };

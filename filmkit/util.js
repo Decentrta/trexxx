@@ -65,5 +65,9 @@ function tint(hex, amt) { const c = hexRGB(hex); if (!c) return hex; const to = 
 function lerpHex(a, b, k) { const A = hexRGB(a), B = hexRGB(b); return rgb(lerp(A[0], B[0], k), lerp(A[1], B[1], k), lerp(A[2], B[2], k)); }
 const rgba = (hex, a) => { const c = hexRGB(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
 
-module.exports = { TAU, D2R, clamp, lerp, sm, ramp, bump, ease, hash, hashStr, mulberry32, noise,
+// colour mixing that always returns #rrggbb, so the result can go back into shade(), LT.* and looks
+const toRGB = c => { const m = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c); return m ? [+m[1], +m[2], +m[3]] : hexRGB(c) || [0, 0, 0]; };
+const rgbHex = c => '#' + toRGB(c).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const mixHex = (a, b, q) => { const A = toRGB(a), B = toRGB(b); return '#' + A.map((v, i) => Math.round(clamp(v + (B[i] - v) * q, 0, 255)).toString(16).padStart(2, '0')).join(''); };
+module.exports = { mixHex, rgbHex, TAU, D2R, clamp, lerp, sm, ramp, bump, ease, hash, hashStr, mulberry32, noise,
   kfStep, kfLin, kfSmooth, hexRGB, rgb, rgba, shade, tint, lerpHex };

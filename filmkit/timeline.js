@@ -2,7 +2,7 @@
 // filmkit/timeline.js — narration-first timing, captions and shots for one episode.
 //
 //   const TL = require('../../timeline.js');
-//   const T = TL.build({ narration: require('./narration.json'), cdur: maybe('./vcdur.json') });
+//   const T = TL.build({ narration: require('./narration.json'), cdur: maybe('./vcdur.json'), voice: maybe('./voice.json') });   // voice.json: the clips carry their own pauses
 //   const S = TL.shots(T, [                                   // ONE table per section: cue, place and picture together
 //     [ { place: 'E', draw: shotEmptyTable },                 // first shot of a section starts at cue 0
 //       { at: /^Every five minutes/, place: 'E', draw: shotHeadset },
@@ -22,7 +22,7 @@ const G = require('./guards.js');
 
 function build(o) {
   const narr = o.narration; if (!Array.isArray(narr) || !narr.length) throw new Error('timeline: narration must be a non-empty array of section texts');
-  const lead = o.lead != null ? o.lead : 1, gap = o.gap != null ? o.gap : 0.6, icgap = o.icgap != null ? o.icgap : 0.08, outro = o.outro != null ? o.outro : 6;
+  const lead = o.lead != null ? o.lead : 1, gap = o.gap != null ? o.gap : 0.6, icgap = o.voice && o.voice.natural ? 0 : o.icgap != null ? o.icgap : 0.08, outro = o.outro != null ? o.outro : 6;
   const CUES = buildCues(narr, o.maxW || 14);
   let CDUR = o.cdur, estimated = false;
   if (CDUR) checkDurations(CUES, CDUR);

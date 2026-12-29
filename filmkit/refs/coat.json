@@ -1,0 +1,84 @@
+{
+  "id": "coat",
+  "name": "Officer's coat on a hook",
+  "kind": "prop",
+  "view": "front, hanging",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 0.55,
+      "src": "S1"
+    },
+    "height": {
+      "m": 1.1,
+      "src": "S1"
+    }
+  },
+  "measure": {
+    "length": [
+      "body"
+    ],
+    "height": [
+      "body"
+    ]
+  },
+  "require": {
+    "body": 1,
+    "collar": 1
+  },
+  "sources": {
+    "S1": {
+      "title": "estimated \u2014 brief: \u2248 0.55 m wide \u00d7 1.1 m long hanging"
+    }
+  },
+  "parts": [
+    {
+      "id": "body",
+      "role": "body",
+      "color": "#232c3e",
+      "est": "coat body, 0.55 \u00d7 1.1 m per brief",
+      "pts": [
+        [
+          -0.275,
+          1.1
+        ],
+        [
+          0.275,
+          1.1
+        ],
+        [
+          0.21,
+          0
+        ],
+        [
+          -0.21,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "collar",
+      "role": "collar",
+      "color": "#1d2433",
+      "est": "collar fold",
+      "pts": [
+        [
+          -0.275,
+          1.1
+        ],
+        [
+          -0.11,
+          1.03
+        ],
+        [
+          0.11,
+          1.03
+        ],
+        [
+          0.275,
+          1.1
+        ]
+      ]
+    }
+  ]
+}

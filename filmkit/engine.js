@@ -24,7 +24,7 @@ function episode(o) {
   const W = o.W || 1920, H = o.H || 1080, FPS = o.FPS || 30, T = o.T, S = o.S;
   if (!T || !S) throw new Error('episode: needs T (timeline.build) and S (timeline.shots)');
   if (!o.createCanvas) throw new Error('episode: needs createCanvas (render.js passes @napi-rs/canvas)');
-  const tx = TX.create({ W, H, font: o.font, colors: o.colors });
+  const tx = TX.create({ W, H, font: o.font, colors: o.colors, minCap: o.minCap });
   const DB = D.makeDepthBuffer(W, H);
   const DEPTH_LOG = {};
   let deep = o.deep !== false;
@@ -32,12 +32,12 @@ function episode(o) {
   const defaultCam = st => { const e = U.sm(st.f); return { zoom: 1 + 0.07 * e, x: (st.shot % 2 ? -30 : 30) * e, y: 4 * e }; };
 
   function frame(ctx, t) {
-    G.LOW.length = 0; PE.TOUCH.length = 0; tx.begin(t); PR.beginFrame();
+    G.LOW.length = 0; PE.TOUCH.length = 0; PE.SEEN.length = 0; tx.begin(t); PR.beginFrame();
     const st = S.shotAt(t), sh = st.def;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     if (sh.depth) {
       const cam = sh.cam ? sh.cam(st, t) : defaultCam(st);                           // custom camera: cam on the shot object
-      D.beginFrame(DB, ctx, cam, deep, o.base || '#000000');
+      DB.reframe = typeof sh.reframe === 'function' ? sh.reframe(st, t) : sh.reframe || null; D.beginFrame(DB, ctx, cam, deep, o.base || '#000000');
       const meta = Object.assign({ camTravel: 30, zoomTravel: 0.07 }, sh.depth(DB, st, t, X) || {});
       if (meta.cam) throw new Error(`${st.key}: put a custom camera on the shot object (cam: (st, t) => ({ zoom, x, y })), not in the depth function's return`);
       const { edgeGap } = D.composite(DB);

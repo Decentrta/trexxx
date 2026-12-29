@@ -17,7 +17,8 @@ const PE = require('../../people.js');
 // ── 1. timing: narration first; measured clips if gen-voice-cues.js has run, else estimated ──
 const narration = require('./narration.json');
 const cdur = (() => { try { return require('./vcdur.json'); } catch (e) { return null; } })();
-const T = TL.build({ narration, cdur, tails: 3, lastTail: 5 });
+const voice = (() => { try { return require('./voice.json'); } catch (e) { return null; } })();   // written by import-voice.js --natural
+const T = TL.build({ narration, cdur, voice, tails: 1.2, lastTail: 3 });
 
 // ── 2. cast and palette (per episode: vary the look so episodes don't read as a template) ──
 const PAL = { wall: '#2c3448', wain: '#232a3a', floor: '#3a3244', table: '#cfd6c4', lip: '#4a3826', ink: '#e8b23a', pale: '#c9d4e8' };

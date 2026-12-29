@@ -182,5 +182,37 @@ ok('G12 flags rig.js / keeper / p1-p5 imports, not rig2', () => {
 });
 
 if (!CL) console.log('\n(skipped people/text/depth tests: @napi-rs/canvas not installed)');
+if (CL) {
+  console.log('lamp look');
+  const LT = require('./light.js'), LK = require('./look.js'), EN = require('./engine.js');
+  const shot = (look, extra) => { const cv = CL.createCanvas(600, 600), c = cv.getContext('2d'); c.fillStyle = '#444444'; c.fillRect(0, 0, 600, 600); R.draw(c, R.character({ id: 'lk', look, proportions: 'documentary' }), 1, R.motion({ x: 300, y: 560, k: 1.6, yaw: 55, shadow: false }), extra || {}); return Buffer.from(cv.data()); };
+  ok('a lamp-style figure leaves no trace on the classic figure drawn after it', () => { const a = shot({}); shot({ style: 'lamp' }); if (!a.equals(shot({}))) throw new Error('classic drawing changed'); });
+  ok('the light side follows the lamp', () => { const sum = (b, x0, x1) => { let v = 0; for (let y = 200; y < 420; y++) for (let x = x0; x < x1; x++) v += b[(y * 600 + x) * 4]; return v; }; const l = shot({ style: 'lamp', top: '#c0a080' }, { light: { x: -600, y: 200 } }), r = shot({ style: 'lamp', top: '#c0a080' }, { light: { x: 1200, y: 200 } }); if (!(sum(l, 255, 300) - sum(l, 300, 345) > sum(r, 255, 300) - sum(r, 300, 345))) throw new Error('lighting ignores the lamp'); });
+  ok('a wall shadow is one flat colour', () => { const cv = CL.createCanvas(600, 600), c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 600, 600); R.wallShadow(c, R.character({ id: 'sh', outfit: 'raf1940', look: { style: 'lamp', accessories: ['headset'] } }), 1, R.motion({ x: 300, y: 560, k: 1.3, yaw: 55 }), { x: 300, y: 300 }, { spread: 1.1, color: '#000000' }); const d = cv.data(); for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 6) throw new Error('coloured pixel in a shadow'); });
+  throws('mediumClose refuses a small figure', /G2/, () => { const c = CL.createCanvas(1920, 1080).getContext('2d'); PE.figure(c, R.character({ id: 'mc' }), 0, R.motion({ x: 900, y: 900, k: 1.1 }), { framing: 'mediumClose' }); });
+  const film = draw => { const T4 = TL.build({ narration: ['One plain spoken line here.'] }), S4 = TL.shots(T4, [[{ place: 'A', draw }]]); return EN.episode({ name: 'x', T: T4, S: S4, createCanvas: CL.createCanvas }); };
+  ok('look.js flags a dark, still, empty shot and passes a lively lit one', () => {
+    const bad = LK.look(film(c => { c.fillStyle = '#0a0a0c'; c.fillRect(0, 0, 1920, 1080); }), CL).shots[0].flags; for (const f of ['STILL', 'DARK', 'EMPTY']) if (!bad.includes(f)) throw new Error('missed ' + f);
+    const good = LK.look(film((c, st, t) => { LT.planks(c, [0, 0, 1920, 1080], { color: '#a07850' }); LT.glow(c, LT.lamp(t, { x: 900 + 60 * t, y: 400 })); }), CL).shots[0].flags; if (good.length) throw new Error('false alarm: ' + good);
+  });
+}
+
+console.log('sound');
+{
+  const FX = require('./sfx.js'), AU = require('./audio.js'), fs = require('fs'), os = require('os'), T5 = TL.build({ narration: ['One plain spoken line here. And a second line follows it.'] });
+  const rms = (a, t0, t1) => { let v = 0, n = 0; for (let i = Math.floor(t0 * 44100); i < Math.floor(t1 * 44100) && i < a.length; i++) { v += a[i] * a[i]; n++; } return Math.sqrt(v / Math.max(1, n)); };
+  ok('Morse: SOS is 3 dots, 3 dashes, 3 dots, and the key reads the same marks', () => { const M = FX.morse('SOS', 0.05); if (M.marks.length !== 9 || M.marks.filter(m => m.d > 0.1).length !== 3) throw new Error(JSON.stringify(M.marks)); if (FX.keyDown(M, M.marks[3].t + M.marks[3].d / 2) < 0.9 || FX.keyDown(M, M.dur + 1) > 0.01) throw new Error('key does not follow the marks'); });
+  ok('hush really empties the track, a loop really fills it', () => { const sy = AU.synth(T5, { seed: 3 }), fx = FX.kit(sy, { room: 'none' }); fx.loop('sea', 0, T5.DUR, 1); fx.hush(1, 1.6, 0.05, 0.1); const a = fx.finish({ duck: 0, fadeOut: 0.1 }); if (!(rms(a, 0.3, 0.8) > 0.01) || rms(a, 1.15, 1.45) > rms(a, 0.3, 0.8) * 0.2) throw new Error('hush'); });
+  ok('every sfx call can be chained', () => { const fx = FX.kit(AU.synth(T5, { seed: 3 }), { room: 'cabin' }); fx.tap(0.2).hit(0.3, [[440, 1, 0.3]], 0.1, 0.2).creak(0.5).cloth(0.6).chisel(0.7).paper(0.8).step(0.9).sub(1).whoosh(1.1, 0.4, 0.3).note(1.2, 'A3', 0.5).breath(1.3); });
+  ok('a natural voice keeps its own pauses: no gap is added between the lines', () => { const n = ['One plain spoken line here. And a second line follows it.'], d = [[1.5, 2]], a = TL.build({ narration: n, cdur: d, voice: { natural: true }, icgap: 0.5 }), b = TL.build({ narration: n, cdur: d }); if (Math.abs(a.LINES[1].t - a.LINES[0].t - 1.5) > 1e-9 || b.LINES[1].t - b.LINES[0].t < 1.57) throw new Error('gap'); });
+  ok('the peak limiter holds its ceiling and leaves quiet sound alone', () => { const x = new Float32Array(22050); for (let i = 0; i < x.length; i++) x[i] = (i > 8000 && i < 12000 ? 1.4 : 0.3) * Math.sin(i * 0.05); const q = x[3000]; AU.limit(x, 44100, 0.7); let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); if (p > 0.7001 || Math.abs(x[3000] - q) > 1e-6) throw new Error('peak ' + p); });
+  const RD = require('./render.js'), ff = RD.ffmpegBin();
+  if (require('child_process').spawnSync(ff, ['-version'], { stdio: 'ignore' }).status === 0) ok('mixdown: sound sinks under the voice, returns after it, and never clips', () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mix-')), n = 44100 * 4, s = new Float32Array(n), v = new Float32Array(n); for (let i = 0; i < n; i++) { s[i] = 0.5 * Math.sin(i * 0.2); if (i > 44100 && i < 88200) v[i] = 0.8 * Math.sin(i * 0.031); }
+    AU.writeWav(d + '/s.wav', s); AU.writeWav(d + '/v.wav', v); AU.mixdown(d + '/s.wav', d + '/v.wav', d + '/m.wav', { gain: 0.4, dur: 4, ff, lufs: null });
+    const b = fs.readFileSync(d + '/m.wav'), m = new Float32Array(n); let pk = 0; for (let i = 0; i < n; i++) { m[i] = b.readInt16LE(44 + i * 2) / 32767; pk = Math.max(pk, Math.abs(m[i])); }
+    if (pk > 0.85) throw new Error('peak ' + pk); if (Math.abs(rms(m, 0.3, 0.8) - 0.1414) > 0.01) throw new Error('sound level before the voice ' + rms(m, 0.3, 0.8)); if (rms(m, 2.02, 2.05) > 0.08) throw new Error('not ducked'); if (rms(m, 3.6, 3.9) < 0.12) throw new Error('did not come back'); });
+}
+
 console.log(`\nkit tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -42,6 +42,9 @@ file names, commits, pushing, what never goes into git).
 3. **The human decides**: script wording, facts and their hedges, card text, taste, anything you're
    unsure of. You propose; they approve.
 
+**The look:** new episodes use the lamp look. Read `LOOK_GUIDE.md` and copy from `shorts/style_test/`. After every render run
+`node ../../look.js`: it measures what a viewer would complain about, for agents that cannot see images.
+
 ## The ten mistakes the last builds made (don't repeat them)
 
 1. Opening on a date or a title card instead of the hook object or line.

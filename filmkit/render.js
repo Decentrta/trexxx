@@ -46,25 +46,47 @@ function legacyScan(dir) {
   return errs;
 }
 // raw RGBA frames → H.264 + AAC. frameBuf(i) returns a Buffer of W*H*4 bytes (or a promise of one).
-async function encode({ W, H, FPS, n, frameBuf, sfx, vox, out, ff, log = () => {} }) {
-  const FC = '[1:a]volume=0.10[sfx];[2:a]volume=2.0,asplit[vl][vsc];[sfx][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[duck];[duck][vl]amix=inputs=2:normalize=0[a]';
+async function encode({ W, H, FPS, n, frameBuf, sfx, vox, out, ff, grain = 0, crf = 16, sfxGain = 0.10, from = 0, total = null, log = () => {} }) {
+  // the final mix is computed here, in float: ffmpeg versions disagree about padded filter graphs, arithmetic does not.
+  let mixTmp = null;
+  if (sfx && vox) { mixTmp = sfx.replace(/(\.[a-z]+)$/, '.mix.wav'); const r = AU.mixdown(sfx, vox, mixTmp, { gain: sfxGain, dur: total || n / FPS, ff }); log(`mix: level ${r.lift >= 0 ? '+' : ''}${r.lift.toFixed(1)} dB, limiter working ${(r.limited * 100).toFixed(1)}% of the time`); }
   const args = ['-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-'];
-  if (sfx) args.push('-i', sfx);
-  if (sfx && vox) args.push('-i', vox, '-filter_complex', FC, '-map', '0:v', '-map', '[a]');
-  else if (sfx) args.push('-map', '0:v', '-map', '1:a');
-  args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p');
-  if (sfx) args.push('-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-shortest');
+  const track = mixTmp || sfx || vox; if (track) args.push(...(from ? ['-ss', from.toFixed(4)] : []), '-i', track, '-map', '0:v', '-map', '1:a');
+  // BT.709 conversion AND tags: untagged BT.601 video is read as BT.709 by YouTube, which shifts every colour
+  args.push('-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int' + (grain ? `,noise=c0s=${grain}:c0f=t+u` : ''), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(crf), '-pix_fmt', 'yuv420p',
+    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv');
+  if (track) args.push('-af', 'pan=stereo|c0=c0|c1=c0', '-c:a', 'aac', '-b:a', '160k', '-shortest');
   args.push('-movflags', '+faststart', out);
-  const p = spawn(ff, args, { stdio: ['pipe', 'ignore', 'pipe'] });
+  const p = spawn(ff, args, { stdio: ['pipe', 'ignore', 'pipe'] }); p.stdin.on('error', () => {}); let dead = false; p.on('close', () => { dead = true; });   // an early ffmpeg death is reported with ffmpeg's own words, not as EPIPE
   let err = ''; p.stderr.on('data', d => { err += d; if (err.length > 20000) err = err.slice(-10000); });
   const done = new Promise((res, rej) => p.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg failed: ' + err.slice(-800))))));
   for (let i = 0; i < n; i++) {
+    if (dead) { await done; throw new Error('ffmpeg stopped early'); }
     const buf = await frameBuf(i);
     if (buf.length !== W * H * 4) throw new Error(`frame ${i}: ${buf.length} bytes, expected ${W * H * 4}`);
-    if (!p.stdin.write(buf)) await new Promise(r => p.stdin.once('drain', r));
+    if (!p.stdin.write(buf)) await Promise.race([new Promise(r => p.stdin.once('drain', r)), done]);
     if (i % 300 === 0) log(`frame ${i}/${n}`);
   }
   p.stdin.end(); await done;
+  if (mixTmp) { try { fs.unlinkSync(mixTmp); } catch (e) {} }
+  if (sfx || vox) {
+    const r = spawnSync(ff, ['-i', out, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+    const max = parseFloat((r.stderr.match(/max_volume: ([-\d.]+) dB/) || [])[1]);
+    const mean = parseFloat((r.stderr.match(/mean_volume: ([-\d.]+) dB/) || [])[1]);
+    const e = spawnSync(ff, ['-i', out, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+    const lufs = [...e.stderr.matchAll(/I:\s+([-\d.]+) LUFS/g)].pop();
+    log(`loudness: max ${max} dB, mean ${mean} dB, integrated ${lufs ? lufs[1] : '?'} LUFS (target ≈ -16)`);
+    if (!(max <= -1.0)) throw new Error(`final audio too loud: max ${max} dB > -1.0 dB (limiter should hold -1)`);
+  }
+}
+
+// a final film is bigger than GitHub takes in one file: 40 MB parts plus a Windows joiner (double-click JOIN.bat)
+function splitForGit(file, size = 40 * 1024 * 1024) {
+  const buf = fs.readFileSync(file); if (buf.length <= size) return [file];
+  const dir = path.join(path.dirname(file), 'parts'), base = path.basename(file), names = []; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+  for (let i = 0; i * size < buf.length; i++) { const n = `${base}.${String(i + 1).padStart(3, '0')}`; fs.writeFileSync(path.join(dir, n), buf.subarray(i * size, (i + 1) * size)); names.push(n); }
+  fs.writeFileSync(path.join(dir, 'JOIN.bat'), `@echo off\r\ncd /d "%~dp0"\r\ncopy /b ${names.map(n => `"${n}"`).join(' + ')} "${base}"\r\npause\r\n`);
+  console.log(`split into ${names.length} parts in out/parts: push that folder to the preview branch; the human downloads all of it and runs JOIN.bat`); return names;
 }
 
 async function cli(make, dir, argv = process.argv.slice(2)) {
@@ -112,16 +134,21 @@ async function cli(make, dir, argv = process.argv.slice(2)) {
     }
     const deep = mode(a1); ep.setDeep(deep);
     const sfx = path.join(OUT, `${name}_sfx.wav`);
-    if (!fs.existsSync(sfx) && ep.opts.sound) AU.writeWav(sfx, ep.opts.sound(AU, T), 44100);
+    if (ep.opts.sound) AU.writeWav(sfx, ep.opts.sound(AU, T), 44100);
     const vox = path.join(OUT, 'voiceover.wav');
-    const out = path.join(OUT, `${name}_${deep ? '2_5d' : '2d'}.mp4`);
+    if (!T.estimated && fs.existsSync(path.join(dir, 'vcp'))) { const v = AU.buildVoice(T, dir, vox, ffmpegBin()); console.log(`voice: ${v.clips} clips placed, peak ${v.peak.toFixed(2)}`); }
+    const val = k => (argv.includes(k) ? Number(argv[argv.indexOf(k) + 1]) : null), si = val('--sec');                    // --sec 3 = one section (1-based); --from/--to = seconds. A partial render never replaces the film.
+    if (si !== null && !T.SEC[si - 1]) throw new Error(`--sec ${si}: this film has sections 1 to ${T.SEC.length}`);
+    const t0 = si !== null ? T.SEC[si - 1].t0 : val('--from') || 0, t1 = si !== null ? (T.SEC[si] ? T.SEC[si].t0 : T.DUR) : val('--to') || T.DUR, f0 = Math.round(t0 * FPS), part = f0 > 0 || t1 < T.DUR - 0.001;
+    if (!(t1 > t0)) throw new Error('--to must be after --from');
+    const out = path.join(OUT, `${name}_${deep ? '2_5d' : '2d'}${part ? (si !== null ? `_sec${si}` : `_${Math.round(t0)}-${Math.round(t1)}`) : ''}.mp4`);
     const cv = CL.createCanvas(W, H), ctx = cv.getContext('2d');
-    await encode({ W, H, FPS, n: Math.ceil(T.DUR * FPS), frameBuf: i => { ep.frame(ctx, i / FPS); return cv.data(); },
-      sfx: fs.existsSync(sfx) ? sfx : null, vox: fs.existsSync(vox) ? vox : null, out, ff: ffmpegBin(), log: console.log });
-    console.log('wrote', out); return;
+    await encode({ W, H, FPS, n: Math.ceil(Math.min(t1, T.DUR) * FPS) - f0, from: f0 / FPS, total: T.DUR, frameBuf: i => { ep.frame(ctx, (i + f0) / FPS); return cv.data(); },
+      sfx: fs.existsSync(sfx) ? sfx : null, vox: fs.existsSync(vox) ? vox : null, out, ff: ffmpegBin(), grain: ep.opts.grain || 0, sfxGain: ep.opts.sfxGain || 0.10, crf: argv.includes('--crf') ? Number(argv[argv.indexOf('--crf') + 1]) : argv.includes('--draft') ? 26 : 16, log: console.log });
+    console.log('wrote', out); if (!argv.includes('--draft') && !part) splitForGit(out); return;
   }
-  console.log('usage: node <ep>.js check [deep|flat|both] | still deep|flat t1,t2 | bounds | assets | audio | video deep|flat [--draft]');
+  console.log('usage: node <ep>.js check [deep|flat|both] | still deep|flat t1,t2 | bounds | assets | audio | video deep|flat [--draft] [--crf N] [--sec N | --from S --to S]');
   process.exitCode = 2;
 }
 
-module.exports = { cli, encode, legacyScan, loadCanvas, registerFont, ffmpegBin };
+module.exports = { cli, splitForGit, encode, legacyScan, loadCanvas, registerFont, ffmpegBin };
