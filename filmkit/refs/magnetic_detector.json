@@ -1,364 +1,420 @@
 {
- "id": "magnetic_detector",
- "name": "Marconi magnetic detector ('Maggie')",
- "kind": "prop",
- "view": "front elevation",
- "status": "draft",
- "dims": {
-  "length": {
-   "m": 0.542,
-   "src": "S1",
-   "note": "542 mm wide"
+  "id": "magnetic_detector",
+  "name": "Marconi magnetic detector ('Maggie')",
+  "kind": "prop",
+  "view": "front elevation",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 0.542,
+      "src": "S1",
+      "note": "542 mm wide"
+    },
+    "height": {
+      "m": 0.241,
+      "src": "S1",
+      "note": "241 mm high"
+    }
   },
-  "height": {
-   "m": 0.241,
-   "src": "S1",
-   "note": "241 mm high"
-  }
- },
- "base": 0,
- "measure": {
-  "length": [
-   "base"
+  "base": 0,
+  "measure": {
+    "length": [
+      "base"
+    ],
+    "height": [
+      "base",
+      "cover"
+    ]
+  },
+  "require": {
+    "pulley": 2,
+    "magnet": 2
+  },
+  "ink": "#1d1b22",
+  "parts": [
+    {
+      "id": "base",
+      "role": "base",
+      "color": "#6b3a22",
+      "pts": [
+        [
+          0,
+          0
+        ],
+        [
+          0.542,
+          0
+        ],
+        [
+          0.542,
+          0.07
+        ],
+        [
+          0,
+          0.07
+        ]
+      ],
+      "src": "S2",
+      "est": "base height estimated; mahogany base sourced (S2)"
+    },
+    {
+      "id": "cover",
+      "role": "cover",
+      "color": "#a9c4cf",
+      "pts": [
+        [
+          0.02,
+          0.07
+        ],
+        [
+          0.522,
+          0.07
+        ],
+        [
+          0.522,
+          0.241
+        ],
+        [
+          0.02,
+          0.241
+        ]
+      ],
+      "src": "S3",
+      "est": "glass-topped wooden cover sourced (S3); drawn semi-transparent; proportions estimated"
+    },
+    {
+      "id": "pulleyL",
+      "role": "pulley",
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.195,
+          0.155
+        ],
+        [
+          0.1911,
+          0.1772
+        ],
+        [
+          0.1798,
+          0.1968
+        ],
+        [
+          0.1625,
+          0.2113
+        ],
+        [
+          0.1413,
+          0.219
+        ],
+        [
+          0.1187,
+          0.219
+        ],
+        [
+          0.0975,
+          0.2113
+        ],
+        [
+          0.0802,
+          0.1968
+        ],
+        [
+          0.0689,
+          0.1772
+        ],
+        [
+          0.065,
+          0.155
+        ],
+        [
+          0.0689,
+          0.1328
+        ],
+        [
+          0.0802,
+          0.1132
+        ],
+        [
+          0.0975,
+          0.0987
+        ],
+        [
+          0.1187,
+          0.091
+        ],
+        [
+          0.1413,
+          0.091
+        ],
+        [
+          0.1625,
+          0.0987
+        ],
+        [
+          0.1798,
+          0.1132
+        ],
+        [
+          0.1911,
+          0.1328
+        ]
+      ],
+      "src": "S1",
+      "est": "two pulleys sourced (S1); diameter and position estimated"
+    },
+    {
+      "id": "pulleyR",
+      "role": "pulley",
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.477,
+          0.155
+        ],
+        [
+          0.4731,
+          0.1772
+        ],
+        [
+          0.4618,
+          0.1968
+        ],
+        [
+          0.4445,
+          0.2113
+        ],
+        [
+          0.4233,
+          0.219
+        ],
+        [
+          0.4007,
+          0.219
+        ],
+        [
+          0.3795,
+          0.2113
+        ],
+        [
+          0.3622,
+          0.1968
+        ],
+        [
+          0.3509,
+          0.1772
+        ],
+        [
+          0.347,
+          0.155
+        ],
+        [
+          0.3509,
+          0.1328
+        ],
+        [
+          0.3622,
+          0.1132
+        ],
+        [
+          0.3795,
+          0.0987
+        ],
+        [
+          0.4007,
+          0.091
+        ],
+        [
+          0.4233,
+          0.091
+        ],
+        [
+          0.4445,
+          0.0987
+        ],
+        [
+          0.4618,
+          0.1132
+        ],
+        [
+          0.4731,
+          0.1328
+        ]
+      ],
+      "src": "S1",
+      "est": "estimated"
+    },
+    {
+      "id": "bandTop",
+      "role": "band",
+      "line": true,
+      "width": 0.004,
+      "color": "#55575c",
+      "pts": [
+        [
+          0.13,
+          0.22
+        ],
+        [
+          0.412,
+          0.22
+        ]
+      ],
+      "src": "S4",
+      "est": "moving iron band (S4) drawn between pulleys"
+    },
+    {
+      "id": "bandBottom",
+      "role": "band",
+      "line": true,
+      "width": 0.004,
+      "color": "#55575c",
+      "pts": [
+        [
+          0.13,
+          0.09
+        ],
+        [
+          0.412,
+          0.09
+        ]
+      ],
+      "est": "estimated"
+    },
+    {
+      "id": "coil",
+      "role": "coil",
+      "color": "#7d4a2a",
+      "pts": [
+        [
+          0.24,
+          0.2
+        ],
+        [
+          0.3,
+          0.2
+        ],
+        [
+          0.3,
+          0.24
+        ],
+        [
+          0.24,
+          0.24
+        ]
+      ],
+      "src": "S4",
+      "est": "glass tube with coil around the band (S4); size estimated"
+    },
+    {
+      "id": "windKey",
+      "role": "handle",
+      "color": "#2a2a2e",
+      "pts": [
+        [
+          0.522,
+          0.12
+        ],
+        [
+          0.542,
+          0.12
+        ],
+        [
+          0.542,
+          0.14
+        ],
+        [
+          0.522,
+          0.14
+        ]
+      ],
+      "src": "S2",
+      "est": "iron winding key sourced (S2); position estimated"
+    },
+    {
+      "id": "magnetL",
+      "role": "magnet",
+      "color": "#7a2a22",
+      "pts": [
+        [
+          0.19,
+          0.12
+        ],
+        [
+          0.23,
+          0.12
+        ],
+        [
+          0.23,
+          0.24
+        ],
+        [
+          0.19,
+          0.24
+        ]
+      ],
+      "src": "S6",
+      "est": "two permanent magnets flanking the coil, poles facing the band; position and size estimated"
+    },
+    {
+      "id": "magnetR",
+      "role": "magnet",
+      "color": "#7a2a22",
+      "pts": [
+        [
+          0.31,
+          0.12
+        ],
+        [
+          0.35,
+          0.12
+        ],
+        [
+          0.35,
+          0.24
+        ],
+        [
+          0.31,
+          0.24
+        ]
+      ],
+      "src": "S6",
+      "est": "estimated"
+    }
   ],
-  "height": [
-   "base",
-   "cover"
+  "sources": {
+    "S1": {
+      "title": "History of Science Museum, Oxford: Magnetic Detector (inv. 18119)",
+      "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15400/magnetic-detector-by-marconi-company-london-early-20th-century",
+      "says": "Height 241 mm, width 542 mm, depth 207 mm; two pulleys"
+    },
+    "S2": {
+      "title": "History of Science Museum, Oxford: Magnetic Detector (inv. 75969)",
+      "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15735/magnetic-detector-by-marconi-company-london-early-20th-century",
+      "says": "screw tension adjustment, iron winding key and mahogany base, lacking removable glass-topped lid"
+    },
+    "S3": {
+      "title": "Ingenium: Detector, magnetic (1979.0608.001)",
+      "url": "https://collection.ingenium.ca/en/id/1979.0608.001",
+      "says": "brass and steel working parts, wood framework and base, wood dust cover with glass top"
+    },
+    "S4": {
+      "title": "Wikipedia: Magnetic detector",
+      "url": "https://en.wikipedia.org/wiki/Magnetic_detector",
+      "says": "iron band over two grooved pulleys turned by a wind-up clockwork motor, through a coil-wound glass tube"
+    },
+    "S5": {
+      "title": "Radiomuseum: Magnetic detector 'Maggie' 101R",
+      "url": "https://www.radiomuseum.org/r/marconi_wi_magnetic_detector.html",
+      "says": "Label says 'Rewind every half hour'"
+    },
+    "S6": {
+      "title": "Wikipedia: Magnetic detector (magnets either side of the coil, band passing between their poles); Encyclopedia Titanica, The Marconi Wireless Installation in RMS Titanic",
+      "url": "https://en.wikipedia.org/wiki/Magnetic_detector",
+      "says": "the permanent magnets draw the band's magnetism past the coil; the detector has two horseshoe magnets either side of the moving iron band"
+    }
+  },
+  "conflicts": [
+    "Museum examples differ (480\u2013559 mm wide); used the Oxford example (S1)"
   ]
- },
- "require": {
-  "pulley": 2
- },
- "ink": "#1d1b22",
- "parts": [
-  {
-   "id": "base",
-   "role": "base",
-   "color": "#6b3a22",
-   "pts": [
-    [
-     0,
-     0
-    ],
-    [
-     0.542,
-     0
-    ],
-    [
-     0.542,
-     0.07
-    ],
-    [
-     0,
-     0.07
-    ]
-   ],
-   "src": "S2",
-   "est": "base height estimated; mahogany base sourced (S2)"
-  },
-  {
-   "id": "cover",
-   "role": "cover",
-   "color": "#a9c4cf",
-   "pts": [
-    [
-     0.02,
-     0.07
-    ],
-    [
-     0.522,
-     0.07
-    ],
-    [
-     0.522,
-     0.241
-    ],
-    [
-     0.02,
-     0.241
-    ]
-   ],
-   "src": "S3",
-   "est": "glass-topped wooden cover sourced (S3); drawn semi-transparent; proportions estimated"
-  },
-  {
-   "id": "pulleyL",
-   "role": "pulley",
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.195,
-     0.155
-    ],
-    [
-     0.1911,
-     0.1772
-    ],
-    [
-     0.1798,
-     0.1968
-    ],
-    [
-     0.1625,
-     0.2113
-    ],
-    [
-     0.1413,
-     0.219
-    ],
-    [
-     0.1187,
-     0.219
-    ],
-    [
-     0.0975,
-     0.2113
-    ],
-    [
-     0.0802,
-     0.1968
-    ],
-    [
-     0.0689,
-     0.1772
-    ],
-    [
-     0.065,
-     0.155
-    ],
-    [
-     0.0689,
-     0.1328
-    ],
-    [
-     0.0802,
-     0.1132
-    ],
-    [
-     0.0975,
-     0.0987
-    ],
-    [
-     0.1187,
-     0.091
-    ],
-    [
-     0.1413,
-     0.091
-    ],
-    [
-     0.1625,
-     0.0987
-    ],
-    [
-     0.1798,
-     0.1132
-    ],
-    [
-     0.1911,
-     0.1328
-    ]
-   ],
-   "src": "S1",
-   "est": "two pulleys sourced (S1); diameter and position estimated"
-  },
-  {
-   "id": "pulleyR",
-   "role": "pulley",
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.477,
-     0.155
-    ],
-    [
-     0.4731,
-     0.1772
-    ],
-    [
-     0.4618,
-     0.1968
-    ],
-    [
-     0.4445,
-     0.2113
-    ],
-    [
-     0.4233,
-     0.219
-    ],
-    [
-     0.4007,
-     0.219
-    ],
-    [
-     0.3795,
-     0.2113
-    ],
-    [
-     0.3622,
-     0.1968
-    ],
-    [
-     0.3509,
-     0.1772
-    ],
-    [
-     0.347,
-     0.155
-    ],
-    [
-     0.3509,
-     0.1328
-    ],
-    [
-     0.3622,
-     0.1132
-    ],
-    [
-     0.3795,
-     0.0987
-    ],
-    [
-     0.4007,
-     0.091
-    ],
-    [
-     0.4233,
-     0.091
-    ],
-    [
-     0.4445,
-     0.0987
-    ],
-    [
-     0.4618,
-     0.1132
-    ],
-    [
-     0.4731,
-     0.1328
-    ]
-   ],
-   "src": "S1",
-   "est": "estimated"
-  },
-  {
-   "id": "bandTop",
-   "role": "band",
-   "line": true,
-   "width": 0.004,
-   "color": "#55575c",
-   "pts": [
-    [
-     0.13,
-     0.22
-    ],
-    [
-     0.412,
-     0.22
-    ]
-   ],
-   "src": "S4",
-   "est": "moving iron band (S4) drawn between pulleys"
-  },
-  {
-   "id": "bandBottom",
-   "role": "band",
-   "line": true,
-   "width": 0.004,
-   "color": "#55575c",
-   "pts": [
-    [
-     0.13,
-     0.09
-    ],
-    [
-     0.412,
-     0.09
-    ]
-   ],
-   "est": "estimated"
-  },
-  {
-   "id": "coil",
-   "role": "coil",
-   "color": "#7d4a2a",
-   "pts": [
-    [
-     0.24,
-     0.2
-    ],
-    [
-     0.3,
-     0.2
-    ],
-    [
-     0.3,
-     0.24
-    ],
-    [
-     0.24,
-     0.24
-    ]
-   ],
-   "src": "S4",
-   "est": "glass tube with coil around the band (S4); size estimated"
-  },
-  {
-   "id": "windKey",
-   "role": "handle",
-   "color": "#2a2a2e",
-   "pts": [
-    [
-     0.522,
-     0.12
-    ],
-    [
-     0.542,
-     0.12
-    ],
-    [
-     0.542,
-     0.14
-    ],
-    [
-     0.522,
-     0.14
-    ]
-   ],
-   "src": "S2",
-   "est": "iron winding key sourced (S2); position estimated"
-  }
- ],
- "sources": {
-  "S1": {
-   "title": "History of Science Museum, Oxford: Magnetic Detector (inv. 18119)",
-   "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15400/magnetic-detector-by-marconi-company-london-early-20th-century",
-   "says": "Height 241 mm, width 542 mm, depth 207 mm; two pulleys"
-  },
-  "S2": {
-   "title": "History of Science Museum, Oxford: Magnetic Detector (inv. 75969)",
-   "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15735/magnetic-detector-by-marconi-company-london-early-20th-century",
-   "says": "screw tension adjustment, iron winding key and mahogany base, lacking removable glass-topped lid"
-  },
-  "S3": {
-   "title": "Ingenium: Detector, magnetic (1979.0608.001)",
-   "url": "https://collection.ingenium.ca/en/id/1979.0608.001",
-   "says": "brass and steel working parts, wood framework and base, wood dust cover with glass top"
-  },
-  "S4": {
-   "title": "Wikipedia: Magnetic detector",
-   "url": "https://en.wikipedia.org/wiki/Magnetic_detector",
-   "says": "iron band over two grooved pulleys turned by a wind-up clockwork motor, through a coil-wound glass tube"
-  },
-  "S5": {
-   "title": "Radiomuseum: Magnetic detector 'Maggie' 101R",
-   "url": "https://www.radiomuseum.org/r/marconi_wi_magnetic_detector.html",
-   "says": "Label says 'Rewind every half hour'"
-  }
- },
- "conflicts": [
-  "Museum examples differ (480\u2013559 mm wide); used the Oxford example (S1)"
- ]
 }

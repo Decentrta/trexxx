@@ -67,4 +67,41 @@ function voiceScript(T, pattern = 'vcp/vc_{s}_{k}.mp3', ffmpeg = 'ffmpeg') {
   return `#!/bin/sh\n# usage: sh voice_build.sh out/voiceover.wav — every clip starts exactly at its caption time\n${ffmpeg} -y ${parts.map(p => `-i ${p.f}`).join(' ')} -filter_complex "${fc}" -map "[v]" -t ${T.DUR.toFixed(2)} -ac 1 -ar 44100 "$1"\n`;
 }
 
-module.exports = { synth, writeWav, srt, cueSheet, voiceScript };
+// the narration track, summed in float: every measured clip starts exactly at its caption time. No amix, no 16-bit steps.
+//   buildVoice(T, episodeDir, 'out/voiceover.wav', ffmpeg)   reads vcp/vc_{sec}_{k}.mp3
+function buildVoice(T, dir, out, ff = 'ffmpeg', sr = 44100) {
+  const path = require('path'), { spawnSync } = require('child_process'), a = new Float32Array(Math.ceil(T.DUR * sr)); let peak = 0;
+  for (const l of T.LINES) {
+    const f = path.join(dir, 'vcp', `vc_${l.sec + 1}_${l.cue + 1}.mp3`); if (!fs.existsSync(f)) throw new Error('voice clip missing: ' + f);
+    const r = spawnSync(ff, ['-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', String(sr), '-'], { maxBuffer: 1 << 28 }); if (r.status !== 0) throw new Error('cannot decode ' + f);
+    const c = new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length >> 2) * 4)), i0 = Math.round(l.t * sr);
+    if (c.length / sr > l.dur + 0.12) throw new Error(`${f} is ${(c.length / sr).toFixed(2)} s but vcdur.json says ${l.dur} — re-run import-voice.js`);
+    for (let i = 0; i < c.length && i0 + i < a.length; i++) { a[i0 + i] += c[i]; peak = Math.max(peak, Math.abs(a[i0 + i])); }
+  }
+  writeWav(out, a, sr); return { clips: T.LINES.length, peak };
+}
+
+// look-ahead peak limiter, in place; returns the share of time it held a peak by more than 1 dB
+function limit(m, sr = 44100, ceil = 0.8) {
+  const N = m.length;
+  const L = Math.round(0.005 * sr), rel = 1 - Math.exp(-1 / (0.08 * sr)); let g = 1, lim = 0;                            // 5 ms look-ahead: the gain is already down when the peak arrives
+  const need = new Float32Array(N); for (let i = 0; i < N; i++) need[i] = Math.min(1, ceil / Math.max(1e-9, Math.abs(m[i])));
+  const q = []; for (let i = 0; i < N + L; i++) { if (i < N) { while (q.length && need[q[q.length - 1]] >= need[i]) q.pop(); q.push(i); } const j = i - L; if (j < 0) continue; while (q[0] < j) q.shift(); const want = need[q[0]]; g = want < g ? Math.max(want, g - (g - want) * 0.03) : g + (want - g) * rel; const y = m[j] * g; if (g < 0.891) lim++; m[j] = Math.max(-ceil, Math.min(ceil, y)); }
+  return lim / N;
+}
+
+// the final soundtrack: voice untouched, the sound track at `gain`, pressed down while the voice speaks, one look-ahead limiter at the end.
+//   threshold -30 dB, ratio 2.5, attack 15 ms, release 350 ms (175 ms on power); ceiling -1.9 dB (AAC adds up to 0.8 dB)
+function mixdown(sfxFile, voxFile, out, { gain = 0.10, dur = null, ff = 'ffmpeg', sr = 44100, ceil = 0.8, thr = 0.03, ratio = 2.5, lufs = -16 } = {}) {
+  const { spawnSync } = require('child_process');
+  const rd = f => { const r = spawnSync(ff, ['-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', String(sr), '-'], { maxBuffer: 1 << 30 }); if (r.status !== 0) throw new Error('cannot decode ' + f); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length >> 2) * 4)); };
+  const s = rd(sfxFile), v = rd(voxFile), N = dur ? Math.round(dur * sr) : Math.max(s.length, v.length), m = new Float32Array(N);
+  const ka = Math.exp(-1 / (0.015 * sr)), kr = Math.exp(-1 / (0.175 * sr)); let e = 0;
+  for (let i = 0; i < N; i++) { const x = v[i] || 0, p = x * x, k = p > e ? ka : kr; e = p + (e - p) * k; const r = Math.sqrt(e); m[i] = x + (s[i] || 0) * gain * (r > thr ? Math.pow(r / thr, 1 / ratio - 1) : 1); }
+  let lift = 0;                                                                                                       // one fixed gain for the whole film (this file is mono; the same signal on two speakers measures 3 dB more), at most 4 dB: more than that means import-voice.js was skipped
+  if (lufs !== null) { writeWav(out, m.map(x => x * 0.5), sr); const r = spawnSync(ff, ['-i', out, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 28 }), z = [...r.stderr.matchAll(/I:\s+([-\d.]+) LUFS/g)].pop(); if (z) lift = Math.max(-4, Math.min(4, lufs - 3.01 - (Number(z[1]) + 6.02))); const g0 = Math.pow(10, lift / 20); for (let i = 0; i < N; i++) m[i] *= g0; }
+  const lim = limit(m, sr, ceil);
+  writeWav(out, m, sr); return { limited: lim, lift };
+}
+
+module.exports = { synth, writeWav, buildVoice, mixdown, limit, srt, cueSheet, voiceScript };

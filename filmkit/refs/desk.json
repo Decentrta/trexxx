@@ -1,0 +1,132 @@
+{
+  "id": "desk",
+  "name": "Operator's desk",
+  "kind": "prop",
+  "view": "side",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 1.2,
+      "src": "S1"
+    },
+    "height": {
+      "m": 0.75,
+      "src": "S1"
+    }
+  },
+  "measure": {
+    "length": [
+      "top"
+    ],
+    "height": [
+      "top"
+    ]
+  },
+  "require": {
+    "top": 1,
+    "leg": 2
+  },
+  "sources": {
+    "S1": {
+      "title": "estimated \u2014 brief: \u2248 1.2 m long \u00d7 0.75 m high; seat 0.45 m chair fits under"
+    }
+  },
+  "parts": [
+    {
+      "id": "top",
+      "role": "top",
+      "color": "#4a3626",
+      "est": "top slab, 1.2 \u00d7 0.75 m per brief",
+      "pts": [
+        [
+          -0.6,
+          0.7
+        ],
+        [
+          0.6,
+          0.7
+        ],
+        [
+          0.6,
+          0.75
+        ],
+        [
+          -0.6,
+          0.75
+        ]
+      ]
+    },
+    {
+      "id": "panel",
+      "role": "panel",
+      "color": "#3d2c1e",
+      "est": "closed front panel, drawn only when the shot needs it",
+      "pts": [
+        [
+          -0.55,
+          0.03
+        ],
+        [
+          0.55,
+          0.03
+        ],
+        [
+          0.55,
+          0.7
+        ],
+        [
+          -0.55,
+          0.7
+        ]
+      ]
+    },
+    {
+      "id": "legN",
+      "role": "leg",
+      "color": "#3d2c1e",
+      "est": "leg",
+      "pts": [
+        [
+          -0.56,
+          0
+        ],
+        [
+          -0.52,
+          0
+        ],
+        [
+          -0.52,
+          0.7
+        ],
+        [
+          -0.56,
+          0.7
+        ]
+      ]
+    },
+    {
+      "id": "legF",
+      "role": "leg",
+      "color": "#3d2c1e",
+      "est": "leg",
+      "pts": [
+        [
+          0.52,
+          0
+        ],
+        [
+          0.56,
+          0
+        ],
+        [
+          0.56,
+          0.7
+        ],
+        [
+          0.52,
+          0.7
+        ]
+      ]
+    }
+  ]
+}

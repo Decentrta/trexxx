@@ -1,280 +1,281 @@
 {
- "id": "morse_key",
- "name": "Marconi transmitting (Morse) key",
- "kind": "prop",
- "view": "side elevation, operator on the left",
- "status": "draft",
- "dims": {
-  "length": {
-   "m": 0.29,
-   "src": "S1",
-   "note": "290 mm across"
+  "id": "morse_key",
+  "name": "Marconi transmitting (Morse) key",
+  "kind": "prop",
+  "view": "side elevation, operator on the left",
+  "status": "draft",
+  "dims": {
+    "length": {
+      "m": 0.29,
+      "src": "S1",
+      "note": "290 mm across"
+    },
+    "height": {
+      "m": 0.085,
+      "src": "S1",
+      "note": "85 mm"
+    }
   },
-  "height": {
-   "m": 0.085,
-   "src": "S1",
-   "note": "85 mm"
-  }
- },
- "base": 0,
- "measure": {
-  "length": [
-   "base"
+  "base": 0,
+  "measure": {
+    "length": [
+      "base"
+    ],
+    "height": [
+      "base",
+      "knob"
+    ]
+  },
+  "require": {
+    "knob": 1,
+    "lever": 1,
+    "pivot": 1
+  },
+  "ink": "#1d1b22",
+  "parts": [
+    {
+      "id": "base",
+      "role": "base",
+      "color": "#6b3a22",
+      "pts": [
+        [
+          0,
+          0
+        ],
+        [
+          0.29,
+          0
+        ],
+        [
+          0.29,
+          0.022
+        ],
+        [
+          0,
+          0.022
+        ]
+      ],
+      "src": "S2",
+      "est": "base thickness estimated; mahogany base and brass fittings sourced (S2)"
+    },
+    {
+      "id": "pillar",
+      "role": "pivot",
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.19,
+          0.022
+        ],
+        [
+          0.215,
+          0.022
+        ],
+        [
+          0.215,
+          0.05
+        ],
+        [
+          0.19,
+          0.05
+        ]
+      ],
+      "est": "pivot block position estimated"
+    },
+    {
+      "id": "lever",
+      "role": "lever",
+      "line": true,
+      "width": 0.008,
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.27,
+          0.048
+        ],
+        [
+          0.03,
+          0.056
+        ]
+      ],
+      "src": "S2",
+      "est": "lever length estimated; brass sourced"
+    },
+    {
+      "id": "knob",
+      "role": "knob",
+      "color": "#2a2420",
+      "pts": [
+        [
+          0.055,
+          0.07
+        ],
+        [
+          0.0535,
+          0.0765
+        ],
+        [
+          0.0494,
+          0.0817
+        ],
+        [
+          0.0433,
+          0.0846
+        ],
+        [
+          0.0367,
+          0.0846
+        ],
+        [
+          0.0306,
+          0.0817
+        ],
+        [
+          0.0265,
+          0.0765
+        ],
+        [
+          0.025,
+          0.07
+        ],
+        [
+          0.0265,
+          0.0635
+        ],
+        [
+          0.0306,
+          0.0583
+        ],
+        [
+          0.0367,
+          0.0554
+        ],
+        [
+          0.0433,
+          0.0554
+        ],
+        [
+          0.0494,
+          0.0583
+        ],
+        [
+          0.0535,
+          0.0635
+        ]
+      ],
+      "src": "S2",
+      "est": "ebonite tapper sourced (S2); size estimated"
+    },
+    {
+      "id": "terminal1",
+      "role": "terminal",
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.262,
+          0.03
+        ],
+        [
+          0.2607,
+          0.0341
+        ],
+        [
+          0.2572,
+          0.0367
+        ],
+        [
+          0.2528,
+          0.0367
+        ],
+        [
+          0.2493,
+          0.0341
+        ],
+        [
+          0.248,
+          0.03
+        ],
+        [
+          0.2493,
+          0.0259
+        ],
+        [
+          0.2528,
+          0.0233
+        ],
+        [
+          0.2572,
+          0.0233
+        ],
+        [
+          0.2607,
+          0.0259
+        ]
+      ],
+      "est": "terminal positions estimated"
+    },
+    {
+      "id": "terminal2",
+      "role": "terminal",
+      "color": "#c9a64a",
+      "pts": [
+        [
+          0.282,
+          0.03
+        ],
+        [
+          0.2807,
+          0.0341
+        ],
+        [
+          0.2772,
+          0.0367
+        ],
+        [
+          0.2728,
+          0.0367
+        ],
+        [
+          0.2693,
+          0.0341
+        ],
+        [
+          0.268,
+          0.03
+        ],
+        [
+          0.2693,
+          0.0259
+        ],
+        [
+          0.2728,
+          0.0233
+        ],
+        [
+          0.2772,
+          0.0233
+        ],
+        [
+          0.2807,
+          0.0259
+        ]
+      ],
+      "est": "estimated"
+    }
   ],
-  "height": [
-   "base",
-   "knob"
+  "sources": {
+    "S1": {
+      "title": "Museums Victoria: Marconi transmitting key, c.1902",
+      "url": "https://collections.museumsvictoria.com.au/items/410202",
+      "says": "Overall 150 mm (length), 290 mm (width), 85 mm (height)"
+    },
+    "S2": {
+      "title": "History of Science Museum, Oxford: Morse Key by Marconi (inv. 86892)",
+      "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15824/morse-key-by-marconi-company-english-c-1900",
+      "says": "lacquered brass fittings and brown ebonite tapper, on varnished mahogany base; two brass terminals"
+    }
+  },
+  "conflicts": [
+    "The key actually fitted on Titanic is not identified in these sources; this is a Marconi key of the period"
   ]
- },
- "require": {
-  "knob": 1,
-  "lever": 1
- },
- "ink": "#1d1b22",
- "parts": [
-  {
-   "id": "base",
-   "role": "base",
-   "color": "#6b3a22",
-   "pts": [
-    [
-     0,
-     0
-    ],
-    [
-     0.29,
-     0
-    ],
-    [
-     0.29,
-     0.022
-    ],
-    [
-     0,
-     0.022
-    ]
-   ],
-   "src": "S2",
-   "est": "base thickness estimated; mahogany base and brass fittings sourced (S2)"
-  },
-  {
-   "id": "pillar",
-   "role": "pivot",
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.19,
-     0.022
-    ],
-    [
-     0.215,
-     0.022
-    ],
-    [
-     0.215,
-     0.05
-    ],
-    [
-     0.19,
-     0.05
-    ]
-   ],
-   "est": "pivot block position estimated"
-  },
-  {
-   "id": "lever",
-   "role": "lever",
-   "line": true,
-   "width": 0.008,
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.27,
-     0.048
-    ],
-    [
-     0.03,
-     0.056
-    ]
-   ],
-   "src": "S2",
-   "est": "lever length estimated; brass sourced"
-  },
-  {
-   "id": "knob",
-   "role": "knob",
-   "color": "#2a2420",
-   "pts": [
-    [
-     0.055,
-     0.07
-    ],
-    [
-     0.0535,
-     0.0765
-    ],
-    [
-     0.0494,
-     0.0817
-    ],
-    [
-     0.0433,
-     0.0846
-    ],
-    [
-     0.0367,
-     0.0846
-    ],
-    [
-     0.0306,
-     0.0817
-    ],
-    [
-     0.0265,
-     0.0765
-    ],
-    [
-     0.025,
-     0.07
-    ],
-    [
-     0.0265,
-     0.0635
-    ],
-    [
-     0.0306,
-     0.0583
-    ],
-    [
-     0.0367,
-     0.0554
-    ],
-    [
-     0.0433,
-     0.0554
-    ],
-    [
-     0.0494,
-     0.0583
-    ],
-    [
-     0.0535,
-     0.0635
-    ]
-   ],
-   "src": "S2",
-   "est": "ebonite tapper sourced (S2); size estimated"
-  },
-  {
-   "id": "terminal1",
-   "role": "terminal",
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.262,
-     0.03
-    ],
-    [
-     0.2607,
-     0.0341
-    ],
-    [
-     0.2572,
-     0.0367
-    ],
-    [
-     0.2528,
-     0.0367
-    ],
-    [
-     0.2493,
-     0.0341
-    ],
-    [
-     0.248,
-     0.03
-    ],
-    [
-     0.2493,
-     0.0259
-    ],
-    [
-     0.2528,
-     0.0233
-    ],
-    [
-     0.2572,
-     0.0233
-    ],
-    [
-     0.2607,
-     0.0259
-    ]
-   ],
-   "est": "terminal positions estimated"
-  },
-  {
-   "id": "terminal2",
-   "role": "terminal",
-   "color": "#c9a64a",
-   "pts": [
-    [
-     0.282,
-     0.03
-    ],
-    [
-     0.2807,
-     0.0341
-    ],
-    [
-     0.2772,
-     0.0367
-    ],
-    [
-     0.2728,
-     0.0367
-    ],
-    [
-     0.2693,
-     0.0341
-    ],
-    [
-     0.268,
-     0.03
-    ],
-    [
-     0.2693,
-     0.0259
-    ],
-    [
-     0.2728,
-     0.0233
-    ],
-    [
-     0.2772,
-     0.0233
-    ],
-    [
-     0.2807,
-     0.0259
-    ]
-   ],
-   "est": "estimated"
-  }
- ],
- "sources": {
-  "S1": {
-   "title": "Museums Victoria: Marconi transmitting key, c.1902",
-   "url": "https://collections.museumsvictoria.com.au/items/410202",
-   "says": "Overall 150 mm (length), 290 mm (width), 85 mm (height)"
-  },
-  "S2": {
-   "title": "History of Science Museum, Oxford: Morse Key by Marconi (inv. 86892)",
-   "url": "https://odp-test.hsm.ox.ac.uk/item/hsm-catalogue-15824/morse-key-by-marconi-company-english-c-1900",
-   "says": "lacquered brass fittings and brown ebonite tapper, on varnished mahogany base; two brass terminals"
-  }
- },
- "conflicts": [
-  "The key actually fitted on Titanic is not identified in these sources; this is a Marconi key of the period"
- ]
 }

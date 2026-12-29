@@ -10,8 +10,9 @@
 const { clamp, bump, ramp } = require('./util.js');
 const G = require('./guards.js');
 
+const darkInk = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const n = parseInt(m[1], 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 90; };
 function create(o = {}) {
-  const W = o.W || 1920, H = o.H || 1080, FONT = o.font || 'CapFont, DejaVu Sans, Arial, sans-serif';
+  const W = o.W || 1920, H = o.H || 1080, FONT = o.font || 'CapFont, DejaVu Sans, Arial, sans-serif', MINCAP = o.minCap || 0;
   const COL = Object.assign({ text: '#ffffff', pale: '#c9d4e8', warm: '#ffd9a8', hot: '#ff8a4c', panel: 'rgba(8,12,24,0.88)', edge: 'rgba(255,214,150,0.5)' }, o.colors || {});
   const font = size => `bold ${size}px ${FONT}`;
   let RECTS = [], T_NOW = 0;
@@ -24,7 +25,7 @@ function create(o = {}) {
   function outlined(ctx, txt, x, y, size, col, align, alpha) {
     if (size < 30) throw new Error(`text < 30px at t=${T_NOW.toFixed(2)}: "${txt}"`);
     ctx.save(); ctx.globalAlpha *= alpha == null ? 1 : alpha; ctx.font = font(size); ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(txt, x, y);
+    if (!darkInk(col)) { ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(txt, x, y); }   // dark ink on paper takes no black outline (it smeared the letters)
     ctx.fillStyle = col || COL.text; ctx.fillText(txt, x, y); ctx.restore();
   }
   function wrap(ctx, txt, maxW, size) {
@@ -53,10 +54,21 @@ function create(o = {}) {
     if (act < 0) return;
     const c = L[act], nextT = act + 1 < L.length ? L[act + 1].t : Infinity, gap = nextT - (c.t + c.max);
     const tEnd = gap <= 5.8 ? Math.min(nextT - 0.18, c.t + c.max + 5.6) : c.t + c.max + 1.5;
-    const a = clamp(Math.min((t - c.t) / 0.08, (tEnd - t) / 0.12, 1), 0, 1); if (a <= 0) return;
+    const a = clamp(Math.min((t - c.t) / 0.03, (tEnd - t) / 0.12, 1), 0, 1); if (a <= 0) return;   // fade-in 0.03 s (effectively instant, so a line is never half-faded while the voice speaks), fade-out 0.12 s
     let fs = 30, ls = null;
-    for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1500, s); if (l.length <= 2) { fs = s; ls = l; break; } }
+    for (const s of [54, 48, 42, 36, 30]) { const l = wrap(ctx, c.txt, 1380, s); if (l.length <= 2) { fs = s; ls = l; break; } }
     if (!ls) throw new Error(`caption too long for two lines at 30 px (t=${t.toFixed(2)}): "${c.txt}" — shorten the line or split the sentence`);
+    if (MINCAP && fs < MINCAP) throw new Error(`caption ${fs} px is below minCap ${MINCAP} px at t=${t.toFixed(2)}: "${c.txt}" — never shrink captions: split the sentence into two cues`);
+    if (ls.length === 2) {                                                       // no orphan words: rebalance the two lines
+      const ws = c.txt.split(' '); let bi = -1, bd = Infinity;
+      for (let i = 1; i < ws.length; i++) {
+        const a = ws.slice(0, i).join(' '), b = ws.slice(i).join(' ');
+        const wa = measure(ctx, a, fs), wb = measure(ctx, b, fs);
+        if (Math.max(wa, wb) > 1380) continue;
+        const d = Math.abs(wa - wb); if (d < bd) { bd = d; bi = i; }
+      }
+      if (bi > 0) ls = [ws.slice(0, bi).join(' '), ws.slice(bi).join(' ')];
+    }
     const lh = Math.round(fs * 1.22), y0 = 968 - (ls.length - 1) * Math.round(lh / 2);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a; ctx.textAlign = 'center';   // full opacity whatever a shot left behind (old builds faded captions with the scene) ctx.textBaseline = 'middle'; ctx.font = font(fs);
     ls.forEach((ln, i) => { ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(ln, W / 2, y0 + i * lh); ctx.fillStyle = c.hot ? COL.hot : COL.text; ctx.fillText(ln, W / 2, y0 + i * lh); });
