@@ -74,6 +74,8 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
 
 ## 3. Characters
 
+**The looks in `cast.js` win over the `Rig:` lines below** (29 Dec 2026). They are est. and made to be told apart: Phillips dark hair and jacket; Bride fair hair, grey waistcoat, shirtsleeves; Evans ginger-brown and thin; Cottam black hair, broad, dark waistcoat; the bridge officer moustache and cap; Rostron greying, lean, cap.
+
 ### Jack Phillips: senior operator, RMS Titanic
 * **Age 25** **(sourced)**: born 11 April 1887, so he turned 25 during the voyage.
 * **Role in the film:** the hero of the night watch (8 pm–2 am). Fast, proud of his work, very
@@ -99,7 +101,7 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
   (S Traffic, S Warnings).
 * **Rig:** `look: { ...MARCONI, hair: '#5a4030', hairStyle: 'short', skin: SKINS[0] }`, build `slim`.
 * **Poses:** `write` (accounts) · walking with `carry` (slip) · `present` (handing the slip).
-* **Never shown:** his injured feet, or anyone in the water.
+* **Never shown:** his injured feet, or anyone in the water. In the last shot his legs rest on a stool under a blanket.
 
 ### Cyril Evans: the only operator, SS Californian
 * **Age 20** **(sourced)**: US Senate Inquiry, Day 8 (Evans): "Twenty years old, sir."
@@ -146,7 +148,7 @@ const MARCONI = { top: '#1d2740', bottomColor: '#1d2740', buttons: '#c9a64a', ja
 
 | Place | What's in it | Palette | Notes |
 |---|---|---|---|
-| Marconi room (Titanic) | long desk, tuner centre, Maggie right, key front, clock above, cap hook, message pigeonholes, pneumatic tube end (sourced ancillary) | warm wood `#6b3a22`, lamp `#ffb862`, navy shadows | the main set: build it once, reuse with new angles |
+| Marconi room (Titanic) | **no window or porthole (inboard room; skylight above)**, long desk, tuner centre, Maggie right, key front, clock above, cap hook, message pigeonholes, pneumatic tube end (sourced ancillary) | warm wood `#6b3a22`, lamp `#ffb862`, navy shadows | the main set: build it once, reuse with new angles |
 | Silent room (Titanic) | motor-generator, rotary spark gap behind a cover, condensers (sourced) | blue-white spark flashes on near-black | "the noisy part" |
 | Bed room (Titanic) | two bunks, uniforms on hooks | dim, cold | only for "Bride took over at midnight" |
 | Boat deck at night | the suite's door, a funnel base, aerial lead-in wires overhead | navy, starlight | Bride walking to the bridge with a slip |
