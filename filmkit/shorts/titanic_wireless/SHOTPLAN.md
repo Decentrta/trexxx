@@ -1,203 +1,158 @@
-# SHOTPLAN.md — Titanic wireless (On Watch), approved by the human, 14 Dec 2026 (with SH40/SH46/SH64/SH65 fixes for the approved script lines)
+# SHOTPLAN.md — Titanic wireless, On Watch — the lamp look (rewrite for kit 2.3)
 
-Each shot opens on the first words of its line (`at: /…/` in the shot table). Places, props and
-people come from `CAST.md` and `filmkit/refs/`. Rules: `EPISODE_STANDARD.md` §C (a new picture every
-4–8 s, G14 hard stop at 10 s, depth ≥ 40%, one establishing shot + hero task + close detail + a
-motion beat per section).
+This replaces the 14/15 Dec plan, which was drawn for the old look and the old voice. **Kept from the
+approved plan:** every shot's words (the "Opens on" line is the shot's `at:` anchor), every fact
+reference (F–numbers), and every card text [in brackets]. **Rewritten:** picture, movement and sound,
+now in the lamp look (one light per scene, textured surfaces, hands that get their position from the
+object, one rhythm driving picture and sound — see `BUILD_GUIDE.md`).
 
-Framing: **W** wide · **M** medium (hero 270–378 px tall) · **C** close (hands/object) · **G** graphic.
-Depth: **D** = 2.5D depth shot (layers FAR/MID/NEAR) · **F** = flat graphic.
-Every staged detail on screen gets the ILLUSTRATION tag. Card text is in [brackets].
-Rule (from 15 Dec): no light-coloured object inside the caption band — frame it above the band or give
-the caption its dark backing band.
+Status: **SH01–SH09 are BUILT** — they are the pattern file `shorts/titanic_open/titanic_open.js`
+copied to `titanic_wireless.js` unchanged (cold open + first two PROMISE shots); their lengths are the
+measured render times. All other rows are the plan; lengths are estimates linked to the measured cue
+times in `vcdur.json` (the `at:` anchors, not the lengths, set the real timing at build time). Every
+anchor below was re-checked against the final `cues.json`; four changed with the final script (SH64,
+SH72, SH73, SH74) and are marked.
 
-## COLD OPEN (black, one warm lamp)
+Framing: **W** wide · **M** medium (figure 270–378 px) · **mC** mediumClose (480–820 px) ·
+**C** close insert (hands/object) · **G** graphic. All staged shots are depth shots (FAR/MID/NEAR/FRONT)
+unless marked **F** (flat graphic). Est. details are marked in the code when built and listed per part.
 
-| Shot | Opens on | Picture | Fr | D | Motion beat |
-|---|---|---|---|---|---|
-| SH01 | "Shut up, shut up" | The Morse key fills the frame at its real size, lamp-lit: mahogany base with thickness, brass pivot pillar, brass lever, black knob, two brass terminals; the headphones lie flat on the desk behind and right of it at the same px per metre; the lamp glow at the top edge. No title card. Text card ["SHUT UP. I AM BUSY."] + caption only | C | D | the lever pivots on the pillar, knob down ~5 mm, three times in rhythm with the words |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH02 | "That was the reply" | Pull back: Phillips at the desk, headphones on, back to camera, legs hidden under the desk (chair back and shoulders visible); message forms piled on the desk left; clock about 11 pm | M | D | pencil moving; chip [14 APRIL 1912] |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH03 | "It answered a friendly warning" | Split with a visible divider: left, Titanic's room (warm), Phillips facing his desk behind it; right, a smaller dim cabin, Evans facing the camera behind his desk; each man at his own key on a real desk | M | D | a thin line of dots travels right → left between the two desks |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH04 | "By half past eleven" | Evans alone at his desk, tired: slumped shoulders, head down; wall clock 11:30 | M | D | the clock's minute hand steps |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH05 | "He took his headphones off" | Close: Evans's arm in from the frame edge (navy sleeve, white cuff, a hand with a thumb) carries the headphones up to a brass wall hook on the cabin wall | C | D | he hangs the headphones on the hook; they sway; the arm lowers away |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH06 | "That night, the Titanic called" | The empty Californian cabin; the camera zooms in on the headphones on the wall hook beside the desk (room scale, phones ≈ 1/7 of the desk width); faint dots in the air | W | D | zoom in on the headphones; the dots fade before they reach them |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH07 | "He never heard it." | Same zoomed frame; the lamp dims, the light pool shrinks; the headphones stay lit on the hook. Hold 2 s of quiet | W | D | lamp dims to a clearly darker room |
+## COLD OPEN — ✅ BUILT (the pattern's sc0.0–sc0.7)
 
-## PROMISE (night deck, navy)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH01 | "Shut up, shut up" | The Morse key at real size under one warm lamp: mahogany base, brass pillar and lever, ebonite knob; the message tape draws its marks with letters appearing; a hand in a navy sleeve on the knob. No title card | the lever pivots, knob down on each mark; tape marks appear as sent; dust in the lamp cone | `FX.morse('SHUT UP')`; `press = FX.keyDown(SHUT, t−0.2)`; hand at `KNOB()` | engine + hum beds under everything; the key itself: `morseKey` + `spark` on the same marks | C | 3.8 ✅ |
+| SH02 | "That was the reply" | Pull back into the Marconi room (warm wood, one desk lamp): Phillips seated behind the desk, headphones on, wall shadow behind him, pigeonholes and apparatus shelf on the wall, clock at 11 pm | he sends WORK, face annoyed→focus, eyes flick between tape and key; the clock's minute hand creeps; lamp flicker | `FX.morse('CAPE RACE CAPE RACE MCE')`; `FX.keyDown(WORK, lt−0.25)`; `lookAt` switches on a 4 s cycle | beds continue; `morseKey`+`spark` on WORK (cut to the shot), `writing`, chair `creak`, `clockRun` | mC | 6.9 ✅ |
+| SH03A | "It answered a friendly" | The same room mirrored — we are on the Californian's side now: Evans at his grey-green desk sending the ice message; painted-board walls, bracket lamp | Evans presses the key per mark of ICE; his free hand steadies the form | `FX.morse('SAY OLD MAN WE ARE STOPPED')`; `FX.keyDown(ICE, lt−0.2)` | air bed takes over from engine; `morseKey` (quieter set), `writing`, `clockRun` | mC | 3.7 ✅ |
+| SH03B | /Say, old man/ (mid-cue) | The sea that night between the two ships at real scale: no moon, stars to the horizon, both liners dark with rows of lit ports, labels [TITANIC] [CALIFORNIAN] | one pulse per real mark of ICE travels the arc from the Californian to the Titanic; ship lights flicker under it | the same ICE object: each `ICE.marks` element draws one pulse along the path, `TR = 1.25` | sea + wind beds; the message heard over water: `morseTone` 700 Hz on ICE | W | 4.4 ✅ |
+| SH04 | "By half past eleven" | The Californian cabin across the whole day: daylight moves in the porthole, the clock runs 7 → 23.5, Evans tires — slump deepens, lamp takes over from daylight | clock hands race then slow; Evans's posture sinks (`tired` grows with the hour); daylight → lamp | one `lapse` ease drives clock hours, porthole sky, `tired` and lamp power together | racing clock ticks that slow, one clear tock at 23.30; `whoosh` + a soft `hit` on landing; a `breath` | M | 5.8 ✅ |
+| SH05 | "He took his headphones" | Close on the cabin wall: a hand carries the headphones up to the brass hook and lets go; the band swings and settles | arm in, hang, settle sway `exp(−age·1.1)·sin(age·5.2)`, arm lowers out | `HANG = 1.15`; the settle function's age also spaces the clinks | cloth as the band moves, three `clink`s (metal on brass) spaced by the settle, `step` + `creak` as he turns away | C | 3.0 ✅ |
+| SH06 | "That night, the Titanic" | The empty cabin, headphones lit on the hook; CQD pulses arrive from the left, reach the earpieces and die | pulses travel and fade at the phones; lamp flickers once | `FX.morse('CQD CQD')`, pulses timed by mark, arrival spread 1.1 s | sea/wind/air beds; the call in the room, faint: `morseTone` 560 Hz on CQD | W | 2.7 ✅ |
+| SH07 | "He never heard it." | Same frame, pushed in 1.22×; the lamp dims to a low pool, the phones stay lit; hold | lamp power 1 → 0.2 over the shot; nothing else moves | `sm()` ramp on lamp `power`; reframe `push(1, 1.22, …)` | `sub` then the film's one silence: `fx.hush` (meant — listen.js knows) | W | 3.8 ✅ |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH08 | "So what does a wireless operator" | Titanic at sea at night, real scale, side view: lighter blue-grey sea with soft highlights, pale waterline line, cool rim light along the sheer, rows of warm portholes with reflections, sky a different value with a clear horizon; one lit window on the boat deck just aft of the FIRST funnel, on the centre line | W | D | camera drifts toward the lit window |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH09 | "Put on his headphones" | POV over Phillips's shoulder: the desk, the key, the clock | M | D | headphones settle; faint Morse ticks on the soundtrack |
-| SH10 | "The wireless suite sat on the boat deck" | Cutaway of the boat deck, real scale: the suite drawn inboard on the centreline just aft of the first funnel (The Shipbuilder 1911, boat deck plan), the four funnels, the aerial wires between the masts | W | D | a glow highlights the suite |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH11 | "It had three small rooms" | Floor plan of the three rooms at real proportion, arranged as on the 1911 boat deck plan, centred, ≈ 70% of frame width: silent room with the transmitter (enclosed), Marconi room with the operators' desk, key, tuner, detector, headphones, bed room with two berths; labels 40 px apart, no square brackets | G | F | each room lights as the caption names it |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH12 | "Two young men shared it" | Phillips seated behind his desk facing the camera, headset on; Bride standing in the doorway; name chips [JACK PHILLIPS · 25] [HAROLD BRIDE · 22], 40 px inside the edges | M | D | Bride's nod |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH13 | "By the end of their day" | Phillips's busy hands: forms, pencil, key; the forms stack sits on the desk top, inside its edges | C | D | papers slide |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH14 | "You will know why the ship next door" | The Californian close, about a third of the frame width: stopped (no wake), lit portholes, one funnel, masts, field ice around her far off; low horizon (sky under half the frame) | W | D | its lights flicker |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH15 | "And you will meet a man on a third ship" | Cottam at his desk facing us on the Carpathia, in shirtsleeves: his coat on the hook beside the porthole, headphones on, hand near the key; desk top at his waist (not yet named) | M | D | at the end he leans back: chair tips, hands behind his head |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+## PROMISE — SH08–SH09 ✅ BUILT (sc1.0–sc1.1); the rest is Part 2
 
-## THE ROTA (Marconi room, warm wood)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH08 | "So what does a wireless operator" | Titanic at night at real scale; the push-in ends on one lit window on the boat deck, aft of the first funnel; smoke drifts, ports glow | eased push 1→2.5×; the window brightens with WORK's marks; smoke drifts | `reframe push(1, 2.5, WIN)`; window flicker = `FX.keyDown(WORK, st.lt)` | sea/wind/engine beds; soft piano `phrase` under the promise; the window's ticks in the far distance | W | 4.5 ✅ |
+| SH09 | "Put on his headphones" | Close: bare-headed Phillips lifts the headphones on and settles them; his face goes neutral → focus → alert as the wire arrives | lift + settle on one ease; eyes change before the head; lamp flicker | `ON = 1.15` drives hands, face list and the sound's `tap`/static | cloth + `clink` + `tap`; a `static` bed rises after ON; WORK comes in as `morseTone` close up | mC | 7.8 ✅ (re-cut to ≈3 s in Part 2 when PROMISE grows its other shots) |
+| SH10 | "The wireless suite sat" | The boat deck in lamplight at real scale: the suite's door and windows just aft of the first funnel, aerial lead-in wires overhead, funnel base behind | a lamp glow warms the suite's windows as they are named; a figure passes far off | `U.bump` per room as the caption names it; aerial wires drawn from `refs/titanic.json` | sea bed + wind; a `door`-ish thud as the suite is entered; quiet | W | 2.5 (cue 3) |
+| SH11 | "It had three small rooms" | Floor plan graphic in the film's palette (aged paper, warm ink): silent room / Marconi room / bed room at real proportion, labels, no brackets | each room lights warm as named; labels fade in with `U.bump` | `T.cueAt` per room name; draw-on eased | paper `scratch` per label; a low `hum` under the plan; no bed change | G (F) | 7.1 (cues 4–5) |
+| SH12 | "Two young men shared it" | The Marconi room: Phillips seated at the desk (headset on), Bride standing in the doorway behind; name chips [JACK PHILLIPS · 25] [HAROLD BRIDE · 22] | Bride nods once; Phillips turns his head to him and back to the key | Bride's nod on the cue word "assistant"; `lookAt` both ways | room bed; two `creak`s (chair, doorway); a quiet `paper` as Phillips turns back | M | 6.6 (cues 6–8) |
+| SH13 | "By the end of their day" | Insert on the desk: Phillips's hands — pencil, forms, the key; the pile of forms at the desk's left edge | pencil writes, one form slides onto the pile | the writing rhythm function; slide on the cue word "busy" | `writing` + `paper`; the key ticks faintly under (WORK, low) | C | 4.2 (cues 9–10) |
+| SH14 | "You will know why the ship next door" | The Californian close, a third of the frame, stopped in the far dark: lit ports, one funnel, no wake; field ice showing at her waterline far off | her lights flicker once; the sea is flat | single flicker on the cue word "nothing" | sea/wind lower; one low `rumble` as she appears; otherwise quiet | W | 3.4 (cue 11) |
+| SH15 | "And you will meet a man on a third ship" | The Carpathia's cabin: Cottam in shirtsleeves at his desk, coat on the hook beside the porthole, headphones on, hand near the key | at the end he leans back: chair tips, hands behind his head | the lean-back is one eased action; chair creak on contact | warm cabin bed (distinct from Titanic's); `creak` on the tip-back; `cloth` as he shifts | M | 6.6 (cues 12–13) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH16 | "Your day is a rota." | A 24-hour bar across ~80% of the frame, thick; hour ticks at caption size; both ends labelled 4 PM | G | F | the bar draws itself, the ticks fade in with it |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH17 | "Each man kept a watch" | The same bar; two six-hour blocks fill it [PHILLIPS 8 PM–2 AM] [BRIDE 2–8 AM], labels staggered above the bar at caption size | G | F | blocks slide in |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH18 | "But that night, Bride took over" | Opens on a close insert of the wall clock at 12:00 (the minute hand steps past midnight), then the small bed room with two berths: Bride sits up in his berth, stands and pulls on the jacket | M | D | clock insert → he gets out of the berth and dresses |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH19 | "Phillips, he said, had had" | Phillips at the desk, slumped with fatigue, waist up, the desk in front of him | M | D | he rubs his eyes |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH20 | "And listening was only half the job." | Bride seated at the desk, waist up, 3/4 view looking down (lowered lids, nose, ear), writing in the open ledger, key beside; caption backed | M | D | pen moving |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH21 | "Asked what else he did" | Same scene; quote card ["I WAS WRITING UP THE ACCOUNTS." — BRIDE] top-left, up before the quote starts and holding through it, clear of Bride | M | D | — |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH22 | "Accounts, on a wireless desk?" | Graphic: a ledger page, columns TIME · TO · WORDS · CHARGE; US/Canadian destinations only (Cape Race relayed, it was not a destination); every charge computed from the sourced via-Cape-Race rate (F33, single-source: 12s 6d for ten words, 9d each after); all text panel-fit checked inside the page; ILLUSTRATION top-right (ILLUSTRATION) | G | F | rows tick in, the word counts count up |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+## THE ROTA — Part 3 (Marconi room, warm wood, one desk lamp)
 
-## THE TRAFFIC (paper cream, then a night map)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH16 | "Your day is a rota." | Graphic: a 24-hour bar across ~80% of the frame, warm ink on aged paper, hour ticks, both ends labelled [4 PM] | the bar draws itself left→right; ticks fade in behind it | draw-on eased; tick `U.bump`s | paper `scratch` with the draw; a soft `tick` per hour label | G (F) | 2.0 (cue 0) |
+| SH17 | "Each man kept a watch" | The same bar; two six-hour blocks fill it [PHILLIPS 8 PM–2 AM] [BRIDE 2–8 AM], labels staggered above | the blocks slide in one after the other | slide on the cue naming each man | one `cloth` per block landing | G (F) | 4.9 (cue 1) |
+| SH18 | "At night, Phillips listened" | The bar again, the two night blocks picked out warm; then cut inside the bar's 8 PM block to the real room: Phillips taking over, Bride hanging his jacket on the hook | blocks glow; in the room Bride hangs the jacket, Phillips sits | the bar glow = `U.bump`; the room beat anchored at cue 2's "eight until two" | bar: `tick` per block; room: `cloth` (jacket), `creak` (sit), room bed rises | M | 6.2 (cue 2) |
+| SH19 | "But that night, Bride took over" | Insert: wall clock at midnight, minute hand stepping over the top; then the bed room, dim: Bride sits up in his berth, stands, pulls on the jacket | clock step; Bride sits up → stands → one arm into a sleeve | clock hand on `sm()`; the get-up is one four-part action (look, swing legs, stand, settle) | `clock` tock at midnight; berth `creak`; `cloth`; `step` ×2 | M | 4.4 (cue 3) |
+| SH20 | "Phillips, he said, had had" | Phillips at the desk, slumped with fatigue, waist up in lamplight, headset on | he rubs his eyes with the back of his wrist; head dips | the rub is one rhythm function; face `tired` | room bed low; `cloth` on the rub; a long slow `breath` | mC | 4.2 (cue 4) |
+| SH21 | "And listening was only half the job." | Bride now at the desk, ¾ view, writing in the open ledger, key beside his hand | pen moves in the writing rhythm; his eyes drop to the page | the same writing rhythm that drives the `writing` sound | room bed; `writing`; page `scratch` | mC | 2.9 (cue 5) |
+| SH22 | "Asked what else he did" | Same scene; quote card top-left ["I WAS WRITING UP THE ACCOUNTS." — BRIDE], up before the quote starts, clear of Bride | card fades in and holds; Bride keeps writing | card on `T.cueAt(/^Asked what else/)`, hold through the quote | `writing` continues under the quote (never a `phrase` under a quote) | M | 5.4 (cue 6) |
+| SH23 | "Accounts, on a wireless desk?" | Graphic: the ledger page — columns TIME · TO · WORDS · CHARGE; US/Canadian destinations only (Cape Race relayed, it was not a destination); charges computed from the sourced via-Cape-Race rate (F33, single-source: 12s 6d for ten words, 9d each after); ILLUSTRATION top-right | rows tick in; the word counts count up; the charge column fills last | row tick on cue beats; counters eased | `scratch` per row; `tick` per count landing | G (F) | 7.0 (cues 7–9) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH23 | "It had to do with the passengers." | The pneumatic tube (F34): a wall receiver box above the desk, brass tube 7 cm across running up the wall in brackets; the capsule drops from the box door onto the desk, forms spill | C | D | capsule drops, forms spill |
-  changed 15 Dec 2026, approved by the human
-| SH24 | "They paid to send private telegrams" | A Marconigram form close, printed header; readable invented text — TO MRS J. ARTHUR, message in the body on two lines ("ARRIVING WEDNESDAY" / "ALL WELL LOVE MARY", ordinary invented sender, ILLUSTRATION) with underlines matching the text width; WORDS 6 (counted from the message, signature in, address out), CHARGE 12s 6d (F33 rate covers up to ten words); every text panel-fit checked in the page's own unrotated coordinates; ILLUSTRATION top-right of the form, clear of all other text | C | D | the form settles on the desk |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-  changed 15 Dec 2026, approved by the human
-| SH25 | "Between Southampton and Cape Race" | Route map, west LEFT: simplified real coastlines — Newfoundland left with Cape Race at its SE tip, Ireland and Britain right with Southampton on the south coast; dashed route sags south, drawn right → left; counter [250] | G | F | the counter climbs as the ship moves west |
-  changed 15 Dec 2026, approved by the human
-| SH26 | "Cape Race was the Marconi station" | Map close on Newfoundland, real simplified outline, Cape Race at the SE tip; relay line Cape Race → New York bottom-left, clear of every label; whole map above the caption band | G | F | line draws |
-  changed 15 Dec 2026, approved by the human
-| SH27 | "So \"working Cape Race\" meant" | Phillips sending, waist up behind his desk, key framed above the caption band; the dots go out of the window toward the map's coast; narration now two cues, split at "meant", captions full size | M | D | key goes down |
-  changed 15 Dec 2026, approved by the human
-| SH28 | "Messages for Captain Smith came too" | Boat deck: Bride walking forward with a slip toward the bridge | M | D | walking (rig walk) |
-| SH29 | "But why was the pile so big" | The pile of forms on the desk, high | C | D | one more form lands |
+## THE TRAFFIC — Part 4 (paper cream, then a night map)
 
-## THE MACHINE (silent room, blue-white)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH24 | "It had to do with the passengers." | The pneumatic tube (F34): brass wall receiver above the desk, tube in brackets up the wall; the capsule drops to the desk and forms spill | capsule drops, door flaps, forms slide | gravity drop = one ease + settle bounce; spill marks the sound | the drop: a `clink` + `paper` scatter; room bed under | C | 1.8 (cue 0) |
+| SH25 | "They paid to send private telegrams" | A Marconigram form close, printed header; readable invented text — TO MRS J. ARTHUR, body "ARRIVING WEDNESDAY" / "ALL WELL LOVE MARY" (ILLUSTRATION), WORDS 6, CHARGE 12s 6d (F33) | the form settles flat on the desk wood; lamp flicker over it | settle = ease + tiny settle bounce; `U.bump` on WORDS/CHARGE as named | `paper` on the settle; `tick` on each figure as the caption names it | C | 6.1 (cue 1) |
+| SH26 | "Between Southampton and Cape Race" | Route map, west LEFT: simplified real coasts — Newfoundland left with Cape Race at its SE tip, Britain right with Southampton; dashed route sags south, drawn right→left; counter [250] | the route draws; the counter climbs | draw-on eased; counter eased to the cue's number | `scratch` with the line; `tick`s as the counter runs | G (F) | 7.3 (cues 2–3) |
+| SH27 | "Cape Race was the Marconi station" | Map close on Newfoundland, real simplified outline, Cape Race lit at the SE tip; relay line Cape Race → New York bottom-left | the station lights; the relay line draws | `U.bump` on the name; line draw eased | `tick` on the light; `scratch` on the relay line | G (F) | 7.3 (cues 4–5) |
+| SH28 | "So \"working Cape Race\" meant" | Phillips sending, waist up behind his desk, key above the caption band; out of the porthole his dots arc toward the map's coast | key presses per mark; dots leave on each mark | `FX.morse('CAPE RACE')`; the same marks drive key, dots and sound | `morseKey` on the marks (the room's key); room bed | M | 7.1 (cues 6–7) |
+| SH29 | "Messages for Captain Smith came too" | Boat deck at night: Bride walking forward with a slip toward the lit bridge deckhouse | rig walk, slip in hand; his cap on | walk gait (no foot-slide); door light grows with approach | wind + sea bed outside; `step`s on the gait; a `door`-beat at the deckhouse | M | 5.6 (cues 8–9) |
+| SH30 | "But why was the pile so big" | The forms pile on the desk corner, high, lamp-lit; one more form lands on top | one form lands; the pile settles a hair | the landing = the settle function; sound from the same instant | one `paper` landing; room bed; a `breath` | C | 2.3 (cue 10) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH30 | "All of it went through one machine" | Silent room: motor-generator on a plinth, rotary spark gap under its lifted cover, three Leyden jars on a low shelf right; every machine clears the caption band, nothing cut at the frame edges | W | D | spark flashes on each key press |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH31 | "Its aerial was a set of wires" | Titanic side view, real scale; aerial wires highlighted between the masts | W | D | a pulse runs along the wires |
-| SH32 | "And the night before" | The room by lamplight, the set's cover off and leaning beside it as a visible steel panel; Phillips kneeling at the base with the screwdriver, Bride holding the cover edge; a warm lamp pool on each man; both men fully above the caption band | M | D | tools in hands |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH33 | "The two men spent nearly six hours" | Graphic clock face, hands sweep six hours [6 HOURS] | G | F | hands sweep |
-| SH34 | "Six hours with a dead set" | The forms pile up in the pigeonholes while the set is dark | M | D | pile grows |
-| SH35 | "When it worked again" | The set back on, dial lit; Phillips at the desk 3/4 to us (face readable, headset on), key on the desk in front of him; the dots stream out of the window faster | M | D | key speed up |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH36 | "Now compare the Californian." | **Three ships to scale, stacked in three rows** (Titanic, Carpathia, Californian), bows aligned left, ONE pxPerM (5.7) — the Titanic spans ~80% of the width; each row with its waterline and a label under its ship; nothing cut at the frame edge | W | D | a label appears on each |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH37 | "He put its furthest reach" | Map from the real positions at one px-per-mile (F35, F36): Newfoundland's outline with Cape Race at its SE tip, the Californian's dashed 250-mile circle, the Titanic–Cape Race working line (F01/F13); scale bar and north arrow; every label 40 px inside the frame, left of the circle; no Titanic range circle (no sourced fact) | G | F | the circle grows, then the working line draws |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH38 | "He could not hear Cape Race at all." | The same one-scale map: Cape Race blinking far outside Evans's 250-mile circle, the Titanic still joined to Cape Race by the working line; labels left of the circle, 40 px inside the frame | G | F | Cape Race blinks |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH39 | "So the two ships were working different worlds" | Split screen: left, Phillips 3/4 to us at the key, his dots going to the Cape Race light blinking on a headland through the window; right, Evans (tired, headset on) at the key, his dots going to one dim ship's light | M | D | — |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+## THE MACHINE — Part 5 (silent room, blue-white sparks on near-dark)
 
-## THE WARNINGS (cold blue-grey; no ice near the ship)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH30B | (continues cue 0) | Wider in the silent room: the transmitter cabinet, the motor-generator on its plinth | the motor's flywheel spins up; sparks flash inside the gap cage | spin-up ease; each spark on WORK's marks | the noisy part: `spark` crashes on the marks over a machine `rumble` | W | 5.2 (cue 1) |
+| SH31 | "Its aerial was a set of wires" | Titanic side view at real scale (refs/titanic.json); the aerial wires between the masts picked out in warm light | one pulse runs the length of the wires | pulse position = one eased sweep | one rising `static` swell with the pulse; sea bed far under | W | 3.8 (cue 2) |
+| SH32 | "And the night before" | The silent room by hand-lamp: the set's steel cover off and leaning beside it; Phillips kneeling with the screwdriver, Bride holding the cover edge; two warm pools, one lamp each hand | screwdriver turns in fits; Bride steadies the cover; both breathe | the turn rhythm drives wrist, screw and sound; cover sway damped | tool `scratch`/`tap` per turn; `cloth`; low room tone (no engine — the set is dead) | M | 4.8 (cue 3) |
+| SH33 | "The two men spent nearly six hours" | Graphic clock face, warm ink; hands sweep six hours [6 HOURS] | hands sweep; ticks at the quarters | sweep = one `U.ease.inOut` over the cue | clock `tick`s accelerating then settling | G (F) | 3.4 (cue 4) |
+| SH34 | "Six hours with a dead set" | The Marconi room: forms pile up in the pigeonholes while the set stays dark; Phillips and Bride working by lamplight | forms land in the pigeonholes one by one; the two men write | each landing on a cue beat | `paper` per landing; `writing`; the room bed without the machine hum | M | 5.4 (cues 5–6) |
+| SH35 | "When it worked again" | The set back on, dial lit; Phillips ¾ to us at the desk, headset on, key in front; the dots stream out the window faster | key speed doubles; dots out the porthole; dial glows | `FX.morse('CAPE RACE CAPE RACE MCE', fast)` drives key, dots, sound | the machine `hum` returns; `morseKey` fast; `spark` distant | M | 6.3 (cues 7–8) |
+| SH36 | "Now compare the Californian." | Three ships to scale, stacked in three rows (Titanic, Carpathia, Californian), bows aligned, ONE pxPerM (5.7) — Titanic ~80% of width; waterlines and labels [TITANIC] [THE CARPATHIA] [CALIFORNIAN]; nothing cut at the frame edge | a label appears under each ship in turn; each ship's ports glimmer | label `U.bump` per cue beat | one soft `tick` per label; sea bed steady | W | 6.5 (cues 9–10) |
+| SH37 | "He put its furthest reach" | Map from the real positions (F35, F36): Newfoundland with Cape Race at its SE tip, the Californian's dashed 250-mile circle, the Titanic–Cape Race working line; scale bar + north arrow; labels 40 px inside the frame, left of the circle; no Titanic range circle (no sourced fact) | the circle grows; then the working line draws | circle radius eased on the cue's number; line draw after | `scratch` with the circle; `tick` at 250; line draw | G (F) | 7.2 (cues 11–12) |
+| SH38 | "He could not hear Cape Race at all." | The same one-scale map: Cape Race blinking far outside the circle, the Titanic still joined to Cape Race | Cape Race blinks; the circle stays fixed | blink on a slow pulse; nothing else moves | one `tick` per blink, dry; low map-room tone | G (F) | 2.5 (cue 13) |
+| SH39 | "So the two ships were working different worlds" | Split with a visible divider: left, Phillips ¾ to us at the key, his dots going to the Cape Race light through the porthole; right, Evans (tired, headset on) at his key, his dots reaching one dim ship's light | both men key in their own rhythms; the dots' fates differ | two `FX.morse` objects, one per side | both beds at once, warm left / thin right; two `morseKey` tracks, one confident, one sparse | M | 6.5 (cues 14–15) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH40 | "And all day long" | Cold night-blue card; "ICE WARNINGS · 14 APRIL 1912" centred on top; the list is the subject: five centred rows at caption size — CARONIA 9 AM, BALTIC 1.42 PM, AMERIKA 1.45 PM, CALIFORNIAN 7.30 PM (warm, picked out as its row appears), MESABA 9.40 PM — warning slips stacking at the right, above the caption band | G | F | rows and slips appear one by one |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH41 | "Evans sent one himself" | First Evans tired at his desk; then a close insert: the slip fills the frame on the desk wood — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / 6.30 P.M." (his time, British Report/Evans 8943; 7.30 is the Titanic's received time, SH44). The slip never covers a person | C | D | cut to the insert as he finishes |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH42 | "He was sending it to another ship" | Night: lit silhouettes of the Californian (left) and the Antillian (right), a curved signal path between them; the Titanic's headphones on the path mid-frame, label "TITANIC · LISTENING IN" | G | F | dots travel along the path; every third one drops into the headphones |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH43 | "The reply, as Evans remembered it" | Quote card top-left, wide, with Evans's words and source; Bride at his key at the right of frame, body above the caption band (Bride took the message: US inquiry Q13581); caption on a dark backing band | M | D | key presses under the quote |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH44 | "So the warnings reached the wireless room." | The slip insert on the Marconi room desk — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / RECEIVED 7.30 P.M." — Bride at the key behind | C | D | the slip fades in; one key press |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH45 | "Bride said he delivered that one himself." | Bride walks the boat deck from left toward the lit bridge deckhouse at right, slip in his hand; rails, night sky | M | D | walking right to left of the door |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH46 | "He wrote it on a slip of paper" | One version only: inside the bridge, Bride (left) presents the slip in his hand, the officer (right, bare-headed, clean-shaven — not the captain, US Q13584) reaches, and the slip passes hand to hand; card "DELIVERED TO THE BRIDGE / ABOUT TWO MINUTES LATER" on two balanced lines | M | D | slip passes; card fades in; held through the next cue |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH47 | "The accounts differ." | The five slips fan out in a row above the caption band, each with its ship name beneath; the Mesaba slip fades to a third of its strength with a large [?] | G | F | slips appear one by one; the Mesaba fades |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
+## THE WARNINGS — Part 6 (cold blue-grey; the ice is far away, on paper)
 
-## THE OTHER DESK (Californian cabin, grey-green)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH40 | "And all day long" | Cold night-blue card: "ICE WARNINGS · 14 APRIL 1912" centred on top; five centred rows at caption size — CARONIA 9 AM, BALTIC 1.42 PM, AMERIKA 1.45 PM, CALIFORNIAN 7.30 PM (warm, picked out as it appears), MESABA 9.40 PM; warning slips stacking at the right, above the caption band | rows and slips appear one by one | each row on its cue beat; the CALIFORNIAN row warms on its name | one dry `tick` per row; `paper` per slip; cold air bed | G (F) | 6.4 (cues 0–1) |
+| SH41 | "Evans sent one himself" | Evans tired at his desk; then a close insert: the slip fills the frame on the desk wood — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / 6.30 P.M." (his time, British Report/Evans 8943; 7.30 is the Titanic's received time, SH44). The slip never covers a person | cut to the insert as he finishes writing; the lamp steadies on it | the insert lands on the cue's last words | `writing` ends, one `paper` press; room bed | C | 5.5 (cue 2) |
+| SH42 | "He was sending it to another ship" | Night: lit silhouettes of the Californian (left) and the Antillian (right), a curved signal path between them; the Titanic's headphones on the path mid-frame, label "TITANIC · LISTENING IN" | dots travel the path; every third one drops into the headphones | path pulses on the same ICE message object | `morseTone` along the path; sea/wind bed | G (F) | 4.8 (cue 3) |
+| SH43 | "The reply, as Evans remembered it" | Quote card top-left, wide, with Evans's words and source; Bride at his key at the right of frame, body above the caption band (Bride took the message: US inquiry Q13581); caption on a dark backing band | card up and holding; Bride keys under it | card on `T.cueAt`; Bride's keying = `FX.morse` low | `morseKey` under the quote (quiet); room bed | M | 7.5 (cues 4–5) |
+| SH44 | "So the warnings reached the wireless room." | The slip insert on the Marconi room desk — "3 LARGE BERGS / 5 MILES TO SOUTHWARD / RECEIVED 7.30 P.M." — Bride at the key behind | the slip fades in; one key press lands it | slip `U.bump`; the press on the cue's last word | one `morseKey` press; `paper`; room bed | C | 5.0 (cues 6–7) |
+| SH45 | "Bride said he delivered that one himself." | Bride walks the boat deck from left toward the lit bridge deckhouse at right, slip in his hand; rails, night sky, funnel base | rig walk with the slip; the deckhouse light grows | walk gait; light grows with `sm()` on progress | wind + sea; `step`s on the gait; the deckhouse's muffled room tone grows | M | 3.1 (cue 8) |
+| SH46 | "He wrote it on a slip of paper" | One version only: inside the bridge, Bride (left) presents the slip, the officer (right, bare-headed, clean-shaven — not the captain, US Q13584) reaches, and the slip passes hand to hand; card "DELIVERED TO THE BRIDGE / ABOUT TWO MINUTES LATER" on two balanced lines | the slip passes; the card fades in and holds through the next cue | the pass is one four-part action; card on `U.bump`, held | bridge interior tone; `cloth` on the pass; the card lands silent | M | 7.3 (cues 9–10) |
+| SH47A | "The accounts differ." | The five slips fan out in a row above the caption band, each with its ship name beneath | the slips fan in one by one | fan beats on cue words | `paper` per slip | G (F) | 2.2 (cue 11) |
+| SH47B | (continues) | The Mesaba slip fades to a third of its strength with a large [?] | only the Mesaba fades; the [?] draws on | fade eased on the cue's "not clear" | a long uncertain tone, low; bed thin | G (F) | 6.7 (cues 12–13) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH48 | "Now cross to the other desk." | Night sea, one scale: the Titanic slides out left, her lit wireless window last to go; the Californian slides in from the right, bridge windows flickering, field ice showing around her | W | D | eased pan |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH49 | "He told the American inquiry" | 24-hour bar 6 AM → 6 AM: Evans's watch blocks fill it — 7 AM to 11:20 PM with the meal breaks between; ticks and end labels "7 AM" / "11:20 PM" | G | F | bar draws, blocks fill one by one |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH50 | "Added up, that is nearly fifteen hours" | Evans seated, chin on hand, head nodding; the clock at 11:20 on the wall behind; desk, key and Maggie at one scale | M | D | head nods |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH51 | "The Titanic had two men" | Split with a visible divider: left the Titanic's two operators behind their desks facing us (chair and shoulders first, desk over the legs, key and Maggie on each desk top, one scale, labels "TWO OPERATORS"), right Evans alone at his desk, dimmer ("ONE OPERATOR") | M | D | — |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — attributed "— EVANS, THE AMERICAN INQUIRY" (his account; nobody recorded what the Titanic sent), the cold open's card, now dimmer | M | D | three key presses, card fades in |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH53 | "At the British inquiry" | Two quote cards side by side, the first up from the first frame: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | G | F | cards appear in turn |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass wall hook, the arm lowers away; the clock at 11:30; the sway never quite stops | C | D | hang, settle, sway |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil (glass tube between the pulleys), permanent magnets beside the coil, winding key clear of the cover; the band runs (dashes); leader-line labels "IRON BAND", "PULLEYS", "COIL", "MAGNETS", "WINDING KEY", each ending on its own part | G | F | band runs, labels appear |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH56 | "He was asked exactly that." | The real Maggie on Evans's desk, close: the band dashes slow and stop dead as the clockwork runs down; ILLUSTRATION tag top-right | C | D | band slows and stops |
-|  |  | changed 15 Dec 2026, approved by the human |  |  |  |
-| SH57 | "So when the Titanic called for help" | The empty cabin: headphones on the hook, desk and key, dots arrive from the right and fade out at the set (echo of SH06) | W | D | dots arrive and fade |
+## THE OTHER DESK — Part 7 (Californian cabin, grey-green)
 
-## THE ONE WHO LISTENED (Carpathia, warm with red)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH48 | "Now cross to the other desk." | Night sea, one scale: the Titanic slides out left, her lit wireless window last to go; the Californian slides in from the right, bridge windows flickering, field ice around her | eased lateral pan; the window goes last | pan = one eased curve; window exit on the pan's end | sea bed crosses the cut (runs past it); wind; a faint `rumble` as the ice shows | W | 4.1 (cues 0–1) |
+| SH49 | "He told the American inquiry" | 24-hour bar 6 AM → 6 AM: Evans's watch blocks fill it — 7 AM to 11:20 PM with the meal breaks between; ticks and end labels [7 AM] [11:20 PM] | bar draws; blocks fill one by one; meal gaps stay dark | block fills on cue beats | `tick` per block; `paper` under | G (F) | 8.8 (cues 2–4; splits at build: bar draw / meal-break insert) |
+| SH50 | "Added up, that is nearly fifteen hours" | Evans seated, chin on hand, head nodding; the clock at 11:20 behind; desk, key and Maggie at one scale | his head nods, longer each time; the clock's minute hand steps | nod = a slowing rhythm function; clock on `sm()` | the nods: soft `cloth`/breath; `clockRun` slow | M | 3.8 (cue 5) |
+| SH51 | "The Titanic had two men" | Split with a visible divider: left, the Titanic's two operators behind their desks (chair and shoulders, desk over the legs, key and Maggie on each desk, one scale) [TWO OPERATORS]; right, Evans alone, dimmer [ONE OPERATOR] | both sides alive: writing left, a tired shift right | two rhythm functions, different speeds | warm busy room left, thin room right; the beds cross the divider | M | 5.7 (cues 6–7) |
+| SH52 | "So when his ship stopped in the ice" | Evans at his key pressing three times; the reply returns as a dim card — "Shut up, shut up, I am busy; I am working Cape Race." — attributed "— EVANS, THE AMERICAN INQUIRY"; the cold open's card, now dimmer | three presses; the card fades in | presses spaced by the settle function; card on the third press's echo | three `morseKey` presses; then the room goes quiet before the card | M | 7.2 (cues 8–9) |
+| SH53 | "At the British inquiry" | Two quote cards side by side, the first up from the first frame: "Shut up, shut up, I am busy; I am working Cape Race." (The American inquiry) beside "Keep out." (The British inquiry), dimmer; "ACCOUNTS DIFFER" beneath | the second card fades in; ACCOUNTS DIFFER settles | cards on `U.bump`s | dry `tick` per card; no bed change | G (F) | 3.4 (cue 10) |
+| SH54 | "Either way, at about half past eleven" | Repeat of SH05, now we know why: the hand hangs the headphones on the brass hook, the arm lowers away; the clock at 11:30; the sway never quite stops | hang, settle, endless small sway | the same `HANG` function as SH05 (same clink spacing) | cloth, three `clink`s, `step`, `creak` — the SH05 sounds, dimmer | C | 6.4 (cues 11–12) |
+| SH55 | "Could his set have listened" | Diagram of the Maggie from refs/magnetic_detector.json: base, two pulleys, iron band, coil, magnets, winding key; leader-line labels "IRON BAND" "PULLEYS" "COIL" "MAGNETS" "WINDING KEY", each ending on its own part | the band runs (dashes); labels appear one by one | band speed eased; labels on cue beats | a thin mechanical whirr with the band; `tick` per label | G (F) | 3.0 (cue 13) |
+| SH56A | "He was asked exactly that." | The real Maggie on Evans's desk, close, ILLUSTRATION top-right | the band dashes | band on its rhythm function | the whirr, bright | C | 2.4 (cue 14) |
+| SH56B | (continues) | Same frame: the winding key turns; the band slows | key turns in fits; band decays | one hand-crank rhythm; decay `exp` | the whirr slows with the band; `creak` per half-turn | C | 3.7 (cue 15) |
+| SH56C | (continues) | The band stops dead; the dial is dark; the lamp flickers once over the still machine | nothing moves but the lamp and dust | stop on the cue's "unless I got the 'phones" | the whirr dies to room tone; one lamp `tick` | C | 5.4 (cue 16) |
+| SH57 | "So when the Titanic called for help" | The empty cabin: headphones on the hook, desk and key; dots arrive from the right and fade at the set (echo of SH06) | dots arrive and die; the sway continues | the same CQD pulse timing as SH06 | sea/wind; the call arriving into silence | W | 4.3 (cue 17) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH58 | "But on a third ship" | Carpathia at night, real scale, single red funnel | W | D | drifts |
-| SH59 | "Harold Cottam had taken off his coat" | Cottam in shirtsleeves, coat on the hook, half-rising from the chair | M | D | rises |
-| SH60 | "He still had his headphones on." | Close: headphones on his head. Quote card top-left ["I WAS WAITING FOR THE PARISIAN."] | C | D | — |
-| SH61 | "Then the Titanic called." | Cottam freezes, then sits back down, pencil up | M | D | sits |
-| SH62 | "He asked whether to tell his captain." | Cottam on the run along the deck with the slip, already in frame from the first frame (no empty corridor) | M | D | run |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH63 | "Within \"a matter of a couple of minutes\"" | Carpathia's bridge, small: the captain receives the slip from Cottam's hand (Rostron, background scale); slip never hangs free | W | D | slip passes hand to hand |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH64 | "On the Carpathia, Captain Rostron wrote" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk, arm entering from the frame edge | C | D | slip lands |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH65 | "The Carpathia turned toward" | Cottam keys it; map from real positions (F35, F37): both dots labelled (TITANIC, THE CARPATHIA, from the first second); course line bends toward the Titanic's CQD position; Cape Race; 100-mile scale | G | F | line bends |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH66 | "One operator had taken his headphones off." | Split: the Californian hook with headphones / Cottam with headphones on | M | D | — |
-| SH67 | "On the Titanic, Phillips kept calling" | Phillips at the key, Bride beside him; card [CQD → SOS] | M | D | key |
-| SH68 | "The calls went on" | The lamp in the Marconi room flickers lower; close insert of the clock at 2:05 first (hour hand just past the 2, minute on the 1), then the room; clock past two. **No water, no tilt.** | M | D | insert → lamp dims to near-dark |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
+## THE ONE WHO LISTENED — Part 8 (Carpathia, warm with a red accent)
 
-## ANSWER (back to the key)
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH58 | "But on a third ship" | Carpathia at night at real scale (refs/carpathia.json): one red funnel, lit ports, her bow wave small | slow drift along her length; ports shimmer | drift = one slow eased pan; port flicker on noise | a new sea bed, slightly different pitch; wind | W | 5.0 (cue 0) |
+| SH59 | "Harold Cottam had taken off his coat" | Cottam in shirtsleeves at his desk, the coat on the hook behind, half-rising from the chair, headphones on | he rises halfway, hand on the desk | half-rise = one eased action, arrested | cabin bed (warm, close); `creak` of the chair arrested | M | 4.3 (cue 1) |
+| SH60 | "He still had his headphones on." | Close: the headphones on his head; quote card top-left ["I WAS WAITING FOR THE PARISIAN."] | almost nothing: a breath, the card up | card on `T.cueAt`, held through the quote | his `breath` close; the phones' faint `static` under | C | 6.5 (cues 2–3) |
+| SH61 | "Then the Titanic called." | Cottam freezes mid-rise, then sits back down, pencil up | freeze (the room freezes too: lamp steadies), then the sit | the freeze kills every rhythm for a beat; sit = one ease | everything drops but one `morseTone` (CQD, faint); `creak` on the sit | M | 6.3 (cues 4–6) |
+| SH62 | "He asked whether to tell his captain." | Cottam at the desk, hand on the key, head turned to the door | a beat of stillness; his hand hovers over the key | hover = hold with one noise wobble | room tone; one `tick` as the answer lands | M | 4.2 (cues 7–8) |
+| SH63 | "Within \"a matter of a couple of minutes\"" | Cottam on the run along the deck with the slip, already in frame from the first frame (no empty corridor) | rig run, slip in his fist | run gait | wind + sea; fast `step`s; the slip's `paper` | M | 5.6 (cues 9–10) |
+| SH64 | "On the Carpathia," *(anchor changed with the final script)* | The bridge, small and warm: Rostron (background scale, peaked cap) takes the slip from Cottam's hand; the slip never hangs free | the slip passes hand to hand | the pass = the SH46 action, mirrored | bridge tone; `cloth` on the pass; Rostron's low `breath` | W | 1.1→ (cue 10) + 3.6 (cue 11) ≈ 4.7 |
+| SH64B | "Captain Rostron wrote their own position" | Close, Carpathia's wireless room: Rostron's hand puts the slip with the Carpathia's position on Cottam's desk, arm entering from the frame edge | the slip lands on the desk; Cottam's hand takes it | landing = settle function; take-over beat | one `paper` landing; the room's key ready: one `tick` | C | 6.1 (cues 11–12) |
+| SH65 | "The Carpathia turned toward" | Cottam keys; map from real positions (F35, F37): both dots labelled (TITANIC, THE CARPATHIA, from the first second); course line bends toward the Titanic's CQD position; Cape Race; 100-mile scale | the course line bends; Cottam keys under it | bend eased on the cue; keying = `FX.morse` low | `morseKey` quiet; `scratch` with the line; sea bed | G (F) | 3.5 (cue 13) |
+| SH66 | "One operator had taken his headphones off." | Split with a visible divider: the Californian's hook with headphones hanging / Cottam with headphones on, listening | left: the small endless sway; right: Cottam's stillness | the SH05 sway function left; a held stillness right | left thin and empty; right the `static` under | M | 7.8 (cues 14–15; splits at build into hold / hold) |
+| SH67 | "On the Titanic, Phillips kept calling" | Phillips at the key, Bride beside him; card [CQD → SOS] | keying; Bride leans in and points at the form; the card draws CQD → SOS | `FX.morse('CQD CQD')`; the card's arrow on the cue's "SOS" | `morseKey` + `spark` (the room's transmitter working hard); `cloth` as Bride leans | M | 6.5 (cues 16–17) |
+| SH68 | "The calls went on" | Insert first: the clock at 2:05 (hour hand just past the 2, minute on the 1); then the room; the lamp flickers lower. **No water, no tilt.** | clock insert; lamp power sags; the keying thins | lamp `power` eased down on "power was almost gone"; clock on `sm()` | the room's hum thins; keying sparser; the clock's `tick` louder as the room quiets | M | 5.5 (cues 18–19) |
+| SH68B | "Phillips did not survive." — **NEW quiet shot (the human's addition)** | Split, quiet, no faces in distress: left, the Titanic's Marconi room empty — the chair pushed back, the key, the lamp still warm; right, the Carpathia's room: Bride seated at Cottam's desk, both feet in bandages up on a stool, holding forms while Cottam's hand sends the survivors' traffic slowly. No death, no water, no darkness | almost nothing: one lamp flicker left; a slow key press right; Bride shifts his bandaged feet once | left lamp = one flicker event; right keying = a slow `FX.morse` (survivor traffic, est. rhythm); the foot shift on cue 22 | both beds low and warm; slow sparse `morseKey` right; one `cloth` on the foot shift; the film's last `phrase` may enter only after the cue ends | M | 8.0 (cues 20–22; a meant hold — G14 justified: the picture visibly settles) |
 
-| Shot | Opens on | Picture | Fr | D | Motion |
-|---|---|---|---|---|---|
-| SH69 | "So what did a Titanic wireless operator" | Echo of SH09: the desk in daylight, empty | M | D | slow push |
-| SH70 | "He worked a rota." | Inserts cut on each verb: the SH17 rota bar with both blocks · the SH24 Marconigram form · the SH22 ledger · a slip in Bride's hand · the real ice slip ("3 LARGE BERGS / 5 MILES TO SOUTHWARD") | C | D | cut on each verb |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH71 | "Most hours, nobody was in danger." | Thesis card ["A TELEGRAM OFFICE, WITH A LIFELINE ATTACHED."] over the room; no wall clock behind the card | M | D | — |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH72 | "That summer, an American law" | Document card [1912 — LICENSED FOR 50 OR MORE PERSONS: TWO OR MORE OPERATORS, A CONTINUOUS WATCH. — WIRELESS SHIP ACT OF 1910, AS AMENDED 23 JULY 1912], text fitted inside the card, PASSED stamp clear of the text | G | F | stamp |
-| | | changed 15 Dec 2026, approved by the human | | | |
-|  |  | changed 14 Dec 2026, approved by the human |  |  |  |
-| SH73 | "In other words, nobody would ever again" | Two pairs of headphones on two hooks | C | D | — |
-| SH74 | "Subscribe, and the next desk" | The key from SH01; the lamp goes out. End card (brand.js), sources, [NO SINKING OR CASUALTIES ARE SHOWN] | C | D | lamp off → end card |
+## ANSWER — Part 9 (back to the key, then out)
 
-Depth share: about 55 of 74 shots are depth shots (≈ 70% of runtime) — above G4's 40%.
-Repeated places (Marconi room, Californian cabin) are broken up by graphics (SH22, SH33, SH55), so G5
-(no place more than 3 shots running) holds on paper; `check` confirms it.
+| Shot | Opens on | What we see | What moves | What drives it | What it sounds like | Fr | Len |
+|---|---|---|---|---|---|---|---|
+| SH69 | "So what did a Titanic wireless operator" | Echo of SH09's framing: the desk in daylight (porthole light), empty, the key waiting | a slow push toward the key; dust in the light | reframe push; daylight from the porthole clock | daytime harbour bed (new, light); gulls far off; no Morse | M | 4.5 (cue 0) |
+| SH70A | "He worked a rota." | Inserts cut on each verb, first pair: the rota bar with both blocks · the Marconigram form | hard cuts on the verbs; each insert settles one beat | cut on `T.cueAt` verbs | one `tick`/`paper` per insert landing | C | 4.8 (cues 1–2) |
+| SH70B | (continues) | Second pair: the ledger · the real ice slip ("3 LARGE BERGS / 5 MILES TO SOUTHWARD") | same cut rhythm | same | same | C | 4.5 (cue 3) |
+| SH71A | "Most hours, nobody was in danger." | The room quiet, wide, lamp warm; nobody in it | dust; the lamp breathes | nothing driven — the film's resting frame | the room bed alone, softest moment after the cold open | W | 3.0 (cue 4) |
+| SH71B | (continues) | Thesis card over the room ["A TELEGRAM OFFICE, WITH A LIFELINE ATTACHED."] | the card fades up and holds | card on `U.bump`; no wall clock behind the card | a low warm tone under the card | M | 4.6 (cue 5) |
+| SH72A | "On one night, the two jobs collided." | The two desks' lamps side by side in the dark: the Titanic's warm lamp, the Californian's grey one; the ice slip lying by the Titanic's key | both lamps flicker once, together; the slip catches the light | one shared flicker event; slip light on the flicker | both room beds at once for the only time; one `tick` on the flicker | M | 3.0 (cue 6) |
+| SH72B | "That summer," *(anchor changed with the final script)* | Document card [1912 — LICENSED FOR 50 OR MORE PERSONS: TWO OR MORE OPERATORS, A CONTINUOUS WATCH. — WIRELESS SHIP ACT OF 1910, AS AMENDED 23 JULY 1912], text fitted inside the card, PASSED stamp clear of the text | the card fades up; the stamp lands | card on the cue; stamp = one hit with settle | a `stamp` thud (one `hit`); official quiet | G (F) | 7.3 (cues 7–8) |
+| SH73 | "In other words, on those ships," *(anchor changed with the final script)* | Two pairs of headphones on two hooks, both gently swaying, both lit | the two sways, out of phase | the settle function twice, different phases | two faint `clink`s, out of phase; warm quiet | C | 5.2 (cues 9–10) |
+| SH74 | "Subscribe," *(anchor changed with the final script)* | The key from SH01; the lamp goes out; end card (brand.js), sources, [NO SINKING OR CASUALTIES ARE SHOWN] | the lamp dims over the key; the end card fades up in the dark | lamp power → 0 on the cue; end card after | everything fades but one last key `tick`; the end card silent | C | 5.0 (cues 11–12) |
+
+---
+
+Depth share: every staged shot is a depth shot; the graphics (SH11, SH16–SH17, SH23, SH26–SH27,
+SH33, SH37–SH38, SH40, SH42, SH47A/B, SH49, SH53, SH55, SH65, SH70–SH74 graphics) are flat — well above
+G4's 40% across the runtime. `check` confirms G5 (no place more than 3 shots running) — the graphics
+break up the repeated rooms.
+
+Approval history: the words, facts and card texts were approved by the human 14/15 Dec 2026 (per-shot
+"changed" rows live in the old plan's git history). This rewrite is submitted for approval as a whole;
+anchors SH64, SH72, SH73, SH74 changed with the final script and are marked in their rows.
