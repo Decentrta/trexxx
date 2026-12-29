@@ -183,8 +183,9 @@ function shHook(part) { return (db, st, t, X) => {
   LT.motes(nc, t, lamp, { n: Math.round(36 * on) }); LT.dark(D.layerCtx(db, D.FRONT), lamp, { a: 0.86, reach: 1.45 }); return { planes: [] };
 }; }
 
-// SH08 — the ship; the push-in ends on one lit window on the boat deck, aft of the first funnel
-const TI = PR.scene({ pxPerM: 6.4, x0: 0, baseY: 780 }), TX0 = 110, WIN = [TX0 + 170 * 6.4, 780 - (30.2 - 10.5) * 6.4];
+// SH08 — the ship; the push-in ends on the glowing skylight of the wireless rooms, aft of the first funnel.
+// The rooms were inboard: a skylight in the roof, no window or porthole on the ship's side (Encyclopedia Titanica; qsl.net/ik2wsj).
+const TI = PR.scene({ pxPerM: 6.4, x0: 0, baseY: 780 }), TX0 = 110, WIN = [TX0 + 170 * 6.4, 780 - 21.9 * 6.4];
 function shShip(db, st, t, X) {
   const D = X.depth, s = 6.4; D.fillBackground(db, '#050815'); const fc = D.layerCtx(db, D.FAR); nightSea(fc, 735, t);
   const mc = D.layerCtx(db, D.MID); mc.fillStyle = vgrad(mc, 770, 1080, [[0, '#1a2c50'], [1, '#070d1a']]); mc.fillRect(-200, 772, 2320, 500);
@@ -193,7 +194,7 @@ function shShip(db, st, t, X) {
   nightShip(nc, 'titanic', TI, at, TITANIC_ROWS, t, 0.34);
   nc.strokeStyle = 'rgba(150,176,220,0.4)'; nc.lineWidth = 1.5; nc.beginPath(); nc.moveTo(at[0] + 45 * s, 780 - 51 * s); nc.lineTo(at[0] + 230 * s, 780 - 52 * s); for (const xm of [168, 172]) { nc.moveTo(at[0] + xm * s, 780 - 51.4 * s); nc.lineTo(WIN[0] + (xm - 170) * 2, WIN[1] - 14); } nc.stroke();   // the aerial between the masts, and its lead-in
   for (let i = 0; i < 4; i++) { const fx = at[0] + (180 - i * 28) * s, fy = 780 - 44 * s; for (let j = 0; j < 7; j++) { const q = (j / 7 + t * 0.09 + i * 0.13) % 1; nc.fillStyle = `rgba(70,84,112,${0.2 * (1 - q)})`; nc.beginPath(); nc.ellipse(fx - q * 330, fy - 14 - q * 74 + 8 * noise(t * 0.6 + j, i), 14 + 70 * q, 8 + 30 * q, 0, 0, TAU); nc.fill(); } }
-  const on = 0.86 + 0.14 * FX.keyDown(WORK, st.lt); rr(nc, WIN[0] - 7, WIN[1] - 6, 14, 12, 2, '#ffdf9a'); rr(nc, WIN[0] - 0.8, WIN[1] - 6, 1.6, 12, 0, '#7a5a2a'); LT.glow(nc, { x: WIN[0], y: WIN[1], r: 95, f: 1, power: on * 1.5 * sm(st.f * 1.6), warm: '#ffb866' });
+  const on = 0.86 + 0.14 * FX.keyDown(WORK, st.lt); nc.fillStyle = '#ffdf9a'; nc.beginPath(); nc.moveTo(WIN[0] - 17, WIN[1] + 4); nc.lineTo(WIN[0] - 11, WIN[1] - 5); nc.lineTo(WIN[0] + 11, WIN[1] - 5); nc.lineTo(WIN[0] + 17, WIN[1] + 4); nc.closePath(); nc.fill(); for (const q of [-1, 0, 1]) { nc.strokeStyle = '#7a5a2a'; nc.lineWidth = 1.2; nc.beginPath(); nc.moveTo(WIN[0] + q * 6, WIN[1] - 5); nc.lineTo(WIN[0] + q * 9, WIN[1] + 4); nc.stroke(); } LT.glow(nc, { x: WIN[0], y: WIN[1], r: 95, f: 1, power: on * 1.5 * sm(st.f * 1.6), warm: '#ffb866' });
   for (let i = 0; i < 34; i++) { const y = 784 + i * 8, w = 40 + 90 * hash(i * 3), xx = at[0] + (20 + 230 * hash(i * 7)) * s; nc.fillStyle = `rgba(255,205,140,${0.1 * (1 - i / 34)})`; nc.fillRect(xx + 6 * noise(t, i), y, w, 2.5); }
   return { planes: [] };
 }
